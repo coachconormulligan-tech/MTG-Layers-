@@ -479,7 +479,7 @@ function _countForEach(forEachDesc, allStates, selfState, effect) {
       if (!st.types.includes('Land')) continue;
       if (youControl && st.controller !== ctrlId) continue;
       for (const lt of ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest']) {
-        if (st.isAllLandTypes || st.subtypes.includes(lt)) found.add(lt);
+        if (st.subtypes.includes(lt)) found.add(lt);
       }
     }
     return found.size;

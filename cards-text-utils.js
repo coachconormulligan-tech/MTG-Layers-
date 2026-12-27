@@ -2042,22 +2042,20 @@ function _buildAppliesToFromTextInner(filterText) {
   }
   // "Two target creatures you control that share a creature type" (Secret Tunnel): a creature that
   // shares one with another the words allow (the pair itself is the player's to pick). Unread,
-  // "share" was taken for a subtype and nothing was offered. (Changeling shares any type it has: CR 205.3m's, the silver-bordered with that switch on.)
+  // "share" was taken for a subtype and nothing was offered. (A changeling has every type among its subtypes.)
   const shareType = raw.match(/^(.+?)\s+that share a creature type$/);
   if (shareType) {
     const inner = _buildAppliesToFromTextInner(shareType[1]);
     if (inner && inner.fn && !inner.isSelf) {
-      const isChangeling = (s) => (s.abilities || []).some(a => _isAbilityNamed(a, 'changeling'));
-      const hasEveryType = (s) => isChangeling(s) || (s.subtypes || []).some(t => TypeCatalog.everyCreatureType().has(t));
+      const kindsOf = (s) => (s.subtypes || []).filter(t => TypeCatalog.isCreatureType(t));
       return {
         fn: (p, allStates, effectCtrl) => {
           if (!inner.fn(p, allStates, effectCtrl)) return false;
           // (Counted, not compared by identity: p may be a cast-time copy of its own state in
           // allStates, so it counts itself once and needs one more.)
           const states = allStates && allStates.values ? [...allStates.values()] : [];
-          return states.filter(q => q && inner.fn(q, allStates, effectCtrl) &&
-            ((isChangeling(p) && hasEveryType(q)) || (isChangeling(q) && hasEveryType(p)) ||
-              (p.subtypes || []).some(t => (q.subtypes || []).includes(t)))).length >= 2;
+          const mine = kindsOf(p);
+          return states.filter(q => q && inner.fn(q, allStates, effectCtrl) && kindsOf(q).some(t => mine.includes(t))).length >= 2;
         },
         desc: `${inner.desc} that share a creature type`,
       };

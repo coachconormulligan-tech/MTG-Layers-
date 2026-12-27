@@ -325,12 +325,9 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
     if (what === 'color') {
       if (!(permState.colors || []).some(c => (on.colors || []).includes(c))) return false;
     } else {
-      const isChangeling = (s) => (s.abilities || []).some(a => _isAbilityNamed(a, 'changeling')) || s.isAllCreatureTypes;
       const creatureTypes = (s) => (s.subtypes || []).filter(t => TypeCatalog.isCreatureType(t));
       const mine = creatureTypes(permState), theirs = creatureTypes(on);
-      const shares = (isChangeling(permState) && theirs.length) || (isChangeling(on) && mine.length) ||
-        mine.some(t => theirs.includes(t));
-      if (!shares) return false;
+      if (!mine.some(t => theirs.includes(t))) return false;
     }
   }
 

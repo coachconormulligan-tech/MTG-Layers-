@@ -1,0 +1,53 @@
+{
+ "name": "Spreading Seas on a land that is every land type: one basic land type for domain (Omo, Territorial Kavu)",
+ "notes": "isAllLandTypes stayed on after the land types were set, and the domain count read it.",
+ "steps": [
+  {
+   "add": "Command Tower",
+   "as": "f"
+  },
+  {
+   "add": "Omo, Queen of Vesuva",
+   "as": "o"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@f",
+    "everything"
+   ]
+  },
+  {
+   "add": "Territorial Kavu",
+   "as": "k"
+  },
+  {
+   "add": "Spreading Seas",
+   "as": "s"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@f"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Command Tower",
+   "final": {
+    "subtypes": [
+     "Island"
+    ]
+   }
+  },
+  {
+   "perm": "Territorial Kavu",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

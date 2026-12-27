@@ -233,7 +233,6 @@ function _sourceHasQuality(p, realSourcePerm, realSourceState) {
   const sTypes = (realSourceState && realSourceState.types) || (realSourcePerm && realSourcePerm.printedTypes) || [];
   const sSubs = (realSourceState && realSourceState.subtypes) || (realSourcePerm && realSourcePerm.printedSubtypes) || [];
   const sName = (realSourceState && realSourceState.name) || (realSourcePerm && realSourcePerm.name) || '';
-  const sIsAllCreatureTypes = !!(realSourceState && realSourceState.isAllCreatureTypes);
   // "from creatures with no names": a source with a name lacks the quality (a face-down one has none).
   if (p.noName) {
     const named = realSourceState
@@ -251,11 +250,10 @@ function _sourceHasQuality(p, realSourcePerm, realSourceState) {
     case 'color': return sColors.includes(p.value);
     case 'cardType': return sTypes.includes(p.value);
     case 'subtype':
-      if (sSubs.includes(p.value)) return true;
-      // Changeling / "is every creature type"
-      return sIsAllCreatureTypes && TypeCatalog.everyCreatureType().has(p.value);
+      // (A changeling has every type in its subtypes.)
+      return sSubs.includes(p.value);
     case 'notSubtype':
-      return sTypes.includes('Creature') && !sSubs.includes(p.value) && !(sIsAllCreatureTypes && TypeCatalog.everyCreatureType().has(p.value));
+      return sTypes.includes('Creature') && !sSubs.includes(p.value);
     case 'name': return sName === p.value;
     case 'parity': return (((realSourceState || realSourcePerm || {}).manaValue || 0) % 2 === 1) === (p.value === 'odd');
     case 'notManaValue': return ((realSourceState || realSourcePerm || {}).manaValue || 0) !== p.value;

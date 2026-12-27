@@ -1,0 +1,1071 @@
+{
+ "name": "Spreading Seas on a land that is every land type: one basic land type for domain (Omo, Territorial Kavu)",
+ "notes": "isAllLandTypes stayed on after the land types were set, and the domain count read it.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Command Tower",
+    "as": "f"
+   },
+   {
+    "add": "Omo, Queen of Vesuva",
+    "as": "o"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@f",
+     "everything"
+    ]
+   },
+   {
+    "add": "Territorial Kavu",
+    "as": "k"
+   },
+   {
+    "add": "Spreading Seas",
+    "as": "s"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@s",
+     "@f"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Command Tower",
+   "final": {
+    "subtypes": [
+     "Island"
+    ]
+   }
+  },
+  {
+   "perm": "Territorial Kavu",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "a73297d2-580c-4174-a427-265f6916d09f",
+     "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25",
+     "multiverse_ids": [],
+     "resource_id": "765D56E94FE49B50FBDEFD9BAC366DA73DBB09E6AA7F7BF9202ACD9D2A282735",
+     "mtgo_id": 157260,
+     "tcgplayer_id": 726072,
+     "cardmarket_id": 919662,
+     "name": "Command Tower",
+     "lang": "en",
+     "released_at": "2026-11-13",
+     "uri": "https://api.scryfall.com/cards/a73297d2-580c-4174-a427-265f6916d09f",
+     "scryfall_uri": "https://scryfall.com/card/trc/521/command-tower?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-10-26T13:27:36Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.jpg?1793021256",
+      "normal": "https://cards.scryfall.io/normal/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.jpg?1793021256",
+      "large": "https://cards.scryfall.io/large/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.jpg?1793021256",
+      "png": "https://cards.scryfall.io/png/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.png?1793021256",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.jpg?1793021256",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.jpg?1793021256",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.webp?1793021256",
+      "grid": "https://cards.scryfall.io/grid/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.webp?1793021256",
+      "display": "https://cards.scryfall.io/display/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.webp?1793021256",
+      "art": "https://cards.scryfall.io/art/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.webp?1793021256",
+      "crop": "https://cards.scryfall.io/crop/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.webp?1793021256",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/7/a73297d2-580c-4174-a427-265f6916d09f.jpg?1793021256"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land",
+     "oracle_text": "{T}: Add one mana of any color in your commander's color identity.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "a73297d2-580c-4174-a427-265f6916d09f",
+       "component": "combo_piece",
+       "name": "Command Tower",
+       "type_line": "Land",
+       "uri": "https://api.scryfall.com/cards/a73297d2-580c-4174-a427-265f6916d09f"
+      },
+      {
+       "object": "related_card",
+       "id": "ad03209f-568a-40f5-8470-a083080e6831",
+       "component": "combo_piece",
+       "name": "Tower Winder",
+       "type_line": "Creature — Snake",
+       "uri": "https://api.scryfall.com/cards/ad03209f-568a-40f5-8470-a083080e6831"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a38c10be-90b1-4bb9-bd74-46784a751ac3",
+     "set": "trc",
+     "set_name": "Star Trek Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/a38c10be-90b1-4bb9-bd74-46784a751ac3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atrc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/trc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a73297d2-580c-4174-a427-265f6916d09f/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A0895c9b7-ae7d-4bb3-af17-3b75deb50a25&unique=prints",
+     "collector_number": "521",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"Starting to like this chair. It's feeling like a little piece of home we're carrying to the edge of the universe.\"\n—Captain Jonathan Archer",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Arthur Yuan",
+     "artist_ids": [
+      "0c066852-6fdb-42d0-aab9-db4038850da0"
+     ],
+     "illustration_id": "c102684f-599d-4d88-9ecb-297482c1620e",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "surgefoil",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 2,
+     "preview": {
+      "source": "Commander At Home",
+      "source_uri": "https://www.youtube.com/watch?v=2VJq4uR-r4s",
+      "previewed_at": "2026-10-26"
+     },
+     "prices": {
+      "usd": "0.34",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.24",
+      "eur_foil": null,
+      "tix": "0.01"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCommand%2BTower",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCommand%2BTower",
+      "edhrec": "https://edhrec.com/route/?cc=Command+Tower"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F726072%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=919662&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/157260?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "everything": 1
+    },
+    "counterTimestamps": {
+     "everything": 3
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "e5d1c814-4c22-4917-95ae-dffaf491db32",
+     "oracle_id": "021b91ea-18d8-4b50-97da-dd003380cd68",
+     "multiverse_ids": [
+      665303
+     ],
+     "mtgo_id": 127481,
+     "arena_id": 92599,
+     "tcgplayer_id": 552431,
+     "cardmarket_id": 771318,
+     "name": "Omo, Queen of Vesuva",
+     "lang": "en",
+     "released_at": "2024-06-14",
+     "uri": "https://api.scryfall.com/cards/e5d1c814-4c22-4917-95ae-dffaf491db32",
+     "scryfall_uri": "https://scryfall.com/card/m3c/2/omo-queen-of-vesuva?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:57:19Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/5/e5d1c814-4c22-4917-95ae-dffaf491db32.jpg?1783911439",
+      "normal": "https://cards.scryfall.io/normal/front/e/5/e5d1c814-4c22-4917-95ae-dffaf491db32.jpg?1783911439",
+      "large": "https://cards.scryfall.io/large/front/e/5/e5d1c814-4c22-4917-95ae-dffaf491db32.jpg?1783911439",
+      "png": "https://cards.scryfall.io/png/front/e/5/e5d1c814-4c22-4917-95ae-dffaf491db32.png?1783911439",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/5/e5d1c814-4c22-4917-95ae-dffaf491db32.jpg?1783911439",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/5/e5d1c814-4c22-4917-95ae-dffaf491db32.jpg?1783911439",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/5/e5d1c814-4c22-4917-95ae-dffaf491db32.webp?1783911439",
+      "grid": "https://cards.scryfall.io/grid/front/e/5/e5d1c814-4c22-4917-95ae-dffaf491db32.webp?1783911439",
+      "display": "https://cards.scryfall.io/display/front/e/5/e5d1c814-4c22-4917-95ae-dffaf491db32.webp?1783911439",
+      "art": "https://cards.scryfall.io/art/front/e/5/e5d1c814-4c22-4917-95ae-dffaf491db32.webp?1783911439",
+      "crop": "https://cards.scryfall.io/crop/front/e/5/e5d1c814-4c22-4917-95ae-dffaf491db32.webp?1783911439",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/5/e5d1c814-4c22-4917-95ae-dffaf491db32.jpg?1783911439"
+     },
+     "mana_cost": "{2}{G/U}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Shapeshifter Noble",
+     "oracle_text": "Whenever Omo enters or attacks, put an everything counter on each of up to one target land and up to one target creature.\nEach land with an everything counter on it is every land type in addition to its other types.\nEach nonland creature with an everything counter on it is every creature type.",
+     "power": "1",
+     "toughness": "5",
+     "colors": [
+      "G",
+      "U"
+     ],
+     "color_identity": [
+      "G",
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "f5e00721-cf99-43ba-bf16-b22d56d12c73",
+     "set": "m3c",
+     "set_name": "Modern Horizons 3 Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/f5e00721-cf99-43ba-bf16-b22d56d12c73",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am3c&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m3c?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e5d1c814-4c22-4917-95ae-dffaf491db32/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A021b91ea-18d8-4b50-97da-dd003380cd68&unique=prints",
+     "collector_number": "2",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Alex Brock",
+     "artist_ids": [
+      "ce381d25-868c-4f13-b1e9-e7cd2f67e994"
+     ],
+     "illustration_id": "f2e698de-9ab0-49e2-ba0c-7340f65d326e",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 5312,
+     "penny_rank": 8337,
+     "prices": {
+      "usd": "0.34",
+      "usd_foil": "0.33",
+      "usd_etched": null,
+      "eur": "0.24",
+      "eur_foil": "0.28",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=665303&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DOmo%252C%2BQueen%2Bof%2BVesuva",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DOmo%252C%2BQueen%2Bof%2BVesuva",
+      "edhrec": "https://edhrec.com/route/?cc=Omo%2C+Queen+of+Vesuva"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F552431%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=771318&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/127481?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "2605df98-0b02-4aab-bc36-01e93c693743",
+     "oracle_id": "5f0be4ce-898e-4849-ab8f-a85fb05c3017",
+     "multiverse_ids": [
+      522292
+     ],
+     "mtgo_id": 90813,
+     "tcgplayer_id": 239851,
+     "cardmarket_id": 566467,
+     "name": "Territorial Kavu",
+     "lang": "en",
+     "released_at": "2021-06-18",
+     "uri": "https://api.scryfall.com/cards/2605df98-0b02-4aab-bc36-01e93c693743",
+     "scryfall_uri": "https://scryfall.com/card/mh2/216/territorial-kavu?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:13:28Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/6/2605df98-0b02-4aab-bc36-01e93c693743.jpg?1783926808",
+      "normal": "https://cards.scryfall.io/normal/front/2/6/2605df98-0b02-4aab-bc36-01e93c693743.jpg?1783926808",
+      "large": "https://cards.scryfall.io/large/front/2/6/2605df98-0b02-4aab-bc36-01e93c693743.jpg?1783926808",
+      "png": "https://cards.scryfall.io/png/front/2/6/2605df98-0b02-4aab-bc36-01e93c693743.png?1783926808",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/6/2605df98-0b02-4aab-bc36-01e93c693743.jpg?1783926808",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/6/2605df98-0b02-4aab-bc36-01e93c693743.jpg?1783926808",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/6/2605df98-0b02-4aab-bc36-01e93c693743.webp?1783926808",
+      "grid": "https://cards.scryfall.io/grid/front/2/6/2605df98-0b02-4aab-bc36-01e93c693743.webp?1783926808",
+      "display": "https://cards.scryfall.io/display/front/2/6/2605df98-0b02-4aab-bc36-01e93c693743.webp?1783926808",
+      "art": "https://cards.scryfall.io/art/front/2/6/2605df98-0b02-4aab-bc36-01e93c693743.webp?1783926808",
+      "crop": "https://cards.scryfall.io/crop/front/2/6/2605df98-0b02-4aab-bc36-01e93c693743.webp?1783926808",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/6/2605df98-0b02-4aab-bc36-01e93c693743.jpg?1783926808"
+     },
+     "mana_cost": "{R}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Kavu",
+     "oracle_text": "Domain — Territorial Kavu's power and toughness are each equal to the number of basic land types among lands you control.\nWhenever this creature attacks, choose one —\n• Discard a card. If you do, draw a card.\n• Exile up to one target card from a graveyard.",
+     "power": "*",
+     "toughness": "*",
+     "colors": [
+      "G",
+      "R"
+     ],
+     "color_identity": [
+      "G",
+      "R"
+     ],
+     "keywords": [
+      "Domain"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "c1c7eb8c-f205-40ab-a609-767cb296544e",
+     "set": "mh2",
+     "set_name": "Modern Horizons 2",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/c1c7eb8c-f205-40ab-a609-767cb296544e",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amh2&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mh2?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/2605df98-0b02-4aab-bc36-01e93c693743/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5f0be4ce-898e-4849-ab8f-a85fb05c3017&unique=prints",
+     "collector_number": "216",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "E. M. Gist",
+     "artist_ids": [
+      "7a9aaa63-73ae-492c-948e-7531415fdf31"
+     ],
+     "illustration_id": "407c33cd-608d-4617-b485-1f724f2559ac",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 21225,
+     "penny_rank": 3644,
+     "preview": {
+      "source": "Star City Games",
+      "source_uri": "https://articles.starcitygames.com/select/lessons-learned-in-play-design-and-previewing-territorial-kavu/",
+      "previewed_at": "2021-05-27"
+     },
+     "prices": {
+      "usd": "0.31",
+      "usd_foil": "0.55",
+      "usd_etched": null,
+      "eur": "0.42",
+      "eur_foil": "1.05",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=522292&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTerritorial%2BKavu",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTerritorial%2BKavu",
+      "edhrec": "https://edhrec.com/route/?cc=Territorial+Kavu"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F239851%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=566467&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/90813?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "37454c1c-4098-4ac2-884e-3f65f1384bdb",
+     "oracle_id": "af32757c-9d3c-4f6c-a6fa-d5729a440382",
+     "multiverse_ids": [
+      190405
+     ],
+     "mtgo_id": 34610,
+     "mtgo_foil_id": 34611,
+     "tcgplayer_id": 33438,
+     "cardmarket_id": 21887,
+     "name": "Spreading Seas",
+     "lang": "en",
+     "released_at": "2009-10-02",
+     "uri": "https://api.scryfall.com/cards/37454c1c-4098-4ac2-884e-3f65f1384bdb",
+     "scryfall_uri": "https://scryfall.com/card/zen/70/spreading-seas?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:29:20Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/7/37454c1c-4098-4ac2-884e-3f65f1384bdb.jpg?1783942160",
+      "normal": "https://cards.scryfall.io/normal/front/3/7/37454c1c-4098-4ac2-884e-3f65f1384bdb.jpg?1783942160",
+      "large": "https://cards.scryfall.io/large/front/3/7/37454c1c-4098-4ac2-884e-3f65f1384bdb.jpg?1783942160",
+      "png": "https://cards.scryfall.io/png/front/3/7/37454c1c-4098-4ac2-884e-3f65f1384bdb.png?1783942160",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/7/37454c1c-4098-4ac2-884e-3f65f1384bdb.jpg?1783942160",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/7/37454c1c-4098-4ac2-884e-3f65f1384bdb.jpg?1783942160",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/7/37454c1c-4098-4ac2-884e-3f65f1384bdb.webp?1783942160",
+      "grid": "https://cards.scryfall.io/grid/front/3/7/37454c1c-4098-4ac2-884e-3f65f1384bdb.webp?1783942160",
+      "display": "https://cards.scryfall.io/display/front/3/7/37454c1c-4098-4ac2-884e-3f65f1384bdb.webp?1783942160",
+      "art": "https://cards.scryfall.io/art/front/3/7/37454c1c-4098-4ac2-884e-3f65f1384bdb.webp?1783942160",
+      "crop": "https://cards.scryfall.io/crop/front/3/7/37454c1c-4098-4ac2-884e-3f65f1384bdb.webp?1783942160",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/7/37454c1c-4098-4ac2-884e-3f65f1384bdb.jpg?1783942160"
+     },
+     "mana_cost": "{1}{U}",
+     "cmc": 2,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Enchant land\nWhen this Aura enters, draw a card.\nEnchanted land is an Island.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Enchant"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "banned",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "eb16a2bd-a218-4e4e-8339-4aa1afc0c8d2",
+     "set": "zen",
+     "set_name": "Zendikar",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/eb16a2bd-a218-4e4e-8339-4aa1afc0c8d2",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Azen&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/zen?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/37454c1c-4098-4ac2-884e-3f65f1384bdb/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aaf32757c-9d3c-4f6c-a6fa-d5729a440382&unique=prints",
+     "collector_number": "70",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Most inhabitants of Zendikar have given up on the idea of an accurate map.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jung Park",
+     "artist_ids": [
+      "269392ac-4c06-4650-98e2-d49a5a7f2371"
+     ],
+     "illustration_id": "f561d12e-05f4-4d67-b2d0-fc9712b5de23",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 12165,
+     "penny_rank": 2302,
+     "prices": {
+      "usd": "0.24",
+      "usd_foil": "3.42",
+      "usd_etched": null,
+      "eur": "0.30",
+      "eur_foil": "2.94",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=190405&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSpreading%2BSeas",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSpreading%2BSeas",
+      "edhrec": "https://edhrec.com/route/?cc=Spreading+Seas"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F33438%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=21887&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/34610?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Command Tower",
+    "final": {
+     "name": "Command Tower",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [
+      "Island"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {U}."
+     ],
+     "counters": {
+      "everything": 1
+     },
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Omo, Queen of Vesuva",
+      "Spreading Seas"
+     ]
+    }
+   },
+   {
+    "perm": "Omo, Queen of Vesuva",
+    "final": {
+     "name": "Omo, Queen of Vesuva",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Shapeshifter",
+      "Noble"
+     ],
+     "power": 1,
+     "toughness": 5,
+     "colors": [
+      "G",
+      "U"
+     ],
+     "abilities": [
+      "Whenever this card enters or attacks, put an everything counter on each of up to one target land and up to one target creature.",
+      "Each land with an everything counter on it is every land type in addition to its other types.",
+      "Each nonland creature with an everything counter on it is every creature type."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Territorial Kavu",
+    "final": {
+     "name": "Territorial Kavu",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Kavu"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "G",
+      "R"
+     ],
+     "abilities": [
+      "Domain — this card's power and toughness are each equal to the number of basic land types among lands you control.",
+      "Whenever this creature attacks, choose one —",
+      "• Discard a card. If you do, draw a card.",
+      "• Exile up to one target card from a graveyard."
+     ]
+    },
+    "changedBy": {
+     "7a": [
+      "Territorial Kavu"
+     ]
+    }
+   },
+   {
+    "perm": "Spreading Seas",
+    "final": {
+     "name": "Spreading Seas",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Enchant land",
+      "When this Aura enters, draw a card.",
+      "Enchanted land is an Island."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "4": [
+    "Omo, Queen of Vesuva",
+    "Omo, Queen of Vesuva",
+    "Spreading Seas"
+   ],
+   "7a": [
+    "Territorial Kavu"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Omo, Queen of Vesuva",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "global",
+    "params": {
+     "gainsAllLandTypes": true
+    }
+   },
+   {
+    "source": "Omo, Queen of Vesuva",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "global",
+    "params": {
+     "gainsAllCreatureTypes": true
+    }
+   },
+   {
+    "source": "Territorial Kavu",
+    "layer": "7a",
+    "type": "cda_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "compute": null,
+     "forEachDesc": "basic land types among lands you control",
+     "isExileCount": false,
+     "isGraveyardCount": false,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Spreading Seas",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "targeted",
+    "target": "Command Tower",
+    "params": {
+     "keepSupertypes": true,
+     "subtypes": [
+      "Island"
+     ],
+     "types": [
+      "Land"
+     ]
+    }
+   }
+  ]
+ }
+}

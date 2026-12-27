@@ -1,0 +1,77 @@
+{
+ "name": "Darksteel Mutation on a changeling: an Insect only, not every creature type (Universal Automaton, Crown of Fury)",
+ "notes": "isAllCreatureTypes stayed on after SET_TYPE wrote the creature types anew (CR 205.1a), so protection from Demons still stopped it.",
+ "steps": [
+  {
+   "add": "Universal Automaton",
+   "as": "u"
+  },
+  {
+   "add": "Darksteel Mutation",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@u"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Baneslayer Angel",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Universal Automaton",
+   "as": "v"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "w"
+  },
+  {
+   "add": "Crown of Fury",
+   "as": "c"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@u"
+   ]
+  },
+  {
+   "fire": "@c",
+   "activated": 2
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2
+   }
+  },
+  {
+   "perm": "Universal Automaton A",
+   "final": {
+    "subtypes": [
+     "Insect"
+    ]
+   }
+  },
+  {
+   "perm": "Universal Automaton B",
+   "final": {
+    "isAllCreatureTypes": true
+   }
+  }
+ ]
+}

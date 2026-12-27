@@ -103,9 +103,9 @@ function _readControls(ct, srcId, selfId, bearer) {
       const mine = [...board].filter(([pid, s]) => s.controller === id && _isOnBoard(s)
         && !(other && (who === 'you' ? (bearer ? s === state : pid === srcId || pid === selfId) : s === state)) && group(s, board, id));
       if (share) {
-        const all = mine.filter(([, s]) => s.isAllCreatureTypes).length, kinds = new Map();
-        for (const [, s] of mine) if (!s.isAllCreatureTypes) for (const x of new Set(s.subtypes || [])) if (TypeCatalog.isCreatureType(x)) kinds.set(x, (kinds.get(x) || 0) + 1);
-        return all + Math.max(0, ...kinds.values());
+        const kinds = new Map();
+        for (const [, s] of mine) for (const x of new Set(s.subtypes || [])) if (TypeCatalog.isCreatureType(x)) kinds.set(x, (kinds.get(x) || 0) + 1);
+        return Math.max(0, ...kinds.values());
       }
       return distinct ? new Set(mine.map(([, s]) => distinct[3] === 'names' ? s.name : Number(s.power) || 0)).size : mine.length;
     };

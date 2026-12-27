@@ -303,6 +303,7 @@ function applyEffect(state, effect, context) {
           state.isAllCreatureTypes = false;
           changes.push('Lost all creature types (no longer a Creature or Kindred)');
         }
+        if (t === 'Land') state.isAllLandTypes = false;
       }
       for (const sup of (P.supertypes || [])) {
         const i = state.supertypes.indexOf(sup);
@@ -328,9 +329,6 @@ function applyEffect(state, effect, context) {
         const fits = cat !== 'creature' || ['Creature', 'Kindred', 'Tribal'].some(t => state.types.includes(t));
         state.subtypes = [...new Set([...state.subtypes.filter(s => !catSet.has(s)), ...(fits ? P.subtypes || [] : [])])];
         changes.push(`Replaced ${cat} subtypes: [${oldSub.join(', ')}] → [${state.subtypes.join(', ')}]`);
-        // Replacing the creature subtypes ("becomes an Elk") also ends "is every creature type",
-        // or the type line would still say "All Creature Types except N types".
-        if (cat === 'creature') state.isAllCreatureTypes = false;
         if (cat === 'land') landSubtypesWereReplaced = true;
       } else {
         // Types are overwritten only when given; undefined keeps them.
@@ -370,6 +368,14 @@ function applyEffect(state, effect, context) {
       }
 
       if (!P.keepSupertypes && P.supertypes !== undefined) state.supertypes = [...new Set(P.supertypes)];
+
+      // Types set in the place of others end "is every creature type" / "every land type" (CR 205.1a: Darksteel Mutation on a changeling, Blood Moon
+      // on a land with an everything counter).
+      for (const [cat, all] of [['creature', 'isAllCreatureTypes'], ['land', 'isAllLandTypes']]) {
+        if (!state[all]) continue;
+        const set = TypeCatalog.getSubtypeCategory(cat), many = (subs) => subs.filter(x => set.has(x)).length;
+        if (many(state.subtypes) < many(oldSub)) state[all] = false;
+      }
 
       // CR 205.1b: only a creature (or kindred) has creature types.
       if (!state.types.includes('Creature') && !state.types.includes('Kindred') &&
