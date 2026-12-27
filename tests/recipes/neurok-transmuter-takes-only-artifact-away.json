@@ -1,0 +1,41 @@
+{
+ "name": "Neurok Transmuter: a blue creature that isn't an artifact",
+ "notes": "\"Becomes blue and isn't an artifact\" takes no other type away (ruling).",
+ "steps": [
+  {
+   "add": "Ornithopter",
+   "as": "o"
+  },
+  {
+   "add": "Neurok Transmuter",
+   "as": "n"
+  },
+  {
+   "fire": "@n",
+   "activated": 1,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@o"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Ornithopter",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "colors": [
+     "U"
+    ],
+    "power": 0,
+    "toughness": 2
+   }
+  }
+ ]
+}

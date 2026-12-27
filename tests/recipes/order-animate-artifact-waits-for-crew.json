@@ -1,0 +1,44 @@
+{
+ "name": "Order — Animate Artifact on Smuggler's Copter, then crewed: 3/3",
+ "notes": "Crewed, the Copter is a creature, so Animate Artifact's condition is not met: it waits for the crew ability (CR 613.8a).",
+ "steps": [
+  {
+   "add": "Smuggler's Copter",
+   "as": "c"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Animate Artifact",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@a",
+    "@c"
+   ]
+  },
+  {
+   "fire": "@c",
+   "activated": 2,
+   "as": "k"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Smuggler's Copter",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    },
+    "power": 3,
+    "toughness": 3
+   }
+  }
+ ]
+}

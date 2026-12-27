@@ -1,0 +1,30 @@
+{
+ "name": "Gideon Blackblade under an older Spark Rupture is a creature and no planeswalker",
+ "notes": "\"That's still a planeswalker\" keeps the type where it is there, and does not give it (CR 205.1b).",
+ "steps": [
+  {
+   "add": "Spark Rupture",
+   "as": "s"
+  },
+  {
+   "add": "Gideon Blackblade",
+   "as": "g"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Gideon Blackblade",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Human",
+     "Soldier"
+    ],
+    "power": 4,
+    "toughness": 4
+   }
+  }
+ ]
+}

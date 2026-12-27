@@ -1,0 +1,55 @@
+{
+ "name": "Unstable Shapeshifter's trigger does not list itself",
+ "notes": "\"Whenever another creature enters\".",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "r"
+  },
+  {
+   "add": "Shivan Dragon",
+   "as": "d"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  },
+  {
+   "add": "Unstable Shapeshifter",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "trigger": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Unstable Shapeshifter (trigger)",
+    "kind": "copy"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Serra Angel",
+    "Shivan Dragon"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "name": "Order — Starfield of Nyx, then Enchanted Evening",
+ "notes": "Enchanted Evening makes six enchantments (CR 613.8a), so Starfield of Nyx waits for it.",
+ "steps": [
+  {
+   "add": "Starfield of Nyx",
+   "as": "s"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "r"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Oblivion Ring",
+   "as": "o"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Enchanted Evening",
+   "as": "e"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Sol Ring",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    },
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Enchanted Evening",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    },
+    "power": 5,
+    "toughness": 5
+   }
+  }
+ ]
+}

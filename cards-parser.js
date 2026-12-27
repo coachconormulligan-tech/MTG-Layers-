@@ -3957,6 +3957,9 @@ function parseCardEffects(permanent, card, opts = {}) {
     // count is already written in.
     becomesText = becomesText.replace(/,?\s+where\s+\d+\s+is\s+the\s+number\s+of\b.*$/i, '').trim();
 
+    // "becomes blue and isn't an artifact" (Neurok Transmuter): the loss is read further down, and is no type it gets.
+    becomesText = becomesText.replace(/,?\s+and\s+isn't\s+an?\s+\w+$/i, '').trim();
+
     // "becomes a legendary creature named Mileva, the Stalwart" (Tenth District Hero).
     let _stNewName = null, _stLegendary = false;
     {
@@ -4066,6 +4069,10 @@ function parseCardEffects(permanent, card, opts = {}) {
         _stKeepTypes.push(..._sp.types.filter(t => !_stKeepTypes.includes(t)));
       }
     }
+
+    // (Such a type is kept where it is there, and not given: a Gideon that Spark Rupture has made a creature and no planeswalker does not become
+    // one again, CR 205.1b.)
+    const _stStill = [..._stKeepTypes];
 
     // Extract "with [keyword ability]" clauses from becomesText (e.g. "with indestructible", "with hexproof") These are abilities to grant,
     // not type-change text. Strip before skipWords check.
@@ -4239,7 +4246,7 @@ function parseCardEffects(permanent, card, opts = {}) {
       // "becomes a 2/2 creature with all creature types. It's still a land." (Mutavault): every creature type, and the card type it names
       // along with the one it keeps.
       // (The card type first: only a creature has creature types.)
-      const allTypes = [...new Set([...parsed.types, ..._stKeepTypes])];
+      const allTypes = parsed.types.filter(t => !_stStill.includes(t));
       const keeps = _stKeepTypes.length > 0;
       _stKeepTypes.length = 0;
       pushEff('4', keeps ? EFFECT_TYPE.ADD_TYPE : EFFECT_TYPE.SET_TYPE,
@@ -4275,9 +4282,9 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
     } else if (_stKeepTypes.length > 0) {
       // "still a [type]" — ADD_TYPE preserving existing types/subtypes.
-      const allTypes = [...new Set([...parsed.types, ..._stKeepTypes])];
+      const allTypes = parsed.types.filter(t => !_stStill.includes(t));
       _stKeepTypes.length = 0; // mark as merged so the legacy safety push below doesn't duplicate
-      pushEff('4', EFFECT_TYPE.ADD_TYPE, { types: allTypes, subtypes: parsed.subtypes }, _stCtx, `${filterText} are ${becomesText}. ${desc}`);
+      if (allTypes.length || parsed.subtypes.length) pushEff('4', EFFECT_TYPE.ADD_TYPE, { types: allTypes, subtypes: parsed.subtypes }, _stCtx, `${filterText} are ${becomesText}. ${desc}`);
     } else if (parsed.types.includes('Artifact') && parsed.types.includes('Creature')) {
       // CR 205.1b: what becomes "a [creature type] artifact creature" keeps every card type it had and the subtypes of those; only its
       // creature types are replaced, if a new one is named (a Vehicle under Enchanted Evening; a Golem that becomes a Construct, Vronos).
@@ -4371,12 +4378,6 @@ function parseCardEffects(permanent, card, opts = {}) {
           pushEff('6', EFFECT_TYPE.ADD_ABILITY, { ability }, _stCtx, `${filterText} gain ${ability}. ${desc}`);
         }
       }
-    }
-
-    // "that's still a [type]" → ADD_TYPE preserving the type (Gideon: "still a planeswalker")
-    if (_stKeepTypes.length > 0) {
-      pushEff('4', EFFECT_TYPE.ADD_TYPE, { types: _stKeepTypes, subtypes: [] }, _stCtx,
-        `${filterText} is still a ${_stKeepTypes.join(', ')}. ${desc}`);
     }
 
     if (_stQuotedAbility) {
@@ -6597,11 +6598,11 @@ function parseCardEffects(permanent, card, opts = {}) {
         }
 
         // "that's still a [type]" means preserve existing types/subtypes, like "in addition to its other types" (Living Terrain: "is a 5/6
-        // green Treefolk creature that's still a land."). The "still" type isn't stripped: the word parser picks it up as a type to add
-        // ("still" itself is already skipped as a subtype).
+        // green Treefolk creature that's still a land."). The "still" type is kept, not given: no type to add.
         if (/\bstill\s+(?:a\s+|an\s+)?(?:creature|land|artifact|enchantment|planeswalker)\b/i.test(isText)) {
           isTypeAddition = true;
           isColorAddition = true;
+          isText = isText.replace(/\s+that(?:'s| is| are)\s+still\s+(?:an?\s+)?(?:creature|land|artifact|enchantment|planeswalker)s?\b/i, '');
         }
 
         // Inline P/T: "X/Y [subtype] [type]" or "[subtype] [type] with base power and toughness X/Y". "with base power and toughness X/Y"
@@ -7270,7 +7271,7 @@ function parseCardEffects(permanent, card, opts = {}) {
   // A condition on the line ("if the gift was promised", "When you do") gets no toggle: attaching is done only once a target is picked.
   if (permanent.isTriggeredAbility || permanent.isActivatedAbility || permanent.isSpell) {
     const _attSrc = Battlefield.getPermById(permanent.abilitySourceId);
-    const _attSubs = (_attSrc && (_attSrc._copied ? _attSrc._copied.card.subtypes : _attSrc.printedSubtypes)) || [];
+    const _attSubs = (_attSrc && (_attSrc._copied ? _attSrc._copied.card.subtypes : _attSrc.isFaceDown ? _attSrc._originalSubtypes : _attSrc.printedSubtypes)) || [];   // (Turned face down since it was fired: Embercleave.)
     const _attFull = String(permanent.abilityFullText || '');
     const _becomesAura = /\bbecomes an aura\b/i.test(oracle);
     const _attIsAttachment = _attSubs.includes('Equipment') || _attSubs.includes('Aura') || _becomesAura;
@@ -8120,7 +8121,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
 
       // "that player untaps this card and gains control of it" (Karona): the third-person verb alone says the subject is someone else.
-      const otherSubject = subjectText.match(otherPlayerSubjectRe)
+      const otherSubject = subjectText.trim().match(/\b(the player (?:with the (?:most life|lowest life total)|who (?:has|controls) the most [\w' -]+))$/i)
+        || subjectText.match(otherPlayerSubjectRe)
         || (/^gains/i.test(gcMatch[0]) ? [null, 'that player'] : null);
       if (otherSubject) {
         const who = otherSubject[1].toLowerCase().replace(/\s+each$/, '');
@@ -8213,6 +8215,11 @@ function parseCardEffects(permanent, card, opts = {}) {
         else if (/^(?:an opponent|another player) of your choice$/i.test(who)) permanent._chosenPlayerNotYou = who.toLowerCase().replace(/ of your choice$/, '');
         // "The player to your right" (Bucknard's Everfull Purse, Hithlain Rope): one player, as the board's players sit in turn order.
         else if (/^the player to your (?:left|right)$/i.test(who)) permanent._playerSeat = /left$/i.test(who) ? 1 : -1;
+        // "The player with the most life" (Ghazbán Ogre): whom the board names. Tied, "you choose one of them" (Loxodon Peacekeeper).
+        else if (_playerNamedByMost(who)) {
+          permanent._playerByBoard = { ..._playerNamedByMost(who), tied: /\btied for [^.]*, you choose one of them\b/i.test(oracle) };
+          if (!permanent._playerByBoard.tied) permanent._targetsChosenPlayer = false;
+        }
         // ("It deals damage … to target opponent. That player gains control of this artifact", Pumpkin Bombs.)
         else if (/^that player$/.test(who) && /\btarget opponent\b/i.test(oracle.slice(lineStart + 1, gcMatch.index))) permanent._chosenPlayerNotYou = 'target opponent';
         else if (/^that player$/.test(who) && /\bchoose another player\.\s*$/i.test(oracle.slice(lineStart + 1, gcMatch.index).replace(/that player\s*$/i, ''))) {
@@ -8430,12 +8437,13 @@ function parseCardEffects(permanent, card, opts = {}) {
     _gcTakeToggle();
 
     // "you control enchanted [type]" on auras → Layer 2 CONTROL for the enchanted permanent
-    const youControlEnchanted = oracle.match(/\byou control enchanted (creature|permanent|artifact|enchantment|land|planeswalker)\b/i);
+    // ("The monarch controls enchanted creature", Fealty to the Realm: whoever that is at the time.)
+    const youControlEnchanted = oracle.match(/\b(you control|the monarch controls) enchanted (creature|permanent|artifact|enchantment|land|planeswalker)\b/i);
     if (youControlEnchanted && !effects.some(e => e.type === EFFECT_TYPE.CONTROL)) {
       pushEff('2', EFFECT_TYPE.CONTROL,
-        { newController: _newController, useSourceController: true },
+        /^the/i.test(youControlEnchanted[1]) ? { newController: null, monarchControls: true } : { newController: _newController, useSourceController: true },
         { appliesTo: null, scope: 'targeted', selfTarget: false },
-        `You control enchanted ${youControlEnchanted[1]}.`);
+        `${capitalizeFirst(youControlEnchanted[1])} enchanted ${youControlEnchanted[2]}.`);
     }
   }
 

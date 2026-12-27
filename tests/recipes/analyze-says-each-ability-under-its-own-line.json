@@ -1,0 +1,45 @@
+{
+ "name": "Analyze: each effect is under the ability that makes it",
+ "notes": "Garruk's Uprising's trample was put under its first trigger; Mirror Entity's changeling under its ability.",
+ "steps": [
+  {
+   "add": "Garruk's Uprising",
+   "as": "g"
+  },
+  {
+   "add": "Mirror Entity",
+   "as": "m"
+  }
+ ],
+ "asserts": [
+  {
+   "analyzed": "Garruk's Uprising",
+   "are": [
+    [
+     "triggered"
+    ],
+    [
+     "static",
+     "6: Gains trample"
+    ],
+    [
+     "triggered"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Mirror Entity",
+   "are": [
+    [
+     "static",
+     "4: Becomes every creature type"
+    ],
+    [
+     "activated",
+     "4: Becomes every creature type",
+     "7b: Base power/toughness set to X/X"
+    ]
+   ]
+  }
+ ]
+}

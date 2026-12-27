@@ -1,0 +1,42 @@
+{
+ "name": "Embercleave turned face down after its trigger was fired: the trigger's list stays, saved too",
+ "notes": "The saved board read the face-down card as no Equipment.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Embercleave",
+   "as": "e"
+  },
+  {
+   "fire": "@e",
+   "trigger": 2,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@e",
+    "manifest"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Embercleave (trigger)"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Embercleave"
+   },
+   "are": null
+  }
+ ]
+}

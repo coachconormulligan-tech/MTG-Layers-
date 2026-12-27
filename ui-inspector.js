@@ -96,46 +96,48 @@ function _pseudoHeaderHtml(inspPerm) {
     </div>`;
 }
 
-function _targetRowHtml(inspPerm, spellEffects) {
-  const needsTargetPicker = spellEffects.some(e =>
-    e.scope === 'targeted' && !e.selfTarget && !e._isCounterEffect && !e._autoTargetSource);
-  return needsTargetPicker
-    ? `<div class="state-row"><span class="state-label">Target:</span> ${renderTargetSelect(inspPerm.id)}</div>` : '';
-}
-
-function _refRowHtml(inspPerm, escape) {
-  if (!inspPerm._refPick) return '';
-  const label = inspPerm._refPick.label || 'Value from';
-  return `<div class="state-row"><span class="state-label">${escape ? escapeHtml(label) : label}:</span> ${renderRefPermSelect(inspPerm.id)}</div>`;
-}
-
-/* What an effect with no description of its own does, in words ("+3/+3", "Forest Saproling"). */
+/* What an effect of a spell or fired ability does, in words ("+3/+3", "Forest Saproling"). An amount that is worked out ("+X/+0, where X is …")
+   and what is no effect in a layer (_isMarkerOnly: "It phases out") are said in the card's own sentence. */
 function _effectWords(eff) {
   const p = eff.params || {};
   const signed = n => typeof n === 'number' && n < 0 ? `${n}` : `+${n}`;
-  if (p.power != null && p.toughness != null) {
-    return eff.type === EFFECT_TYPE.MODIFY_PT ? `${signed(p.power)}/${signed(p.toughness)}` : `${p.power}/${p.toughness}`;
+  const own = String(eff.desc || '').split(' Applies to: ')[0];
+  const sentence = () => effectWords(eff, Battlefield.getAllFinalStates()) || own;
+  if (_doesNoLayer(eff)) return own || sentence();
+  if (eff.type === EFFECT_TYPE.MODIFY_PT || eff.type === EFFECT_TYPE.SET_PT || eff.type === EFFECT_TYPE.CDA_PT) {
+    const plain = Number.isFinite(p.power) && Number.isFinite(p.toughness) && Object.keys(p).every(k => k === 'power' || k === 'toughness');
+    if (plain) return eff.type === EFFECT_TYPE.MODIFY_PT ? `${signed(p.power)}/${signed(p.toughness)}` : `${p.power}/${p.toughness}`;
+    return sentence() || 'Power and toughness';
   }
   if (typeof p.ability === 'string') return p.ability;
   const words = [p.supertypes, p.types, p.subtypes, p.colors].filter(Array.isArray).flat();
-  return words.length ? words.join(' ') : eff.type.replace(/_/g, ' ');
+  return words.length ? words.join(' ') : sentence() || eff.type.replace(/_/g, ' ');
+}
+/* A marker: something done once, or a rule for a player, that the site keeps as an effect only for its lists. */
+const _doesNoLayer = (eff) => _isMarkerOnly(eff) || !!(eff._isAttachTracker || eff._playerRule);
+
+/* Whom an effect of a spell or fired ability reaches, in words. */
+function _effectReaches(eff) {
+  const p = eff.params || {};
+  const names = (ids) => ids.map(id => Battlefield.getPermById(id)).filter(Boolean).map(t => t.name + (t.label ? ' ' + t.label : '')).join(', ');
+  const picked = names([...new Set([eff.targetId, ...(eff.targetIds || []), p.exchangeTargetA, p.exchangeTargetB].filter(Boolean))]);
+  return picked || (eff.scope === 'global' ? 'All matching' : eff.selfTarget ? 'Itself' : 'No target chosen');
 }
 
-/* "Effects Produced" section: pickersHtml (target / reference rows), then one row per effect. */
-function _effectsSectionHtml(spellEffects, inspPerm, pickersHtml) {
+/* The details of a spell or fired ability: what its row in the list of cards asks (the same lists, spellAsksHtml), then one row per effect. */
+function _effectsSectionHtml(spellEffects, inspPerm) {
+  const asks = spellAsksHtml(inspPerm);
+  // (The effects of a mode that is not chosen do nothing.)
+  const shown = spellEffects.filter(eff => !eff.disabled);
+  if (!asks && !shown.length) return '';
   let html = `<div class="insp-section">
-        <div class="insp-section-head"><h3>Effects Produced (${spellEffects.length})</h3></div>
-        <div class="insp-section-body"><div class="state-block">` + pickersHtml;
-  for (const eff of spellEffects) {
-    const layerName = LAYER_MAP[eff.layer]?.name || eff.layer;
-    const targetName = eff.targetId
-      ? (Battlefield.getPermById(eff.targetId)?.name || 'unset')
-      : (eff.scope === 'global' ? 'all matching'
-         : eff.selfTarget ? 'self'
-         : '(no target chosen)');
+        <div class="insp-section-head"><h3>${shown.length ? `Effects produced (${shown.length})` : 'Targets and choices'}</h3></div>
+        <div class="insp-section-body"><div class="state-block">` + asks;
+  for (const eff of shown) {
+    const label = _doesNoLayer(eff) ? '' : `<span class="state-label">${escapeHtml(LAYER_MAP[eff.layer]?.name || eff.layer)}:</span>`;
     html += `<div class="state-row">
-          <span class="state-label">${escapeHtml(layerName)}:</span>
-          ${escapeHtml(capitalizeFirst(_replaceYouControl(eff.description || _effectWords(eff), eff.sourceId || inspPerm.id)))} → <em>${escapeHtml(targetName)}</em>
+          ${label}
+          <span>${escapeHtml(capitalizeFirst(_replaceYouControl(_effectWords(eff), eff.sourceId || inspPerm.id)))} → <em>${escapeHtml(_effectReaches(eff))}</em></span>
         </div>`;
   }
   return html + `</div></div></div>`;
@@ -186,12 +188,7 @@ function _inspectorHtml() {
         </div>
       </div>
     </div>`;
-    if (spellEffects.length) {
-      // The object the ability takes a number from comes first when the targets depend on it
-      // ("Amassed Army" — Grishnákh, Brash Instigator; "Tapped creature" — Nihiloor).
-      html += _effectsSectionHtml(spellEffects, inspPerm, _refRowHtml(inspPerm, true) + _targetRowHtml(inspPerm, spellEffects));
-    }
-    return html;
+    return html + _effectsSectionHtml(spellEffects, inspPerm);
   }
 
   // A real spell (isSpell, not isManualEffect) gets a Spell Details prefix above the full layer inspector
@@ -213,9 +210,7 @@ function _inspectorHtml() {
         </div>
       </div>`;
     }
-    if (spellEffects.length) {
-      spellPrefix += _effectsSectionHtml(spellEffects, inspPerm, _targetRowHtml(inspPerm, spellEffects) + _refRowHtml(inspPerm, false));
-    }
+    spellPrefix += _effectsSectionHtml(spellEffects, inspPerm);
   }
 
   if (!result) {

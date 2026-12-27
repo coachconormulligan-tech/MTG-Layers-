@@ -1,0 +1,76 @@
+{
+ "name": "Wild Mammoth goes to the player with the most creatures",
+ "notes": "The board says who it is.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 4"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Elite Vanguard",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "c",
+   "controller": "p3"
+  },
+  {
+   "add": "Storm Crow",
+   "as": "d",
+   "controller": "p4"
+  },
+  {
+   "add": "Storm Crow",
+   "as": "e",
+   "controller": "p4"
+  },
+  {
+   "add": "Storm Crow",
+   "as": "f",
+   "controller": "p4"
+  },
+  {
+   "add": "Wild Mammoth",
+   "as": "g"
+  },
+  {
+   "fire": "@g",
+   "trigger": 0,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Wild Mammoth",
+   "final": {
+    "controller": "player_3"
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Wild Mammoth (trigger)"
+   },
+   "are": null
+  }
+ ]
+}

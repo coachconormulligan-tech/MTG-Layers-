@@ -1,0 +1,109 @@
+{
+ "name": "Fealty to the Realm goes to the next monarch",
+ "notes": "It follows the crown.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 4"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Elite Vanguard",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "isMonarch",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Fealty to the Realm",
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "isMonarch",
+    false
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p2"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "isMonarch",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}

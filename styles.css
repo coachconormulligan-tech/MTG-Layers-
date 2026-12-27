@@ -1240,7 +1240,13 @@ input:placeholder-shown ~ .search-clear { display: none; }
   font-size: 12px;
   line-height: 1.4;
 }
+.state-row > * { min-width: 0; overflow-wrap: anywhere; }
 .state-row-abilities { flex-direction: column; }
+/* What the row of a spell or ability asks, in its details: the same lists and buttons (spellAsksHtml). */
+.state-asks { flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+.state-asks .ts-target-select { flex: 0 1 auto; min-width: 0; max-width: 220px; }
+.state-asks .multi-target-group { max-width: 100%; }
+.state-asks-ref { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .state-label { color: var(--text-dim); font-weight: 600; min-width: 72px; flex-shrink: 0; }
 .state-pt { color: var(--gold); font-weight: 700; }
 .state-traits { color: var(--accent); }
@@ -3114,6 +3120,9 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .ts-pick-btn, .ts-action-btn, .ts-ability-popup-btn, .modal-mode-btn, .insp-flip-btn, .layer-order-toggle {
     min-height: 40px; padding: 0 14px !important; font-size: 14px !important;
   }
+  .state-asks .ts-target-select { flex: 1 1 60%; max-width: 100%; margin-left: 0; font-size: 16px; }
+  .state-asks > .multi-target-group, .state-asks-ref { flex: 1 1 100%; }
+  .state-asks .modal-mode-summary { margin-left: 0; }
   .ts-actions { flex-wrap: wrap; gap: 8px; margin-left: 12px; }
   .ts-actions:not(:has(button)) { display: none; }
   .ts-ability-buttons, .ts-manual-note, .ts-ended-note, .ts-no-parse-label, .modal-mode-summary, .cda-counter-row { margin-left: 12px; font-size: 13px; }

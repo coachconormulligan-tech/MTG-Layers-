@@ -47,7 +47,7 @@ function _yourChoiceOfOptions(effectText) {
 
 /* What parseCardEffects writes on the permanent it reads (cards-parser.js, cards-parser-post.js, cards-text-utils.js): dropped before the other
    face of a turned card is parsed (_setFaceData), so nothing of the face it was is left. */
-const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_ruleOfThose', '_playerWithMostLife', '_onePickPerPlayer', '_picksTotal', '_chosenPlayerNotYou', '_playerSeat', '_asksEachOpponent', '_youControlRequired',
+const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_ruleOfThose', '_playerWithMostLife', '_onePickPerPlayer', '_picksTotal', '_chosenPlayerNotYou', '_playerSeat', '_playerByBoard', '_asksEachOpponent', '_youControlRequired',
   '_targetsOpponentPlayer', '_playerPickLabel', '_nonTargetingSelection', '_linkedCardSlot', 'isModalSpell', '_refPick',
   '_isEnchantPlayer', '_enchantOpponentOnly', '_enchantNeedsOtherAura', '_auraTargetRestriction', '_auraRestriction',
   'modalRepeatable', 'modalModeTexts', 'modalRule', '_modalInstead', 'modalMaxActive', '_pickFromLiveBoard', '_opponentControlRequired',
@@ -165,7 +165,14 @@ const Battlefield = {
     const gone = this.getPlayer(id);
     if (id === 'player_0' || !gone) return; // cannot remove default player
     this._invalidate();
+    const seat = this.players.indexOf(gone);
     this.players = this.players.filter(p => p.id !== id);
+    // Who was the monarch or had the initiative passes it to the player whose turn it is, or, when that is nobody still here, to the next in
+    // turn order (CR 726.4, 727.4).
+    for (const key of ['isMonarch', 'hasInitiative']) if (gone.gameState && gone.gameState[key]) {
+      const next = this.players.find(p => p.gameState && p.gameState.isYourTurn) || this.players[seat % this.players.length];
+      next.gameState[key] = true;
+    }
     this.leftPlayers.push({ id, name: gone.name });
     // CR 800.4a: what they own leaves with them, and what gives them control of something ends (_isGonePlayer, engine-apply.js). What they still
     // control is exiled (syncLeftPlayers). What their resolved spells and abilities did to others lasts as long as it says.
@@ -371,7 +378,7 @@ const Battlefield = {
     // is. Not one that is a group's effect, on the board by itself: "II — Whenever a creature you control enters this turn, …" _laterCombatants.)
     const there = (t) => {
       const chapters = t.chapters || _chapterNumbersOf(t.fullText), said = String(t.fullText).replace(_CHAPTER_LINE_RE, '');
-      return !chapters.length || (lore >= Math.min(...chapters) && (t.chapters || _laterCombatants(said) === said));
+      return !chapters.length || (chapters.some(n => n <= lore && !this.chapterMissed(permId, n)) && (t.chapters || _laterCombatants(said) === said));
     };
     // (Takklemaggot's return is fired from the graveyard: returnsWhenEnchantedDies.)
     return this.extractTriggeredAbilities((abilities || []).map(a => this.returnsWhenEnchantedDies({ oracle_text: a }) ? '' : a)).filter(there)
@@ -1460,7 +1467,7 @@ const Battlefield = {
     if (newEffects.some(e => e._attachMarker === 'attach') && !newEffects.some(e => e._attachMarker === 'attachment')) {
       const src = this.getPermById(sourcePermId);
       const holds = this.effects.some(e => e.sourceId === sourcePermId && e.scope === 'targeted' && !e.selfTarget && !e._isCounterEffect);
-      if (src && !holds && !(src.printedSubtypes || []).includes('Equipment')) {
+      if (src && !holds && !((src.isFaceDown && src._originalSubtypes) || src.printedSubtypes || []).includes('Equipment')) {
         this.effects.push({
           id: sourcePermId + '_attach_holder', layer: '7c', type: EFFECT_TYPE.MODIFY_PT,
           params: { power: 0, toughness: 0 }, scope: 'targeted', selfTarget: false,
@@ -1478,6 +1485,11 @@ const Battlefield = {
     }
     // "The player to your right gains control of this artifact" (Hithlain Rope): there is nothing to choose.
     if (pseudoPerm._playerSeat && !this._restoringBoard && !opts.saved) this.setTargetPlayer(pseudoPerm.id, this.playerBeside(pseudoPerm.controller, pseudoPerm._playerSeat));
+    // "The player with the most life gains control of this creature" (Wild Dogs): whom the board names.
+    if (pseudoPerm._playerByBoard && !this._restoringBoard && !opts.saved) {
+      const named = getPlayerCandidates(pseudoPerm.id, 'player');
+      if (named.length === 1) this.setTargetPlayer(pseudoPerm.id, named[0].id);
+    }
     // "Sacrifice this creature: The chosen creature gains indestructible" (Dauntless Bodyguard): what was chosen as the card entered.
     if (sourcePerm._chosenRefPermId && !pseudoPerm._refPick && /\bthe chosen (?:creature|permanent)\b/i.test(parsedEffectText)) pseudoPerm._chosenRefPermId = sourcePerm._chosenRefPermId;
     if (metIds.length === 1 && pseudoPerm._refPick) this.setRefPerm(pseudoPerm.id, metIds[0]);   // ("… that creature's power and toughness": Shape Stealer.)
@@ -1588,7 +1600,7 @@ const Battlefield = {
      (the _isEquipTargetEff tracker included: Adventuring Gear), or null. */
   _attachedOfSource(sourcePermId) {
     return this.effects.find(e =>
-      e.sourceId === sourcePermId && e.scope === 'targeted' && e.targetId && e.targetId !== sourcePermId && !e.selfTarget && !e._isCounterEffect
+      e.sourceId === sourcePermId && e.scope === 'targeted' && e.targetId && e.targetId !== sourcePermId && !e.selfTarget && !e._isCounterEffect && !_chaptersOfEffect(e)
     )?.targetId || null;
   },
 
@@ -1728,6 +1740,7 @@ const Battlefield = {
       _autoTargetSource: true,
       isSpellEffect: true,
     });
+    this._invalidate();   // (the board was read as the row was added, before this effect was there)
     return pseudo;
   },
 
@@ -1869,6 +1882,7 @@ const Battlefield = {
         });
       }
     }
+    this._invalidate();
   },
 
   /* "Becomes a land named X" transform triggers (Princess Yue: returns as a land named Moon that gains "{T}: Add {C}."). The imperative parts
@@ -2813,7 +2827,8 @@ const Battlefield = {
       if (src?.traits) src.traits = src.traits.filter(t => t !== 'Saddled');
     }
     // Cascade: removing Exchange of Words (or any source that spawned exchange pseudo-permanents) removes those and their effects too.
-    const linkedPseudoIds = this.permanents.filter(p => p._exchangeSourcePermId === id).map(p => p.id);
+    // (So does a crewed Vehicle's or saddled Mount's row, and an equip ability's: it is about nothing else, and no saved board has it.)
+    const linkedPseudoIds = this.permanents.filter(p => p._exchangeSourcePermId === id || p.abilitySourceId === id && (p._isCrewEffect || p._isSaddleEffect || p._isEquipEffect)).map(p => p.id);
     for (const pid of linkedPseudoIds) {
       this.permanents = this.permanents.filter(p => p.id !== pid);
       this.effects = this.effects.filter(e => e.sourceId !== pid);
@@ -3656,7 +3671,7 @@ const Battlefield = {
       if (m._phaseWho) continue;
       let picks = [...new Set([m.targetId, ...(m.targetIds || [])])].filter(t => t && this.getPermById(t));
       // (A Saga's: one for each of the line's chapters its lore counters have reached.)
-      if (m._phaseChapters) picks = picks.slice(0, m._phaseChapters.filter(n => ((pseudo.counters || {}).lore || 0) >= n).length);
+      if (m._phaseChapters) picks = picks.slice(0, m._phaseChapters.filter(n => this.chapterReached(pseudoId, [n])).length);
       for (const t of picks) if (holds(m, t)) wanted.add(t);
     }
     // The card itself, what it is attached to, or a group: who that is was worked out as the ability resolved (pseudo._phaseGroup), and
@@ -3737,7 +3752,8 @@ const Battlefield = {
   _attachedTo(permId) {
     const ids = new Set();
     for (const e of this.effects) {
-      if (e.scope !== 'targeted' || e.selfTarget || e.targetId !== permId || e.sourceId === permId) continue;
+      // (A Saga is attached to nothing: that is what its chapter targets.)
+      if (e.scope !== 'targeted' || e.selfTarget || e.targetId !== permId || e.sourceId === permId || _chaptersOfEffect(e)) continue;
       const src = this.getPermById(e.sourceId);
       if (src && !src.isSpell && !src.isManualEffect && !src.isTriggeredAbility && !src.isActivatedAbility) ids.add(e.sourceId);
     }
@@ -4548,7 +4564,7 @@ const Battlefield = {
     perm.counterTimestamps[counterType] = this.nextTimestamp++;
     this._annihilateCounters(perm.counters, counterType, perm.counterTimestamps);
     this._syncCounterEffects(permId);
-    if (counterType === 'lore') { this._applyChapters(perm, had); this._applyFiredMarkers(permId); this._applyChapterPhase(perm, had); this._applyChapterRing(perm, had); }
+    if (counterType === 'lore') { this._missChapters(perm, had); this._applyChapters(perm, had); this._applyFiredMarkers(permId); this._applyChapterPhase(perm, had); this._applyChapterRing(perm, had); }
     return true;
   },
 
@@ -4563,7 +4579,7 @@ const Battlefield = {
       if (perm.counterTimestamps) delete perm.counterTimestamps[counterType];
     }
     this._syncCounterEffects(permId);
-    if (counterType === 'lore') { this._applyChapters(perm, had); this._applyFiredMarkers(permId); this._applyChapterPhase(perm, perm.counters.lore || 0); this._applyChapterRing(perm, had); }
+    if (counterType === 'lore') { this._applyChapters(perm, had); this._applyFiredMarkers(permId); this._applyChapterPhase(perm, perm.counters.lore || 0); this._applyChapterRing(perm, had); this._missChapters(perm, had); }
   },
 
   _syncCounterEffects(permId) {
@@ -5314,6 +5330,7 @@ const Battlefield = {
         // Who each chapter of a Saga phased out (_applyChapterPhase).
         // What each chapter of a Saga resolved on (cards-chapters.js).
         chapters: p._chapters && p._chapters.length ? p._chapters.map(r => ({ ...r, states: [...r.states.entries()] })) : undefined,
+        missedChapters: p._missedChapters && p._missedChapters.length ? p._missedChapters.slice() : undefined,
         phasedChapters: p._phasedChapters && p._phasedChapters.length ? p._phasedChapters.map(r => ({ chapter: r.chapter, ids: r.ids.slice() })) : undefined,
         roomLocked: p.roomLocked ? p.roomLocked.slice() : null,
         cdaUserValue: p.cdaUserValue ?? null,
@@ -6014,8 +6031,10 @@ const Battlefield = {
     }
 
     for (const r of data.perms || []) {
-      const saga = r.chapters && idMap[r.id] && this.getPermById(idMap[r.id]);
+      const saga = (r.chapters || r.missedChapters) && idMap[r.id] && this.getPermById(idMap[r.id]);
       if (!saga) continue;
+      if (r.missedChapters) saga._missedChapters = r.missedChapters.slice();
+      if (!r.chapters) continue;
       saga._chapters = r.chapters.map(c => ({ ...c, states: pictureUnderNewIds(c.states, null).states }));
       this._stampChapters(saga);
     }

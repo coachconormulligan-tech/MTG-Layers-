@@ -1,14 +1,15 @@
 /* [KEY: TIMESTAMP-UI] */
 /* What the card of a row asks the player: its target, player and reference lists, its Edit / Exchange buttons, and its typed numbers. */
-function _cardPickersHtml(p, info, finalState) {
+function _cardPickersHtml(p, info, finalState, labelled) {
+  const ref = () => labelled ? `<span class="state-asks-ref"><span class="state-label">${escapeHtml(p._refPick.label || 'Value from')}:</span> ${renderRefPermSelect(p.id)}</span>` : renderRefPermSelect(p.id);
   return {
     lists: `${renderTargetPickers(p.id, getTargetPickerKind(p.id, finalState, info))}
-      ${p._refPick && !p._refPick.targetOpponentControls ? renderRefPermSelect(p.id) : ''}
+      ${p._refPick && !p._refPick.targetOpponentControls ? ref() : ''}
       ${p._zoneCardTarget ? renderZoneCardSelect(p.id) : ''}
       ${p._needsChosenExileCard ? renderChosenExileSelect(p.id) : ''}
       ${p._targetsOpponentPlayer ? renderTargetOpponentSelect(p.id) : ''}
-      ${p._refPick && p._refPick.targetOpponentControls ? renderRefPermSelect(p.id) : ''}
-      ${p._targetsChosenPlayer ? renderTargetPlayerSelect(p.id) : ''}
+      ${p._refPick && p._refPick.targetOpponentControls ? ref() : ''}
+      ${asksForPlayer(p) ? renderTargetPlayerSelect(p.id) : ''}
       ${p._isEnchantPlayer ? renderEnchantedPlayerSelect(p.id) : ''}`,
     buttons: `${info.hasText && info.textChangeType !== 'volrath_text' ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openTextChangeModal('${p.id}')" title="Configure text change">Edit</button>` : ''}
         ${info.hasExchangeControl ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openExchangeControlModal('${p.id}')" title="Configure exchange control">Exchange</button>` : ''}`,
@@ -16,6 +17,24 @@ function _cardPickersHtml(p, info, finalState) {
       ${info.rollResultsEffect ? renderRollResultInputs(p, info.rollResultsEffect) : ''}
       ${info.attackCountEffect ? renderTimesAttackedInputs(info.attackCountEffect) : ''}`,
   };
+}
+
+/* Whose pickers the row of `p` shows: its own, but those of a permanent that is a copy through its fired ability (Mirage Mirror) are on
+   that ability's row, beside "copy…" (pickHolderOf, cards-copies.js). `labelled`: with the words beside the reference list. */
+function _rowPickers(p, finalStates, labelled) {
+  const info = getEffectInfo(p.id, finalStates.get(p.id));
+  const holder = Battlefield.getPermById(Battlefield.pickHolderOf(p.id));
+  const picks = holder === p ? info : holder ? getEffectInfo(holder.id, finalStates.get(holder.id)) : null;
+  return { info, holder, picks, pickers: holder ? _cardPickersHtml(holder, picks, finalStates.get(holder.id), labelled) : null };
+}
+const _copyButtonHtml = (p) => `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openCopyModal('${p.id}')" title="Select copy source">Copy</button>`;
+const _isModalRow = (p) => !!(p.isModalSpell && p.modalModeTexts && p.modalModeTexts.length);
+
+/* The modes, lists and buttons of the row of a spell or fired ability, for its details (ui-inspector.js): the same ones, or '' for none. */
+function spellAsksHtml(p) {
+  const { info, pickers } = _rowPickers(p, Battlefield.getAllFinalStates(), true);
+  const html = `${_isModalRow(p) ? renderModalModeToggles(p.id) : ''}${info.hasCopyCard ? renderCopyTargetSelect(p.id) : ''}${pickers ? pickers.lists : ''}${renderRingSelect(ringTemptedBy(p.id))}${info.hasCopyToken ? _copyButtonHtml(p) : ''}${pickers ? pickers.buttons : ''}`;
+  return /<(?:select|button|div)\b/.test(html) ? `<div class="state-row state-asks">${html}</div>` : '';
 }
 
 /* The boxes for what a card chooses, and what a copy never chose (copyChoiceNote, cards-copies.js). */
@@ -50,13 +69,8 @@ function renderTimestampPanel() {
   const finalStates = Battlefield.getAllFinalStates();
 
   drawInto(container, allItems.map((p, i) => {
-    const effInfo = getEffectInfo(p.id, finalStates.get(p.id));
-    // Whose card's pickers this row shows: its own, but those of a permanent that is a copy through its fired ability (Mirage Mirror)
-    // are on that ability's row, beside "copy…" (pickHolderOf, cards-copies.js).
-    const holder = Battlefield.getPermById(Battlefield.pickHolderOf(p.id));
-    const picks = holder === p ? effInfo : holder ? getEffectInfo(holder.id, finalStates.get(holder.id)) : null;
+    const { info: effInfo, holder, picks, pickers } = _rowPickers(p, finalStates);
     const textBadgeLabel = { creature_type: 'Type-text', color_global: 'Color-all', exchange_text: 'Exchange', volrath_text: 'Volrath' }[picks && picks.textChangeType] || 'Text';
-    const pickers = holder ? _cardPickersHtml(holder, picks, finalStates.get(holder.id)) : null;
     const stack = Battlefield.getStack(p.id);
     const stackPresent = stack ? stack.filter(id => Battlefield.permanents.some(pp => pp.id === id)) : null;
     const inStack = stackPresent && stackPresent.length >= 2;
@@ -132,7 +146,7 @@ function renderTimestampPanel() {
       ${p.isManualEffect || p.isSpell ? '' : renderPairSelect(p.id)}
       ${renderRingSelect(ringTemptedBy(p.id))}
       <div class="ts-actions">
-        ${effInfo.hasCopyToken ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openCopyModal('${p.id}')" title="Select copy source">Copy</button>` : ''}
+        ${effInfo.hasCopyToken ? _copyButtonHtml(p) : ''}
         ${pickers ? pickers.buttons : ''}
         ${showMutateBtn ? `<button class="ts-action-btn configure mutate-btn${inStack ? ' mutate-active' : ''}" onclick="event.stopPropagation(); openMutateModal('${p.id}')" title="Mutate">Mutate</button>` : ''}
         ${inStack ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); removeMutate('${p.id}')" title="Remove from mutate stack">${uiIcon('close')}</button>` : ''}
@@ -146,7 +160,7 @@ function renderTimestampPanel() {
       ${p.hasXValue && !p.isFaceDown ? renderXValueInput(p) : ''}
       ${(asked => asked.length ? renderAdditionalCostToggle(p, asked) : '')(Battlefield.questionsOf(p.id, finalStates.get(p.id)))}
       ${holder ? _choiceInputsHtml(p) + (holder !== p ? _choiceInputsHtml(holder) : '') : ''}
-      ${p.isModalSpell && p.modalModeTexts && p.modalModeTexts.length > 0 ? renderModalModeToggles(p.id) : ''}
+      ${_isModalRow(p) ? renderModalModeToggles(p.id) : ''}
       ${_manualTapNoteHtml(p)}
       ${(note => note ? `<div class="ts-manual-note">${escapeHtml(note)}</div>` : '')(Battlefield.attachNote(p.id) || Battlefield.faceNote(p.id))}
       ${lasted ? lasted.lines.map(t => `<div class="ts-ended-note">${escapeHtml(t)}</div>`).join('') : ''}

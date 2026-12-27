@@ -1,0 +1,104 @@
+{
+ "name": "Wild Dogs go to the player with the most life, and stay when the life changes",
+ "notes": "Judged as the ability resolves.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 4"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Elite Vanguard",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "c",
+   "controller": "p3"
+  },
+  {
+   "add": "Storm Crow",
+   "as": "d",
+   "controller": "p4"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p4"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "currentLife",
+    44
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Wild Dogs",
+   "as": "g"
+  },
+  {
+   "fire": "@g",
+   "trigger": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p2"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "currentLife",
+    60
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Wild Dogs",
+   "final": {
+    "controller": "player_3"
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Wild Dogs (trigger)"
+   },
+   "are": null
+  }
+ ]
+}

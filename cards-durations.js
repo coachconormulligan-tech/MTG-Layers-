@@ -97,7 +97,7 @@ Object.assign(Battlefield, {
     const srcId = perm.abilitySourceId || perm.id;
     for (const [key, dur] of this._durationRegistry.get(perm.id)) {
       // A chapter that has not happened (or whose lore counter was taken off again) has made no effect yet.
-      if (dur.chapter && ((perm.counters || {}).lore || 0) < dur.chapter) continue;
+      if (dur.chapter && (((perm.counters || {}).lore || 0) < dur.chapter || this.chapterMissed(perm.id, dur.chapter))) continue;
       const about = dur.ofCopied ? [this._copiedBy(perm.id)].filter(Boolean) : dur.perTarget ? this._durationTargets(perm.id) : [null];
       for (const target of about) {
         const was = this.durationState(perm.id, key, target);

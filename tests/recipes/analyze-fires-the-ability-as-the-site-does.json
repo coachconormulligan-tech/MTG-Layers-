@@ -1,0 +1,109 @@
+{
+ "name": "Analyze: what an ability does once it has resolved, as when it is fired",
+ "notes": "Kessig Wolf Run lacked layer 7c, Humble Defector was a one-shot effect, Noble Hierarch's exalted could not be chosen.",
+ "steps": [
+  {
+   "add": "Kessig Wolf Run",
+   "as": "k"
+  },
+  {
+   "add": "Humble Defector",
+   "as": "h"
+  },
+  {
+   "add": "Noble Hierarch",
+   "as": "n"
+  },
+  {
+   "add": "Wild Growth",
+   "as": "w"
+  },
+  {
+   "add": "Agent of Treachery",
+   "as": "a"
+  },
+  {
+   "add": "Fealty to the Realm",
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "analyzed": "Agent of Treachery",
+   "are": [
+    [
+     "triggered",
+     "2: You gain control"
+    ],
+    [
+     "triggered"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Fealty to the Realm",
+   "are": [
+    [
+     null
+    ],
+    [
+     "triggered"
+    ],
+    [
+     "static",
+     "2: The monarch has control"
+    ],
+    [
+     "static",
+     "6: Attacks each combat if able",
+     "6: Can't attack you"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Kessig Wolf Run",
+   "are": [
+    [
+     "activated"
+    ],
+    [
+     "activated",
+     "7c: Power/toughness modified by +X/+0",
+     "6: Gains trample"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Humble Defector",
+   "are": [
+    [
+     "activated",
+     "2: Control changes to another player"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Noble Hierarch",
+   "are": [
+    [
+     "triggered",
+     "7c: Power/toughness modified by +1/+1"
+    ],
+    [
+     "activated"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Wild Growth",
+   "are": [
+    [
+     null
+    ],
+    [
+     "triggered"
+    ]
+   ]
+  }
+ ]
+}

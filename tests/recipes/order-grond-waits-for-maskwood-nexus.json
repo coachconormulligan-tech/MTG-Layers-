@@ -1,0 +1,32 @@
+{
+ "name": "Order — Grond, the Gatebreaker, then Maskwood Nexus",
+ "notes": "Maskwood Nexus makes Grizzly Bears an Army (CR 613.8a).",
+ "steps": [
+  {
+   "add": "Grond, the Gatebreaker",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Maskwood Nexus",
+   "as": "m"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grond, the Gatebreaker",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature"
+     ]
+    },
+    "power": 5,
+    "toughness": 5
+   }
+  }
+ ]
+}

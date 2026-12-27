@@ -485,6 +485,30 @@ function _asItResolved(effect, read) {
     players.forEach((pl, i) => { pl.gameState = now[i]; });
   }
 }
+/* The players who have the most (or the least) of something, as the board stands: "the player with the most life", "with the lowest life total", "who
+   has the most cards in hand", "who controls the most Wizards" (Wild Mammoth, Thoughtbound Primoc). what: 'life', 'hand' or the words of what is
+   controlled. states: whose permanents are counted. Player ids, several when they are tied. */
+function _playersWithMost(what, states, least) {
+  const kind = what === 'life' || what === 'hand' ? null : buildAppliesToFromText(what).fn;
+  const of = (pl) => {
+    const gs = { ...DEFAULT_GAME_STATE, ...pl.gameState };
+    if (!kind) return Number(what === 'life' ? gs.currentLife : gs.handSize) || 0;
+    return [...states].filter(([id, st]) => st.controller === pl.id && !st.isSpell && !st.isZoneCard && _isPermanent(Battlefield.getPermById(id) || {}) && kind(st, states, pl.id, null)).length;
+  };
+  const all = (Battlefield.players || []).map(pl => [pl.id, of(pl)]);
+  const best = all.length ? Math[least ? 'min' : 'max'](...all.map(([, n]) => n)) : 0;
+  return all.filter(([, n]) => n === best).map(([id]) => id);
+}
+/* The words for such a player: { what, least }, or null. "The player with the most life" and, in a condition, "a player has more life than each other player". */
+function _playerNamedByMost(words) {
+  const w = String(words || '').trim();
+  if (/^the player with the lowest life total$/i.test(w)) return { what: 'life', least: true };
+  if (/^(?:the player with the most life|a player has more life than each other player)$/i.test(w)) return { what: 'life' };
+  if (/^(?:the player who has the most cards in hand|a player has more cards in hand than each other player)$/i.test(w)) return { what: 'hand' };
+  const m = /^(?:the player who controls the most ([\w' -]+)|a player controls more ([\w' -]+) than each other player)$/i.exec(w);
+  return m ? { what: m[1] || m[2] } : null;
+}
+
 /* What differs from a new player's values, for each player. */
 function _snapshotPlayers() {
   return (Battlefield.players || []).map(pl => ({ id: pl.id, gameState: JSON.parse(JSON.stringify(Object.fromEntries(

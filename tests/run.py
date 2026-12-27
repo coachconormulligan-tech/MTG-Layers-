@@ -71,6 +71,9 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         says a copy never chose; and its Class level, null when it is no Class. Each key is optional)
     { "asks": "Scotty, Miracle Worker", "are": ["It is a main phase"] }
         (what its row asks with Yes / No, in order, in the words its text has now)
+    { "rows": ["Grizzly Bears"] }     (all there is in the timestamp list, by name in any order)
+    { "analyzed": "Garruk's Uprising", "are": [["triggered"], ["static", "6: Gains trample"], ["triggered"]] }
+        (what the Analyze pop-up says, a list for each line of the card: what kind of ability it is, and what it does in which layer)
     { "said": "Grizzly Bears", "layer": "6", "are": ["Equipped creature gets +1/+1 and has trample and lifelink."] }
         (the sentences the opened layer shows for what changed it there, each once, in order; null for one said in the site's own words)
     { "modes": "Akroma's Will", "most": "1-2", "on": [0] }
@@ -433,7 +436,7 @@ def matches(spec, value):
     return spec == value
 
 
-def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None, ended_durations=None, choice_rows=None, attach_notes=None, state_based=None):
+def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None, ended_durations=None, choice_rows=None, attach_notes=None, state_based=None, analyzed=(), rows=()):
     """List of failure messages for a fixture's hand-written asserts."""
     out = []
     for a in asserts or []:
@@ -521,6 +524,16 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             if got != a.get('are'):
                 out.append('assert on what layer %s of %s says: expected %s, got %s' % (a['layer'], a['said'], short(a.get('are')), short(got)))
             continue
+        if 'rows' in a:
+            got = rows or []
+            if sorted(got) != sorted(a['rows']):
+                out.append('assert on what is there: expected %s, got %s' % (short(a['rows']), short(got)))
+            continue
+        if 'analyzed' in a:
+            got = next((c['lines'] for c in analyzed or [] if c['perm'] == a['analyzed']), None)
+            if got != a.get('are'):
+                out.append('assert on what Analyze says of %s: expected %s, got %s' % (a['analyzed'], a.get('are'), got))
+            continue
         if 'asks' in a:
             got = (next((c for c in choice_rows or [] if c['perm'] == a['asks']), None) or {}).get('asks')
             if got != a.get('are'):
@@ -575,7 +588,7 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
 def failures(asserts, r):
     """check_asserts on a fixture's result, and for a "live" recipe on the board as its steps leave it, never saved."""
     def of(r):
-        return check_asserts(asserts, r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'), r.get('stateBased'))
+        return check_asserts(asserts, r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'), r.get('stateBased'), r.get('analyzed'), r.get('rows'))
     return of(r) + ['live, before any save: ' + p for p in (of(r['live']) if r.get('live') else [])]
 
 

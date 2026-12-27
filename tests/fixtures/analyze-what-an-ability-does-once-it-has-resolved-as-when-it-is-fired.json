@@ -1,0 +1,1520 @@
+{
+ "name": "Analyze: what an ability does once it has resolved, as when it is fired",
+ "notes": "Kessig Wolf Run lacked layer 7c, Humble Defector was a one-shot effect, Noble Hierarch's exalted could not be chosen.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Kessig Wolf Run",
+    "as": "k"
+   },
+   {
+    "add": "Humble Defector",
+    "as": "h"
+   },
+   {
+    "add": "Noble Hierarch",
+    "as": "n"
+   },
+   {
+    "add": "Wild Growth",
+    "as": "w"
+   },
+   {
+    "add": "Agent of Treachery",
+    "as": "a"
+   },
+   {
+    "add": "Fealty to the Realm",
+    "as": "f"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "analyzed": "Agent of Treachery",
+   "are": [
+    [
+     "triggered",
+     "2: You gain control"
+    ],
+    [
+     "triggered"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Fealty to the Realm",
+   "are": [
+    [
+     null
+    ],
+    [
+     "triggered"
+    ],
+    [
+     "static",
+     "2: The monarch has control"
+    ],
+    [
+     "static",
+     "6: Attacks each combat if able",
+     "6: Can't attack you"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Kessig Wolf Run",
+   "are": [
+    [
+     "activated"
+    ],
+    [
+     "activated",
+     "7c: Power/toughness modified by +X/+0",
+     "6: Gains trample"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Humble Defector",
+   "are": [
+    [
+     "activated",
+     "2: Control changes to another player"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Noble Hierarch",
+   "are": [
+    [
+     "triggered",
+     "7c: Power/toughness modified by +1/+1"
+    ],
+    [
+     "activated"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Wild Growth",
+   "are": [
+    [
+     null
+    ],
+    [
+     "triggered"
+    ]
+   ]
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "32da0d6c-64dd-4aec-b63e-953e96164603",
+     "oracle_id": "c6911265-54ef-4c16-bcf2-1ffb24b7d426",
+     "multiverse_ids": [
+      696531
+     ],
+     "mtgo_id": 138691,
+     "tcgplayer_id": 624976,
+     "cardmarket_id": 819333,
+     "name": "Kessig Wolf Run",
+     "lang": "en",
+     "released_at": "2025-04-11",
+     "uri": "https://api.scryfall.com/cards/32da0d6c-64dd-4aec-b63e-953e96164603",
+     "scryfall_uri": "https://scryfall.com/card/tdc/375/kessig-wolf-run?utm_source=api",
+     "layout": "normal",
+     "highres_image": false,
+     "image_status": "lowres",
+     "image_updated_at": "2026-07-13T01:43:00Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.jpg?1783906980",
+      "normal": "https://cards.scryfall.io/normal/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.jpg?1783906980",
+      "large": "https://cards.scryfall.io/large/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.jpg?1783906980",
+      "png": "https://cards.scryfall.io/png/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.png?1783906980",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.jpg?1783906980",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.jpg?1783906980",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.webp?1783906980",
+      "grid": "https://cards.scryfall.io/grid/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.webp?1783906980",
+      "display": "https://cards.scryfall.io/display/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.webp?1783906980",
+      "art": "https://cards.scryfall.io/art/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.webp?1783906980",
+      "crop": "https://cards.scryfall.io/crop/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.webp?1783906980",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/2/32da0d6c-64dd-4aec-b63e-953e96164603.jpg?1783906980"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land",
+     "oracle_text": "{T}: Add {C}.\n{X}{R}{G}, {T}: Target creature gets +X/+0 and gains trample until end of turn.",
+     "colors": [],
+     "color_identity": [
+      "G",
+      "R"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "C"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "bca9779c-0a0b-4ac1-8794-f3fc25549cf4",
+     "set": "tdc",
+     "set_name": "Tarkir: Dragonstorm Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/bca9779c-0a0b-4ac1-8794-f3fc25549cf4",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tdc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/32da0d6c-64dd-4aec-b63e-953e96164603/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac6911265-54ef-4c16-bcf2-1ffb24b7d426&unique=prints",
+     "collector_number": "375",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "When a werewolf changes for the first time, that first howl is said to echo through the wilds till moonset.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Eytan Zana",
+     "artist_ids": [
+      "0d8d6726-4051-445a-8374-a919aad98f38"
+     ],
+     "illustration_id": "7d3b1e94-b84d-4cff-a4ce-f8053e4ad35e",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 417,
+     "penny_rank": 1729,
+     "prices": {
+      "usd": "0.37",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.40",
+      "eur_foil": null,
+      "tix": "0.15"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=696531&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKessig%2BWolf%2BRun",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKessig%2BWolf%2BRun",
+      "edhrec": "https://edhrec.com/route/?cc=Kessig+Wolf+Run"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F624976%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=819333&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/138691?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "d17c10a1-12fe-4a58-81ed-03a8bdd06686",
+     "oracle_id": "1582e16d-4825-4cc5-b12c-449c45e4e449",
+     "multiverse_ids": [
+      658614
+     ],
+     "mtgo_id": 124799,
+     "tcgplayer_id": 545348,
+     "cardmarket_id": 764813,
+     "name": "Humble Defector",
+     "lang": "en",
+     "released_at": "2024-04-19",
+     "uri": "https://api.scryfall.com/cards/d17c10a1-12fe-4a58-81ed-03a8bdd06686",
+     "scryfall_uri": "https://scryfall.com/card/otc/170/humble-defector?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:05:18Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.jpg?1783911918",
+      "normal": "https://cards.scryfall.io/normal/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.jpg?1783911918",
+      "large": "https://cards.scryfall.io/large/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.jpg?1783911918",
+      "png": "https://cards.scryfall.io/png/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.png?1783911918",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.jpg?1783911918",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.jpg?1783911918",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.webp?1783911918",
+      "grid": "https://cards.scryfall.io/grid/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.webp?1783911918",
+      "display": "https://cards.scryfall.io/display/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.webp?1783911918",
+      "art": "https://cards.scryfall.io/art/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.webp?1783911918",
+      "crop": "https://cards.scryfall.io/crop/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.webp?1783911918",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.jpg?1783911918"
+     },
+     "mana_cost": "{1}{R}",
+     "cmc": 2,
+     "type_line": "Creature — Human Rogue",
+     "oracle_text": "{T}: Draw two cards. Target opponent gains control of this creature. Activate only during your turn.",
+     "power": "2",
+     "toughness": "1",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "d6548798-0c10-4509-b71a-2d8b1d14665a",
+     "set": "otc",
+     "set_name": "Outlaws of Thunder Junction Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/d6548798-0c10-4509-b71a-2d8b1d14665a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aotc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/otc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d17c10a1-12fe-4a58-81ed-03a8bdd06686/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A1582e16d-4825-4cc5-b12c-449c45e4e449&unique=prints",
+     "collector_number": "170",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"You were once Mardu, so your body and will are strong. Now we must train your mind.\"\n—Houn, Jeskai elder",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Slawomir Maniak",
+     "artist_ids": [
+      "d887bc66-2779-416c-a1ff-d8720242063e"
+     ],
+     "illustration_id": "03e337bd-ae76-44cb-aedc-45294f52d415",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 1787,
+     "penny_rank": 8627,
+     "prices": {
+      "usd": "0.32",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.21",
+      "eur_foil": null,
+      "tix": "0.06"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=658614&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHumble%2BDefector",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHumble%2BDefector",
+      "edhrec": "https://edhrec.com/route/?cc=Humble+Defector"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F545348%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=764813&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/124799?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "400382a4-aea2-4827-b06a-1b0b3745908b",
+     "oracle_id": "98aa9424-5912-4bd6-9300-b3972a31d8af",
+     "multiverse_ids": [
+      489850
+     ],
+     "mtgo_id": 82388,
+     "tcgplayer_id": 218333,
+     "cardmarket_id": 482829,
+     "name": "Noble Hierarch",
+     "lang": "en",
+     "released_at": "2020-08-07",
+     "uri": "https://api.scryfall.com/cards/400382a4-aea2-4827-b06a-1b0b3745908b",
+     "scryfall_uri": "https://scryfall.com/card/2xm/177/noble-hierarch?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:09:03Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/400382a4-aea2-4827-b06a-1b0b3745908b.jpg?1783930143",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/400382a4-aea2-4827-b06a-1b0b3745908b.jpg?1783930143",
+      "large": "https://cards.scryfall.io/large/front/4/0/400382a4-aea2-4827-b06a-1b0b3745908b.jpg?1783930143",
+      "png": "https://cards.scryfall.io/png/front/4/0/400382a4-aea2-4827-b06a-1b0b3745908b.png?1783930143",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/400382a4-aea2-4827-b06a-1b0b3745908b.jpg?1783930143",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/400382a4-aea2-4827-b06a-1b0b3745908b.jpg?1783930143",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/400382a4-aea2-4827-b06a-1b0b3745908b.webp?1783930143",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/400382a4-aea2-4827-b06a-1b0b3745908b.webp?1783930143",
+      "display": "https://cards.scryfall.io/display/front/4/0/400382a4-aea2-4827-b06a-1b0b3745908b.webp?1783930143",
+      "art": "https://cards.scryfall.io/art/front/4/0/400382a4-aea2-4827-b06a-1b0b3745908b.webp?1783930143",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/400382a4-aea2-4827-b06a-1b0b3745908b.webp?1783930143",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/400382a4-aea2-4827-b06a-1b0b3745908b.jpg?1783930143"
+     },
+     "mana_cost": "{G}",
+     "cmc": 1,
+     "type_line": "Creature — Human Druid",
+     "oracle_text": "Exalted (Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn.)\n{T}: Add {G}, {W}, or {U}.",
+     "power": "0",
+     "toughness": "1",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G",
+      "U",
+      "W"
+     ],
+     "keywords": [
+      "Exalted"
+     ],
+     "produced_mana": [
+      "G",
+      "U",
+      "W"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "372dafe8-b5d1-4b81-998f-3ae96b59498a",
+     "set": "2xm",
+     "set_name": "Double Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/372dafe8-b5d1-4b81-998f-3ae96b59498a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A2xm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/2xm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/400382a4-aea2-4827-b06a-1b0b3745908b/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A98aa9424-5912-4bd6-9300-b3972a31d8af&unique=prints",
+     "collector_number": "177",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "She protects the sacred groves from blight, drought, and the Unbeholden.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Mark Zug",
+     "artist_ids": [
+      "48e2b98c-5467-4671-bd42-4c3746115117"
+     ],
+     "illustration_id": "0a2b9149-9ff1-4097-8377-f3db60ef7ba8",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 763,
+     "preview": {
+      "source": "Andrea Mengucci ",
+      "source_uri": "https://twitter.com/Mengu09/status/1285499578993737731",
+      "previewed_at": "2020-07-21"
+     },
+     "prices": {
+      "usd": "10.97",
+      "usd_foil": "14.63",
+      "usd_etched": null,
+      "eur": "9.35",
+      "eur_foil": "11.83",
+      "tix": "1.10"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=489850&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNoble%2BHierarch",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNoble%2BHierarch",
+      "edhrec": "https://edhrec.com/route/?cc=Noble+Hierarch"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F218333%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=482829&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/82388?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "47260e7c-29bf-46f1-a029-9da7bbb418b5",
+     "oracle_id": "706ae742-1807-44b7-a4fa-f2e26f61519a",
+     "multiverse_ids": [
+      650289
+     ],
+     "mtgo_id": 122530,
+     "tcgplayer_id": 535861,
+     "cardmarket_id": 753509,
+     "name": "Wild Growth",
+     "lang": "en",
+     "released_at": "2024-02-09",
+     "uri": "https://api.scryfall.com/cards/47260e7c-29bf-46f1-a029-9da7bbb418b5",
+     "scryfall_uri": "https://scryfall.com/card/mkc/195/wild-growth?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:23:03Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.jpg?1783912983",
+      "normal": "https://cards.scryfall.io/normal/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.jpg?1783912983",
+      "large": "https://cards.scryfall.io/large/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.jpg?1783912983",
+      "png": "https://cards.scryfall.io/png/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.png?1783912983",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.jpg?1783912983",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.jpg?1783912983",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.webp?1783912983",
+      "grid": "https://cards.scryfall.io/grid/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.webp?1783912983",
+      "display": "https://cards.scryfall.io/display/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.webp?1783912983",
+      "art": "https://cards.scryfall.io/art/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.webp?1783912983",
+      "crop": "https://cards.scryfall.io/crop/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.webp?1783912983",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.jpg?1783912983"
+     },
+     "mana_cost": "{G}",
+     "cmc": 1,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Enchant land\nWhenever enchanted land is tapped for mana, its controller adds an additional {G}.",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Enchant"
+     ],
+     "produced_mana": [
+      "G"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "286c37ca-ba65-4d3e-8c5d-d1878d88fd95",
+     "set": "mkc",
+     "set_name": "Murders at Karlov Manor Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/286c37ca-ba65-4d3e-8c5d-d1878d88fd95",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amkc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mkc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/47260e7c-29bf-46f1-a029-9da7bbb418b5/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A706ae742-1807-44b7-a4fa-f2e26f61519a&unique=prints",
+     "collector_number": "195",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "If you stop to listen, you can hear it grow.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Tony Szczudlo",
+     "artist_ids": [
+      "1952c90b-a5a7-4328-9f7c-e11064f59daf"
+     ],
+     "illustration_id": "7e47f354-372c-427b-8296-181d277c1261",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 222,
+     "penny_rank": 201,
+     "prices": {
+      "usd": "0.73",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.70",
+      "eur_foil": null,
+      "tix": "1.54"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=650289&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DWild%2BGrowth",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DWild%2BGrowth",
+      "edhrec": "https://edhrec.com/route/?cc=Wild+Growth"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F535861%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=753509&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/122530?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "cc6686e6-4535-49be-b0b3-e76464656cd2",
+     "oracle_id": "4cd82c7a-86df-4d29-b578-c009208c0d4b",
+     "multiverse_ids": [
+      466797
+     ],
+     "mtgo_id": 72985,
+     "arena_id": 69828,
+     "tcgplayer_id": 192629,
+     "cardmarket_id": 378756,
+     "name": "Agent of Treachery",
+     "lang": "en",
+     "released_at": "2019-07-12",
+     "uri": "https://api.scryfall.com/cards/cc6686e6-4535-49be-b0b3-e76464656cd2",
+     "scryfall_uri": "https://scryfall.com/card/m20/43/agent-of-treachery?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:56:57Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/c/cc6686e6-4535-49be-b0b3-e76464656cd2.jpg?1783933017",
+      "normal": "https://cards.scryfall.io/normal/front/c/c/cc6686e6-4535-49be-b0b3-e76464656cd2.jpg?1783933017",
+      "large": "https://cards.scryfall.io/large/front/c/c/cc6686e6-4535-49be-b0b3-e76464656cd2.jpg?1783933017",
+      "png": "https://cards.scryfall.io/png/front/c/c/cc6686e6-4535-49be-b0b3-e76464656cd2.png?1783933017",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/c/cc6686e6-4535-49be-b0b3-e76464656cd2.jpg?1783933017",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/c/cc6686e6-4535-49be-b0b3-e76464656cd2.jpg?1783933017",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/c/cc6686e6-4535-49be-b0b3-e76464656cd2.webp?1783933017",
+      "grid": "https://cards.scryfall.io/grid/front/c/c/cc6686e6-4535-49be-b0b3-e76464656cd2.webp?1783933017",
+      "display": "https://cards.scryfall.io/display/front/c/c/cc6686e6-4535-49be-b0b3-e76464656cd2.webp?1783933017",
+      "art": "https://cards.scryfall.io/art/front/c/c/cc6686e6-4535-49be-b0b3-e76464656cd2.webp?1783933017",
+      "crop": "https://cards.scryfall.io/crop/front/c/c/cc6686e6-4535-49be-b0b3-e76464656cd2.webp?1783933017",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/c/cc6686e6-4535-49be-b0b3-e76464656cd2.jpg?1783933017"
+     },
+     "mana_cost": "{5}{U}{U}",
+     "cmc": 7,
+     "type_line": "Creature — Human Rogue",
+     "oracle_text": "When this creature enters, gain control of target permanent.\nAt the beginning of your end step, if you control three or more permanents you don't own, draw three cards.",
+     "power": "2",
+     "toughness": "3",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "banned",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "4a787360-9767-4f44-80b1-2405dc5e39c7",
+     "set": "m20",
+     "set_name": "Core Set 2020",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/4a787360-9767-4f44-80b1-2405dc5e39c7",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am20&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m20?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/cc6686e6-4535-49be-b0b3-e76464656cd2/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A4cd82c7a-86df-4d29-b578-c009208c0d4b&unique=prints",
+     "collector_number": "43",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"The more secrets you have, the more easily you become my pawn.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Igor Kieryluk",
+     "artist_ids": [
+      "9c3e9d17-509f-485c-9360-46d897ce716b"
+     ],
+     "illustration_id": "fc04da97-f637-465b-afea-0cc9f09b1781",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 2118,
+     "penny_rank": 2193,
+     "preview": {
+      "source": "Commanderin",
+      "source_uri": "https://www.youtube.com/watch?v=kkvyW5V_pqw&t=9m40s",
+      "previewed_at": "2019-06-20"
+     },
+     "prices": {
+      "usd": "6.68",
+      "usd_foil": "9.14",
+      "usd_etched": null,
+      "eur": "5.49",
+      "eur_foil": "8.28",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=466797&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAgent%2Bof%2BTreachery",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAgent%2Bof%2BTreachery",
+      "edhrec": "https://edhrec.com/route/?cc=Agent+of+Treachery"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F192629%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=378756&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/72985?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "017a5dbf-5773-448d-abf3-9a3d42bde9e5",
+     "oracle_id": "c0128941-240a-4ca1-9816-b32f47523fdb",
+     "multiverse_ids": [
+      620707
+     ],
+     "mtgo_id": 113074,
+     "tcgplayer_id": 499779,
+     "cardmarket_id": 717193,
+     "name": "Fealty to the Realm",
+     "lang": "en",
+     "released_at": "2023-06-23",
+     "uri": "https://api.scryfall.com/cards/017a5dbf-5773-448d-abf3-9a3d42bde9e5",
+     "scryfall_uri": "https://scryfall.com/card/ltc/21/fealty-to-the-realm?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:13:52Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/1/017a5dbf-5773-448d-abf3-9a3d42bde9e5.jpg?1783916032",
+      "normal": "https://cards.scryfall.io/normal/front/0/1/017a5dbf-5773-448d-abf3-9a3d42bde9e5.jpg?1783916032",
+      "large": "https://cards.scryfall.io/large/front/0/1/017a5dbf-5773-448d-abf3-9a3d42bde9e5.jpg?1783916032",
+      "png": "https://cards.scryfall.io/png/front/0/1/017a5dbf-5773-448d-abf3-9a3d42bde9e5.png?1783916032",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/1/017a5dbf-5773-448d-abf3-9a3d42bde9e5.jpg?1783916032",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/1/017a5dbf-5773-448d-abf3-9a3d42bde9e5.jpg?1783916032",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/1/017a5dbf-5773-448d-abf3-9a3d42bde9e5.webp?1783916032",
+      "grid": "https://cards.scryfall.io/grid/front/0/1/017a5dbf-5773-448d-abf3-9a3d42bde9e5.webp?1783916032",
+      "display": "https://cards.scryfall.io/display/front/0/1/017a5dbf-5773-448d-abf3-9a3d42bde9e5.webp?1783916032",
+      "art": "https://cards.scryfall.io/art/front/0/1/017a5dbf-5773-448d-abf3-9a3d42bde9e5.webp?1783916032",
+      "crop": "https://cards.scryfall.io/crop/front/0/1/017a5dbf-5773-448d-abf3-9a3d42bde9e5.webp?1783916032",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/1/017a5dbf-5773-448d-abf3-9a3d42bde9e5.jpg?1783916032"
+     },
+     "mana_cost": "{4}{U}",
+     "cmc": 5,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Enchant creature\nWhen this Aura enters, you become the monarch.\nThe monarch controls enchanted creature.\nEnchanted creature attacks each combat if able and can't attack you.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Enchant"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "63455c28-3e53-45b1-8d0b-a5045dab1fb9",
+       "component": "combo_piece",
+       "name": "The Monarch",
+       "type_line": "Card",
+       "uri": "https://api.scryfall.com/cards/63455c28-3e53-45b1-8d0b-a5045dab1fb9"
+      },
+      {
+       "object": "related_card",
+       "id": "0f7577cf-4803-477f-9060-34afe9a70f98",
+       "component": "combo_piece",
+       "name": "Fealty to the Realm",
+       "type_line": "Enchantment — Aura",
+       "uri": "https://api.scryfall.com/cards/0f7577cf-4803-477f-9060-34afe9a70f98"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e567c19c-0fe4-446e-a7bf-fce8a150cd2e",
+     "set": "ltc",
+     "set_name": "Tales of Middle-earth Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/e567c19c-0fe4-446e-a7bf-fce8a150cd2e",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Altc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ltc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/017a5dbf-5773-448d-abf3-9a3d42bde9e5/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac0128941-240a-4ca1-9816-b32f47523fdb&unique=prints",
+     "collector_number": "21",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Lorenzo Mastroianni",
+     "artist_ids": [
+      "70213e7d-47e0-4543-a1ae-451009053e2d"
+     ],
+     "illustration_id": "776407d1-998b-4594-a989-2af1bf7a2cc2",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 10568,
+     "penny_rank": 2969,
+     "prices": {
+      "usd": "0.34",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.26",
+      "eur_foil": null,
+      "tix": "0.14"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=620707&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFealty%2Bto%2Bthe%2BRealm",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFealty%2Bto%2Bthe%2BRealm",
+      "edhrec": "https://edhrec.com/route/?cc=Fealty+to+the+Realm"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F499779%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=717193&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/113074?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Kessig Wolf Run",
+    "final": {
+     "name": "Kessig Wolf Run",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {C}.",
+      "{X}{R}{G}, {T}: Target creature gets +X/+0 and gains trample until end of turn."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Humble Defector",
+    "final": {
+     "name": "Humble Defector",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Rogue"
+     ],
+     "power": 2,
+     "toughness": 1,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "{T}: Draw two cards. Target opponent gains control of this creature. Activate only during your turn."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Noble Hierarch",
+    "final": {
+     "name": "Noble Hierarch",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Druid"
+     ],
+     "power": 0,
+     "toughness": 1,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Exalted",
+      "{T}: Add {G}, {W}, or {U}."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Wild Growth",
+    "final": {
+     "name": "Wild Growth",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Enchant land",
+      "Whenever enchanted land is tapped for mana, its controller adds an additional {G}."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Agent of Treachery",
+    "final": {
+     "name": "Agent of Treachery",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Rogue"
+     ],
+     "power": 2,
+     "toughness": 3,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "When this creature enters, gain control of target permanent.",
+      "At the beginning of your end step, if you control three or more permanents you don't own, draw three cards."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Fealty to the Realm",
+    "final": {
+     "name": "Fealty to the Realm",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Enchant creature",
+      "When this Aura enters, you become the monarch.",
+      "The monarch controls enchanted creature.",
+      "Enchanted creature attacks each combat if able and can't attack you."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "2": [
+    "Fealty to the Realm"
+   ],
+   "6": [
+    "Fealty to the Realm",
+    "Fealty to the Realm"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Wild Growth",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 0,
+     "toughness": 0
+    }
+   },
+   {
+    "source": "Fealty to the Realm",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "params": {
+     "ability": "Attacks each combat if able",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Fealty to the Realm",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "params": {
+     "ability": "Can't attack you",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Fealty to the Realm",
+    "layer": "2",
+    "type": "control",
+    "scope": "targeted",
+    "params": {
+     "monarchControls": true,
+     "newController": null
+    }
+   }
+  ]
+ }
+}

@@ -1497,7 +1497,9 @@ function applyEffect(state, effect, context) {
       // "You control enchanted / equipped …": "you" is the source's controller now (perhaps
       // changed by an earlier layer-2 effect, Lay Claim); "Each player gains control of all
       // creatures they own" (Homeward Path): the owner.
+      // ("The monarch controls enchanted creature", Fealty to the Realm: nobody while there is no monarch.)
       const newCtrl = P.toOwner ? state.owner
+        : P.monarchControls ? ((Battlefield.players || []).find(pl => pl.gameState && pl.gameState.isMonarch) || {}).id
         : (P.useSourceController && effect._allStates) ? getEffectControllerId(effect, effect._allStates)
         : P.newController;
       if (newCtrl && state.controller !== newCtrl) setController(newCtrl);

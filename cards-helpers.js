@@ -1142,6 +1142,25 @@ function _triggerSubjectOf(cond) {
   return words;
 }
 
+/* What a fired ability copies when its text calls it "it", "that creature" or "the sacrificed creature": "Whenever a Dragon you control enters, you
+   may have Sarkhan become a copy of it", "{1}, Sacrifice another creature: 'Dane becomes a copy of the sacrificed creature". Returns { words
+   ("Dragon you control"), another (not the ability's own source), attached (what the Aura is on, Infinite Reflection) }, or null where the text
+   names a target or a choice of its own. text: the ability as printed. */
+function _copiedByPronoun(text) {
+  const line = _stripAbilityWord(String(text || '').split('\n')[0]);
+  const at = /\bbecomes? (?:a copy|copies) of (it|that (?:creature|permanent|artifact|enchantment|land|token)|the (?:sacrificed|exiled) \w+)\b/i.exec(line);
+  if (!at) return null;
+  const paid = /^the /i.test(at[1]) && /^[^"]*?\b(?:sacrifice|exile) (an?(?:other)?) ([^:,]+?)(?:,[^:]*)?:/i.exec(line);
+  if (paid) return { words: /\bcontrol\b/i.test(paid[2]) ? paid[2] : paid[2] + ' you control', another: /^another/i.test(paid[1]) };
+  const when = /^(when(?:ever)? [^,]+),/i.exec(line);
+  if (!when || /\b(?:target|choose|reveal|exile|card|create)\b/i.test(line.slice(when[0].length, at.index).replace(/\bthis card\b/gi, ''))) return null;
+  if (/^when(?:ever)? (?:this aura|this card) enters attached to\b/i.test(when[1])) return { attached: true };
+  // (What died is off the battlefield; the one still there that stands for it is not the ability's own source.)
+  const died = /^when(?:ever)? an?(?:other)? (.+?) dies$/i.exec(when[1]);
+  const words = died ? died[1] : _triggerSubjectOf(when[1]);
+  return words ? { words, another: !!died || /^when(?:ever)? another\b/i.test(when[1]) } : null;
+}
+
 /* The creature a trigger is about beside its own source, or beside what the source is attached to: "Whenever this creature blocks or becomes
    blocked by a creature, that creature gets +1/+1" (Flailing Drake), "Whenever enchanted creature deals damage to a creature, gain control
    of the other creature" (Charisma). fullText: the trigger as printed. Null, or { words: "nonartifact non-Dragon creature", attached (the
@@ -1346,6 +1365,8 @@ function _nameTheGroupMeant(text, perm) {
     // "Put three +1/+1 counters on a Cave you control. It becomes …" (Cosmium Confluence): the Cave is picked and is no target.
     .replace(/\bPut (\w+ [+\w\/-]+ counters?) on an? (\w+) you control\. It becomes\b/i,
       (_, what, noun) => { perm._nonTargetingSelection = true; return `Target ${noun} you control becomes`; })
+    // "Each of X target creatures you control connive. You may have any number of them phase out" (Change of Plans): those picked phase out.
+    .replace(/\bEach of (\w+) (target [^."]+?) connives?\. You may have any number of them phase out\b/i, 'Up to $1 $2 phase out')
     // "Creatures controlled by that player or by that planeswalker's controller can't block" (Concussive Bolt).
     .replace(/\b(creatures) controlled by that player or by that planeswalker's controller\b/i, '$1 target player controls')
     // "Target creature other than the creature tapped this way" (Veteran's Voice), the enchanted creature its cost tapped.
@@ -1382,7 +1403,16 @@ function _nameTheGroupMeant(text, perm) {
     // "each player may draw a card. Each opponent who does can't attack you …" (The Second Doctor), "Whenever an opponent casts a spell during
     // their turn, they can't attack you …" (Sandswirl Wanderglyph): none of that player's creatures can. The player is no target.
     .replace(/(^|If they do, )(?:that player|they) (can't attack you\b[^.\n]*?)(?: during their next turn)?(?=[.\n]|$)/i, (_, lead, rule) => { perm._nonTargetingSelection = true; return `${lead}creatures target opponent controls ${rule}`; })
-    .replace(/\bEach opponent who does (can't attack you\b[^.\n]*?)(?: during their next turn)?(?=[.\n]|$)/i, (_, rule) => { perm._nonTargetingSelection = true; return `If an opponent does, creatures target opponent controls ${rule}`; })
+    // (What the land they make has is no part of the question: Zagorka.)
+    .replace(/(\beach player may create [^".\n]+?) with "[^"\n]*" (?=Each opponent who does can't attack you\b)/i, '$1. ')
+    .replace(/\bEach opponent who does (can't attack you\b[^.\n]*?)(?: during their next turn)?(?=[.\n]|$)/i, (_, rule, at, whole) => {
+      // (Each of them is asked about: one may and another not.)
+      const you = perm.controller || perm.owner || 'player_0', others = (Battlefield.players || []).filter(pl => pl.id !== you);
+      const may = /\beach player may (\w+) ([^.\n"]+)\.\s*$/i.exec(whole.slice(0, at)), did = may ? `${may[1]}s ${may[2]}` : 'does';
+      if (others.length > 1) return others.map(pl => `If ${pl.name} ${did}, creatures of ${pl.id} ${rule}`).join('. ');
+      perm._nonTargetingSelection = true;
+      return `If an opponent does, creatures target opponent controls ${rule}`;
+    })
     // "Target creature gains landwalk of each of the land types of the sacrificed land" (Excavator, which sacrifices a basic land): its type is asked.
     .replace(/^(Target creature gains landwalk of )each of the land types of the sacrificed land\b/i, 'Choose a basic land type. $1the chosen type')
     // "A creature you control named Vecna gets +X/+X" (Hand of Vecna, one of its two outcomes): picked, and no target.

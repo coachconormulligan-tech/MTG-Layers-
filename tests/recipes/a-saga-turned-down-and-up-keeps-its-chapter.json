@@ -1,0 +1,67 @@
+{
+ "name": "Summon: Titan III, the Saga face down and up again: the Bears keep +1/+1 and trample",
+ "notes": "The Saga's text was read again and what was picked for its chapter was lost (CR 611.2a).",
+ "live": true,
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Summon: Titan",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    3
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "turnDown",
+    "@s",
+    "manifest"
+   ]
+  },
+  {
+   "call": [
+    "turnUp",
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$includes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Summon: Titan",
+   "final": {
+    "power": 7
+   }
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "name": "The Ever-Changing 'Dane lists what you could sacrifice",
+ "notes": "\"The sacrificed creature\" was another creature you control.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "r"
+  },
+  {
+   "add": "Shivan Dragon",
+   "as": "d"
+  },
+  {
+   "add": "Forest",
+   "as": "l"
+  },
+  {
+   "add": "The Ever-Changing 'Dane",
+   "as": "s"
+  },
+  {
+   "fire": "@s",
+   "activated": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "The Ever-Changing 'Dane (activated)",
+    "kind": "copy"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Shivan Dragon"
+   ]
+  }
+ ]
+}

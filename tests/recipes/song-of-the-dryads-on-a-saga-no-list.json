@@ -1,0 +1,45 @@
+{
+ "name": "Summon: Titan under Song of the Dryads asks for no target",
+ "notes": "It has no chapters to come.",
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Summon: Titan",
+   "as": "s"
+  },
+  {
+   "add": "Song of the Dryads",
+   "as": "o"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@o",
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Summon: Titan",
+   "final": {
+    "types": [
+     "Land"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Summon: Titan"
+   },
+   "are": null
+  }
+ ]
+}

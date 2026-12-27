@@ -1,0 +1,85 @@
+{
+ "name": "Loxodon Peacekeeper goes to the player with the lowest life, unasked",
+ "notes": "The board says who it is.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 4"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Elite Vanguard",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "c",
+   "controller": "p3"
+  },
+  {
+   "add": "Storm Crow",
+   "as": "d",
+   "controller": "p4"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "currentLife",
+    4
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Loxodon Peacekeeper",
+   "as": "g"
+  },
+  {
+   "fire": "@g",
+   "trigger": 0,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Loxodon Peacekeeper",
+   "final": {
+    "controller": "player_2"
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Loxodon Peacekeeper (trigger)"
+   },
+   "are": null
+  }
+ ]
+}

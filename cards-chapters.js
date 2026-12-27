@@ -5,6 +5,8 @@
      saga._chapters = [{ chapter, timestamp, controller, states, graveyards, players }]
    and its effects read that, as a fired ability's do (`effect._chapterRec`): its group and its amounts are fixed (CR 611.2c, 608.2h), and a
    Glorious Anthem that comes between two chapters comes between them in timestamp order too. A lore counter taken off takes the chapter back.
+   A chapter the Saga did not have as its lore counter was put on (Humility, Song of the Dryads, face down) never triggered, and is missed for
+   good (CR 714.2b): saga._missedChapters = [chapter, …].
    As the Saga leaves or turns over, what its chapters did goes on (CR 113.7a, 611.2a): each stays as a row of its own, "Phyrexian Scriptures
    (chapter I)", a fired ability like any other. Chapters with modes are fired by hand and are rows from the start (_modalChapterNumbers). */
 
@@ -29,7 +31,27 @@ Object.assign(Battlefield, {
     const saga = this.getPermById(sagaId);
     const lore = ((srcState && srcState.counters) || (saga && saga.counters) || {}).lore || 0;
     const below = saga && saga._chapterResolving || Infinity;
-    return chapters.some(n => n <= lore && n < below);
+    return chapters.some(n => n <= lore && n < below && !this.chapterMissed(sagaId, n));
+  },
+  chapterMissed(sagaId, n) { return ((this.getPermById(sagaId) || {})._missedChapters || []).includes(n); },
+  /* Can none of an effect's chapters have resolved, nor resolve as the Saga is now (its final state)? Nothing is chosen for it then. */
+  chapterNever(e, sagaState) {
+    const chapters = _chaptersOfEffect(e);
+    if (!chapters || this.chapterReached(e.sourceId, chapters, sagaState)) return false;
+    return chapters.every(n => this.chapterMissed(e.sourceId, n)) || !!(sagaState && (sagaState.allAbilitiesRemoved || sagaState.abilitiesRemovedBy305_7));
+  },
+  /* As lore counters are put on (or, with `had` the larger, taken off): which chapters it does not have now. */
+  _missChapters(saga, had) {
+    const lore = (saga.counters || {}).lore || 0, missed = (saga._missedChapters || []).filter(n => n <= lore);
+    if (lore > had) {
+      saga._chapterResolving = had + 1;   // (as the counter is put on, before what the chapter does)
+      this._invalidate();
+      let has;
+      try { has = ((this.getAllFinalStates().get(saga.id) || {}).abilities || []).flatMap(_chapterNumbersOf); } finally { delete saga._chapterResolving; }
+      for (let n = had + 1; n <= lore; n++) if (!has.includes(n)) missed.push(n);
+    }
+    if (missed.length) saga._missedChapters = missed; else delete saga._missedChapters;
+    this._invalidate();
   },
 
   /* The effects of a Saga's chapters are given what those chapters resolved on. A line of more than one chapter ("I, II — …"): the last one. */
@@ -69,7 +91,7 @@ Object.assign(Battlefield, {
   _oldChapters(saga) {
     const lore = (saga.counters || {}).lore || 0, at = (saga.counterTimestamps || {}).lore || saga.timestamp;
     if (!lore || saga._chapters) return;
-    const reached = [...new Set(this.effects.filter(e => e.sourceId === saga.id).flatMap(e => _chaptersOfEffect(e) || []))].filter(n => n <= lore).sort((a, b) => a - b);
+    const reached = [...new Set(this.effects.filter(e => e.sourceId === saga.id).flatMap(e => _chaptersOfEffect(e) || []))].filter(n => n <= lore && !this.chapterMissed(saga.id, n)).sort((a, b) => a - b);
     const recs = reached.map(n => this._chapterRecord(saga, n, at - (lore - n) / 1000));
     if (recs.length) { saga._chapters = recs; this._stampChapters(saga); this._invalidate(); }
   },
@@ -79,7 +101,7 @@ Object.assign(Battlefield, {
     const lore = (saga.counters || {}).lore || 0;
     if (lore < had) saga._chapters = (saga._chapters || []).filter(r => r.chapter <= lore);
     for (let n = had + 1; n <= lore; n++) {
-      if (!this.effects.some(e => e.sourceId === saga.id && (_chaptersOfEffect(e) || []).includes(n))) continue;
+      if (this.chapterMissed(saga.id, n) || !this.effects.some(e => e.sourceId === saga.id && (_chaptersOfEffect(e) || []).includes(n))) continue;
       const rec = this._chapterRecord(saga, n, this.nextTimestamp++);
       saga._chapters = [...(saga._chapters || []).filter(r => r.chapter !== n), rec];
       this._stampChapters(saga);
@@ -108,9 +130,10 @@ Object.assign(Battlefield, {
     const st = this.getAllFinalStates().get(saga.id) || {};
     if ((st.abilitiesRemovedBy305_7 || st.allAbilitiesRemoved) && !all.some(e => _chapterResolved(e, st))) return [];
     const lines = saga._copied ? _textLines(_stripReminderText(saga._copied.card.oracleText || '')) : saga.printedAbilities || [];
-    const rows = [], last = Math.max(0, ...lines.flatMap(_chapterNumbersOf).filter(n => n <= lore));
+    const resolved = (n) => n <= lore && !this.chapterMissed(saga.id, n);
+    const rows = [], last = Math.max(0, ...lines.flatMap(_chapterNumbersOf).filter(resolved));
     lines.forEach((line, index) => {
-      const n = Math.max(0, ..._chapterNumbersOf(line).filter(c => c <= lore));
+      const n = Math.max(0, ..._chapterNumbersOf(line).filter(resolved));
       const own = n && !_modalChapterNumbers(line) ? all.filter(e => _chaptersOfEffect(e).includes(n) && !_isMarkerOnly(e)) : [];
       if (!own.length) return;
       const rec = (saga._chapters || []).find(r => r.chapter === n) || this._chapterRecord(saga, n, ((saga.counterTimestamps || {}).lore) || saga.timestamp);
@@ -150,6 +173,26 @@ Object.assign(Battlefield, {
     to.forEach((e, i) => { e.timestamp = ts[i]; });
   },
 
+  /* Turned back up, a Saga has its chapters' effects again, read anew from its text: what was picked for each is on the chapter's row. */
+  _chapterPicksBack(saga, row) {
+    const chapters = _chapterNumbersOf(_chapterLine(saga.id, row._chapterOf.chapter));
+    const to = this.effects.filter(e => e.sourceId === saga.id && !_isMarkerOnly(e) && (_chaptersOfEffect(e) || []).some(n => chapters.includes(n)));
+    const from = this.effects.filter(e => e.sourceId === row.id && !_isMarkerOnly(e)), ts = to.map(e => e.timestamp);
+    const slots = [...new Set(to.filter(e => e._targetSlot !== undefined).map(e => e._targetSlot))].sort((a, b) => a - b);
+    const several = to.filter(e => e._slotGroup !== undefined);
+    if (several.length) {
+      // (One list on the row for each of "up to two target creatures", which have a list each on the Saga: the way back of _chapterPicks.)
+      const ids = [...new Set(from.flatMap(e => [...(e.targetIds || []), e.targetId]))].filter(Boolean);
+      for (const e of several) e.targetId = ids[slots.indexOf(e._targetSlot)] || null;
+    }
+    const rest = to.filter(e => e._slotGroup === undefined);
+    _carryCopyPicks(from.map(e => ({ ...e, _targetSlot: slots.length ? slots[e._targetSlot || 0] : undefined })), rest);
+    if (row._targetOpponentPlayerId && !saga._targetOpponentPlayerId) this.setTargetOpponent(saga.id, row._targetOpponentPlayerId);
+    if (row._targetPlayerId && !saga._targetPlayerId) this.setTargetPlayer(saga.id, row._targetPlayerId);
+    // (An effect on the Saga itself has no pick: "This Saga gains …", Urza's Saga.)
+    to.forEach((e, i) => { e.timestamp = ts[i]; if (e.selfTarget) delete e.targetId; });
+  },
+
   /* The rows that change nothing now that the Saga is gone ("for as long as you control this Saga", "this Saga gains …") go with it, but for the
      last chapter's while nothing is picked for it. */
   _pruneChapterRows(rows) {
@@ -172,7 +215,7 @@ for (const name of ['removePermanent', 'flipCard', 'setFaceDown']) {
     const done = act.call(this, id, ...rest);
     // (Turned back: what its chapters did is its own again.)
     if (!this._restoringBoard && this.getPermById(id) && this.effects.some(e => e.sourceId === id && _chaptersOfEffect(e))) {
-      for (const p of this.permanents.filter(p => p._chapterOf && p._chapterOf.id === id)) this.removePermanent(p.id);
+      for (const p of this.permanents.filter(p => p._chapterOf && p._chapterOf.id === id)) { this._chapterPicksBack(this.getPermById(id), p); this.removePermanent(p.id); }
       this._stampChapters(saga);
       this._invalidate();
     } else this._pruneChapterRows(rows);

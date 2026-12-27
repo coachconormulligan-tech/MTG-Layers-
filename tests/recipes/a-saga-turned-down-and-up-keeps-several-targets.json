@@ -1,0 +1,101 @@
+{
+ "name": "Summon: Kujata II on two creatures, the Saga face down and up again",
+ "notes": "Each of its targets comes back to its own list.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Summon: Kujata",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    2
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    0,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    1,
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "turnDown",
+    "@s",
+    "manifest"
+   ]
+  },
+  {
+   "call": [
+    "turnUp",
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't block"
+     ]
+    }
+   }
+  }
+ ]
+}

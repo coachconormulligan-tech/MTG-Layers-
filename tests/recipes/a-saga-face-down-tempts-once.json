@@ -1,0 +1,66 @@
+{
+ "name": "There and Back Again I, the Saga turned face down: the Ring has tempted once",
+ "notes": "The chapter's own row was counted besides what the chapter had counted.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "There and Back Again",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@s",
+    "plain"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't block"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "The Ring",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "Whenever your Ring-bearer attacks, draw a card, then discard a card."
+     ]
+    }
+   }
+  }
+ ]
+}
