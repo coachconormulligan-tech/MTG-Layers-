@@ -47,7 +47,7 @@ function _yourChoiceOfOptions(effectText) {
 
 /* What parseCardEffects writes on the permanent it reads (cards-parser.js, cards-parser-post.js, cards-text-utils.js): dropped before the other
    face of a turned card is parsed (_setFaceData), so nothing of the face it was is left. */
-const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_ruleOfThose', '_playerWithMostLife', '_onePickPerPlayer', '_picksTotal', '_chosenPlayerNotYou', '_playerSeat', '_asksEachOpponent', '_youControlRequired',
+const PARSER_PERM_FLAGS = new Set(['_targetsChosenPlayer', '_ruleOfThose', '_playerWithMostLife', '_onePickPerPlayer', '_picksTotal', '_chosenPlayerNotYou', '_playerSeat', '_playerByBoard', '_asksEachOpponent', '_youControlRequired',
   '_targetsOpponentPlayer', '_playerPickLabel', '_nonTargetingSelection', '_linkedCardSlot', 'isModalSpell', '_refPick',
   '_isEnchantPlayer', '_enchantOpponentOnly', '_enchantNeedsOtherAura', '_auraTargetRestriction', '_auraRestriction',
   'modalRepeatable', 'modalModeTexts', 'modalRule', '_modalInstead', 'modalMaxActive', '_pickFromLiveBoard', '_opponentControlRequired',
@@ -1478,6 +1478,11 @@ const Battlefield = {
     }
     // "The player to your right gains control of this artifact" (Hithlain Rope): there is nothing to choose.
     if (pseudoPerm._playerSeat && !this._restoringBoard && !opts.saved) this.setTargetPlayer(pseudoPerm.id, this.playerBeside(pseudoPerm.controller, pseudoPerm._playerSeat));
+    // "The player with the most life gains control of this creature" (Wild Dogs): whom the board names.
+    if (pseudoPerm._playerByBoard && !this._restoringBoard && !opts.saved) {
+      const named = getPlayerCandidates(pseudoPerm.id, 'player');
+      if (named.length === 1) this.setTargetPlayer(pseudoPerm.id, named[0].id);
+    }
     // "Sacrifice this creature: The chosen creature gains indestructible" (Dauntless Bodyguard): what was chosen as the card entered.
     if (sourcePerm._chosenRefPermId && !pseudoPerm._refPick && /\bthe chosen (?:creature|permanent)\b/i.test(parsedEffectText)) pseudoPerm._chosenRefPermId = sourcePerm._chosenRefPermId;
     if (metIds.length === 1 && pseudoPerm._refPick) this.setRefPerm(pseudoPerm.id, metIds[0]);   // ("… that creature's power and toughness": Shape Stealer.)

@@ -1,0 +1,88 @@
+{
+ "name": "Zagorka asks of each opponent whether they made the land",
+ "notes": "One opponent may and another not.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 4"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Elite Vanguard",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "c",
+   "controller": "p3"
+  },
+  {
+   "add": "Storm Crow",
+   "as": "d",
+   "controller": "p4"
+  },
+  {
+   "add": "Zagorka, Mother of Sanctum",
+   "as": "g"
+  },
+  {
+   "fire": "@g",
+   "trigger": 1,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setAdditionalCostPaid",
+    "@x",
+    true,
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Zagorka, Mother of Sanctum (trigger)"
+   },
+   "are": null
+  },
+  {
+   "perm": "Elite Vanguard",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Can't attack Player 1"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Can't attack Player 1"
+     ]
+    }
+   }
+  }
+ ]
+}

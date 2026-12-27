@@ -1,0 +1,71 @@
+{
+ "name": "Thoughtbound Primoc goes to the player with the most Wizards",
+ "notes": "The board says who it is.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 4"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Elite Vanguard",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "c",
+   "controller": "p3"
+  },
+  {
+   "add": "Storm Crow",
+   "as": "d",
+   "controller": "p4"
+  },
+  {
+   "add": "Fugitive Wizard",
+   "as": "e",
+   "controller": "p2"
+  },
+  {
+   "add": "Thoughtbound Primoc",
+   "as": "g"
+  },
+  {
+   "fire": "@g",
+   "trigger": 1,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Thoughtbound Primoc",
+   "final": {
+    "controller": "player_1"
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Thoughtbound Primoc (trigger)"
+   },
+   "are": null
+  }
+ ]
+}

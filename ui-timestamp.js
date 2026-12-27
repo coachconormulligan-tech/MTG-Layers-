@@ -9,7 +9,7 @@ function _cardPickersHtml(p, info, finalState, labelled) {
       ${p._needsChosenExileCard ? renderChosenExileSelect(p.id) : ''}
       ${p._targetsOpponentPlayer ? renderTargetOpponentSelect(p.id) : ''}
       ${p._refPick && p._refPick.targetOpponentControls ? ref() : ''}
-      ${p._targetsChosenPlayer ? renderTargetPlayerSelect(p.id) : ''}
+      ${asksForPlayer(p) ? renderTargetPlayerSelect(p.id) : ''}
       ${p._isEnchantPlayer ? renderEnchantedPlayerSelect(p.id) : ''}`,
     buttons: `${info.hasText && info.textChangeType !== 'volrath_text' ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openTextChangeModal('${p.id}')" title="Configure text change">Edit</button>` : ''}
         ${info.hasExchangeControl ? `<button class="ts-action-btn configure" onclick="event.stopPropagation(); openExchangeControlModal('${p.id}')" title="Configure exchange control">Exchange</button>` : ''}`,

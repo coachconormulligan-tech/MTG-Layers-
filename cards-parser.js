@@ -8120,7 +8120,8 @@ function parseCardEffects(permanent, card, opts = {}) {
       }
 
       // "that player untaps this card and gains control of it" (Karona): the third-person verb alone says the subject is someone else.
-      const otherSubject = subjectText.match(otherPlayerSubjectRe)
+      const otherSubject = subjectText.trim().match(/\b(the player (?:with the (?:most life|lowest life total)|who (?:has|controls) the most [\w' -]+))$/i)
+        || subjectText.match(otherPlayerSubjectRe)
         || (/^gains/i.test(gcMatch[0]) ? [null, 'that player'] : null);
       if (otherSubject) {
         const who = otherSubject[1].toLowerCase().replace(/\s+each$/, '');
@@ -8213,6 +8214,11 @@ function parseCardEffects(permanent, card, opts = {}) {
         else if (/^(?:an opponent|another player) of your choice$/i.test(who)) permanent._chosenPlayerNotYou = who.toLowerCase().replace(/ of your choice$/, '');
         // "The player to your right" (Bucknard's Everfull Purse, Hithlain Rope): one player, as the board's players sit in turn order.
         else if (/^the player to your (?:left|right)$/i.test(who)) permanent._playerSeat = /left$/i.test(who) ? 1 : -1;
+        // "The player with the most life" (Ghazbán Ogre): whom the board names. Tied, "you choose one of them" (Loxodon Peacekeeper).
+        else if (_playerNamedByMost(who)) {
+          permanent._playerByBoard = { ..._playerNamedByMost(who), tied: /\btied for [^.]*, you choose one of them\b/i.test(oracle) };
+          if (!permanent._playerByBoard.tied) permanent._targetsChosenPlayer = false;
+        }
         // ("It deals damage … to target opponent. That player gains control of this artifact", Pumpkin Bombs.)
         else if (/^that player$/.test(who) && /\btarget opponent\b/i.test(oracle.slice(lineStart + 1, gcMatch.index))) permanent._chosenPlayerNotYou = 'target opponent';
         else if (/^that player$/.test(who) && /\bchoose another player\.\s*$/i.test(oracle.slice(lineStart + 1, gcMatch.index).replace(/that player\s*$/i, ''))) {

@@ -158,11 +158,18 @@ function getPlayerCandidates(sourceId, which) {
     const life = _asItResolved({ sourceId, isSpellEffect: true }, () => new Map(players.map(pl => [pl.id, Number((pl.gameState || {}).currentLife) || 0])));
     free = free.filter(pl => life.get(pl.id) === Math.max(...life.values()));
   }
+  if (which === 'player' && sourcePerm._playerByBoard) {
+    const ids = _asItResolved({ sourceId, isSpellEffect: true }, () => _playersWithMost(sourcePerm._playerByBoard.what, _castTimeStates(sourcePerm) || Battlefield.getAllFinalStates(), sourcePerm._playerByBoard.least));
+    return free.filter(pl => ids.includes(pl.id));
+  }
   if (which === 'player' && sourcePerm._playerSeat) return free.filter(pl => pl.id === Battlefield.playerBeside(sourceCtrl, sourcePerm._playerSeat));
   if (which === 'opponent' || (which === 'player' && sourcePerm._chosenPlayerNotYou) ||
       (which === 'enchanted' && sourcePerm._enchantOpponentOnly)) return free.filter(pl => pl.id !== sourceCtrl);
   return free;
 }
+
+// Is a player asked for? (Not where the board names the one there is, _playerByBoard.)
+const asksForPlayer = (perm) => !!perm._targetsChosenPlayer && !(perm._playerByBoard && getPlayerCandidates(perm.id, 'player').length < 2);
 
 /* The battlefield permanents a copy card's copy picker offers ("copy…", renderCopyTargetSelect in
    ui-targeting.js): what the source becomes, or makes a permanent become, a copy of. A copy from a

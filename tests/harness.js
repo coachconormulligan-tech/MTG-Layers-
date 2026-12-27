@@ -290,7 +290,7 @@ function targetCandidateLists() {
     const tempted = ringTemptedBy(p.id);
     if (tempted) out.push({ perm: label, kind: 'ring', candidates: getRingCandidates(tempted).map(r => r.name + (r.label ? ' ' + r.label : '')).sort() });
     // (Or the "target opponent" picker, _targetsOpponentPlayer, or an Aura's enchanted-player one.)
-    const playerKind = p._targetsChosenPlayer ? 'player' : p._targetsOpponentPlayer ? 'opponent' : p._isEnchantPlayer ? 'enchanted' : p.needsChosenPlayer ? 'chosen' : null;
+    const playerKind = asksForPlayer(p) ? 'player' : p._targetsOpponentPlayer ? 'opponent' : p._isEnchantPlayer ? 'enchanted' : p.needsChosenPlayer ? 'chosen' : null;
     if (playerKind) {
       out.push({ perm: label, kind: 'players', candidates: getPlayerCandidates(p.id, playerKind).map(pl => pl.name).sort() });
     }

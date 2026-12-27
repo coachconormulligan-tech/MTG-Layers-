@@ -1401,7 +1401,16 @@ function _nameTheGroupMeant(text, perm) {
     // "each player may draw a card. Each opponent who does can't attack you …" (The Second Doctor), "Whenever an opponent casts a spell during
     // their turn, they can't attack you …" (Sandswirl Wanderglyph): none of that player's creatures can. The player is no target.
     .replace(/(^|If they do, )(?:that player|they) (can't attack you\b[^.\n]*?)(?: during their next turn)?(?=[.\n]|$)/i, (_, lead, rule) => { perm._nonTargetingSelection = true; return `${lead}creatures target opponent controls ${rule}`; })
-    .replace(/\bEach opponent who does (can't attack you\b[^.\n]*?)(?: during their next turn)?(?=[.\n]|$)/i, (_, rule) => { perm._nonTargetingSelection = true; return `If an opponent does, creatures target opponent controls ${rule}`; })
+    // (What the land they make has is no part of the question: Zagorka.)
+    .replace(/(\beach player may create [^".\n]+?) with "[^"\n]*" (?=Each opponent who does can't attack you\b)/i, '$1. ')
+    .replace(/\bEach opponent who does (can't attack you\b[^.\n]*?)(?: during their next turn)?(?=[.\n]|$)/i, (_, rule, at, whole) => {
+      // (Each of them is asked about: one may and another not.)
+      const you = perm.controller || perm.owner || 'player_0', others = (Battlefield.players || []).filter(pl => pl.id !== you);
+      const may = /\beach player may (\w+) ([^.\n"]+)\.\s*$/i.exec(whole.slice(0, at)), did = may ? `${may[1]}s ${may[2]}` : 'does';
+      if (others.length > 1) return others.map(pl => `If ${pl.name} ${did}, creatures of ${pl.id} ${rule}`).join('. ');
+      perm._nonTargetingSelection = true;
+      return `If an opponent does, creatures target opponent controls ${rule}`;
+    })
     // "Target creature gains landwalk of each of the land types of the sacrificed land" (Excavator, which sacrifices a basic land): its type is asked.
     .replace(/^(Target creature gains landwalk of )each of the land types of the sacrificed land\b/i, 'Choose a basic land type. $1the chosen type')
     // "A creature you control named Vecna gets +X/+X" (Hand of Vecna, one of its two outcomes): picked, and no target.
