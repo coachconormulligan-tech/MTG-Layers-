@@ -1,0 +1,69 @@
+{
+ "name": "Kasmina, Enigma Sage gives Jace Beleren her loyalty abilities",
+ "notes": "\"Each other planeswalker you control has the loyalty abilities of Kasmina\": besides its own (ruling), not an opponent's; Nicol Bolas has them too.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Kasmina, Enigma Sage",
+   "as": "k"
+  },
+  {
+   "add": "Jace Beleren",
+   "as": "j"
+  },
+  {
+   "add": "Liliana Vess",
+   "as": "l",
+   "controller": "p2"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Jace Beleren",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "+2: Scry 1.",
+      "−10: Target player mills twenty cards.",
+      "−X: Create a 0/0 green and blue Fractal creature token. Put X +1/+1 counters on it."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Liliana Vess",
+   "final": {
+    "abilities": {
+     "$excludes": [
+      "+2: Scry 1."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Kasmina, Enigma Sage",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "+2: Scry 1."
+     ]
+    }
+   }
+  }
+ ]
+}

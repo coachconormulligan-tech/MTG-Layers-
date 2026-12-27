@@ -9229,6 +9229,14 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
+  // "Each other planeswalker you control has the loyalty abilities of Kasmina" (Kasmina, Enigma Sage): the source's own, given to others.
+  const _ofItself = /^(.+?)\s+(?:has|have)\s+the\s+(activated|loyalty)\s+abilities\s+of\s+this\s+\w+(?=\s*(?:\.|$))/im.exec(oracleRaw);
+  if (_ofItself) {
+    const { scope, appliesToFn } = _abilitySubjectScope(_ofItself[1].trim().toLowerCase(), false);
+    if (appliesToFn) pushEff('6', EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS, { fromSource: true, loyaltyOnly: _ofItself[2].toLowerCase() === 'loyalty' },
+      { appliesTo: appliesToFn, scope, affectsSelf: false }, `${_ofItself[0]}.`);
+  }
+
   // --- "<this> has all activated abilities of the chosen permanent [except for loyalty abilities]" (Layer 6) ---
   // Covers Scheming Fence ("As this creature enters, you may choose a nonland permanent."). The chosen permanent is picked with the
   // reference picker (permanent._refPick); unlike the fired-ability form (Quicksilver Elemental) it is read live (params.refLive).

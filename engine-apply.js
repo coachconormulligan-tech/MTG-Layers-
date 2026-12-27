@@ -1272,9 +1272,10 @@ function applyEffect(state, effect, context) {
         }
         _gatherFrom = ref ? [[refId, ref]] : [];
       }
+      if (P.fromSource) _gatherFrom = _gatherFrom && _gatherFrom.get(effect.sourceId) ? [[effect.sourceId, _gatherFrom.get(effect.sourceId)]] : [];
       if (!_gatherFrom) break;
       for (const [pid, otherState] of _gatherFrom) {
-        if (pid === effect.sourceId) continue;
+        if (pid === effect.sourceId && !P.fromSource) continue;
         if (P.differentName && _statesShareName(otherState, state)) continue;
         if (P.requireType && !otherState.types.includes(P.requireType)) continue;
         if (P.sameController && otherState.controller !== selfController) continue;
@@ -1295,7 +1296,8 @@ function applyEffect(state, effect, context) {
           if (P.loyaltyOnly && !(isActivated && _isLoyaltyLine(ab))) continue;
           if (P.excludeLoyalty && isActivated && _isLoyaltyLine(ab)) continue;
           if (P.excludeMana && isActivated && _isManaLine(ab)) continue;
-          // (Duplicates are fine for activated abilities.)
+          // (Duplicates are fine for activated abilities. But two Kasminas would give theirs back and forth.)
+          if (P.fromSource && state.abilities.includes(ab)) continue;
           _grantGained(state, ab, below, changes, `${isActivated ? 'activated' : 'triggered'} ability from "${otherState.name}"`, effect);
         }
       }
