@@ -173,6 +173,26 @@ Object.assign(Battlefield, {
     to.forEach((e, i) => { e.timestamp = ts[i]; });
   },
 
+  /* Turned back up, a Saga has its chapters' effects again, read anew from its text: what was picked for each is on the chapter's row. */
+  _chapterPicksBack(saga, row) {
+    const chapters = _chapterNumbersOf(_chapterLine(saga.id, row._chapterOf.chapter));
+    const to = this.effects.filter(e => e.sourceId === saga.id && !_isMarkerOnly(e) && (_chaptersOfEffect(e) || []).some(n => chapters.includes(n)));
+    const from = this.effects.filter(e => e.sourceId === row.id && !_isMarkerOnly(e)), ts = to.map(e => e.timestamp);
+    const slots = [...new Set(to.filter(e => e._targetSlot !== undefined).map(e => e._targetSlot))].sort((a, b) => a - b);
+    const several = to.filter(e => e._slotGroup !== undefined);
+    if (several.length) {
+      // (One list on the row for each of "up to two target creatures", which have a list each on the Saga: the way back of _chapterPicks.)
+      const ids = [...new Set(from.flatMap(e => [...(e.targetIds || []), e.targetId]))].filter(Boolean);
+      for (const e of several) e.targetId = ids[slots.indexOf(e._targetSlot)] || null;
+    }
+    const rest = to.filter(e => e._slotGroup === undefined);
+    _carryCopyPicks(from.map(e => ({ ...e, _targetSlot: slots.length ? slots[e._targetSlot || 0] : undefined })), rest);
+    if (row._targetOpponentPlayerId && !saga._targetOpponentPlayerId) this.setTargetOpponent(saga.id, row._targetOpponentPlayerId);
+    if (row._targetPlayerId && !saga._targetPlayerId) this.setTargetPlayer(saga.id, row._targetPlayerId);
+    // (An effect on the Saga itself has no pick: "This Saga gains …", Urza's Saga.)
+    to.forEach((e, i) => { e.timestamp = ts[i]; if (e.selfTarget) delete e.targetId; });
+  },
+
   /* The rows that change nothing now that the Saga is gone ("for as long as you control this Saga", "this Saga gains …") go with it, but for the
      last chapter's while nothing is picked for it. */
   _pruneChapterRows(rows) {
@@ -195,7 +215,7 @@ for (const name of ['removePermanent', 'flipCard', 'setFaceDown']) {
     const done = act.call(this, id, ...rest);
     // (Turned back: what its chapters did is its own again.)
     if (!this._restoringBoard && this.getPermById(id) && this.effects.some(e => e.sourceId === id && _chaptersOfEffect(e))) {
-      for (const p of this.permanents.filter(p => p._chapterOf && p._chapterOf.id === id)) this.removePermanent(p.id);
+      for (const p of this.permanents.filter(p => p._chapterOf && p._chapterOf.id === id)) { this._chapterPicksBack(this.getPermById(id), p); this.removePermanent(p.id); }
       this._stampChapters(saga);
       this._invalidate();
     } else this._pruneChapterRows(rows);

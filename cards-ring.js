@@ -21,7 +21,7 @@ const _isRingEmblem = (card) => !!card && /^The Ring(?: \/\/ |$)/.test(card.name
 const _isRingBearer = (st) => !!(st && st.ringBearerOf && st.ringBearerOf === st.controller);
 
 Object.assign(Battlefield, {
-  /* The spells and fired abilities that tempt a player, in the order they were made: [{ id, playerId }]. */
+  /* The spells and fired abilities that tempt a player, in the order they were made: [{ id, playerId, counted }]. */
   _ringTempters() {
     const out = [], count = new Map(this.players.map(pl => [pl.id, (pl.gameState && pl.gameState.ringTempts) || 0]));
     let states = null;
@@ -37,8 +37,10 @@ Object.assign(Battlefield, {
         states = states || this.getAllFinalStates();
         if (!e.asLongAsCondition(states.get(perm.id) || {}, states)) continue;
       }
-      count.set(playerId, (count.get(playerId) || 0) + 1);
-      out.push({ id: perm.id, playerId });
+      // (The row of a chapter whose Saga has left or turned over: the player's count has it already.)
+      const counted = !!perm._chapterOf;
+      if (!counted) count.set(playerId, (count.get(playerId) || 0) + 1);
+      out.push({ id: perm.id, playerId, counted });
     }
     return out;
   },
@@ -49,7 +51,7 @@ Object.assign(Battlefield, {
   /* How many times the Ring has tempted a player this game. */
   ringTempted(playerId) {
     const pl = this.getPlayer(playerId);
-    return Math.max(0, ((pl && pl.gameState && pl.gameState.ringTempts) || 0) + this._ringTempters().filter(t => t.playerId === playerId).length);
+    return Math.max(0, ((pl && pl.gameState && pl.gameState.ringTempts) || 0) + this._ringTempters().filter(t => t.playerId === playerId && !t.counted).length);
   },
 
   /* Tempted once more, or once less, by hand (the player pop-up) or by a Saga's chapter. */
