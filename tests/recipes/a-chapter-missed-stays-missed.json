@@ -1,0 +1,70 @@
+{
+ "name": "Humility gone again: the chapter Summon: Titan missed does not come",
+ "notes": "The chapter would have had to trigger as the lore counter was put on.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Summon: Titan",
+   "as": "s"
+  },
+  {
+   "add": "Humility",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    3
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": {
+     "$excludes": [
+      "Trample"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Summon: Titan",
+   "final": {
+    "power": 7
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Summon: Titan"
+   },
+   "are": null
+  }
+ ]
+}

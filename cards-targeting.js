@@ -15,7 +15,7 @@ function _isNoAuraNow(perm, fs) {
 /* What the timestamp panel needs to know about a source's targeting. finalState is the source's
    final state when it has one (real permanents and spells), undefined for ability pseudo-perms. */
 function getEffectInfo(permId, finalState) {
-  const effs = Battlefield.effects.filter(e => e.sourceId === permId);
+  const effs = Battlefield.effects.filter(e => e.sourceId === permId && !Battlefield.chapterNever(e, finalState));
   const perm = Battlefield.getPermById(permId);
   const textEff = _textChangeEffect(permId);
   // A copy-source picker only where the source picks what it copies; "<target> becomes a copy

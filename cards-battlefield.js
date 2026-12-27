@@ -371,7 +371,7 @@ const Battlefield = {
     // is. Not one that is a group's effect, on the board by itself: "II — Whenever a creature you control enters this turn, …" _laterCombatants.)
     const there = (t) => {
       const chapters = t.chapters || _chapterNumbersOf(t.fullText), said = String(t.fullText).replace(_CHAPTER_LINE_RE, '');
-      return !chapters.length || (lore >= Math.min(...chapters) && (t.chapters || _laterCombatants(said) === said));
+      return !chapters.length || (chapters.some(n => n <= lore && !this.chapterMissed(permId, n)) && (t.chapters || _laterCombatants(said) === said));
     };
     // (Takklemaggot's return is fired from the graveyard: returnsWhenEnchantedDies.)
     return this.extractTriggeredAbilities((abilities || []).map(a => this.returnsWhenEnchantedDies({ oracle_text: a }) ? '' : a)).filter(there)
@@ -3658,7 +3658,7 @@ const Battlefield = {
       if (m._phaseWho) continue;
       let picks = [...new Set([m.targetId, ...(m.targetIds || [])])].filter(t => t && this.getPermById(t));
       // (A Saga's: one for each of the line's chapters its lore counters have reached.)
-      if (m._phaseChapters) picks = picks.slice(0, m._phaseChapters.filter(n => ((pseudo.counters || {}).lore || 0) >= n).length);
+      if (m._phaseChapters) picks = picks.slice(0, m._phaseChapters.filter(n => this.chapterReached(pseudoId, [n])).length);
       for (const t of picks) if (holds(m, t)) wanted.add(t);
     }
     // The card itself, what it is attached to, or a group: who that is was worked out as the ability resolved (pseudo._phaseGroup), and
@@ -4551,7 +4551,7 @@ const Battlefield = {
     perm.counterTimestamps[counterType] = this.nextTimestamp++;
     this._annihilateCounters(perm.counters, counterType, perm.counterTimestamps);
     this._syncCounterEffects(permId);
-    if (counterType === 'lore') { this._applyChapters(perm, had); this._applyFiredMarkers(permId); this._applyChapterPhase(perm, had); this._applyChapterRing(perm, had); }
+    if (counterType === 'lore') { this._missChapters(perm, had); this._applyChapters(perm, had); this._applyFiredMarkers(permId); this._applyChapterPhase(perm, had); this._applyChapterRing(perm, had); }
     return true;
   },
 
@@ -4566,7 +4566,7 @@ const Battlefield = {
       if (perm.counterTimestamps) delete perm.counterTimestamps[counterType];
     }
     this._syncCounterEffects(permId);
-    if (counterType === 'lore') { this._applyChapters(perm, had); this._applyFiredMarkers(permId); this._applyChapterPhase(perm, perm.counters.lore || 0); this._applyChapterRing(perm, had); }
+    if (counterType === 'lore') { this._applyChapters(perm, had); this._applyFiredMarkers(permId); this._applyChapterPhase(perm, perm.counters.lore || 0); this._applyChapterRing(perm, had); this._missChapters(perm, had); }
   },
 
   _syncCounterEffects(permId) {
@@ -5317,6 +5317,7 @@ const Battlefield = {
         // Who each chapter of a Saga phased out (_applyChapterPhase).
         // What each chapter of a Saga resolved on (cards-chapters.js).
         chapters: p._chapters && p._chapters.length ? p._chapters.map(r => ({ ...r, states: [...r.states.entries()] })) : undefined,
+        missedChapters: p._missedChapters && p._missedChapters.length ? p._missedChapters.slice() : undefined,
         phasedChapters: p._phasedChapters && p._phasedChapters.length ? p._phasedChapters.map(r => ({ chapter: r.chapter, ids: r.ids.slice() })) : undefined,
         roomLocked: p.roomLocked ? p.roomLocked.slice() : null,
         cdaUserValue: p.cdaUserValue ?? null,
@@ -6017,8 +6018,10 @@ const Battlefield = {
     }
 
     for (const r of data.perms || []) {
-      const saga = r.chapters && idMap[r.id] && this.getPermById(idMap[r.id]);
+      const saga = (r.chapters || r.missedChapters) && idMap[r.id] && this.getPermById(idMap[r.id]);
       if (!saga) continue;
+      if (r.missedChapters) saga._missedChapters = r.missedChapters.slice();
+      if (!r.chapters) continue;
       saga._chapters = r.chapters.map(c => ({ ...c, states: pictureUnderNewIds(c.states, null).states }));
       this._stampChapters(saga);
     }

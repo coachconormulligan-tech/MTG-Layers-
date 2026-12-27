@@ -65,7 +65,7 @@ Object.assign(Battlefield, {
   _applyChapterRing(saga, had) {
     if (this._restoringBoard) return;
     const lore = (saga.counters || {}).lore || 0;
-    const chapters = this.effects.filter(e => e.sourceId === saga.id && e._ringChapters && !e.disabled).flatMap(e => e._ringChapters);
+    const chapters = this.effects.filter(e => e.sourceId === saga.id && e._ringChapters && !e.disabled).flatMap(e => e._ringChapters).filter(n => !this.chapterMissed(saga.id, n));
     const by = chapters.filter(n => n > had && n <= lore).length - chapters.filter(n => n > lore && n <= had).length;
     if (by) this.temptWithRing(saga.controller || saga.owner || 'player_0', by);
   },
@@ -133,6 +133,6 @@ function ringTemptedBy(permId) {
   const perm = Battlefield.getPermById(permId);
   if (!perm || !Battlefield.effects.some(e => e.sourceId === permId && e._ringMarker)) return null;
   const lore = (perm.counters || {}).lore || 0;
-  if (Battlefield.effects.some(e => e.sourceId === permId && e._ringChapters && !e.disabled && e._ringChapters.some(n => n <= lore))) return perm.controller || perm.owner;
+  if (Battlefield.effects.some(e => e.sourceId === permId && e._ringChapters && !e.disabled && e._ringChapters.some(n => n <= lore && !Battlefield.chapterMissed(permId, n)))) return perm.controller || perm.owner;
   return (Battlefield._ringTempters().find(t => t.id === permId) || {}).playerId || null;
 }

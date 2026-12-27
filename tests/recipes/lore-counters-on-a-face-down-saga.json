@@ -1,0 +1,62 @@
+{
+ "name": "Three lore counters on a face-down Summon: Titan, then turned up: no chapter",
+ "notes": "Face down it has no chapters, so none triggered.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Summon: Titan",
+   "as": "s"
+  },
+  {
+   "call": [
+    "turnDown",
+    "@s",
+    "manifest"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    3
+   ]
+  },
+  {
+   "call": [
+    "turnUp",
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Summon: Titan"
+   },
+   "are": null
+  }
+ ]
+}
