@@ -331,6 +331,17 @@ function _abilityHasApplied(applied, effect) {
    Target creature you control gains double strike" (Origin of Spider-Man) are two picks, and "It" is its own chapter's. A chapter of "up to
    two target creatures" beside another chapter's target has a picker for each of the two (_slotGroup: not the same permanent twice). */
 function _slotEachChapter(effects) {
+  // "I, II — Tap target creature …. It doesn't untap … for as long as you control this Saga" (Time of Ice): each of the two chapters has a
+  // target, and the first one's effect is still there when the second resolves. (What lasts a turn is over by then: one list, the last chapter's.)
+  for (const e of effects.slice()) {
+    const cond = e.scope === 'targeted' && !e.selfTarget && e.modalModeIndex === undefined && !_isMarkerOnly(e) && e.asLongAsCondition;
+    if (!cond || !cond._lasts || !cond._chapter || cond._chapter.length < 2) continue;
+    const ofChapter = (n) => Object.assign((state, allStates) => !!allStates && Battlefield.chapterReached(e.sourceId, [n], allStates.get(e.sourceId)) && cond(state, allStates),
+      cond, { _chapter: [n] });
+    const [first, ...later] = cond._chapter;
+    e.asLongAsCondition = ofChapter(first);
+    for (const n of later) effects.push({ ...e, params: { ...e.params }, asLongAsCondition: ofChapter(n) });
+  }
   const mine = effects.filter(e => e.scope === 'targeted' && !e.selfTarget && e.modalModeIndex === undefined && !e._attachMarker &&
     e.asLongAsCondition && e.asLongAsCondition._chapter);
   const lines = new Map();

@@ -1,0 +1,85 @@
+{
+ "name": "Time of Ice: chapters I and II each hold a creature",
+ "notes": "\"I, II —\" are two chapters (CR 714.2c), each with a target, and both creatures stay tapped for as long as you control the Saga. The two shared one list, so the first creature was let go.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "s",
+   "controller": "p2"
+  },
+  {
+   "add": "Time of Ice",
+   "as": "t"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@t",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    0,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@t",
+    "lore"
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@t",
+    1,
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": [
+     "Doesn't untap during Player 2's untap step"
+    ]
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "traits": [
+     "Doesn't untap during Player 2's untap step"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Time of Ice",
+    "kind": "slotted",
+    "slot": 1
+   },
+   "are": [
+    "Grizzly Bears",
+    "Serra Angel"
+   ]
+  }
+ ]
+}

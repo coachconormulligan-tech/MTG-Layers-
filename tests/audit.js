@@ -2857,6 +2857,8 @@ function turnedAndBack(card, faceIndex, rec, oracle) {
     const before = look(), ts = perm.timestamp;
     Battlefield.setFaceDown(perm.id, 'plain');
     Battlefield.setFaceDown(perm.id, null, null, { timestamp: ts });
+    // (A copy only "until this creature is turned face down", which chooses again as it is turned up: Vesuvan Shapeshifter.)
+    if (/\bis turned face up, you may choose another creature\b/i.test(oracle)) rtPickCopy(perm.id);
     Battlefield._invalidate();
     const diffs = rtDiff(before, look(), '', []);
     if (diffs.length) u.findings.push({ check: 'roundtrip', code: 'rt-turned', diffs });

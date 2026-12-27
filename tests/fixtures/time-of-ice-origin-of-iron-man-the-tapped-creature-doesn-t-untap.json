@@ -32,8 +32,9 @@
    },
    {
     "call": [
-     "setTarget",
+     "setSlottedTarget",
      "@h",
+     0,
      "@g"
     ]
    },
@@ -78,7 +79,8 @@
   {
    "targetCandidates": {
     "perm": "Time of Ice",
-    "kind": "single"
+    "kind": "slotted",
+    "slot": 0
    },
    "are": [
     "Hill Giant"
@@ -933,9 +935,11 @@
     "targetPlayerId": null,
     "enchantedPlayerId": null,
     "modalModeCounts": null,
-    "primaryTarget": "perm_1",
+    "primaryTarget": null,
     "multiTarget": null,
-    "slotTargets": {},
+    "slotTargets": {
+     "0": "perm_1"
+    },
     "modalTargets": {},
     "modalTargetIds": {},
     "copySource": null,
@@ -1721,6 +1725,7 @@
   "order": {
    "6": [
     "Time of Ice",
+    "Time of Ice",
     "Origin of Iron Man"
    ]
   },
@@ -1731,6 +1736,18 @@
     "type": "add_ability",
     "scope": "targeted",
     "target": "Hill Giant",
+    "params": {
+     "ability": "Doesn't untap during its controller's untap step",
+     "isTrait": true,
+     "traitOnly": true,
+     "traitPlayers": true
+    }
+   },
+   {
+    "source": "Time of Ice",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
     "params": {
      "ability": "Doesn't untap during its controller's untap step",
      "isTrait": true,
