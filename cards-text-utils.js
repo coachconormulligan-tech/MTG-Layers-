@@ -340,7 +340,7 @@ const _ANY_NUMBER_TARGET_SLOTS = 6;
    subject, stays: "you" is no permanent. anySentence: of a spell or fired ability; on a permanent only a line's first sentence is static. */
 const _JOINED_SUBJECT_VERBS = { get: 'gets', gain: 'gains', have: 'has', lose: 'loses', become: 'becomes', are: 'is', attack: 'attacks', block: 'blocks', "can't": "can't", "don't": "doesn't" };
 const _JOINED_SUBJECTS_RE = new RegExp('((?:(?:until|during|as long as|for as long as|if) [^,.\\n"]*,[ \\t]*){0,2})' +
-  '(you, [^,.:;\\n"]+|this [\\w-]+|it|(?:enchanted|equipped|fortified) [\\w-]+|target creature(?= and each other creature that shares a color with it )|each (?:equipped|enchanted) [\\w-]+(?= and \\w+ you control )),? and ' +
+  '(you, [^,.:;\\n"]+|this [\\w-]+|it|(?:enchanted|equipped|fortified) [\\w-]+|target creature(?= and (?:each other creature that shares a color with it|all other creatures with the same name as that creature) )|each (?:equipped|enchanted) [\\w-]+(?= and \\w+ you control )),? and ' +
   '((?:(?:each|all) )?(?:other )?(?!(?:it|its|your?|this|that|those|the|an?|target|up|enchanted|equipped|fortified|each|all|other)\\b)[^,.:;\\n"]*?)' +
   '( each)? (' + Object.keys(_JOINED_SUBJECT_VERBS).join('|') + '|gets|gains|has|loses) ((?:"[^"\\n]*"|[^."\\n])*(?:\\.|$))', 'gim');
 function _splitJoinedSubjects(text, anySentence) {
@@ -360,7 +360,8 @@ function _splitJoinedSubjects(text, anySentence) {
       .replace(/\b(and|or) (get|gain|have|lose|become|are|attack|block)\b/gi, (_, and, v) => and + ' ' + _JOINED_SUBJECT_VERBS[v.toLowerCase()])).join('');
     const say = (subject, plural) => cap(`${lead}${subject} ${plural ? verb : one} ${plural ? rest : single(rest)}`);
     // ("Other creatures that share a creature type with it", "each other creature with the same name as it": the first subject.)
-    const other = second.replace(/\b(with|as) it$/i, `$1 ${first.toLowerCase()}`);
+    // ("All other creatures with the same name as that creature": Echoing Courage.)
+    const other = second.replace(/\b(with|as) (?:it|that creature)$/i, `$1 ${first.toLowerCase()}`);
     // ("Each equipped creature and Equipment you control gains deathtouch" (Hemlock Vial): both are "you control", and each gets it.)
     if (/^each /i.test(first)) return [`${first.slice(5)}s you control`, other].map(x => cap(`${lead}${x} ${Object.keys(_JOINED_SUBJECT_VERBS).find(v => _JOINED_SUBJECT_VERBS[v] === verb.toLowerCase())} ${rest}`).replace(/\.?$/, '.')).join(' ');
     const subjects = /^you, /i.test(first) ? [say(first.replace(/^you, /i, ''), true)] : [say(first, false)];
@@ -2007,12 +2008,14 @@ function _buildAppliesToFromTextInner(filterText) {
   // told, so the mark on fn has effectAppliesToPerm (engine-deps.js) make it. Unread, "share" and
   // "color" were taken for subtypes and nobody got the boost.
   // ("… with target creature", radiance; "… with this creature": of the other permanents the words then mean, never that one itself.)
-  const shareWith = raw.match(/^(.+?)\s+that shares? a (color|creature type) with (equipped|enchanted|target|this) creature$/);
+  // ("… that share a pair with target creature": what "If it's paired with a creature, that creature …" is written as, Joint Assault.)
+  const shareWith = raw.match(/^(.+?)\s+that shares? a (color|creature type|pair) with (equipped|enchanted|target|this) creature$/) ||
+    raw.match(/^(.+?)\s+with the same (name) as (target) creature$/);
   if (shareWith) {
     const inner = _buildAppliesToFromTextInner(shareWith[1]);
     if (inner && inner.fn && !inner.isSelf) {
       const fn = (p, allStates, effectCtrl) => inner.fn(p, allStates, effectCtrl);
-      fn._shareWith = { what: shareWith[2] === 'color' ? 'color' : 'type', whom: /^(?:target|this)$/.test(shareWith[3]) ? shareWith[3] : 'attached', other: /\bother\b/.test(shareWith[1]) };
+      fn._shareWith = { what: shareWith[2] === 'creature type' ? 'type' : shareWith[2], whom: /^(?:target|this)$/.test(shareWith[3]) ? shareWith[3] : 'attached', other: /\bother\b/.test(shareWith[1]) };
       return Object.assign({}, inner, { fn, desc: `${inner.desc} that share a ${shareWith[2]} with ${shareWith[3]} creature` });
     }
   }

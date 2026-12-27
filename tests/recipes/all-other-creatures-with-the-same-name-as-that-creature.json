@@ -1,0 +1,84 @@
+{
+ "name": "Echoing Courage on Grizzly Bears: every Grizzly Bears there gets +2/+2",
+ "notes": "\"Target creature and all other creatures with the same name as that creature get +2/+2 until end of turn\": also an opponent's and a Clone's copy; not one that comes later (CR 611.2c).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b3",
+   "controller": "p2"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@b"
+   ]
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Echoing Courage",
+   "as": "e",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e",
+    "@b"
+   ]
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r"
+  },
+  {
+   "add": "Phyrexian Metamorph",
+   "as": "m"
+  },
+  {
+   "copy": [
+    "@m",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone A",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 3,
+    "toughness": 3
+   }
+  },
+  {
+   "perm": "Phyrexian Metamorph B",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

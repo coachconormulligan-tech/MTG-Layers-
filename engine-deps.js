@@ -323,7 +323,11 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
     const onId = whom === 'this' ? src : whom === 'target' ? picked() : (_attachedPermIdOf(src, allStates) || (live && live.abilitySourceId ? picked() : null));
     const on = onId && allStates && allStates.get ? allStates.get(onId) : null;
     if (!on || (other && permId === onId)) return false;
-    if (what === 'color') {
+    if (what === 'pair') {
+      if (on.pairedWith !== permId || permState.pairedWith !== onId || on.controller !== permState.controller) return false;
+    } else if (what === 'name') {
+      if (!on.name || permState.name !== on.name) return false;   // (One without a name shares none: CR 201.2a.)
+    } else if (what === 'color') {
       if (!(permState.colors || []).some(c => (on.colors || []).includes(c))) return false;
     } else {
       const creatureTypes = (s) => (s.subtypes || []).filter(t => TypeCatalog.isCreatureType(t));
