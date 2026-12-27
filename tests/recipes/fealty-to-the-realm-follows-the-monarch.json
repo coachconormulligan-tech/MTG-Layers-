@@ -1,0 +1,71 @@
+{
+ "name": "Fealty to the Realm: the monarch controls the creature, whoever that is",
+ "notes": "\"The monarch controls enchanted creature\" (layer 2).",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 4"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Elite Vanguard",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "isMonarch",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Fealty to the Realm",
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_2"
+   }
+  }
+ ]
+}

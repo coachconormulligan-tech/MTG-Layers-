@@ -1,0 +1,84 @@
+{
+ "name": "The monarch leaves the game in their own turn: the next player becomes the monarch",
+ "notes": "CR 726.4, in turn order.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 4"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Elite Vanguard",
+   "as": "b",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "updateGameState",
+    "isMonarch",
+    true
+   ]
+  },
+  {
+   "call": [
+    "setActivePlayer",
+    "p1"
+   ]
+  },
+  {
+   "add": "Fealty to the Realm",
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p3"
+   ]
+  },
+  {
+   "call": [
+    "removePlayer",
+    "p3"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_3"
+   }
+  }
+ ]
+}

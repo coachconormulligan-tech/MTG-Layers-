@@ -8436,12 +8436,13 @@ function parseCardEffects(permanent, card, opts = {}) {
     _gcTakeToggle();
 
     // "you control enchanted [type]" on auras → Layer 2 CONTROL for the enchanted permanent
-    const youControlEnchanted = oracle.match(/\byou control enchanted (creature|permanent|artifact|enchantment|land|planeswalker)\b/i);
+    // ("The monarch controls enchanted creature", Fealty to the Realm: whoever that is at the time.)
+    const youControlEnchanted = oracle.match(/\b(you control|the monarch controls) enchanted (creature|permanent|artifact|enchantment|land|planeswalker)\b/i);
     if (youControlEnchanted && !effects.some(e => e.type === EFFECT_TYPE.CONTROL)) {
       pushEff('2', EFFECT_TYPE.CONTROL,
-        { newController: _newController, useSourceController: true },
+        /^the/i.test(youControlEnchanted[1]) ? { newController: null, monarchControls: true } : { newController: _newController, useSourceController: true },
         { appliesTo: null, scope: 'targeted', selfTarget: false },
-        `You control enchanted ${youControlEnchanted[1]}.`);
+        `${capitalizeFirst(youControlEnchanted[1])} enchanted ${youControlEnchanted[2]}.`);
     }
   }
 

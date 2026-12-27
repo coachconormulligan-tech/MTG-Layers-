@@ -165,7 +165,14 @@ const Battlefield = {
     const gone = this.getPlayer(id);
     if (id === 'player_0' || !gone) return; // cannot remove default player
     this._invalidate();
+    const seat = this.players.indexOf(gone);
     this.players = this.players.filter(p => p.id !== id);
+    // Who was the monarch or had the initiative passes it to the player whose turn it is, or, when that is nobody still here, to the next in
+    // turn order (CR 726.4, 727.4).
+    for (const key of ['isMonarch', 'hasInitiative']) if (gone.gameState && gone.gameState[key]) {
+      const next = this.players.find(p => p.gameState && p.gameState.isYourTurn) || this.players[seat % this.players.length];
+      next.gameState[key] = true;
+    }
     this.leftPlayers.push({ id, name: gone.name });
     // CR 800.4a: what they own leaves with them, and what gives them control of something ends (_isGonePlayer, engine-apply.js). What they still
     // control is exiled (syncLeftPlayers). What their resolved spells and abilities did to others lasts as long as it says.
