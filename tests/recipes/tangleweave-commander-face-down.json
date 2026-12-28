@@ -1,0 +1,48 @@
+{
+ "name": "Tangleweave Armor — a commander added by a search is not in the command zone too",
+ "notes": "It is on the battlefield, face down, with mana value 0 (CR 708.2a).",
+ "steps": [
+  {
+   "call": [
+    "addCommander",
+    "card:Kalemne, Disciple of Iroas"
+   ]
+  },
+  {
+   "add": "Kalemne, Disciple of Iroas",
+   "as": "k"
+  },
+  {
+   "add": "Tangleweave Armor",
+   "as": "t"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@t",
+    0,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@k",
+    "morph"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

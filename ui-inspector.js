@@ -43,7 +43,7 @@ function _firesOf(key) {
   const ref = zoneRef(key), perm = ref ? null : Battlefield.getPermById(key);
   const item = (it) => ({ text: it.text, verb: /^(?:Trigger|Activate)\b/.test(it.label) ? it.label.split(' ')[0] : 'Trigger', off: it.off, run: it.run });
   if (ref) {
-    if (!ref.commander || _isCommanderOnBattlefield(ref.commander)) return [];
+    if (!ref.commander || Battlefield.commanderOnBattlefield(ref.commander)) return [];
     // (Its lines say "this card" where the item has the printed name.)
     const lines = zoneCardState(ref).final.abilities.filter(t => /in the command zone or on the battlefield/i.test(t));
     return _eminenceItems(ref).map((it, i) => ({ ...item(it), text: lines[i] || it.text }));

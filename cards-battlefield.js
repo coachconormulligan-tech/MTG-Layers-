@@ -5244,6 +5244,13 @@ const Battlefield = {
     return !!owner && (owner.commanders || []).some(c => !c.linkedPermId && c.name === perm.name);
   },
 
+  /* Is this commander (an entry of player.commanders) on the battlefield: the permanent it was put there as, or one its owner added by a search
+     (as isCommander)? Then it is not in the command zone too. */
+  commanderOnBattlefield(c) {
+    const owner = (this.players.find(pl => (pl.commanders || []).includes(c)) || {}).id || 'player_0';
+    return this.permanents.some(p => c.linkedPermId ? p.id === c.linkedPermId : !p.isManualEffect && !p.isEmblem && p.name === c.name && (p.owner || 'player_0') === owner);
+  },
+
   getCommanderNames() {
     return this.commanders.map(c => c.name);
   },

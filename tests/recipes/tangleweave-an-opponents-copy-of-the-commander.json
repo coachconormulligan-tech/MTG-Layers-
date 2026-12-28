@@ -1,0 +1,55 @@
+{
+ "name": "Tangleweave Armor — an opponent's card of the same name is not your commander",
+ "notes": "Yours stays in the command zone.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addCommander",
+    "card:Kalemne, Disciple of Iroas"
+   ]
+  },
+  {
+   "add": "Kalemne, Disciple of Iroas",
+   "as": "k",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@k",
+    "morph"
+   ]
+  },
+  {
+   "add": "Tangleweave Armor",
+   "as": "t"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@t",
+    0,
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 6,
+    "toughness": 6
+   }
+  }
+ ]
+}

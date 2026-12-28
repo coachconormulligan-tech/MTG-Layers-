@@ -290,7 +290,7 @@ function _dropOnList(key, value) {
 function _dropInZone(key, zone) {
   const ref = zoneRef(key);
   if (!ref) return zonesForPerm(Battlefield.getPermById(key)).includes(zone) ? { run: () => movePermToZone(key, zone) } : null;
-  if (zone === ref.zone || zone === 'command' || (ref.commander && (zone !== 'battlefield' || _isCommanderOnBattlefield(ref.commander)))) return null;
+  if (zone === ref.zone || zone === 'command' || (ref.commander && (zone !== 'battlefield' || Battlefield.commanderOnBattlefield(ref.commander)))) return null;
   return { run: () => moveZoneCard(key, zone) };
 }
 

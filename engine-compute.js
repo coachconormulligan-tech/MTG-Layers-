@@ -91,7 +91,7 @@ function _computeAmount(words, allStates, modified, effect, probe) {
     const owner = Battlefield.getPlayer(you);
     let best = 0;
     for (const st of allStates.values()) if (st && st.isCommander && st.owner === you) best = Math.max(best, st.manaValue || 0);
-    for (const c of (owner && owner.commanders) || []) if (!c.linkedPermId && c.card) best = Math.max(best, c.card.cmc ?? (_cmcFromManaCost(c.card.mana_cost) || 0));
+    for (const c of (owner && owner.commanders) || []) if (c.card && !Battlefield.commanderOnBattlefield(c)) best = Math.max(best, c.card.cmc ?? (_cmcFromManaCost(c.card.mana_cost) || 0));
     return best;
   }
   m = w.match(/^(greatest|total) (power|toughness|mana value|power (?:and\/or|and|or) toughness) (?:among|of) (.+)$/);

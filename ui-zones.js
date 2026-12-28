@@ -176,10 +176,6 @@ function drawEmblemPictures() {
   }
 }
 
-function _isCommanderOnBattlefield(c) {
-  return c.linkedPermId ? Battlefield.permanents.some(p => p.id === c.linkedPermId) : Battlefield.permanents.some(p => !p.isManualEffect && p.name === c.name);
-}
-
 function zoneCardState(ref) { return computeZoneCardState(ref.card, ref.zone === 'command' ? 'commander' : ref.zone, ref.ownerId); }
 
 function _zoneCardHtml(ref) {
@@ -187,7 +183,7 @@ function _zoneCardHtml(ref) {
   p.id = ref.key;
   p.stickers = ref.card.stickers;
   const down = !!(ref.entry && ref.entry.isFaceDown);
-  const away = !!ref.commander && _isCommanderOnBattlefield(ref.commander);
+  const away = !!ref.commander && Battlefield.commanderOnBattlefield(ref.commander);
   const fs = down || away ? null : zoneCardState(ref).final;
   const live = fs ? renderLivePatches(p, fs) : '';
   const badge = (cls, text) => `<div class="bf-card-${cls}-badge">${escapeHtml(text)}</div>`;
@@ -312,13 +308,13 @@ function buildZoneMenuItems(key) {
   const sep = () => { if (items.length && !items[items.length - 1].sep) items.push({ sep: true }); };
   const down = !!(entry && entry.isFaceDown);
 
-  if (!commander || !_isCommanderOnBattlefield(commander)) {
+  if (!commander || !Battlefield.commanderOnBattlefield(commander)) {
     const isSpell = /\b(?:instant|sorcery)\b/i.test((ref.card.card_faces ? ref.card.card_faces[0].type_line : ref.card.type_line) || '');
     items.push({ label: isSpell ? 'Cast it' : 'Put onto the battlefield', run: () => putZoneCardOnBattlefield(key) });
   }
   if (commander) {
     items.push({ label: 'Times cast', value: commander.castCount || 0, step: (by) => { Battlefield.modifyCommanderCast(ref.index, by); _zoneCommit(); } });
-    if (!_isCommanderOnBattlefield(commander) && !isPhoneLayout()) items.push(..._eminenceItems(ref));   // (on a phone in its details, as every ability)
+    if (!Battlefield.commanderOnBattlefield(commander) && !isPhoneLayout()) items.push(..._eminenceItems(ref));   // (on a phone in its details, as every ability)
   } else {
     items.push({ label: 'Move to', children: ['graveyard', 'exile', 'library'].filter(z => z !== ref.zone).map(z => ({ label: _zoneName(z), run: () => moveZoneCard(key, z) })) });
   }

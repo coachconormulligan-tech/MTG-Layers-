@@ -1,0 +1,47 @@
+{
+ "name": "Tangleweave Armor — the commander on the battlefield, and back in the command zone",
+ "notes": "",
+ "steps": [
+  {
+   "call": [
+    "addCommander",
+    "card:Kalemne, Disciple of Iroas"
+   ]
+  },
+  {
+   "add": "Kalemne, Disciple of Iroas",
+   "as": "k"
+  },
+  {
+   "add": "Tangleweave Armor",
+   "as": "t"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@t",
+    0,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@k"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 6,
+    "toughness": 6
+   }
+  }
+ ]
+}
