@@ -2919,9 +2919,18 @@ const Battlefield = {
     return true;
   },
   transform(id) {
-    if (this.turnStop(id, 'transform')) return false;
-    this.flipCard(id);
+    const perm = this.getPermById(id);
+    if (!this.turnsOver(id) || this.turnStop(id, 'transform')) return false;
+    if (this.turnsOver(id) === 'copy') { this._invalidate(); if (perm.flipped) delete perm.flipped; else perm.flipped = true; this.syncCopies(); this.updateLabels(); }
+    else this.flipCard(id);
     return true;
+  },
+  /* What transforming or flipping turns: the permanent's own 'card', a flip card it is a 'copy' of (Clone; its own status, CR 110.5), or ''. */
+  turnsOver(id) {
+    const perm = this.getPermById(id);
+    if (!perm) return '';
+    const flips = (perm.scryfallData || {}).layout === 'flip' && perm.isTransformable;
+    return !flips && !perm.isFaceDown && (this.getAllFinalStates().get(id) || {}).flipFaces ? 'copy' : perm.isTransformable ? 'card' : '';
   },
   /* Turn it, whatever the rules say: for toggleTapped, and paying or taking back a cost. */
   _flipTapped(perm) {
@@ -4002,7 +4011,7 @@ const Battlefield = {
       const form = _chosenFormOf(perm);
       return form ? { ...face, form } : face;
     }
-    return {
+    const copied = {
       name: layer1State.name,
       type_line: [...(layer1State.supertypes || []), ...(layer1State.types || [])].join(' ')
         + (layer1State.subtypes && layer1State.subtypes.length
@@ -4017,6 +4026,7 @@ const Battlefield = {
       form: layer1State.form || undefined,
       ...(layer1State.room ? _roomCard(layer1State.room) : {}),
     };
+    return layer1State.flipFaces ? { ...copied, flipFaces: layer1State.flipFaces } : copied;
   },
 
   /* Set copy source for a COPY effect */
@@ -5343,6 +5353,7 @@ const Battlefield = {
         missedChapters: p._missedChapters && p._missedChapters.length ? p._missedChapters.slice() : undefined,
         phasedChapters: p._phasedChapters && p._phasedChapters.length ? p._phasedChapters.map(r => ({ chapter: r.chapter, ids: r.ids.slice() })) : undefined,
         roomLocked: p.roomLocked ? p.roomLocked.slice() : null,
+        flipped: p.flipped || undefined,
         cdaUserValue: p.cdaUserValue ?? null,
         rollResults: p.rollResults ? p.rollResults.slice() : undefined,
         classLevel: p.classLevel ?? null,
@@ -5678,6 +5689,7 @@ const Battlefield = {
       if (r.cdaUserValue != null) np.cdaUserValue = r.cdaUserValue;
       if (Array.isArray(r.rollResults)) np.rollResults = r.rollResults.slice();
       if (r.classLevel != null) np.classLevel = r.classLevel;
+      if (r.flipped) np.flipped = true;
       if (r.roomLocked) np.roomLocked = r.roomLocked.slice();   // (a copy of a Room has them too)
       if (r.roomLocked && np.isRoom && np.roomFaces) this._applyRoomLocks(np);
       if (r.modalModeCounts) this.setModalModeCounts(np.id, r.modalModeCounts);

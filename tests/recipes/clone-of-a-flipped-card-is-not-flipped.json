@@ -1,0 +1,45 @@
+{
+ "name": "Clone of a flipped Nezumi Graverobber — the copy is not flipped",
+ "notes": "CR 707.3, 710.2, 110.5: both halves are copied, whether it is flipped is the permanent's own.",
+ "steps": [
+  {
+   "add": "Nezumi Graverobber // Nighteyes the Desecrator",
+   "as": "n"
+  },
+  {
+   "call": [
+    "flipCard",
+    "@n"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@n"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "name": "Nezumi Graverobber",
+    "power": 2,
+    "toughness": 1,
+    "supertypes": [],
+    "subtypes": [
+     "Rat",
+     "Rogue"
+    ]
+   }
+  },
+  {
+   "stateBased": "Clone",
+   "are": []
+  }
+ ]
+}

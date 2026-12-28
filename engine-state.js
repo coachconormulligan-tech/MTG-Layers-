@@ -67,6 +67,8 @@ function createBaseState(permanent) {
     copiableText: null, // a copy's whole rules text, with the lines oracleText leaves out: what a copy of it copies
     room: room ? room.room : null, // a Room's halves (_roomOfCard), and which doors are locked: the permanent's own, whatever it is a copy of
     roomLocked: permanent.roomLocked ? permanent.roomLocked.slice() : null,
+    flipFaces: null, // a copied flip card's halves (_flipFacesOf); isFlipped: the permanent's own status, whatever it is a copy of
+    isFlipped: _isFlipped(permanent),
     cdaUserValue: null,
     counters: { ...(permanent.counters || {}) },
     // Stickers on it (CR 123): what "stickered", "with a name sticker on it" and the sticker

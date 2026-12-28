@@ -1,0 +1,99 @@
+{
+ "name": "Clone and Phyrexian Metamorph as a flip card — each is flipped by itself, its exceptions stay",
+ "notes": "A copy of a copy too: \"except it's an artifact\" is of both halves (707.9). Mana value and color stay (710.1c).",
+ "steps": [
+  {
+   "add": "Nezumi Graverobber // Nighteyes the Desecrator",
+   "as": "n"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@n"
+   ]
+  },
+  {
+   "call": [
+    "transform",
+    "@c"
+   ]
+  },
+  {
+   "add": "Phyrexian Metamorph",
+   "as": "d"
+  },
+  {
+   "copy": [
+    "@d",
+    "@c"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "e"
+  },
+  {
+   "copy": [
+    "@e",
+    "@d"
+   ]
+  },
+  {
+   "call": [
+    "transform",
+    "@e"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Clone A",
+   "final": {
+    "name": "Nighteyes the Desecrator",
+    "types": [
+     "Creature"
+    ],
+    "power": 4,
+    "toughness": 2,
+    "colors": [
+     "B"
+    ]
+   }
+  },
+  {
+   "perm": "Phyrexian Metamorph",
+   "final": {
+    "name": "Nezumi Graverobber",
+    "types": [
+     "Creature",
+     "Artifact"
+    ]
+   }
+  },
+  {
+   "perm": "Clone B",
+   "final": {
+    "name": "Nighteyes the Desecrator",
+    "types": [
+     "Creature",
+     "Artifact"
+    ],
+    "power": 4,
+    "toughness": 2,
+    "colors": [
+     "B"
+    ]
+   }
+  },
+  {
+   "perm": "Nezumi Graverobber",
+   "final": {
+    "name": "Nezumi Graverobber"
+   }
+  }
+ ]
+}

@@ -1,0 +1,874 @@
+{
+ "name": "Clone of a flipped Nezumi Graverobber — the copy is not flipped",
+ "notes": "CR 707.3, 710.2, 110.5: both halves are copied, whether it is flipped is the permanent's own.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Nezumi Graverobber // Nighteyes the Desecrator",
+    "as": "n"
+   },
+   {
+    "call": [
+     "flipCard",
+     "@n"
+    ]
+   },
+   {
+    "add": "Clone",
+    "as": "c"
+   },
+   {
+    "copy": [
+     "@c",
+     "@n"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Clone",
+   "final": {
+    "name": "Nezumi Graverobber",
+    "power": 2,
+    "toughness": 1,
+    "supertypes": [],
+    "subtypes": [
+     "Rat",
+     "Rogue"
+    ]
+   }
+  },
+  {
+   "stateBased": "Clone",
+   "are": []
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "a00a7180-49bd-4ead-852a-67b6b5e4b933",
+     "oracle_id": "1373fa8d-0a39-4451-a482-ce2071438dc8",
+     "multiverse_ids": [
+      446807
+     ],
+     "tcgplayer_id": 166893,
+     "cardmarket_id": 358724,
+     "name": "Nezumi Graverobber // Nighteyes the Desecrator",
+     "lang": "en",
+     "released_at": "2018-06-08",
+     "uri": "https://api.scryfall.com/cards/a00a7180-49bd-4ead-852a-67b6b5e4b933",
+     "scryfall_uri": "https://scryfall.com/card/cm2/71/nezumi-graverobber-nighteyes-the-desecrator?utm_source=api",
+     "layout": "flip",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:25:54Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "normal": "https://cards.scryfall.io/normal/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "large": "https://cards.scryfall.io/large/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "png": "https://cards.scryfall.io/png/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.png?1783934754",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "grid": "https://cards.scryfall.io/grid/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "display": "https://cards.scryfall.io/display/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "art": "https://cards.scryfall.io/art/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "crop": "https://cards.scryfall.io/crop/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754"
+     },
+     "mana_cost": "{1}{B}",
+     "cmc": 2,
+     "type_line": "Creature — Rat Rogue // Legendary Creature — Rat Wizard",
+     "power": "2",
+     "toughness": "1",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Nezumi Graverobber",
+       "mana_cost": "{1}{B}",
+       "type_line": "Creature — Rat Rogue",
+       "oracle_text": "{1}{B}: Exile target card from an opponent's graveyard. If no cards are in that graveyard, flip this creature.",
+       "power": "2",
+       "toughness": "1",
+       "artist": "Jim Nelson",
+       "artist_id": "aa9f64d1-29e1-4c82-877e-44c18183f40b",
+       "illustration_id": "37d5a583-974b-4c8a-aa5a-8d6fbe7fe420"
+      },
+      {
+       "object": "card_face",
+       "name": "Nighteyes the Desecrator",
+       "mana_cost": "",
+       "type_line": "Legendary Creature — Rat Wizard",
+       "oracle_text": "{4}{B}: Put target creature card from a graveyard onto the battlefield under your control.",
+       "power": "4",
+       "toughness": "2",
+       "artist": "Jim Nelson",
+       "artist_id": "aa9f64d1-29e1-4c82-877e-44c18183f40b"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "2ba5b1a3-40ed-422e-981d-56753004dfc6",
+     "set": "cm2",
+     "set_name": "Commander Anthology Volume II",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/2ba5b1a3-40ed-422e-981d-56753004dfc6",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acm2&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cm2?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a00a7180-49bd-4ead-852a-67b6b5e4b933/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A1373fa8d-0a39-4451-a482-ce2071438dc8&unique=prints",
+     "collector_number": "71",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jim Nelson",
+     "artist_ids": [
+      "aa9f64d1-29e1-4c82-877e-44c18183f40b"
+     ],
+     "illustration_id": "37d5a583-974b-4c8a-aa5a-8d6fbe7fe420",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 12143,
+     "penny_rank": 8028,
+     "prices": {
+      "usd": "0.52",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.28",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=446807&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNezumi%2BGraverobber%2B%252F%252F%2BNighteyes%2Bthe%2BDesecrator",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNezumi%2BGraverobber%2B%252F%252F%2BNighteyes%2Bthe%2BDesecrator",
+      "edhrec": "https://edhrec.com/route/?cc=Nezumi+Graverobber"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F166893%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=358724&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Nezumi+Graverobber&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 1,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "oracle_id": "42226b87-0746-4ebf-9fd0-108d508462af",
+     "multiverse_ids": [
+      370622
+     ],
+     "mtgo_id": 49591,
+     "mtgo_foil_id": 49592,
+     "tcgplayer_id": 69958,
+     "cardmarket_id": 262938,
+     "name": "Clone",
+     "lang": "en",
+     "released_at": "2013-07-19",
+     "uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064",
+     "scryfall_uri": "https://scryfall.com/card/m14/47/clone?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:52:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "normal": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "large": "https://cards.scryfall.io/large/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "png": "https://cards.scryfall.io/png/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.png?1783939937",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "grid": "https://cards.scryfall.io/grid/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "display": "https://cards.scryfall.io/display/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "art": "https://cards.scryfall.io/art/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "crop": "https://cards.scryfall.io/crop/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.webp?1783939937",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/e/5e648262-3b9b-4c58-8e29-48356e3cb064.jpg?1783939937"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Creature — Shapeshifter",
+     "oracle_text": "You may have this creature enter as a copy of any creature on the battlefield.",
+     "power": "0",
+     "toughness": "0",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set": "m14",
+     "set_name": "Magic 2014",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/e03ee1c0-ecd2-4fcc-ac3c-e8fdb103a847",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am14&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m14?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5e648262-3b9b-4c58-8e29-48356e3cb064/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A42226b87-0746-4ebf-9fd0-108d508462af&unique=prints",
+     "collector_number": "47",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "He knows your strengths, your weaknesses, and the shape of that unfortunate birthmark on your backside.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "2d71423d-b095-47bd-bf25-0723bd5b9d82",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3646,
+     "penny_rank": 7245,
+     "prices": {
+      "usd": "0.63",
+      "usd_foil": "1.52",
+      "usd_etched": null,
+      "eur": "0.30",
+      "eur_foil": "1.03",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=370622&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DClone",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DClone",
+      "edhrec": "https://edhrec.com/route/?cc=Clone"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F69958%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=262938&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/49591?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "a00a7180-49bd-4ead-852a-67b6b5e4b933",
+     "oracle_id": "1373fa8d-0a39-4451-a482-ce2071438dc8",
+     "multiverse_ids": [
+      446807
+     ],
+     "tcgplayer_id": 166893,
+     "cardmarket_id": 358724,
+     "name": "Nighteyes the Desecrator",
+     "lang": "en",
+     "released_at": "2018-06-08",
+     "uri": "https://api.scryfall.com/cards/a00a7180-49bd-4ead-852a-67b6b5e4b933",
+     "scryfall_uri": "https://scryfall.com/card/cm2/71/nezumi-graverobber-nighteyes-the-desecrator?utm_source=api",
+     "layout": "flip",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:25:54Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "normal": "https://cards.scryfall.io/normal/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "large": "https://cards.scryfall.io/large/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "png": "https://cards.scryfall.io/png/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.png?1783934754",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "grid": "https://cards.scryfall.io/grid/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "display": "https://cards.scryfall.io/display/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "art": "https://cards.scryfall.io/art/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "crop": "https://cards.scryfall.io/crop/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754"
+     },
+     "mana_cost": "",
+     "cmc": 2,
+     "type_line": "Legendary Creature — Rat Wizard",
+     "power": "4",
+     "toughness": "2",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Nezumi Graverobber",
+       "mana_cost": "{1}{B}",
+       "type_line": "Creature — Rat Rogue",
+       "oracle_text": "{1}{B}: Exile target card from an opponent's graveyard. If no cards are in that graveyard, flip this creature.",
+       "power": "2",
+       "toughness": "1",
+       "artist": "Jim Nelson",
+       "artist_id": "aa9f64d1-29e1-4c82-877e-44c18183f40b",
+       "illustration_id": "37d5a583-974b-4c8a-aa5a-8d6fbe7fe420"
+      },
+      {
+       "object": "card_face",
+       "name": "Nighteyes the Desecrator",
+       "mana_cost": "",
+       "type_line": "Legendary Creature — Rat Wizard",
+       "oracle_text": "{4}{B}: Put target creature card from a graveyard onto the battlefield under your control.",
+       "power": "4",
+       "toughness": "2",
+       "artist": "Jim Nelson",
+       "artist_id": "aa9f64d1-29e1-4c82-877e-44c18183f40b"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "2ba5b1a3-40ed-422e-981d-56753004dfc6",
+     "set": "cm2",
+     "set_name": "Commander Anthology Volume II",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/2ba5b1a3-40ed-422e-981d-56753004dfc6",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acm2&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cm2?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a00a7180-49bd-4ead-852a-67b6b5e4b933/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A1373fa8d-0a39-4451-a482-ce2071438dc8&unique=prints",
+     "collector_number": "71",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jim Nelson",
+     "artist_ids": [
+      "aa9f64d1-29e1-4c82-877e-44c18183f40b"
+     ],
+     "illustration_id": "37d5a583-974b-4c8a-aa5a-8d6fbe7fe420",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 12143,
+     "penny_rank": 8028,
+     "prices": {
+      "usd": "0.52",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.28",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=446807&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNezumi%2BGraverobber%2B%252F%252F%2BNighteyes%2Bthe%2BDesecrator",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNezumi%2BGraverobber%2B%252F%252F%2BNighteyes%2Bthe%2BDesecrator",
+      "edhrec": "https://edhrec.com/route/?cc=Nezumi+Graverobber"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F166893%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=358724&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Nezumi+Graverobber&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     },
+     "oracle_text": "{4}{B}: Put target creature card from a graveyard onto the battlefield under your control.",
+     "_activeFace": 1,
+     "_isFaceResolved": true
+    },
+    "copyTargetPermId": "perm_1",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Nighteyes the Desecrator",
+    "final": {
+     "name": "Nighteyes the Desecrator",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Rat",
+      "Wizard"
+     ],
+     "power": 4,
+     "toughness": 2,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "{4}{B}: Put target creature card from a graveyard onto the battlefield under your control."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Clone",
+    "final": {
+     "name": "Nezumi Graverobber",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Rat",
+      "Rogue"
+     ],
+     "power": 2,
+     "toughness": 1,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "{1}{B}: Exile target card from an opponent's graveyard. If no cards are in that graveyard, flip this creature."
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "1": [
+      "Nezumi Graverobber"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "1": [
+    "Nezumi Graverobber"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Clone",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@Nighteyes the Desecrator",
+     "copySource": {
+      "_activeFace": 1,
+      "_isFaceResolved": true,
+      "artist": "Jim Nelson",
+      "artist_ids": [
+       "aa9f64d1-29e1-4c82-877e-44c18183f40b"
+      ],
+      "booster": false,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "card_faces": [
+       {
+        "artist": "Jim Nelson",
+        "artist_id": "aa9f64d1-29e1-4c82-877e-44c18183f40b",
+        "illustration_id": "37d5a583-974b-4c8a-aa5a-8d6fbe7fe420",
+        "mana_cost": "{1}{B}",
+        "name": "Nezumi Graverobber",
+        "object": "card_face",
+        "oracle_text": "{1}{B}: Exile target card from an opponent's graveyard. If no cards are in that graveyard, flip this creature.",
+        "power": "2",
+        "toughness": "1",
+        "type_line": "Creature — Rat Rogue"
+       },
+       {
+        "artist": "Jim Nelson",
+        "artist_id": "aa9f64d1-29e1-4c82-877e-44c18183f40b",
+        "mana_cost": "",
+        "name": "Nighteyes the Desecrator",
+        "object": "card_face",
+        "oracle_text": "{4}{B}: Put target creature card from a graveyard onto the battlefield under your control.",
+        "power": "4",
+        "toughness": "2",
+        "type_line": "Legendary Creature — Rat Wizard"
+       }
+      ],
+      "cardmarket_id": 358724,
+      "cmc": 2,
+      "collector_number": "71",
+      "color_identity": [
+       "B"
+      ],
+      "colors": [
+       "B"
+      ],
+      "digital": false,
+      "edhrec_rank": 12143,
+      "finishes": [
+       "nonfoil"
+      ],
+      "foil": false,
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper"
+      ],
+      "highres_image": true,
+      "id": "a00a7180-49bd-4ead-852a-67b6b5e4b933",
+      "illustration_id": "37d5a583-974b-4c8a-aa5a-8d6fbe7fe420",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T09:25:54Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+       "crop": "https://cards.scryfall.io/crop/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+       "display": "https://cards.scryfall.io/display/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+       "grid": "https://cards.scryfall.io/grid/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+       "jpeg": "https://cards.scryfall.io/normal/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+       "large": "https://cards.scryfall.io/large/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+       "normal": "https://cards.scryfall.io/normal/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+       "png": "https://cards.scryfall.io/png/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.png?1783934754",
+       "small": "https://cards.scryfall.io/small/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+       "thumb": "https://cards.scryfall.io/thumb/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754"
+      },
+      "keywords": [],
+      "lang": "en",
+      "layout": "flip",
+      "legalities": {
+       "alchemy": "not_legal",
+       "brawl": "not_legal",
+       "commander": "legal",
+       "competitivebrawl": "not_legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "not_legal",
+       "historic": "not_legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "not_legal",
+       "pioneer": "not_legal",
+       "predh": "legal",
+       "premodern": "not_legal",
+       "standard": "not_legal",
+       "standardbrawl": "not_legal",
+       "timeless": "not_legal",
+       "tlr": "legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "",
+      "multiverse_ids": [
+       446807
+      ],
+      "name": "Nighteyes the Desecrator",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "1373fa8d-0a39-4451-a482-ce2071438dc8",
+      "oracle_text": "{4}{B}: Put target creature card from a graveyard onto the battlefield under your control.",
+      "oversized": false,
+      "penny_rank": 8028,
+      "power": "4",
+      "prices": {
+       "eur": "0.28",
+       "eur_foil": null,
+       "tix": null,
+       "usd": "0.52",
+       "usd_etched": null,
+       "usd_foil": null
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A1373fa8d-0a39-4451-a482-ce2071438dc8&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Nezumi+Graverobber&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=358724&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F166893%3Fpage%3D1"
+      },
+      "rarity": "uncommon",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Nezumi+Graverobber",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=446807&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNezumi%2BGraverobber%2B%252F%252F%2BNighteyes%2Bthe%2BDesecrator",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNezumi%2BGraverobber%2B%252F%252F%2BNighteyes%2Bthe%2BDesecrator"
+      },
+      "released_at": "2018-06-08",
+      "reprint": true,
+      "reserved": false,
+      "rulings_uri": "https://api.scryfall.com/cards/a00a7180-49bd-4ead-852a-67b6b5e4b933/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/cm2?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/cm2/71/nezumi-graverobber-nighteyes-the-desecrator?utm_source=api",
+      "set": "cm2",
+      "set_id": "2ba5b1a3-40ed-422e-981d-56753004dfc6",
+      "set_name": "Commander Anthology Volume II",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acm2&unique=prints",
+      "set_type": "commander",
+      "set_uri": "https://api.scryfall.com/sets/2ba5b1a3-40ed-422e-981d-56753004dfc6",
+      "story_spotlight": false,
+      "tcgplayer_id": 166893,
+      "textless": false,
+      "toughness": "2",
+      "type_line": "Legendary Creature — Rat Wizard",
+      "uri": "https://api.scryfall.com/cards/a00a7180-49bd-4ead-852a-67b6b5e4b933",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   }
+  ]
+ }
+}

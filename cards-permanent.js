@@ -77,6 +77,20 @@ function _cmcFromManaCost(manaCost) {
   return total;
 }
 
+/* A flip card's two halves as cards (CR 710), the upright one first, or null for any other card. A copy has both: which one is used is the
+   copy's own status, as a permanent is flipped or not (707.3, 110.5). */
+function _flipFacesOf(card) {
+  if (!card) return null;
+  if (card.flipFaces) return card.flipFaces;
+  if (card.layout !== 'flip' || (card.card_faces || []).length < 2 || _isFlipTokenPair(card)) return null;
+  const upright = _resolveCardFace(card, 0);
+  // (Flipped, its color and mana cost don't change: 710.1c.)
+  return [upright, { ..._resolveCardFace(card, 1), colors: upright.colors, mana_cost: upright.mana_cost, cmc: card.cmc || 0 }];
+}
+function _isFlipped(perm) {
+  return (perm.scryfallData || {}).layout === 'flip' && perm.isTransformable ? perm.activeFaceIndex === 1 : !!perm.flipped;
+}
+
 /* A Room's halves (CR 709.5): the two doors of the card, or null for any other card. */
 function _roomFacesOf(card) {
   const faces = (card && card.card_faces) || [];

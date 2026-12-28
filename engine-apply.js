@@ -203,6 +203,26 @@ function _exchangedNumber(effect) {
   return was ? was[stat] ?? 0 : null;
 }
 
+/* A permanent that is a copy, as the card a copy of it is made from (CR 707.2). */
+function _cardOfCopy(st) {
+  const _subs = (st.subtypes && st.subtypes.length) ? ' — ' + st.subtypes.join(' ') : '';
+  return {
+    name: st.name,
+    type_line: [...(st.supertypes || []), ...(st.types || [])].join(' ') + _subs,
+    // (With its "enter as a copy of" line, which oracleText leaves out, and without the mana abilities of its land types.)
+    oracle_text: st.copiableText || '',
+    colors: [...(st.colors || [])],
+    power: st.power != null ? String(st.power) : undefined,
+    toughness: st.toughness != null ? String(st.toughness) : undefined,
+    cmc: st.manaValue || 0,
+    mana_cost: st.manaCost || '',
+    loyalty: st.copySource.loyalty,
+    form: _chosenFormOf(Battlefield.getPermById(st.permId)) || st.form,
+    ...(st.room ? _roomCard(st.room) : {}),
+    ...(st.flipFaces ? { flipFaces: st.flipFaces } : {}),
+  };
+}
+
 function applyEffect(state, effect, context) {
   const changes = [];
   let P = effect.params;
@@ -848,26 +868,18 @@ function applyEffect(state, effect, context) {
       const liveSrc = P._copyTargetPermId && effect._allStates && effect._allStates.get(P._copyTargetPermId);
       // (A mutated permanent as it was when picked: its card's own state is not merged yet. One copied while it was face down as it was then.)
       if (liveSrc && liveSrc.copySource && !(src && (src.mergedPermanent || src.faceDownPermanent))) {
-        const _subs = (liveSrc.subtypes && liveSrc.subtypes.length) ? ' — ' + liveSrc.subtypes.join(' ') : '';
-        src = {
-          name: liveSrc.name,
-          type_line: [...(liveSrc.supertypes || []), ...(liveSrc.types || [])].join(' ') + _subs,
-          // (With its "enter as a copy of" line, which oracleText leaves out, and without the mana abilities of its land types.)
-          oracle_text: liveSrc.copiableText || '',
-          colors: [...(liveSrc.colors || [])],
-          power: liveSrc.power != null ? String(liveSrc.power) : undefined,
-          toughness: liveSrc.toughness != null ? String(liveSrc.toughness) : undefined,
-          cmc: liveSrc.manaValue || 0,
-          mana_cost: liveSrc.manaCost || '',
-          loyalty: liveSrc.copySource.loyalty,
-          form: _chosenFormOf(Battlefield.getPermById(P._copyTargetPermId)) || liveSrc.form,
-          ...(liveSrc.room ? _roomCard(liveSrc.room) : {}),
-        };
+        src = _cardOfCopy(liveSrc);
       }
       if (!src) break;   // No copy source selected — effect is inactive
       // A face-down permanent that becomes a copy stays what it is face down; turned face up it is the copy (CR 613.2b, 708.10: Mirrorweave,
       // Cytoshape).
       if (state.isFaceDown) break;
+      // A flip card is copied with both halves; whether this permanent is flipped is its own status (CR 707.3, 710.2).
+      const halves = _flipFacesOf(src), half = state.isFlipped ? 1 : 0;
+      // (The half not shown is made the same way, as the exceptions are of both.)
+      const other = halves && !effect._otherHalf ? Object.assign(snapshotState(state), { isFlipped: !state.isFlipped }) : null;
+      if (other) applyEffect(other, Object.assign(Object.create(effect), { _otherHalf: true }), context);
+      if (halves) src = halves[half];
       const srcTypes = parseTypeLine(src.type_line || '');
       const oldName = state.name, own = { colors: [...(state.colors || [])], power: state.power, toughness: state.toughness };
       // (The exceptions whose "if" is so for this card.)
@@ -969,6 +981,8 @@ function applyEffect(state, effect, context) {
       // that enters as the copy makes that choice itself (_settleCopies).
       state.form = null;
       if (src.form && (src.form.cast || effect.sourceId !== state.permId)) _applyForm(state, src.form);
+      state.flipFaces = null;
+      if (other) state.flipFaces = half ? [_cardOfCopy(other), _cardOfCopy(state)] : [_cardOfCopy(state), _cardOfCopy(other)];
       changes.push(`Copied "${src.name}" (was "${oldName}")`);
       break;
     }

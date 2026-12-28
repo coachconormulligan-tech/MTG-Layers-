@@ -1,0 +1,51 @@
+{
+ "name": "A flipped Nighteyes becomes a copy of Akki Lavarunner — it is Tok-Tok",
+ "notes": "CR 707.3: the copy's status, flipped, is its own.",
+ "steps": [
+  {
+   "add": "Nezumi Graverobber // Nighteyes the Desecrator",
+   "as": "n"
+  },
+  {
+   "call": [
+    "flipCard",
+    "@n"
+   ]
+  },
+  {
+   "add": "Akki Lavarunner // Tok-Tok, Volcano Born",
+   "as": "t"
+  },
+  {
+   "add": "Mirrorweave",
+   "as": "m",
+   "spell": true
+  },
+  {
+   "copy": [
+    "@m",
+    "@t"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Nighteyes the Desecrator",
+   "final": {
+    "name": "Tok-Tok, Volcano Born",
+    "power": 2,
+    "toughness": 2,
+    "subtypes": [
+     "Goblin",
+     "Shaman"
+    ]
+   }
+  },
+  {
+   "perm": "Akki Lavarunner",
+   "final": {
+    "name": "Akki Lavarunner"
+   }
+  }
+ ]
+}

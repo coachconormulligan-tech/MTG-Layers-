@@ -186,6 +186,8 @@ function snapshotState(state) {
     copiableText: state.copiableText ?? null,
     room: state.room || null,
     roomLocked: state.roomLocked || null,
+    flipFaces: state.flipFaces || null,
+    isFlipped: !!state.isFlipped,
     cdaUserValue: state.cdaUserValue ?? null,
     counters: { ...(state.counters || {}) },
     stickers: state.stickers ? state.stickers.slice() : [],

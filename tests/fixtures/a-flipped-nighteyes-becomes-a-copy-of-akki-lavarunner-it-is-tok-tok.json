@@ -1,0 +1,1392 @@
+{
+ "name": "A flipped Nighteyes becomes a copy of Akki Lavarunner — it is Tok-Tok",
+ "notes": "CR 707.3: the copy's status, flipped, is its own.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Nezumi Graverobber // Nighteyes the Desecrator",
+    "as": "n"
+   },
+   {
+    "call": [
+     "flipCard",
+     "@n"
+    ]
+   },
+   {
+    "add": "Akki Lavarunner // Tok-Tok, Volcano Born",
+    "as": "t"
+   },
+   {
+    "add": "Mirrorweave",
+    "as": "m",
+    "spell": true
+   },
+   {
+    "copy": [
+     "@m",
+     "@t"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Nighteyes the Desecrator",
+   "final": {
+    "name": "Tok-Tok, Volcano Born",
+    "power": 2,
+    "toughness": 2,
+    "subtypes": [
+     "Goblin",
+     "Shaman"
+    ]
+   }
+  },
+  {
+   "perm": "Akki Lavarunner",
+   "final": {
+    "name": "Akki Lavarunner"
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "a00a7180-49bd-4ead-852a-67b6b5e4b933",
+     "oracle_id": "1373fa8d-0a39-4451-a482-ce2071438dc8",
+     "multiverse_ids": [
+      446807
+     ],
+     "tcgplayer_id": 166893,
+     "cardmarket_id": 358724,
+     "name": "Nezumi Graverobber // Nighteyes the Desecrator",
+     "lang": "en",
+     "released_at": "2018-06-08",
+     "uri": "https://api.scryfall.com/cards/a00a7180-49bd-4ead-852a-67b6b5e4b933",
+     "scryfall_uri": "https://scryfall.com/card/cm2/71/nezumi-graverobber-nighteyes-the-desecrator?utm_source=api",
+     "layout": "flip",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:25:54Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "normal": "https://cards.scryfall.io/normal/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "large": "https://cards.scryfall.io/large/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "png": "https://cards.scryfall.io/png/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.png?1783934754",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "grid": "https://cards.scryfall.io/grid/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "display": "https://cards.scryfall.io/display/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "art": "https://cards.scryfall.io/art/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "crop": "https://cards.scryfall.io/crop/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.webp?1783934754",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754"
+     },
+     "mana_cost": "{1}{B}",
+     "cmc": 2,
+     "type_line": "Creature — Rat Rogue // Legendary Creature — Rat Wizard",
+     "power": "2",
+     "toughness": "1",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Nezumi Graverobber",
+       "mana_cost": "{1}{B}",
+       "type_line": "Creature — Rat Rogue",
+       "oracle_text": "{1}{B}: Exile target card from an opponent's graveyard. If no cards are in that graveyard, flip this creature.",
+       "power": "2",
+       "toughness": "1",
+       "artist": "Jim Nelson",
+       "artist_id": "aa9f64d1-29e1-4c82-877e-44c18183f40b",
+       "illustration_id": "37d5a583-974b-4c8a-aa5a-8d6fbe7fe420"
+      },
+      {
+       "object": "card_face",
+       "name": "Nighteyes the Desecrator",
+       "mana_cost": "",
+       "type_line": "Legendary Creature — Rat Wizard",
+       "oracle_text": "{4}{B}: Put target creature card from a graveyard onto the battlefield under your control.",
+       "power": "4",
+       "toughness": "2",
+       "artist": "Jim Nelson",
+       "artist_id": "aa9f64d1-29e1-4c82-877e-44c18183f40b"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "2ba5b1a3-40ed-422e-981d-56753004dfc6",
+     "set": "cm2",
+     "set_name": "Commander Anthology Volume II",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/2ba5b1a3-40ed-422e-981d-56753004dfc6",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acm2&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cm2?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a00a7180-49bd-4ead-852a-67b6b5e4b933/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A1373fa8d-0a39-4451-a482-ce2071438dc8&unique=prints",
+     "collector_number": "71",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jim Nelson",
+     "artist_ids": [
+      "aa9f64d1-29e1-4c82-877e-44c18183f40b"
+     ],
+     "illustration_id": "37d5a583-974b-4c8a-aa5a-8d6fbe7fe420",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 12143,
+     "penny_rank": 8028,
+     "prices": {
+      "usd": "0.52",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.28",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=446807&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DNezumi%2BGraverobber%2B%252F%252F%2BNighteyes%2Bthe%2BDesecrator",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DNezumi%2BGraverobber%2B%252F%252F%2BNighteyes%2Bthe%2BDesecrator",
+      "edhrec": "https://edhrec.com/route/?cc=Nezumi+Graverobber"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F166893%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=358724&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Nezumi+Graverobber&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 1,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "6ee6cd34-c117-4d7e-97d1-8f8464bfaac8",
+     "oracle_id": "47795817-73e5-4af6-bd1e-d69b193e8e9e",
+     "multiverse_ids": [
+      78694
+     ],
+     "mtgo_id": 21237,
+     "mtgo_foil_id": 21238,
+     "tcgplayer_id": 11938,
+     "cardmarket_id": 11957,
+     "name": "Akki Lavarunner // Tok-Tok, Volcano Born",
+     "lang": "en",
+     "released_at": "2004-10-01",
+     "uri": "https://api.scryfall.com/cards/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8",
+     "scryfall_uri": "https://scryfall.com/card/chk/153/akki-lavarunner-tok-tok-volcano-born?utm_source=api",
+     "layout": "flip",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:05:04Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+      "normal": "https://cards.scryfall.io/normal/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+      "large": "https://cards.scryfall.io/large/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+      "png": "https://cards.scryfall.io/png/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.png?1783944304",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+      "grid": "https://cards.scryfall.io/grid/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+      "display": "https://cards.scryfall.io/display/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+      "art": "https://cards.scryfall.io/art/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+      "crop": "https://cards.scryfall.io/crop/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304"
+     },
+     "mana_cost": "{3}{R}",
+     "cmc": 4,
+     "type_line": "Creature — Goblin Warrior // Legendary Creature — Goblin Shaman",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Protection",
+      "Haste"
+     ],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Akki Lavarunner",
+       "mana_cost": "{3}{R}",
+       "type_line": "Creature — Goblin Warrior",
+       "oracle_text": "Haste\nWhenever this creature deals damage to an opponent, flip it.",
+       "power": "1",
+       "toughness": "1",
+       "artist": "Matt Cavotta",
+       "artist_id": "2e6a0611-9411-4ba4-98e3-c0e18cbf9f83",
+       "illustration_id": "54705304-6aeb-4722-9a17-9006db12b939"
+      },
+      {
+       "object": "card_face",
+       "name": "Tok-Tok, Volcano Born",
+       "mana_cost": "",
+       "type_line": "Legendary Creature — Goblin Shaman",
+       "oracle_text": "Protection from red\nIf a red source would deal damage to a player, it deals that much damage plus 1 to that player instead.",
+       "power": "2",
+       "toughness": "2",
+       "artist": "Matt Cavotta",
+       "artist_id": "2e6a0611-9411-4ba4-98e3-c0e18cbf9f83"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "6183d21f-a0af-4118-ba58-aca1d8719c01",
+     "set": "chk",
+     "set_name": "Champions of Kamigawa",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/6183d21f-a0af-4118-ba58-aca1d8719c01",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Achk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/chk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A47795817-73e5-4af6-bd1e-d69b193e8e9e&unique=prints",
+     "collector_number": "153",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Matt Cavotta",
+     "artist_ids": [
+      "2e6a0611-9411-4ba4-98e3-c0e18cbf9f83"
+     ],
+     "illustration_id": "54705304-6aeb-4722-9a17-9006db12b939",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 21946,
+     "penny_rank": 15671,
+     "prices": {
+      "usd": "0.53",
+      "usd_foil": "3.49",
+      "usd_etched": null,
+      "eur": "0.35",
+      "eur_foil": "3.42",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=78694&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAkki%2BLavarunner%2B%252F%252F%2BTok-Tok%252C%2BVolcano%2BBorn",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAkki%2BLavarunner%2B%252F%252F%2BTok-Tok%252C%2BVolcano%2BBorn",
+      "edhrec": "https://edhrec.com/route/?cc=Akki+Lavarunner"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F11938%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=11957&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/21237?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "1c77925b-0944-4b2b-b389-42bf17907b34",
+     "oracle_id": "026b7221-0caf-4c8b-8c1b-e7de836797b7",
+     "multiverse_ids": [
+      446898
+     ],
+     "tcgplayer_id": 168270,
+     "cardmarket_id": 358812,
+     "name": "Mirrorweave",
+     "lang": "en",
+     "released_at": "2018-06-08",
+     "uri": "https://api.scryfall.com/cards/1c77925b-0944-4b2b-b389-42bf17907b34",
+     "scryfall_uri": "https://scryfall.com/card/cm2/162/mirrorweave?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:25:20Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.jpg?1783934720",
+      "normal": "https://cards.scryfall.io/normal/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.jpg?1783934720",
+      "large": "https://cards.scryfall.io/large/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.jpg?1783934720",
+      "png": "https://cards.scryfall.io/png/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.png?1783934720",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.jpg?1783934720",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.jpg?1783934720",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.webp?1783934720",
+      "grid": "https://cards.scryfall.io/grid/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.webp?1783934720",
+      "display": "https://cards.scryfall.io/display/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.webp?1783934720",
+      "art": "https://cards.scryfall.io/art/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.webp?1783934720",
+      "crop": "https://cards.scryfall.io/crop/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.webp?1783934720",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/c/1c77925b-0944-4b2b-b389-42bf17907b34.jpg?1783934720"
+     },
+     "mana_cost": "{2}{W/U}{W/U}",
+     "cmc": 4,
+     "type_line": "Instant",
+     "oracle_text": "Each other creature becomes a copy of target nonlegendary creature until end of turn.",
+     "colors": [
+      "U",
+      "W"
+     ],
+     "color_identity": [
+      "U",
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "2ba5b1a3-40ed-422e-981d-56753004dfc6",
+     "set": "cm2",
+     "set_name": "Commander Anthology Volume II",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/2ba5b1a3-40ed-422e-981d-56753004dfc6",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acm2&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cm2?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/1c77925b-0944-4b2b-b389-42bf17907b34/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A026b7221-0caf-4c8b-8c1b-e7de836797b7&unique=prints",
+     "collector_number": "162",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"Those who are different are untrustworthy, unpredictable. Put your safety in the hands of your own kind.\"\n—Bowen, Barrenton guardcaptain",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jim Pavelec",
+     "artist_ids": [
+      "1431bdd4-c187-40ea-847a-e1dcd835598a"
+     ],
+     "illustration_id": "64ce8e02-bbca-47f4-b5b4-06851085ccab",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 14114,
+     "penny_rank": 6677,
+     "prices": {
+      "usd": "1.11",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.12",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=446898&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMirrorweave",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMirrorweave",
+      "edhrec": "https://edhrec.com/route/?cc=Mirrorweave"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F168270%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=358812&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Mirrorweave&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "6ee6cd34-c117-4d7e-97d1-8f8464bfaac8",
+     "oracle_id": "47795817-73e5-4af6-bd1e-d69b193e8e9e",
+     "multiverse_ids": [
+      78694
+     ],
+     "mtgo_id": 21237,
+     "mtgo_foil_id": 21238,
+     "tcgplayer_id": 11938,
+     "cardmarket_id": 11957,
+     "name": "Akki Lavarunner",
+     "lang": "en",
+     "released_at": "2004-10-01",
+     "uri": "https://api.scryfall.com/cards/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8",
+     "scryfall_uri": "https://scryfall.com/card/chk/153/akki-lavarunner-tok-tok-volcano-born?utm_source=api",
+     "layout": "flip",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:05:04Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+      "normal": "https://cards.scryfall.io/normal/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+      "large": "https://cards.scryfall.io/large/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+      "png": "https://cards.scryfall.io/png/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.png?1783944304",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+      "grid": "https://cards.scryfall.io/grid/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+      "display": "https://cards.scryfall.io/display/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+      "art": "https://cards.scryfall.io/art/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+      "crop": "https://cards.scryfall.io/crop/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304"
+     },
+     "mana_cost": "{3}{R}",
+     "cmc": 4,
+     "type_line": "Creature — Goblin Warrior",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Protection",
+      "Haste"
+     ],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Akki Lavarunner",
+       "mana_cost": "{3}{R}",
+       "type_line": "Creature — Goblin Warrior",
+       "oracle_text": "Haste\nWhenever this creature deals damage to an opponent, flip it.",
+       "power": "1",
+       "toughness": "1",
+       "artist": "Matt Cavotta",
+       "artist_id": "2e6a0611-9411-4ba4-98e3-c0e18cbf9f83",
+       "illustration_id": "54705304-6aeb-4722-9a17-9006db12b939"
+      },
+      {
+       "object": "card_face",
+       "name": "Tok-Tok, Volcano Born",
+       "mana_cost": "",
+       "type_line": "Legendary Creature — Goblin Shaman",
+       "oracle_text": "Protection from red\nIf a red source would deal damage to a player, it deals that much damage plus 1 to that player instead.",
+       "power": "2",
+       "toughness": "2",
+       "artist": "Matt Cavotta",
+       "artist_id": "2e6a0611-9411-4ba4-98e3-c0e18cbf9f83"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "6183d21f-a0af-4118-ba58-aca1d8719c01",
+     "set": "chk",
+     "set_name": "Champions of Kamigawa",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/6183d21f-a0af-4118-ba58-aca1d8719c01",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Achk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/chk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A47795817-73e5-4af6-bd1e-d69b193e8e9e&unique=prints",
+     "collector_number": "153",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Matt Cavotta",
+     "artist_ids": [
+      "2e6a0611-9411-4ba4-98e3-c0e18cbf9f83"
+     ],
+     "illustration_id": "54705304-6aeb-4722-9a17-9006db12b939",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 21946,
+     "penny_rank": 15671,
+     "prices": {
+      "usd": "0.53",
+      "usd_foil": "3.49",
+      "usd_etched": null,
+      "eur": "0.35",
+      "eur_foil": "3.42",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=78694&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAkki%2BLavarunner%2B%252F%252F%2BTok-Tok%252C%2BVolcano%2BBorn",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAkki%2BLavarunner%2B%252F%252F%2BTok-Tok%252C%2BVolcano%2BBorn",
+      "edhrec": "https://edhrec.com/route/?cc=Akki+Lavarunner"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F11938%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=11957&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/21237?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     },
+     "oracle_text": "Haste\nWhenever this creature deals damage to an opponent, flip it.",
+     "_activeFace": 0,
+     "_isFaceResolved": true
+    },
+    "copyTargetPermId": "perm_2",
+    "refPermId": null,
+    "choices": null,
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     }
+    ],
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Nighteyes the Desecrator",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [
+         "Legendary"
+        ],
+        "subtypes": [
+         "Rat",
+         "Wizard"
+        ],
+        "power": 4,
+        "toughness": 2,
+        "basePower": 4,
+        "baseToughness": 2,
+        "abilities": [
+         "{4}{B}: Put target creature card from a graveyard onto the battlefield under your control."
+        ],
+        "colors": [
+         "B"
+        ],
+        "manaValue": 2,
+        "manaCost": "",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "{4}{B}: Put target creature card from a graveyard onto the battlefield under your control.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "cantBeTargeted": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "flipFaces": null,
+        "isFlipped": true,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "suspectedMenace": false,
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "{4}{B}: Put target creature card from a graveyard onto the battlefield under your control."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Akki Lavarunner",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Goblin",
+         "Warrior"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "basePower": 1,
+        "baseToughness": 1,
+        "abilities": [
+         "Haste",
+         "Whenever this creature deals damage to an opponent, flip it."
+        ],
+        "colors": [
+         "R"
+        ],
+        "manaValue": 4,
+        "manaCost": "{3}{R}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Haste\nWhenever this creature deals damage to an opponent, flip it.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "cantBeTargeted": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "flipFaces": null,
+        "isFlipped": false,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "suspectedMenace": false,
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Haste",
+         "Whenever this creature deals damage to an opponent, flip it."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Nighteyes the Desecrator",
+       "imageUri": "https://cards.scryfall.io/small/front/a/0/a00a7180-49bd-4ead-852a-67b6b5e4b933.jpg?1783934754",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Rat",
+        "Wizard"
+       ],
+       "printedPower": 4,
+       "printedToughness": 2,
+       "isTransformable": true,
+       "isChooseableFace": false,
+       "isRoom": false,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Akki Lavarunner",
+       "imageUri": "https://cards.scryfall.io/small/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Goblin",
+        "Warrior"
+       ],
+       "printedPower": 1,
+       "printedToughness": 1,
+       "isTransformable": true,
+       "isChooseableFace": false,
+       "isRoom": false,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Nighteyes the Desecrator",
+    "final": {
+     "name": "Tok-Tok, Volcano Born",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Goblin",
+      "Shaman"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Protection from red",
+      "If a red source would deal damage to a player, it deals that much damage plus 1 to that player instead."
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "1": [
+      "Mirrorweave"
+     ]
+    }
+   },
+   {
+    "perm": "Akki Lavarunner",
+    "final": {
+     "name": "Akki Lavarunner",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Goblin",
+      "Warrior"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Haste",
+      "Whenever this creature deals damage to an opponent, flip it."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Mirrorweave",
+    "final": {
+     "name": "Mirrorweave",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Instant"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U",
+      "W"
+     ],
+     "abilities": [
+      "Each other creature becomes a copy of target nonlegendary creature until end of turn."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "1": [
+    "Mirrorweave"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Mirrorweave",
+    "layer": "1",
+    "type": "copy",
+    "scope": "global",
+    "params": {
+     "_copyTargetPermId": "@Akki Lavarunner",
+     "copySource": {
+      "_activeFace": 0,
+      "_isFaceResolved": true,
+      "artist": "Matt Cavotta",
+      "artist_ids": [
+       "2e6a0611-9411-4ba4-98e3-c0e18cbf9f83"
+      ],
+      "booster": true,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "card_faces": [
+       {
+        "artist": "Matt Cavotta",
+        "artist_id": "2e6a0611-9411-4ba4-98e3-c0e18cbf9f83",
+        "illustration_id": "54705304-6aeb-4722-9a17-9006db12b939",
+        "mana_cost": "{3}{R}",
+        "name": "Akki Lavarunner",
+        "object": "card_face",
+        "oracle_text": "Haste\nWhenever this creature deals damage to an opponent, flip it.",
+        "power": "1",
+        "toughness": "1",
+        "type_line": "Creature — Goblin Warrior"
+       },
+       {
+        "artist": "Matt Cavotta",
+        "artist_id": "2e6a0611-9411-4ba4-98e3-c0e18cbf9f83",
+        "mana_cost": "",
+        "name": "Tok-Tok, Volcano Born",
+        "object": "card_face",
+        "oracle_text": "Protection from red\nIf a red source would deal damage to a player, it deals that much damage plus 1 to that player instead.",
+        "power": "2",
+        "toughness": "2",
+        "type_line": "Legendary Creature — Goblin Shaman"
+       }
+      ],
+      "cardmarket_id": 11957,
+      "cmc": 4,
+      "collector_number": "153",
+      "color_identity": [
+       "R"
+      ],
+      "colors": [
+       "R"
+      ],
+      "digital": false,
+      "edhrec_rank": 21946,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "foil": true,
+      "frame": "2003",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "mtgo"
+      ],
+      "highres_image": true,
+      "id": "6ee6cd34-c117-4d7e-97d1-8f8464bfaac8",
+      "illustration_id": "54705304-6aeb-4722-9a17-9006db12b939",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T12:05:04Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+       "crop": "https://cards.scryfall.io/crop/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+       "display": "https://cards.scryfall.io/display/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+       "grid": "https://cards.scryfall.io/grid/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304",
+       "jpeg": "https://cards.scryfall.io/normal/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+       "large": "https://cards.scryfall.io/large/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+       "normal": "https://cards.scryfall.io/normal/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+       "png": "https://cards.scryfall.io/png/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.png?1783944304",
+       "small": "https://cards.scryfall.io/small/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.jpg?1783944304",
+       "thumb": "https://cards.scryfall.io/thumb/front/6/e/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8.webp?1783944304"
+      },
+      "keywords": [
+       "Protection",
+       "Haste"
+      ],
+      "lang": "en",
+      "layout": "flip",
+      "legalities": {
+       "alchemy": "not_legal",
+       "brawl": "not_legal",
+       "commander": "legal",
+       "competitivebrawl": "not_legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "not_legal",
+       "historic": "not_legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "legal",
+       "pioneer": "not_legal",
+       "predh": "legal",
+       "premodern": "not_legal",
+       "standard": "not_legal",
+       "standardbrawl": "not_legal",
+       "timeless": "not_legal",
+       "tlr": "not_legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{3}{R}",
+      "mtgo_foil_id": 21238,
+      "mtgo_id": 21237,
+      "multiverse_ids": [
+       78694
+      ],
+      "name": "Akki Lavarunner",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "47795817-73e5-4af6-bd1e-d69b193e8e9e",
+      "oracle_text": "Haste\nWhenever this creature deals damage to an opponent, flip it.",
+      "oversized": false,
+      "penny_rank": 15671,
+      "power": "1",
+      "prices": {
+       "eur": "0.35",
+       "eur_foil": "3.42",
+       "tix": "0.02",
+       "usd": "0.53",
+       "usd_etched": null,
+       "usd_foil": "3.49"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A47795817-73e5-4af6-bd1e-d69b193e8e9e&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/21237?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=11957&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F11938%3Fpage%3D1"
+      },
+      "rarity": "rare",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Akki+Lavarunner",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=78694&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAkki%2BLavarunner%2B%252F%252F%2BTok-Tok%252C%2BVolcano%2BBorn",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAkki%2BLavarunner%2B%252F%252F%2BTok-Tok%252C%2BVolcano%2BBorn"
+      },
+      "released_at": "2004-10-01",
+      "reprint": false,
+      "reserved": false,
+      "rulings_uri": "https://api.scryfall.com/cards/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/chk?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/chk/153/akki-lavarunner-tok-tok-volcano-born?utm_source=api",
+      "set": "chk",
+      "set_id": "6183d21f-a0af-4118-ba58-aca1d8719c01",
+      "set_name": "Champions of Kamigawa",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Achk&unique=prints",
+      "set_type": "expansion",
+      "set_uri": "https://api.scryfall.com/sets/6183d21f-a0af-4118-ba58-aca1d8719c01",
+      "story_spotlight": false,
+      "tcgplayer_id": 11938,
+      "textless": false,
+      "toughness": "1",
+      "type_line": "Creature — Goblin Warrior",
+      "uri": "https://api.scryfall.com/cards/6ee6cd34-c117-4d7e-97d1-8f8464bfaac8",
+      "variation": false
+     },
+     "massCopy": true,
+     "maxManaValue": null,
+     "restriction": "[fn]",
+     "sourceTargeted": true
+    }
+   }
+  ]
+ }
+}
