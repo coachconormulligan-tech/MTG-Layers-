@@ -34,7 +34,9 @@ function _counterCard(key) {
   }
   const p = Battlefield.getPermById(key);
   if (!p || p.isManualEffect) return null;
-  return { name: p.name + (p.label ? ' ' + p.label : ''), counters: p.counters || {}, own: p.oracleCounterTypes || [],
+  // (A Saga with read ahead that has not started: the chapters it may enter with.)
+  const chapters = (p.counters || {}).lore ? 0 : Battlefield.readsAhead(p.id);
+  return { name: p.name + (p.label ? ' ' + p.label : ''), counters: p.counters || {}, own: p.oracleCounterTypes || [], chapters,
     stop: (kind) => Battlefield.counterStop(p.id, kind), change: (kind, by) => modifyCounter(p.id, kind, by) };
 }
 
@@ -85,7 +87,10 @@ function renderCounterPanel() {
   for (const [k, n] of Object.entries(h.counters)) if (n > 0 && !isSwitch(k)) _counterRows.add(k);
   const chips = [...kinds].filter(k => !_counterRows.has(k)).sort((a, b) => isSwitch(b) - isSwitch(a));
 
-  drawInto(panel, [..._counterRows].map(k => {
+  // "Read ahead": the chapter it starts at, and those before it are skipped (CR 702.155b).
+  const ahead = h.chapters > 1 ? `<div class="counter-row"><span class="counter-type">Enters with</span><span class="counter-ahead">${
+    Array.from({ length: h.chapters }, (_, i) => `<button class="btn btn-sm" onclick="${escapeAttr(change('lore', i + 1))}" aria-label="Start at chapter ${i + 1}">${i + 1}</button>`).join('')}</span></div>` : '';
+  drawInto(panel, ahead + [..._counterRows].map(k => {
       const n = h.counters[k] || 0;
       return `<div class="counter-row${n ? '' : ' counter-none'}"><span class="counter-type">${escapeHtml(kindName(k))}</span>${_stepHtml(n, change(k, -1), change(k, 1), stopOf(k), !n)}</div>`;
     }).join('')

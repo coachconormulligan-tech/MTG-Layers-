@@ -44,6 +44,8 @@ function getEffectInfo(permId, finalState) {
   // (Neither counts a switched-off effect: the mode of a modal spell that is not picked. "Two
   // target creatures each get +2/+0" gave Invigorated Rampage's other mode a picker of two.)
   const multiTargetEff = effs.find(e => e.maxTargets > 1 && e.scope === 'targeted' && !e.selfTarget && !e.disabled);
+  // ("I, II — Another target nonland permanent phases out": a pick for each chapter, less those skipped. The Phasing of Zhalfir.)
+  const skipped = multiTargetEff && multiTargetEff._phaseChapters ? Math.min(multiTargetEff.maxTargets - 1, multiTargetEff._phaseChapters.filter(n => Battlefield.chapterMissed(permId, n)).length) : 0;
   const oneTarget = !!(perm && perm._oneTargetUnpaid && !perm.additionalCostPaid);
   // Multi-slot: count distinct _targetSlot values (each is an independently selectable target)
   const _slottedEffs = effs.filter(e => e.scope === 'targeted' && !e.selfTarget && e._targetSlot !== undefined && !e.disabled);
@@ -90,8 +92,8 @@ function getEffectInfo(permId, finalState) {
     // "For each time it has attacked this turn" (Moraug): a count typed on each creature.
     attackCountEffect: effs.find(e => e.type === EFFECT_TYPE.MODIFY_PT && /\bit has attacked this turn$/i.test((e.params && e.params.forEachDesc) || '')) || null,
     isManualEffect: isManual,
-    maxTargets: multiTargetEff ? (oneTarget ? 1 : multiTargetEff.maxTargets) : 1,
-    oneOfMany: !!(multiTargetEff && oneTarget),
+    maxTargets: multiTargetEff ? (oneTarget ? 1 : multiTargetEff.maxTargets - skipped) : 1,
+    oneOfMany: !!(multiTargetEff && (oneTarget || skipped)),
     hasModalTargets,
     activeModalTargetedModes,
     modalModeMaxTargets,

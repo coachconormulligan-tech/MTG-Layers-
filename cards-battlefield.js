@@ -3734,6 +3734,7 @@ const Battlefield = {
       }
     }
     for (let chapter = had + 1; chapter <= lore; chapter++) {
+      if (this.chapterMissed(saga.id, chapter)) continue;
       const states = this.getAllFinalStates();
       const ids = new Set();
       for (const m of this._chapterPhases || []) {

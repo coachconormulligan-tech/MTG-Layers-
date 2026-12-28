@@ -1,0 +1,48 @@
+{
+ "name": "Phyrexian Scriptures without read ahead — two lore counters, both chapters",
+ "notes": "The same without Barbara Wright: chapter I triggered too (Vorinclex, or two presses).",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Phyrexian Scriptures",
+   "as": "p"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@p",
+    "lore",
+    2
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@p",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Phyrexian Scriptures"
+   },
+   "are": [
+    "Grizzly Bears"
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Creature",
+     "Artifact"
+    ]
+   }
+  }
+ ]
+}

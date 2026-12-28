@@ -6,7 +6,8 @@
    and its effects read that, as a fired ability's do (`effect._chapterRec`): its group and its amounts are fixed (CR 611.2c, 608.2h), and a
    Glorious Anthem that comes between two chapters comes between them in timestamp order too. A lore counter taken off takes the chapter back.
    A chapter the Saga did not have as its lore counter was put on (Humility, Song of the Dryads, face down) never triggered, and is missed for
-   good (CR 714.2b): saga._missedChapters = [chapter, …].
+   good (CR 714.2b): saga._missedChapters = [chapter, …]. So are the chapters below the one a Saga with read ahead starts at: its first lore
+   counters, put on in one go.
    As the Saga leaves or turns over, what its chapters did goes on (CR 113.7a, 611.2a): each stays as a row of its own, "Phyrexian Scriptures
    (chapter I)", a fired ability like any other. Chapters with modes are fired by hand and are rows from the start (_modalChapterNumbers). */
 
@@ -34,6 +35,11 @@ Object.assign(Battlefield, {
     return chapters.some(n => n <= lore && n < below && !this.chapterMissed(sagaId, n));
   },
   chapterMissed(sagaId, n) { return ((this.getPermById(sagaId) || {})._missedChapters || []).includes(n); },
+  /* The final chapter of a Saga that has read ahead and has not started (it enters with one lore counter up to that many, CR 702.155b); 0 for any other. */
+  readsAhead(sagaId) {
+    const st = this.getAllFinalStates().get(sagaId), abilities = (st && st.abilities) || [];
+    return st && (st.subtypes || []).includes('Saga') && abilities.some(a => _abilitiesOnLine(a).some(x => _isAbilityNamed(x, 'read ahead'))) ? Math.max(0, ...abilities.flatMap(_chapterNumbersOf)) : 0;
+  },
   /* Can none of an effect's chapters have resolved, nor resolve as the Saga is now (its final state)? Nothing is chosen for it then. */
   chapterNever(e, sagaState) {
     const chapters = _chaptersOfEffect(e);
@@ -48,7 +54,9 @@ Object.assign(Battlefield, {
       this._invalidate();
       let has;
       try { has = ((this.getAllFinalStates().get(saga.id) || {}).abilities || []).flatMap(_chapterNumbersOf); } finally { delete saga._chapterResolving; }
-      for (let n = had + 1; n <= lore; n++) if (!has.includes(n)) missed.push(n);
+      // (Read ahead: it enters with the counters of the chapter it starts at, all at once, and those below are skipped. CR 702.155a.)
+      const skipTo = !had && lore > 1 && this.readsAhead(saga.id) ? lore : 0;
+      for (let n = had + 1; n <= lore; n++) if (!has.includes(n) || n < skipTo) missed.push(n);
     }
     if (missed.length) saga._missedChapters = missed; else delete saga._missedChapters;
     this._invalidate();

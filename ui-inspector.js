@@ -905,8 +905,9 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow, fi
           else line(ab, 'state-ability-conditional', 'Conditional (inactive — condition not met)');
         }
       } else if (sagaThresholds && sagaThresholds.has(i)) {
-        const threshold = sagaThresholds.get(i);
-        lit(loreCount >= threshold, ab, loreCount >= threshold ? `Chapter active (lore \u2265 ${threshold})`
+        const threshold = sagaThresholds.get(i), its = _chapterNumbersOf(ab).filter(n => n <= loreCount);
+        if (its.length && its.every(n => Battlefield.chapterMissed(state.permId, n))) lit(false, ab, 'Chapter skipped');
+        else lit(loreCount >= threshold, ab, loreCount >= threshold ? `Chapter active (lore \u2265 ${threshold})`
           : `Chapter inactive (needs lore \u2265 ${threshold}, currently ${loreCount})`);
       } else if (state.abilities.includes(ab)) {
         // Non-conditional printed abilities show only while still in state.abilities

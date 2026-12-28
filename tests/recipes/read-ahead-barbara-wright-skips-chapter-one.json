@@ -1,0 +1,49 @@
+{
+ "name": "Barbara Wright — a Saga started at II does nothing of chapter I",
+ "notes": "CR 702.155a: with read ahead, granted here, the chapters below the one it enters at never trigger. All its lore counters go on at once.",
+ "steps": [
+  {
+   "add": "Barbara Wright",
+   "as": "b"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Phyrexian Scriptures",
+   "as": "p"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@p",
+    "lore",
+    2
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@p",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Phyrexian Scriptures"
+   },
+   "are": null
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Creature"
+    ]
+   }
+  }
+ ]
+}

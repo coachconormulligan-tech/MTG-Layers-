@@ -1,0 +1,76 @@
+{
+ "name": "The Phasing of Zhalfir — started at II, one pick; from I to II, two",
+ "notes": "CR 702.155a. \"I, II — Another target nonland permanent phases out\": one of the two chapters was skipped.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "The Phasing of Zhalfir",
+   "as": "z"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@z",
+    "lore",
+    2
+   ]
+  },
+  {
+   "add": "The Phasing of Zhalfir",
+   "as": "y"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@y",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@y",
+    "lore",
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "The Phasing of Zhalfir A",
+    "pick": 1
+   },
+   "are": null
+  },
+  {
+   "targetCandidates": {
+    "perm": "The Phasing of Zhalfir A"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Hill Giant",
+    "The Phasing of Zhalfir B"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "The Phasing of Zhalfir B",
+    "pick": 1
+   },
+   "are": [
+    "Grizzly Bears",
+    "Hill Giant",
+    "The Phasing of Zhalfir A"
+   ]
+  }
+ ]
+}
