@@ -29,16 +29,88 @@ function toggleInspLayer(head) {
   if (closed) _openLayers.delete(section.dataset.layer); else _openLayers.add(section.dataset.layer);
 }
 
-/* Open a layer of the card shown and bring it into sight ('7b' opens its group too). */
-function openInspLayer(id) {
-  id = String(id);
-  if (/^7./.test(id)) _openLayers.add('7');
-  _openLayers.add(id);
+/* On a phone only the layers that changed the card are listed, until all are asked for. */
+let _allLayersShown = false;
+function toggleAllLayers() {
+  _allLayersShown = !_allLayersShown;
   renderInspector();
-  const section = document.querySelector(`#inspector [data-layer="${CSS.escape(id)}"]`);
-  if (section && isPhoneLayout()) scrollInside(document.getElementById('inspector'), section, 'start');
-  else if (section) section.scrollIntoView({ block: 'start' });
 }
+
+/* [KEY: FIRE-BUTTONS]
+   On a phone an ability that can be fired is itself the button that fires it, in the card's details (Conor, 2026-12-27: no button
+   beside it, and none in the menu with Tap and Counters): [{ text: the ability as the state has it, verb, off: why it can't be used, note, run }]. */
+function _firesOf(key) {
+  const ref = zoneRef(key), perm = ref ? null : Battlefield.getPermById(key);
+  const item = (it) => ({ text: it.text, verb: /^(?:Trigger|Activate)\b/.test(it.label) ? it.label.split(' ')[0] : 'Trigger', off: it.off, run: it.run });
+  if (ref) {
+    if (!ref.commander || _isCommanderOnBattlefield(ref.commander)) return [];
+    // (Its lines say "this card" where the item has the printed name.)
+    const lines = zoneCardState(ref).final.abilities.filter(t => /in the command zone or on the battlefield/i.test(t));
+    return _eminenceItems(ref).map((it, i) => ({ ...item(it), text: lines[i] || it.text }));
+  }
+  if (!perm || perm.isSpell) return [];
+  if (perm.isEmblem) return buildEmblemMenuItems(perm, true).map(item);
+  if (perm.isManualEffect) return [];
+  const abilities = Battlefield.getAllFinalStates().get(key)?.abilities || [];
+  return abilitiesToFire(key).map(a => ({ text: abilities[a.ab.index], full: a.ab.fullText, verb: a.verb,
+    off: a.atLimit ? 'It has been used as often as it can be this turn.' : '', note: a.limit !== null ? `${a.count}/${a.limit}` : '', run: a.run }));
+}
+
+/* An ability as the button it is: its words, under what a press does with it (not said twice: "Equip {1}"). */
+function _fireBtn({ verb, off, note }, words, attrs) {
+  const said = !note && words.replace(/<[^>]*>/g, '').trim().toLowerCase().startsWith(verb.toLowerCase());
+  return `<button class="fire-btn" ${attrs}${off ? ` disabled title="${escapeAttr(off)}"` : ''}>`
+    + (said ? '' : `<span class="fire-verb">${escapeHtml(verb)}${note ? ` ${note}` : ''}</span>`) + `<span class="fire-words">${words}</span></button>`;
+}
+
+/* The abilities of one card that can be fired, handed out line by line. of(text, words): the line as a button, or '' where there is nothing
+   to fire; rest(words of a text): those that are on no line. */
+function _fireButtons(key) {
+  const left = _firesOf(key).map((f, i) => ({ ...f, i }));
+  const html = (f, words) => _fireBtn(f, words, `onclick="fireFromDetails('${escapeAttr(key)}', ${f.i})"`);
+  // (Two of the same ability are two lines, a button each; a line with two abilities is said, with a button for each under it.)
+  const take = (text) => {
+    const same = left.filter(f => f.text === text), kinds = new Set(), out = [];
+    for (const f of same) {
+      const kind = f.verb + (f.full || '');
+      if (kinds.has(kind)) continue;
+      kinds.add(kind);
+      out.push(...left.splice(left.indexOf(f), 1));
+    }
+    return out;
+  };
+  return {
+    of: (text, words, say) => { const got = take(text); return got.length === 1 ? html(got[0], words) : got.length ? words + got.map(f => html(f, escapeHtml(say(f.full || f.text)))).join('') : ''; },
+    rest: (say) => left.splice(0).map(f => `<div class="state-ability-line has-fire">${html(f, escapeHtml(say(f.full || f.text || '')))}</div>`),
+  };
+}
+
+/* The lines under an ability that are part of it, its modes and the rows of its dice table, belong in its button. */
+function _joinFireLines(lines) {
+  const text = (html) => html.replace(/<[^>]*>/g, '').trim(), end = '</span></button></div>', out = [];
+  let open = -1;   // the ability the lines after it may be part of
+  for (const html of lines) {
+    const m = /^<div class="state-ability-line([^"]*)"[^>]*>([\s\S]*)<\/div>$/.exec(html);
+    const fires = !!m && m[1].includes('has-fire');
+    if (m && !fires && open >= 0 && /^(?:\u2022|\d+(?:[\u2014\u2013-]\d+)? \|)/.test(text(html))) {
+      out[open] = out[open].slice(0, -end.length) + `<span class="fire-part${m[1]}">${m[2]}</span>` + end;
+      continue;
+    }
+    // (A choice made as the card entered has an ability of its own at each bullet.)
+    open = fires && html.endsWith(end) && !/<span class="fire-words">\s*\u2022/.test(html) ? out.length : -1;
+    out.push(html);
+  }
+  return out;
+}
+
+/* Fired from the details: the board shows what came of it, and asks for the targets there. */
+function fireFromDetails(key, i) {
+  const f = _firesOf(key)[i];
+  if (!f || f.off) return;
+  showPhoneView('board');
+  f.run();
+}
+/* [END: FIRE-BUTTONS] */
 
 /* The effects of a layer that reach the card shown, by their sources' names, each once. */
 function _layerReached(layers) {
@@ -145,6 +217,7 @@ function _effectsSectionHtml(spellEffects, inspPerm) {
 
 /* [KEY: INSPECTOR-UI] */
 function renderInspector() {
+  document.getElementById('inspector').classList.toggle('insp-changed-only', isPhoneLayout() && !_allLayersShown);
   drawInto(document.getElementById('inspector'), _inspectorHtml(), (root) => {
     drawSymbols(root);   // mana symbols as pictures (ui-helpers.js)
     addPickButtons(root);
@@ -161,7 +234,8 @@ function _inspectorHtml() {
   if (inspPerm && inspPerm.isManualEffect && !inspPerm.isSpell) {
     const spellEffects = Battlefield.effects.filter(e => e.sourceId === inspPerm.id);
     const detailLabel = inspPerm.isTriggeredAbility ? 'Triggered Ability'
-      : inspPerm.isActivatedAbility ? 'Activated Ability' : 'Spell Details';
+      : inspPerm.isActivatedAbility ? 'Activated Ability' : inspPerm.isDungeon ? 'Dungeon' : inspPerm.isEmblem ? 'Emblem' : 'Spell Details';
+    const fires = isPhoneLayout() && inspPerm.isEmblem ? _fireButtons(inspPerm.id) : null, rooms = fires ? fires.rest(t => _replaceYouControl(t, inspPerm.id)) : [];
     const sourcePerm = inspPerm.abilitySourceId
       ? Battlefield.getPermById(inspPerm.abilitySourceId) : null;
     let html = _pseudoHeaderHtml(inspPerm);
@@ -184,7 +258,8 @@ function _inspectorHtml() {
           <div class="state-row"><span class="state-label">Mana value:</span> ${_manaValueHtml(inspPerm)}</div>`;
     }
     html += `<div class="state-row"><span class="state-label">Effect Text:</span></div>
-          <div class="state-oracle">${escapeHtml(_replaceYouControl(inspPerm.oracleText || '(none)', inspPerm.abilitySourceId || inspPerm.id))}</div>
+          ${rooms.length ? rooms.join('')
+            : `<div class="state-oracle">${escapeHtml(_replaceYouControl(inspPerm.oracleText || '(none)', inspPerm.abilitySourceId || inspPerm.id))}</div>`}
         </div>
       </div>
     </div>`;
@@ -283,7 +358,7 @@ function _inspectorHtml() {
         <span class="insp-head-actions">${_renderHighlightToggleBtn()}</span>
       </div>
       <div class="insp-section-body">
-        ${renderStateBlock(result.final, isRulesMode, result.final.name, result.base, true)}
+        ${renderStateBlock(result.final, isRulesMode, result.final.name, result.base, true, isPhoneLayout() && perm ? _fireButtons(perm.id) : null)}
         ${result.final.types.includes('Creature') ? `<div class="insp-final-pt">${_finalPtHtml(result.final, result.base)}</div>` : ''}
       </div>
     </div>`;
@@ -347,7 +422,7 @@ function _layerSectionsHtml(result, isRulesMode) {
     html += renderLayerSection(layer);
   }
 
-  html += `<div class="insp-section${_openLayers.has('base') ? '' : ' collapsed'}" data-layer="base">
+  html += `<div class="insp-section layer-base${_openLayers.has('base') ? '' : ' collapsed'}" data-layer="base">
     <div class="insp-section-head" onclick="toggleInspLayer(this)">
       <span class="insp-section-arrow">${uiIcon('chevron')}</span>
       <h3>Base State (Printed Characteristics)</h3>
@@ -357,6 +432,7 @@ function _layerSectionsHtml(result, isRulesMode) {
     </div>
   </div>`;
 
+  if (isPhoneLayout()) html += `<button class="insp-all-layers" onclick="toggleAllLayers()">${_allLayersShown ? 'Only the layers that changed it' : 'Show all layers'}</button>`;
   return html;
 }
 
@@ -380,7 +456,7 @@ function _zoneInspectorHtml(ref) {
         <span class="insp-head-actions">${_renderHighlightToggleBtn()}</span>
       </div>
       <div class="insp-section-body">
-        ${renderStateBlock(final, isRulesMode, final.name, base, true)}
+        ${renderStateBlock(final, isRulesMode, final.name, base, true, isPhoneLayout() ? _fireButtons(ref.key) : null)}
         ${final.types.includes('Creature') ? `<div class="insp-final-pt">${_finalPtHtml(final, base)}</div>` : ''}
       </div>
     </div>` + _layerSectionsHtml(result, isRulesMode);
@@ -734,7 +810,9 @@ function _manaValueHtml(o) {
   return `${o.manaValue || 0}${o.manaCost ? ' (' + escapeHtml(o.manaCost) + ')' : ''}`;
 }
 
-function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow) {
+/* `fires` (_fireButtons): the buttons of its abilities. */
+function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow, fires) {
+  const _withFire = (ab, html) => { const btn = fires ? fires.of(ab, html, _repAb) : ''; return btn ? { cls: ' has-fire', html: btn } : { cls: '', html }; };
   const _rcName = cardName || state.name;
   const _repAb = (ab) => _replaceThisCard(_replaceYouForPlayer(ab, state.controller), _rcName);
   // Marked only in a computed (non-base) state
@@ -800,7 +878,10 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow) {
   const sideData = state.sideData;
   if (state.allPrintedAbilities && (state.conditionalAbilityIndices || sagaThresholds || classThresholds || levelerData || spacecraftData || sideData)) {
     const lines = [];
-    const line = (ab, cls, title) => lines.push(`<div class="state-ability-line${cls ? ' ' + cls : ''}"${title ? ` title="${title}"` : ''}>${escapeHtml(_repAb(ab))}${_cdaTag(ab)}</div>`);
+    const line = (ab, cls, title) => {
+      const f = _withFire(ab, escapeHtml(_repAb(ab)) + _cdaTag(ab));
+      lines.push(`<div class="state-ability-line${cls ? ' ' + cls : ''}${f.cls}"${title ? ` title="${title}"` : ''}>${f.html}</div>`);
+    };
     const lit = (on, ab, title) => line(ab, on ? 'state-ability-saga-active' : 'state-ability-saga-inactive', title);
     for (let i = 0; i < state.allPrintedAbilities.length; i++) {
       const ab = state.allPrintedAbilities[i];
@@ -845,21 +926,25 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow) {
     // Also add any abilities in state.abilities that aren't in allPrintedAbilities (e.g. from effects)
     for (const ab of state.abilities) {
       if (!state.allPrintedAbilities.includes(ab)) {
-        const r = _abRender(ab);
-        lines.push(`<div class="state-ability-line${r.cls}">${r.html}${_cdaTag(ab)}</div>`);
+        const r = _abRender(ab), f = _withFire(ab, r.html + _cdaTag(ab));
+        lines.push(`<div class="state-ability-line${r.cls}${f.cls}">${f.html}</div>`);
       }
     }
+    if (fires) lines.splice(0, lines.length, ..._joinFireLines(lines));
     lines.sort(_equipLast(/>\s*(?:equip|reconfigure)\b/i));
     abilitiesHtml = lines.length > 0 ? _groupAbilityLines(lines).join('') : '<span class="dim">(none)</span>';
   } else {
     const sortedAbilities = [...state.abilities].sort(_equipLast(/^(?:equip|reconfigure)\b/i));
     abilitiesHtml = sortedAbilities.length
-      ? _groupAbilityLines(sortedAbilities.map(a => {
-          const r = _abRender(a);
-          return `<div class="state-ability-line${r.cls}">${r.html}${_cdaTag(a)}</div>`;
-        })).join('')
+      ? _groupAbilityLines((fires ? _joinFireLines : (l) => l)(sortedAbilities.map(a => {
+          const r = _abRender(a), f = _withFire(a, r.html + _cdaTag(a));
+          return `<div class="state-ability-line${r.cls}${f.cls}">${f.html}</div>`;
+        }))).join('')
       : '<span class="dim">(none)</span>';
   }
+
+  // (One that is on none of the lines: a delayed trigger of a Saga.)
+  if (fires) abilitiesHtml += fires.rest(_repAb).join('');
 
   const ptHtml = (state.types.includes('Creature') && !omitPtRow)
     ? `<div class="state-row"><span class="state-label">P/T:</span> <span class="state-pt">${_hl(highlight && String(state.power) !== String(baseState.power), escapeHtml(String(state.power)))}/${_hl(highlight && String(state.toughness) !== String(baseState.toughness), escapeHtml(String(state.toughness)))}</span></div>`
@@ -869,7 +954,7 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow) {
     : '';
 
   return `<div class="state-block">
-    <div class="state-row"><span class="state-label">Name:</span> <span>${_hl(highlight && state.name !== baseState.name, escapeHtml(state.name || '(none)'))}</span></div>
+    <div class="state-row${highlight && state.name === baseState.name ? ' state-name-same' : ''}"><span class="state-label">Name:</span> <span>${_hl(highlight && state.name !== baseState.name, escapeHtml(state.name || '(none)'))}</span></div>
     <div class="state-row"><span class="state-label">Mana value:</span> <span>${_hl(highlight && _manaValueHtml(state) !== _manaValueHtml(baseState), _manaValueHtml(state))}</span></div>
     <div class="state-row"><span class="state-label">Types:</span> <span>${typeLineHtml || '(none)'}</span></div>
     <div class="state-row"><span class="state-label">Color:</span> <span>${_hl(highlight && state.colors.join(',') !== baseState.colors.join(','), escapeHtml(colorDisplay))}</span></div>

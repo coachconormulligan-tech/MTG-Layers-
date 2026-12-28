@@ -17,7 +17,7 @@ function maybeShowFirstHint() {
   hint.id = 'first-hint';
   hint.className = 'first-hint';
   hint.setAttribute('role', 'status');
-  hint.innerHTML = `<span>${isPhoneLayout() ? 'Press' : 'Choose'} a card to see what changes it.</span>
+  hint.innerHTML = `<span>${isPhoneLayout() ? 'Press a card to see it. Hold it for more.' : 'Choose a card to see what changes it.'}</span>
     <button class="btn btn-sm" onclick="startSandboxTour()">Take the tour</button>
     <button class="modal-close" aria-label="Close" onclick="dropFirstHint()">${uiIcon('close')}</button>`;
   document.querySelector('.battlefield-section').appendChild(hint);
@@ -35,8 +35,9 @@ function dropFirstHint() {
 const TOUR_STEPS = [
   { sel: '.search-section', on: 'wide', text: 'Search for cards here, then choose a result to add it to the battlefield.' },
   { sel: '.bf-add-card', on: 'phone', text: 'Add a card here. It goes to the zone you are looking at.' },
-  { sel: '#battlefield', text: 'Your cards live on the battlefield. Choose one to inspect how every layer affects it, and hold one over another to attach it or target it.', pad: 8 },
-  { sel: '#layer-strip', on: 'phone', text: 'The card you chose: what it is now, and the layers that changed it. Pull this down to read the layers, and back up for the board.' },
+  { sel: '#battlefield', on: 'phone', text: 'Your cards live on the battlefield. Press one to see it. Hold it for what you can do with it, or carry it onto another card to attach it or target it.', pad: 8 },
+  { sel: '#battlefield', on: 'wide', text: 'Your cards live on the battlefield. Choose one to inspect how every layer affects it, and hold one over another to attach it or target it.', pad: 8 },
+  { sel: '#layer-strip', on: 'phone', text: 'The card you chose: what it is now, and the layers that changed it. Pull this down to read the layers and to use its abilities, and back up for the board.' },
   { sel: '.right-panel', on: 'wide', text: 'Examine the layer-by-layer changes here. Each CR 613 layer is shown in order, ending with the final characteristics.' },
   { sel: '#timestamp-head', on: 'phone', text: 'Pull this up for the timestamps. Move a card to change which effect applies first: the board updates at once.' },
   { sel: '#timestamp-section', on: 'wide', text: 'Drag cards in Timestamp order to change which effect applies first. The board updates automatically.' },

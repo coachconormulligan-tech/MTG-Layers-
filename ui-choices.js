@@ -108,7 +108,7 @@ function openChoiceList(permId, list, asking) {
   const text = about || (p.isManualEffect || p.isSpell ? _abilityFullTextShown(words, p.abilitySourceId || permId) : '');
   _openMenu({
     title: /^Target/.test(name) ? `${name} for ${whose}` : name === 'Copy' ? `What ${whose} copies` : `${whose}: ${name.charAt(0).toLowerCase()}${name.slice(1)}`,
-    head: text ? `<div class="card-menu-text">${symbolsHtml(escapeHtml(text))}</div>` : '', x: 0, y: 0,
+    head: text ? `<div class="card-menu-text">${symbolsHtml(escapeHtml(text))}</div>` : '', x: 0, y: 0, blur: true,
     build: () => {
       const sel = _choiceList(permId, list);
       if (!sel) return [];

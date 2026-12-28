@@ -8,7 +8,8 @@
    The page itself never scrolls here, only the board and the two sheets do, each by itself: so Safari's bars stay as they are and
    nothing moves behind a menu. Never scroll the window for the board: use boardScroller() and bringToCard().
    Styles are in the PHONE block at the end of styles.css, under the same query.
-   A press on a card opens its menu (pressCard, ui-battlefield.js); a card held is picked up (ui-card-drag.js).
+   A press on a card shows it in the strip, and a second its details (pressCard, ui-battlefield.js); a card held opens its menu, and carried
+   on it is dragged (ui-card-drag.js).
    No game logic: every button calls a handler that exists elsewhere. */
 
 /* [KEY: PHONE] */
@@ -167,32 +168,6 @@ function _bindPull(handle, sheet, view, way) {
   });
 }
 /* [END: PULL] */
-
-/* [KEY: CARD-ANSWER]
-   The top of a card's menu on a phone, where the menu covers the board: what the card is now,
-   then the layers that made it so, each with how many effects did it; one press opens that layer. */
-function _cardAnswer(key) {
-  if (!isPhoneLayout()) return null;
-  const ref = zoneRef(key), perm = ref ? null : Battlefield.getPermById(key);
-  if (ref ? ref.entry && ref.entry.isFaceDown : !perm || perm.isEmblem || (perm.isManualEffect && !perm.isSpell)) return null;
-  const result = ref ? zoneCardState(ref) : Battlefield.evaluate();
-  return result && result.final ? result : null;
-}
-
-function _cardAnswerHead(result) {
-  const { final, base } = result;
-  return `<div class="card-menu-state"><span>${_buildTypeLineHtml(final, base, true)}</span>${final.types.includes('Creature') ? `<strong>${_finalPtHtml(final, base)}</strong>` : ''}</div>`;
-}
-
-function _phoneLayersItem(key) {
-  if (!isPhoneLayout()) return [];
-  const open = (id) => { showPhoneView('layers'); document.getElementById('inspector').scrollTop = 0; if (id) openInspLayer(id); };
-  const result = _cardAnswer(key);
-  const reached = result ? [...result.layers].reverse().filter(_effectCount) : [];
-  return [...reached.map(l => ({ label: l.name, badge: String(l.id), hint: _effectCount(l), run: () => open(l.id) })),
-    { label: reached.length ? 'All layers' : 'Layers', run: () => open() }, { sep: true }];
-}
-/* [END: CARD-ANSWER] */
 
 /* The name at the top of the layers opens a list of the cards, so that going through them needs no trip to the board. */
 function addCardPicker(panel) {

@@ -144,13 +144,13 @@ const PLAYER_COUNTER_STATS = { poisonCounters: 'poison', experienceCounters: 'ex
 function _adjustGameStat(key, delta) {
   if (delta > 0 && PLAYER_COUNTER_STATS[key] && Battlefield.playerCounterStop(Battlefield.activePlayerId, PLAYER_COUNTER_STATS[key])) return;
   const gs = Battlefield.gameState;
-  gs[key] = Math.min(GAME_STAT_MOST[key] ?? Infinity, Math.max(0, (Number(gs[key]) || 0) + delta));
+  gs[key] = Math.min(_statMost(key), Math.max(0, (Number(gs[key]) || 0) + delta));
   _gsCommit();
 }
 
 /* A number stops where more of it changes nothing (Conor, 2026-12-27): the Ring has four abilities, ten poison counters lose the game (CR 104.3d),
-   and four dungeons can be completed (what counts them counts differently named ones). */
-const GAME_STAT_MOST = { poisonCounters: 10, hasCompletedDungeon: 4 };
+   and what counts completed dungeons counts differently named ones, so no more than there are. */
+const _statMost = (key) => key === 'poisonCounters' ? 10 : key === 'hasCompletedDungeon' ? TypeCatalog.dungeonNames.size : Infinity;
 const RING_MOST = 4;
 
 // How often the Ring has tempted the open player (cards-ring.js). (Spells on the board may have done it more than four times.)
@@ -210,14 +210,6 @@ function toggleEnduringStory() {
   _gsCommit();
 }
 
-// Cards ask whether a player has completed a dungeon; only Ellywick Tumblestrum's emblem asks how many.
-const _countsDungeons = () => Battlefield.permanents.some(p => /\bfor each [^.]*\bdungeon you've completed\b/i.test(p.oracleText || ''));
-function toggleCompletedDungeon() {
-  const gs = Battlefield.gameState;
-  gs.hasCompletedDungeon = Number(gs.hasCompletedDungeon) ? 0 : 1;
-  _gsCommit();
-}
-
 function toggleMaxSpeed() {
   const gs = Battlefield.gameState;
   gs.hasMaxSpeed = !gs.hasMaxSpeed;
@@ -237,7 +229,7 @@ function renderGameStatePanel() {
   const atMost = (n, most) => n >= most ? 'More would change nothing.' : '';
   const stat = (label, key) => {
     const n = Number(gs[key]) || 0;
-    return row(label, _stepHtml(n, `_adjustGameStat('${key}', -1)`, `_adjustGameStat('${key}', 1)`, stopText(key) || atMost(n, GAME_STAT_MOST[key] ?? Infinity), n <= 0));
+    return row(label, _stepHtml(n, `_adjustGameStat('${key}', -1)`, `_adjustGameStat('${key}', 1)`, stopText(key) || atMost(n, _statMost(key)), n <= 0));
   };
   const yesNo = (label, active, fn) => row(label, `<button class="gs-turn-toggle ${active ? 'active' : ''}" onclick="${fn}()" aria-pressed="${!!active}">${active ? 'Yes' : 'No'}</button>`);
 
@@ -250,7 +242,7 @@ function renderGameStatePanel() {
     + yesNo("City's blessing", gs.hasCityBlessing, 'toggleCityBlessing')
     + yesNo('Enduring story', gs.hasEnduringStory, 'toggleEnduringStory')
     + yesNo('Max speed', gs.hasMaxSpeed, 'toggleMaxSpeed')
-    + (_countsDungeons() ? stat('Dungeons completed', 'hasCompletedDungeon') : yesNo('Completed a dungeon', Number(gs.hasCompletedDungeon) > 0, 'toggleCompletedDungeon'))
+    + stat('Dungeons completed', 'hasCompletedDungeon')
     + row('Tempted by the Ring', _stepHtml(_ringShown(), '_adjustRing(-1)', '_adjustRing(1)', atMost(_ringShown(), RING_MOST), !_ringShown()))
     + (Battlefield.ringTempted(Battlefield.activePlayerId) ? row('Ring-bearer', renderRingSelect(Battlefield.activePlayerId, true) || '<span class="gs-label">No creature</span>') : '')
     + Battlefield.playerKeywords(Battlefield.activePlayerId).map(r => row(escapeHtml(r.keyword), `<span class="gs-label">${escapeHtml(r.by)}</span>`)).join('')

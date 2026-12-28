@@ -49,6 +49,16 @@ function _isRealVariantCard(card, today) {
     !card.digital && (card.released_at || '') <= today;
 }
 
+// The dungeons among these cards, by name. (On a card with the initiative the dungeon is a face.)
+function _dungeonNamesOn(cards, today) {
+  const names = new Set();
+  for (const card of cards) {
+    if (card.layout === 'art_series' || !_isRealVariantCard(card, today)) continue;
+    for (const f of card.card_faces || [card]) if (/^Dungeon\b/.test(f.type_line || '')) names.add(_scryfallWords(f.name));
+  }
+  return [...names].sort();
+}
+
 function _typeLinesOf(card) {
   const all = [card.type_line].concat((card.card_faces || []).map(f => f.type_line));
   const out = new Set();
@@ -78,7 +88,7 @@ function _rulesTextForTypes(card) {
 /* cards: Scryfall card objects. catalogs: { creature: [...], artifact: [...], ... }.
    known: { kind: iterable }, to place a word on a line of two card types ("Artifact Creature —
    Equipment Construct"); a word known nowhere is a creature type there.
-   Returns { official: { kind: { type: { how, name, date } } }, seen: { kind: [every type word] } }. */
+   Returns { official: { kind: { type: { how, name, date } } }, seen: { kind: [every type word] }, dungeons: [names] }. */
 function deriveSubtypes(cards, catalogs, known, today) {
   const official = {}, seen = {}, catalog = {}, placed = {};
   for (const k of SUBTYPE_KINDS) {
@@ -142,7 +152,7 @@ function deriveSubtypes(cards, catalogs, known, today) {
   }
   for (const { kinds, words } of everyLine) for (const w of words) seen[kindFor(w, kinds)].add(w);
 
-  const out = { official: {}, seen: {} };
+  const out = { official: {}, seen: {}, dungeons: _dungeonNamesOn(cards, today) };
   for (const k of SUBTYPE_KINDS) {
     out.official[k] = Object.fromEntries([...official[k]].sort((a, b) => (a[0] < b[0] ? -1 : 1)));
     out.seen[k] = [...seen[k]].sort();
@@ -286,6 +296,7 @@ function learnTypesFromCard(card, confirmed) {
   // (A legal card is real whichever printing is in hand: an Unfinity card, a gold-bordered or
   // Magic Online printing of Taiga. Otherwise the printing has to say so.)
   if (!card || !card.legalities || !(_isSanctionedCard(card) || _isRealVariantCard(card, '9999-12-31'))) return [];
+  TypeCatalog.addDungeons(_dungeonNamesOn([card], new Date().toISOString().slice(0, 10)));
   const catalogs = TypeCatalog.scryfallCatalogs;
   const phrases = [...new Set([..._subtypeForms().phrases, ...(catalogs.creature || []).filter(t => t.includes(' '))])];
   const lists = _typeLinesOf(card).map(l => _subtypesOnLine(l, phrases)).filter(l => l.kinds.length);
@@ -352,7 +363,7 @@ function learnWaitingTypes() {
    kept, so a browser catches up once and afterwards asks only about the last two weeks.
    The requests carry card-search words and dates, nothing about the player.
 
-   `store` ({ read(), write(value) }) keeps { asOf, day, from, to, found }: the types found
+   `store` ({ read(), write(value) }) keeps { asOf, day, from, to, found, dungeons }: the types found
    and the days covered. `day` is set when the whole time is covered, and it is not asked
    again that day. */
 const TYPES_UPDATE_MARGIN_DAYS = 14;      // cards can become legal after they are listed
@@ -393,6 +404,7 @@ function _savedTypeUpdate(store) {
 // The types saved by earlier visits, added at once. Returns those that were new.
 function applySavedTypeUpdate(store) {
   const saved = _savedTypeUpdate(store);
+  if (saved) TypeCatalog.addDungeons(saved.dungeons);
   return saved ? TypeCatalog.addOfficialTypes(saved.found) : [];
 }
 
@@ -425,19 +437,20 @@ async function updateTypesFromScryfall(store, now) {
   if (saved && saved.day === today) return added;
   const isDay = (d) => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && d <= today;
   let covered = saved && isDay(saved.from) && isDay(saved.to) ? { from: saved.from, to: saved.to } : null;
-  const found = {};
+  const found = {}, dungeons = new Set(saved && Array.isArray(saved.dungeons) ? saved.dungeons : []);
   for (const k of SUBTYPE_KINDS) found[k] = new Set(saved && Array.isArray(saved.found[k]) ? saved.found[k] : []);
   const save = (day) => {
     if (!store || !covered) return;
     const lists = {};
     for (const k of SUBTYPE_KINDS) lists[k] = [...found[k]];
-    store.write({ asOf, day, from: covered.from, to: covered.to, found: lists });
+    store.write({ asOf, day, from: covered.from, to: covered.to, found: lists, dungeons: [...dungeons] });
   };
   try {
     const catalogs = TypeCatalog.scryfallCatalogs;
     for (const [from, to] of _typeUpdateWindows(asOf, today, covered)) {
       const cards = await _fetchCardsForTypes(_typesUpdateQuery(from, to));
       const derived = deriveSubtypes(cards, catalogs, _officialListsByKind(), today);
+      TypeCatalog.addDungeons(derived.dungeons).forEach(n => dungeons.add(n));
       const fresh = {};
       let count = 0;
       for (const k of SUBTYPE_KINDS) {

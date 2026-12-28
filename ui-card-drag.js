@@ -1,6 +1,7 @@
 /* ui-card-drag.js — a card picked up and held over another.
 
-   With a mouse a card is dragged; a finger holds it a moment first, as a quick one scrolls the page. Over the middle
+   With a mouse a card is dragged; a finger holds it a moment first, as a quick one scrolls the page. On a phone a card held still
+   opens its menu, and carried on from there it is dragged after all. Over the middle
    of a card it can attach to, mutate with, target or copy, it shows how it would lie there, and letting go does it.
    Over the side of a card, or one it can do nothing to, it takes the timestamp before or after it. On a zone's tab it
    goes to that zone, on a player's it targets the player; held there a moment, it opens it.
@@ -9,8 +10,8 @@
    its row in the timestamp list), and the drop does what choosing it there does. */
 
 /* [KEY: CARD-DRAG] */
-const _DRAG_HOLD_MS = 280, _DRAG_TAB_MS = 600, _DRAG_ZONES_MS = 150;
-let _drag = null;   // { key, card, x, y, dx, dy, ghost, on: true once picked up, moved, drop: what letting go does, ... }
+const _DRAG_HOLD_MS = 280, _MENU_HOLD_MS = 480, _DRAG_TAB_MS = 600, _DRAG_ZONES_MS = 150;
+let _drag = null;   // { key, card, x, y, dx, dy, ghost, on: true once picked up, moved, menu: its menu is open, drop: what letting go does, ... }
 
 function cardDragOn() { return !!(_drag && _drag.on); }
 
@@ -24,7 +25,8 @@ function bindCardDrag() {
     const card = e.target.closest('.bf-card[data-id]');
     if (!card) return;
     const key = card.dataset.id, perm = Battlefield.getPermById(key);
-    if (!zoneRef(key) && (!perm || perm.isEmblem)) return;
+    const phone = isPhoneLayout(), fixed = !!perm && perm.isEmblem;   // (an emblem is held for its menu only)
+    if (!zoneRef(key) && !perm || fixed && !phone) return;
     const mouse = e.pointerType === 'mouse';
     const d = _drag = { key, card, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, on: false, moved: false, drop: null, off: [] };
     const listen = (el, type, fn, opts) => { el.addEventListener(type, fn, opts); d.off.push(() => el.removeEventListener(type, fn, opts)); };
@@ -36,10 +38,11 @@ function bindCardDrag() {
       const far = Math.hypot(d.x - d.x0, d.y - d.y0) > (mouse ? 5 : 8);
       if (!d.on) {
         if (!far) return;
-        if (!mouse) { _endCardDrag(); return; }   // the finger scrolls
+        if (!mouse || fixed) { _endCardDrag(); return; }   // the finger scrolls
         _pickUpCard();
       }
       if (far) d.moved = true;
+      if (far && d.menu) _leaveHeldMenu();
       if (d.moved) _moveCardDrag();
     });
     listen(document, 'pointerup', (ev) => { if (ev.pointerId === d.id) _dropCard(); });
@@ -47,7 +50,12 @@ function bindCardDrag() {
     listen(document, 'keydown', (ev) => { if (ev.key === 'Escape' && d.on) { ev.preventDefault(); ev.stopImmediatePropagation(); _cancelCardDrag(); } }, true);
     // (On what was touched itself: its touch events go there even when the grid has been drawn again.)
     listen(e.target, 'touchmove', (ev) => { if (d.on && ev.cancelable) ev.preventDefault(); }, { passive: false });
-    if (!mouse) {
+    if (phone) {
+      const timer = setTimeout(() => _openHeldMenu(fixed), _MENU_HOLD_MS);
+      d.off.push(() => clearTimeout(timer));
+      listen(window, 'contextmenu', (ev) => { if (d.menu) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);   // (Android's, for the same hold)
+    }
+    if (!mouse && !fixed) {
       const timer = setTimeout(_pickUpCard, _DRAG_HOLD_MS);
       d.off.push(() => clearTimeout(timer));
     }
@@ -82,6 +90,28 @@ function _pickUpCard() {
   const tick = () => { _scrollCardDrag(); d.frame = requestAnimationFrame(tick); };
   d.frame = requestAnimationFrame(tick);
   d.off.push(() => cancelAnimationFrame(d.frame));
+}
+
+/* Held still, on a phone: the card's menu comes up under the finger. */
+function _openHeldMenu(fixed) {
+  const d = _drag;
+  if (!d || d.moved) return;
+  if (fixed) { _endCardDrag(); _eatClick(700); }
+  else {
+    if (!d.on) _pickUpCard();
+    d.menu = true;
+    d.ghost.style.visibility = 'hidden';
+    d.card.classList.remove('bf-card-dragging');
+  }
+  openCardMenu({ clientX: d.x, clientY: d.y }, d.key);
+}
+
+/* The finger goes on: it was a card to carry. */
+function _leaveHeldMenu() {
+  _drag.menu = false;
+  closeCardMenu();
+  _drag.ghost.style.visibility = '';
+  document.querySelector(`#battlefield .bf-card[data-id="${CSS.escape(_drag.key)}"]`)?.classList.add('bf-card-dragging');
 }
 
 function _placeGhost(x, y, clip) {
@@ -185,22 +215,27 @@ function _endCardDrag() {
   document.querySelectorAll('.bf-card-dragging, .bf-drop-before, .bf-drop-after, .bf-drop-on, .drop-on')
     .forEach(el => el.classList.remove('bf-card-dragging', 'bf-drop-before', 'bf-drop-after', 'bf-drop-on', 'drop-on'));
   // The click that letting go may send is no press on what is under it.
+  _eatClick(60);
+}
+
+function _eatClick(ms) {
   const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
   window.addEventListener('click', stop, { capture: true, once: true });
-  setTimeout(() => window.removeEventListener('click', stop, true), 60);
+  setTimeout(() => window.removeEventListener('click', stop, true), ms);
 }
 
 function _cancelCardDrag() {
   const d = _drag;
   _endCardDrag();
-  if (d.on) returnToPlace(d.back);
+  if (d.on && !d.menu) returnToPlace(d.back);
 }
 
 function _dropCard() {
   const d = _drag;
   _endCardDrag();
   if (!d.on) return;
-  if (!d.moved) { setTimeout(() => pressCard({ clientX: d.x, clientY: d.y }, d.key), 70); return; }   // held and let go: a press
+  if (d.menu) return;
+  if (!d.moved) { setTimeout(() => (isPhoneLayout() ? openCardMenu : pressCard)({ clientX: d.x, clientY: d.y }, d.key), 70); return; }   // held and let go
   if (d.drop) { _glideNot = d.key; d.drop.run(); }
   returnToPlace(d.back);
 }

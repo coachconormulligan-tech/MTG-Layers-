@@ -211,6 +211,19 @@ const TypeCatalog = {
     battle: new Set(["Control", "Point"]),
   },
 
+  /* Every dungeon there is (CR 309), by name: how many different ones a player can have completed. Written with the lists above
+     (`run.py --catalog`), and added to by the site itself as they are (cards-types.js). */
+  dungeonNames: new Set([
+    "Baldur's Gate Wilderness", "Dungeon of the Mad Mage", "Lost Mine of Phandelver",
+    "Tomb of Annihilation", "Undercity"
+  ]),
+  // (They come from the network or storage.) Returns those that were new.
+  addDungeons(names) {
+    const added = (Array.isArray(names) ? names : []).filter(n => typeof n === 'string' && /^\p{L}[\p{L}\p{N}'’:,\- ]{0,79}$/u.test(n) && !this.dungeonNames.has(n));
+    added.forEach(n => this.dungeonNames.add(n));
+    return added;
+  },
+
   // CR 205.3r: these card types have no subtypes.
   cardTypesWithoutSubtypes: new Set(['Phenomenon', 'Scheme', 'Vanguard', 'Conspiracy']),
 

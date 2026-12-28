@@ -2524,13 +2524,6 @@ body.utility-page-open .landing-page { display: none; }
   box-shadow: 0 8px 24px rgba(0,0,0,.55);
   font-size: var(--fs-body);
 }
-/* What the card is now, over its menu on a phone (ui-phone.js) */
-.card-menu-state { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 var(--sp-4) 10px; margin-bottom: 4px; border-bottom: 1px solid var(--border); font-size: 15px; color: var(--text-dim); }
-.card-menu-state strong { flex: none; font-size: 18px; color: var(--text); }
-.card-menu-item.card-menu-layer { justify-content: flex-start; gap: 12px; }
-.card-menu-layer .layer-badge { flex: none; color: var(--green); border-color: var(--green); }
-.card-menu-layer .card-menu-label { min-width: 0; }
-.card-menu-layer .card-menu-hint { display: inline; margin-left: 10px; color: var(--green); }
 .card-menu-title {
   padding: var(--sp-2) var(--sp-4) var(--sp-3);
   font-size: var(--fs-xs);
@@ -2578,6 +2571,12 @@ kbd.card-menu-key { padding: 0 5px; border: 1px solid var(--border-hl); border-r
 .card-menu-step, .card-menu-range { cursor: default; }
 .card-menu-step:hover, .card-menu-range:hover { background: transparent; }
 .card-menu-range input { width: 110px; accent-color: var(--text-dim); }
+.fire-btn { display: block; width: 100%; min-height: 46px; padding: 7px 12px 8px; border: 1px solid var(--border-hl); border-radius: var(--radius); background: var(--surface2); color: var(--text); font-family: inherit; font-size: 14px; line-height: 1.4; text-align: left; cursor: pointer; transition: background var(--t-fast); }
+.fire-btn:active { background: var(--border-hl); }
+.fire-verb { display: block; font-size: 13px; font-weight: 600; color: var(--accent); }
+.fire-words { white-space: pre-line; }
+.fire-part { display: block; margin-top: 3px; padding-left: 10px; text-indent: -10px; }
+.fire-btn:disabled { opacity: .45; cursor: not-allowed; }
 .card-menu-backdrop { position: fixed; inset: 0; z-index: 9998; background: rgba(0,0,0,.55); }
 
 /* A number between a minus and a plus */
@@ -3045,9 +3044,14 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
 
   /* The search, over everything */
   body[data-phone-view="search"]:not(.landing-active, .utility-page-open) .phone-search { display: block; animation: fadeIn .16s; }
-  .phone-search { position: fixed; inset: 0; z-index: 600; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); background: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
+  .phone-search { position: fixed; inset: 0; z-index: 600; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); background: rgba(15, 15, 17, .66); overflow-y: auto; overscroll-behavior: contain; }
+  /* (The board is out of focus behind it, and behind what a card just added asks.) */
+  .phone-search, .card-menu-backdrop.blurred, .modal-overlay { -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
   .phone-search .search-section { border-bottom: 0; padding-bottom: 50vh; }         /* (the keyboard covers the last rows else) */
-  .phone-search .search-bar { position: sticky; top: 0; z-index: 2; background: var(--bg); }
+  .phone-search .search-bar { position: sticky; top: 0; z-index: 2; }
+  .phone-search:has(.search-result-card) .search-bar { margin-right: 0; padding-right: 90px; background: var(--bg); }
+  .phone-search:has(.search-result-card) .search-bar .search-clear { right: 90px; }
+  .phone-search #search-results:not(:empty) { background: rgba(15, 15, 17, .72); }
   .phone-search .search-bar, .phone-search .search-toggle-row { margin-right: 78px; }
   .phone-search .search-toggle-row { margin-right: 0; }
   .phone-search-cancel { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: calc(4px + env(safe-area-inset-right)); z-index: 3; height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--text); font-size: 16px; }
@@ -3138,6 +3142,7 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .board-actions { gap: 0; }
   .board-btn { min-width: 42px; height: 44px; padding: 0 10px; font-size: 14px; }
   .board-btn .ui-icon { width: 19px; height: 19px; }
+  .board-btn:disabled { visibility: hidden; }
   .player-tab { min-height: 44px; font-size: 14px; }
   .zone-btn { min-width: 164px; height: 44px; padding: 0 14px; font-size: 16px; }
   .zone-btn .ui-icon { width: 17px; height: 17px; }
@@ -3162,7 +3167,12 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   /* Layer inspector */
   .insp-title { font-size: 18px; cursor: pointer; }
   .insp-title > .ui-icon { display: inline-block; width: 16px; height: 16px; margin-left: 6px; vertical-align: -2px; color: var(--text-dim); }
-  .insp-illustrator { font-size: 13px; }
+  /* Only what changed, until all is asked for; what the strip or the card itself says is not said again */
+  .insp-illustrator, .state-name-same, .layer-cr, .insp-highlight-toggle, #inspector .insp-final-pt { display: none; }
+  .insp-changed-only :is(.layer-unchanged, .layer-inactive, .layer-base) { display: none; }
+  .insp-all-layers { display: block; width: 100%; min-height: 48px; border: 0; background: transparent; color: var(--text-dim); font-size: 14px; }
+  /* An ability that is a button (_fireButtons, ui-inspector.js) */
+  .has-fire { padding: 4px 0; }
   .insp-thumb { width: 50px; height: 70px; }
   .insp-section-head { min-height: 48px; padding: 6px 14px; }
   .insp-section-head h3 { font-size: 15px; gap: 9px; }
@@ -3178,7 +3188,6 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .dep-reason-popup { max-width: calc(100vw - 24px); }
   .dep-reason-popup-text { font-size: 14px; }
 
-  .insp-highlight-toggle { min-height: 40px; font-size: 14px; }
   .insp-room-toggle { min-height: 40px; min-width: 88px; padding: 0 12px; font-size: 14px; }
   .insp-snapshot-btn { width: 40px; height: 40px; flex: none; }
 

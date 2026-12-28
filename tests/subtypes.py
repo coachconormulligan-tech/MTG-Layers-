@@ -127,7 +127,7 @@ def _wrap(items, indent):
     return '\n'.join(lines)
 
 
-def data_with_lists(src, as_of, official, unofficial, keywords=None):
+def data_with_lists(src, as_of, official, unofficial, keywords=None, dungeons=None):
     """data.js's text with its generated lists replaced."""
     def put(begin, end, body):
         nonlocal src
@@ -148,6 +148,8 @@ def data_with_lists(src, as_of, official, unofficial, keywords=None):
     put('  unofficialSubtypes: {\n', '\n  },', '\n'.join(short(k) for k in RULE))
     put('  officialCreatureTypes: new Set([\n', '\n  ]),', _wrap(sorted(official['creature']), '    '))
     put('  silverCreatureTypes: new Set([\n', '\n  ]),', _wrap(unofficial['creature'], '    '))
+    if dungeons:
+        put('  dungeonNames: new Set([\n', '\n  ]),', _wrap(dungeons, '    '))
     if keywords:
         put('  keywordAbilities: [\n', '\n  ],', _wrap(keywords, '    '))
     return src
@@ -202,7 +204,7 @@ def update(engine, card_file, meta_file, allow_removals=False):
         return problems + ['Nothing was written: the lists are as they were'], notes, set()
 
     with open(DATA, 'w', encoding='utf-8') as f:
-        f.write(data_with_lists(src, as_of, official, unofficial, keywords))
+        f.write(data_with_lists(src, as_of, official, unofficial, keywords, found['dungeons']))
     with open(FOUND, 'w', encoding='utf-8') as f:
         json.dump({'asOf': as_of, 'subtypes': official}, f, ensure_ascii=False, indent=1, sort_keys=True)
         f.write('\n')

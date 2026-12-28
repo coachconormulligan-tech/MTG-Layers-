@@ -780,14 +780,18 @@ const _SBA_MESSAGES = {
   'aura-unattached': 'This Aura is not attached to a legal permanent or player. As a state-based action (CR 704.5d/e), it must be put into its owner\'s graveyard.',
 };
 
-/* A press on a card, of the battlefield or of another zone (`key`: ui-zones.js). On a phone it opens the card's menu. With a mouse
+/* A press on a card, of the battlefield or of another zone (`key`: ui-zones.js). With a mouse
    it selects the card, and a press on the selected card opens the menu, as a right-click on any does. */
 function pressCard(event, key) {
   dropFirstHint();
   const zone = !!zoneRef(key);
   const selected = zone ? !!zoneSelection() && _zoneSel.key === key : Battlefield.inspectedId === key;
   if (!selected) { if (zone) selectZoneCard(key); else selectPermanent(key); }
-  if (selected || isPhoneLayout()) openCardMenu(event, key);
+  if (!isPhoneLayout()) { if (selected) openCardMenu(event, key); return; }
+  // On a phone a press only shows the card, in the strip at the top; what can be done with it is in the menu it opens when it is held
+  // (ui-card-drag.js; Conor, 2026-12-27). What still waits for an answer asks for it. Pressed again, a card opens its details.
+  if (!zone && phoneChoiceItems(key).open && _askNext(key, [])) return;
+  if (selected) showPhoneView('layers');
 }
 
 function cardContextMenu(event, key) {

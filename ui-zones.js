@@ -311,14 +311,13 @@ function buildZoneMenuItems(key) {
   const sep = () => { if (items.length && !items[items.length - 1].sep) items.push({ sep: true }); };
   const down = !!(entry && entry.isFaceDown);
 
-  if (!down) items.push(..._phoneLayersItem(key));
   if (!commander || !_isCommanderOnBattlefield(commander)) {
     const isSpell = /\b(?:instant|sorcery)\b/i.test((ref.card.card_faces ? ref.card.card_faces[0].type_line : ref.card.type_line) || '');
     items.push({ label: isSpell ? 'Cast it' : 'Put onto the battlefield', run: () => putZoneCardOnBattlefield(key) });
   }
   if (commander) {
     items.push({ label: 'Times cast', value: commander.castCount || 0, step: (by) => { Battlefield.modifyCommanderCast(ref.index, by); _zoneCommit(); } });
-    if (!_isCommanderOnBattlefield(commander)) items.push(..._eminenceItems(ref));
+    if (!_isCommanderOnBattlefield(commander) && !isPhoneLayout()) items.push(..._eminenceItems(ref));   // (on a phone in its details, as every ability)
   } else {
     items.push({ label: 'Move to', children: ['graveyard', 'exile', 'library'].filter(z => z !== ref.zone).map(z => ({ label: _zoneName(z), run: () => moveZoneCard(key, z) })) });
   }
@@ -361,7 +360,7 @@ function _eminenceItems(ref) {
     const count = t ? Battlefield.getTriggerCount(sourceId, ai) : Battlefield.getActivateCount(sourceId, ai);
     const limit = t ? t.triggerLimit : a.activateLimit;
     return { label: t ? 'Trigger eminence' : 'Activate eminence', hint: capitalizeFirst((t || a).effectText), off: limit != null && count >= limit ? 'Already used this turn.' : '',
-      run: () => fireCommandZoneAbility(ref.index, ai, t ? 'trigger' : 'activated') };
+      text, isTrigger: !!t, run: () => fireCommandZoneAbility(ref.index, ai, t ? 'trigger' : 'activated') };
   }).filter(Boolean);
 }
 
@@ -384,7 +383,7 @@ function fireCommandZoneAbility(commanderIdx, abilityIdx, kind) {
 
 /* An emblem's menu, and a dungeon's (its rooms): its triggered and activated abilities, fired exactly as a permanent's are, the emblem being the ability's source
    (CR 113.7, 114.4), so its controller is the player who owns the emblem. */
-function buildEmblemMenuItems(p) {
+function buildEmblemMenuItems(p, firesOnly) {
   const fs = Battlefield.getAllFinalStates().get(p.id);
   const abilities = (fs && fs.abilities) || [];
   const fire = (ab, isTrigger) => {
@@ -392,11 +391,13 @@ function buildEmblemMenuItems(p) {
     const limit = isTrigger ? ab.triggerLimit : ab.activateLimit;
     // (A dungeon's room goes by its name: "Arena", "Goad target creature.")
     const room = ab.printed && ab.printed.split(/\s*\u2014\s*/);
-    if (room) return { label: room[0], hint: room.slice(1).join(' \u2014 '), wide: true, run: () => fireTriggeredAbility(p.id, ab.index) };
+    const text = ab.printed || abilities[ab.index];
+    if (room) return { label: room[0], hint: room.slice(1).join(' \u2014 '), wide: true, text, isTrigger, run: () => fireTriggeredAbility(p.id, ab.index) };
     return { label: isTrigger ? 'Trigger' : 'Activate', hint: _replaceYouControl(ab.fullText, p.id), off: limit != null && count >= limit ? 'Already used this turn.' : '',
-      run: () => (isTrigger ? fireTriggeredAbility : fireActivatedAbility)(p.id, ab.index) };
+      text, isTrigger, run: () => (isTrigger ? fireTriggeredAbility : fireActivatedAbility)(p.id, ab.index) };
   };
-  const items = [...Battlefield.triggersOf(p.id, abilities).map(t => fire(t, true)), ...Battlefield.extractActivatedAbilities(abilities).map(a => fire(a, false))];
+  const items = isPhoneLayout() && !firesOnly ? [] : [...Battlefield.triggersOf(p.id, abilities).map(t => fire(t, true)), ...Battlefield.extractActivatedAbilities(abilities).map(a => fire(a, false))];
+  if (firesOnly) return items;
   if (items.length) items.push({ sep: true });
   items.push({ label: 'Remove', danger: true, run: () => {
     const pl = Battlefield.players.find(x => (x.emblems || []).some(e => e.permId === p.id));
