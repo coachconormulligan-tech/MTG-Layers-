@@ -1,0 +1,66 @@
+{
+ "name": "Urza's Saga under Blood Moon, Summon: Titan under Humility — no chapter abilities, so they stay",
+ "notes": "CR 704.5s: only a Saga \"with one or more chapter abilities\" is sacrificed.",
+ "steps": [
+  {
+   "add": "Urza's Saga",
+   "as": "u"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@u",
+    "lore",
+    3
+   ]
+  },
+  {
+   "add": "Blood Moon",
+   "as": "m"
+  },
+  {
+   "add": "Summon: Titan",
+   "as": "t"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@t",
+    "lore",
+    3
+   ]
+  },
+  {
+   "add": "Humility",
+   "as": "h"
+  },
+  {
+   "add": "History of Benalia",
+   "as": "b"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "lore",
+    3
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "stateBased": "Urza's Saga",
+   "are": []
+  },
+  {
+   "stateBased": "Summon: Titan",
+   "are": []
+  },
+  {
+   "stateBased": "History of Benalia",
+   "are": [
+    "saga"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2359 @@
+{
+ "name": "Urza's Saga under Blood Moon, Summon: Titan under Humility — no chapter abilities, so they stay",
+ "notes": "CR 704.5s: only a Saga \"with one or more chapter abilities\" is sacrificed.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Urza's Saga",
+    "as": "u"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@u",
+     "lore",
+     3
+    ]
+   },
+   {
+    "add": "Blood Moon",
+    "as": "m"
+   },
+   {
+    "add": "Summon: Titan",
+    "as": "t"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@t",
+     "lore",
+     3
+    ]
+   },
+   {
+    "add": "Humility",
+    "as": "h"
+   },
+   {
+    "add": "History of Benalia",
+    "as": "b"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@b",
+     "lore",
+     3
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "stateBased": "Urza's Saga",
+   "are": []
+  },
+  {
+   "stateBased": "Summon: Titan",
+   "are": []
+  },
+  {
+   "stateBased": "History of Benalia",
+   "are": [
+    "saga"
+   ]
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "c1e0f201-42cb-46a1-901a-65bb4fc18f6c",
+     "oracle_id": "4c6a0c30-b547-4eff-8ff4-0ca25803c076",
+     "multiverse_ids": [
+      522335
+     ],
+     "mtgo_id": 90899,
+     "tcgplayer_id": 238619,
+     "cardmarket_id": 564645,
+     "name": "Urza's Saga",
+     "lang": "en",
+     "released_at": "2021-06-18",
+     "uri": "https://api.scryfall.com/cards/c1e0f201-42cb-46a1-901a-65bb4fc18f6c",
+     "scryfall_uri": "https://scryfall.com/card/mh2/259/urzas-saga?utm_source=api",
+     "layout": "saga",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:13:11Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.jpg?1783926791",
+      "normal": "https://cards.scryfall.io/normal/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.jpg?1783926791",
+      "large": "https://cards.scryfall.io/large/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.jpg?1783926791",
+      "png": "https://cards.scryfall.io/png/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.png?1783926791",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.jpg?1783926791",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.jpg?1783926791",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.webp?1783926791",
+      "grid": "https://cards.scryfall.io/grid/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.webp?1783926791",
+      "display": "https://cards.scryfall.io/display/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.webp?1783926791",
+      "art": "https://cards.scryfall.io/art/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.webp?1783926791",
+      "crop": "https://cards.scryfall.io/crop/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.webp?1783926791",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/1/c1e0f201-42cb-46a1-901a-65bb4fc18f6c.jpg?1783926791"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Enchantment Land — Urza's Saga",
+     "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — This Saga gains \"{T}: Add {C}.\"\nII — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"\nIII — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [],
+     "produced_mana": [
+      "C"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "2138dfbb-a4e3-49db-b908-95d0b2b7e82f",
+       "component": "combo_piece",
+       "name": "Urza's Saga",
+       "type_line": "Enchantment Land — Urza's Saga",
+       "uri": "https://api.scryfall.com/cards/2138dfbb-a4e3-49db-b908-95d0b2b7e82f"
+      },
+      {
+       "object": "related_card",
+       "id": "a7caaf39-8f16-4f1d-bee6-a45674306319",
+       "component": "token",
+       "name": "Construct",
+       "type_line": "Token Artifact Creature — Construct",
+       "uri": "https://api.scryfall.com/cards/a7caaf39-8f16-4f1d-bee6-a45674306319"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "restricted",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "c1c7eb8c-f205-40ab-a609-767cb296544e",
+     "set": "mh2",
+     "set_name": "Modern Horizons 2",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/c1c7eb8c-f205-40ab-a609-767cb296544e",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amh2&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mh2?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/c1e0f201-42cb-46a1-901a-65bb4fc18f6c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A4c6a0c30-b547-4eff-8ff4-0ca25803c076&unique=prints",
+     "collector_number": "259",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Titus Lunter",
+     "artist_ids": [
+      "b11e6b3a-f4ca-4cf1-8fd7-475696de5f5c"
+     ],
+     "illustration_id": "ef72bbb2-d10c-45a2-a3b8-3ba591379aa5",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 116,
+     "prices": {
+      "usd": "41.84",
+      "usd_foil": "63.20",
+      "usd_etched": null,
+      "eur": "43.34",
+      "eur_foil": "71.79",
+      "tix": "12.66"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=522335&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DUrza%2527s%2BSaga",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DUrza%2527s%2BSaga",
+      "edhrec": "https://edhrec.com/route/?cc=Urza%27s+Saga"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F238619%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=564645&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/90899?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "lore": 3
+    },
+    "counterTimestamps": {
+     "lore": 2
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "chapters": [
+     {
+      "chapter": 1,
+      "timestamp": 3,
+      "controller": "player_0",
+      "states": [
+       [
+        "perm_1",
+        {
+         "name": "Urza's Saga",
+         "types": [
+          "Enchantment",
+          "Land"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Urza's",
+          "Saga"
+         ],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "I — This Saga gains \"{T}: Add {C}.\"",
+          "II — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"",
+          "III — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle."
+         ],
+         "colors": [],
+         "manaValue": 0,
+         "manaCost": "",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "I — This Saga gains \"{T}: Add {C}.\"\nII — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"\nIII — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 3
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_1",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I — This Saga gains \"{T}: Add {C}.\"",
+          "II — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"",
+          "III — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": {},
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ]
+      ],
+      "graveyards": [
+       {
+        "id": "player_0",
+        "graveyard": []
+       }
+      ],
+      "players": [
+       {
+        "id": "player_0",
+        "gameState": {
+         "isYourTurn": true
+        }
+       }
+      ]
+     },
+     {
+      "chapter": 2,
+      "timestamp": 4,
+      "controller": "player_0",
+      "states": [
+       [
+        "perm_1",
+        {
+         "name": "Urza's Saga",
+         "types": [
+          "Enchantment",
+          "Land"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Urza's",
+          "Saga"
+         ],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "I — This Saga gains \"{T}: Add {C}.\"",
+          "II — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"",
+          "III — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.",
+          "{T}: Add {C}."
+         ],
+         "colors": [],
+         "manaValue": 0,
+         "manaCost": "",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "I — This Saga gains \"{T}: Add {C}.\"\nII — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"\nIII — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 3
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_1",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I — This Saga gains \"{T}: Add {C}.\"",
+          "II — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"",
+          "III — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": {},
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ]
+      ],
+      "graveyards": [
+       {
+        "id": "player_0",
+        "graveyard": []
+       }
+      ],
+      "players": [
+       {
+        "id": "player_0",
+        "gameState": {
+         "isYourTurn": true
+        }
+       }
+      ]
+     }
+    ],
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "d072e9ca-aae7-45dc-8025-3ce590bae63f",
+     "oracle_id": "94fac5fe-97d5-4c12-a80c-8efff9d853ae",
+     "multiverse_ids": [
+      489791
+     ],
+     "mtgo_id": 82270,
+     "tcgplayer_id": 218848,
+     "cardmarket_id": 485929,
+     "name": "Blood Moon",
+     "lang": "en",
+     "released_at": "2020-08-07",
+     "uri": "https://api.scryfall.com/cards/d072e9ca-aae7-45dc-8025-3ce590bae63f",
+     "scryfall_uri": "https://scryfall.com/card/2xm/118/blood-moon?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:09:31Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171",
+      "normal": "https://cards.scryfall.io/normal/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171",
+      "large": "https://cards.scryfall.io/large/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171",
+      "png": "https://cards.scryfall.io/png/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.png?1783930171",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.webp?1783930171",
+      "grid": "https://cards.scryfall.io/grid/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.webp?1783930171",
+      "display": "https://cards.scryfall.io/display/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.webp?1783930171",
+      "art": "https://cards.scryfall.io/art/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.webp?1783930171",
+      "crop": "https://cards.scryfall.io/crop/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.webp?1783930171",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/0/d072e9ca-aae7-45dc-8025-3ce590bae63f.jpg?1783930171"
+     },
+     "mana_cost": "{2}{R}",
+     "cmc": 3,
+     "type_line": "Enchantment",
+     "oracle_text": "Nonbasic lands are Mountains.",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "banned",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "banned",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "372dafe8-b5d1-4b81-998f-3ae96b59498a",
+     "set": "2xm",
+     "set_name": "Double Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/372dafe8-b5d1-4b81-998f-3ae96b59498a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A2xm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/2xm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d072e9ca-aae7-45dc-8025-3ce590bae63f/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A94fac5fe-97d5-4c12-a80c-8efff9d853ae&unique=prints",
+     "collector_number": "118",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Heavy light flooded across the landscape, cloaking everything in deep crimson.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Franz Vohwinkel",
+     "artist_ids": [
+      "3a243c17-3baa-4b53-9599-645311cd7d3d"
+     ],
+     "illustration_id": "4dbd1828-6c6b-45ac-a32a-534a44ee0a28",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 1609,
+     "preview": {
+      "source": "MTGGoldfish",
+      "source_uri": "https://www.mtggoldfish.com/articles/turning-red-exclusive-double-masters-previews",
+      "previewed_at": "2020-07-27"
+     },
+     "prices": {
+      "usd": "6.82",
+      "usd_foil": "8.27",
+      "usd_etched": null,
+      "eur": "7.25",
+      "eur_foil": "9.58",
+      "tix": "2.20"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=489791&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBlood%2BMoon",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBlood%2BMoon",
+      "edhrec": "https://edhrec.com/route/?cc=Blood+Moon"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F218848%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=485929&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/82270?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "5ce6ea96-7293-496d-b9c8-8ed6d6109a4d",
+     "oracle_id": "66ce0c60-f406-4ece-915f-675da4e8b16d",
+     "multiverse_ids": [],
+     "resource_id": "A98ED86540BE9301057F9CB23A87864F5DB38B0176AD1EFF5D98B8B754088548",
+     "mtgo_id": 141351,
+     "arena_id": 96072,
+     "tcgplayer_id": 633138,
+     "cardmarket_id": 826607,
+     "name": "Summon: Titan",
+     "lang": "en",
+     "released_at": "2025-06-13",
+     "uri": "https://api.scryfall.com/cards/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d",
+     "scryfall_uri": "https://scryfall.com/card/fin/204/summon:-titan?utm_source=api",
+     "layout": "saga",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:36:20Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/c/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d.jpg?1783906580",
+      "normal": "https://cards.scryfall.io/normal/front/5/c/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d.jpg?1783906580",
+      "large": "https://cards.scryfall.io/large/front/5/c/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d.jpg?1783906580",
+      "png": "https://cards.scryfall.io/png/front/5/c/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d.png?1783906580",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/c/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d.jpg?1783906580",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/c/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d.jpg?1783906580",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/c/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d.webp?1783906580",
+      "grid": "https://cards.scryfall.io/grid/front/5/c/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d.webp?1783906580",
+      "display": "https://cards.scryfall.io/display/front/5/c/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d.webp?1783906580",
+      "art": "https://cards.scryfall.io/art/front/5/c/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d.webp?1783906580",
+      "crop": "https://cards.scryfall.io/crop/front/5/c/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d.webp?1783906580",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/c/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d.jpg?1783906580"
+     },
+     "mana_cost": "{3}{G}{G}",
+     "cmc": 5,
+     "type_line": "Enchantment Creature — Saga Giant",
+     "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Mill five cards.\nII — Return all land cards from your graveyard to the battlefield tapped.\nIII — Until end of turn, another target creature you control gains trample and gets +X/+X, where X is the number of lands you control.\nReach, trample",
+     "power": "7",
+     "toughness": "7",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Reach",
+      "Trample",
+      "Mill"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "d7beb4b7-e1ff-4d35-ab07-5700f17ea1ea",
+     "set": "fin",
+     "set_name": "Final Fantasy",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/d7beb4b7-e1ff-4d35-ab07-5700f17ea1ea",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afin&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fin?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5ce6ea96-7293-496d-b9c8-8ed6d6109a4d/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A66ce0c60-f406-4ece-915f-675da4e8b16d&unique=prints",
+     "collector_number": "204",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Andreia Ugrai",
+     "artist_ids": [
+      "f72c1593-751b-45a4-ba65-205509b81b93"
+     ],
+     "illustration_id": "f9fbbf22-469e-48eb-8ad5-16cca2661aa4",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "promo_types": [
+      "ffxv",
+      "universesbeyond"
+     ],
+     "edhrec_rank": 1886,
+     "penny_rank": 8573,
+     "preview": {
+      "source": "The Command Zone",
+      "source_uri": "https://www.youtube.com/watch?v=iyTTFy9cXYo",
+      "previewed_at": "2025-05-20"
+     },
+     "prices": {
+      "usd": "2.16",
+      "usd_foil": "2.94",
+      "usd_etched": null,
+      "eur": "1.43",
+      "eur_foil": "1.87",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSummon%253A%2BTitan",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSummon%253A%2BTitan",
+      "edhrec": "https://edhrec.com/route/?cc=Summon%3A+Titan"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F633138%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=826607&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/141351?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "lore": 3
+    },
+    "counterTimestamps": {
+     "lore": 7
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "chapters": [
+     {
+      "chapter": 3,
+      "timestamp": 8,
+      "controller": "player_0",
+      "states": [
+       [
+        "perm_1",
+        {
+         "name": "Urza's Saga",
+         "types": [
+          "Enchantment",
+          "Land"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Saga",
+          "Mountain"
+         ],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "{T}: Add {R}.",
+          "{T}: Add {C}.",
+          "{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'"
+         ],
+         "colors": [],
+         "manaValue": 0,
+         "manaCost": "",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "I — This Saga gains \"{T}: Add {C}.\"\nII — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"\nIII — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": true,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": 5,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 3
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_1",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I — This Saga gains \"{T}: Add {C}.\"",
+          "II — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"",
+          "III — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": {},
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_2",
+        {
+         "name": "Blood Moon",
+         "types": [
+          "Enchantment"
+         ],
+         "supertypes": [],
+         "subtypes": [],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "Nonbasic lands are Mountains."
+         ],
+         "colors": [
+          "R"
+         ],
+         "manaValue": 3,
+         "manaCost": "{2}{R}",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "Nonbasic lands are Mountains.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {},
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_2",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "Nonbasic lands are Mountains."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_3",
+        {
+         "name": "Summon: Titan",
+         "types": [
+          "Enchantment",
+          "Creature"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Saga",
+          "Giant"
+         ],
+         "power": 7,
+         "toughness": 7,
+         "basePower": 7,
+         "baseToughness": 7,
+         "abilities": [
+          "I — Mill five cards.",
+          "II — Return all land cards from your graveyard to the battlefield tapped.",
+          "III — Until end of turn, another target creature you control gains trample and gets +X/+X, where X is the number of lands you control.",
+          "Reach, trample"
+         ],
+         "colors": [
+          "G"
+         ],
+         "manaValue": 5,
+         "manaCost": "{3}{G}{G}",
+         "isCreature": true,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "I — Mill five cards.\nII — Return all land cards from your graveyard to the battlefield tapped.\nIII — Until end of turn, another target creature you control gains trample and gets +X/+X, where X is the number of lands you control.\nReach, trample",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 3
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_3",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I — Mill five cards.",
+          "II — Return all land cards from your graveyard to the battlefield tapped.",
+          "III — Until end of turn, another target creature you control gains trample and gets +X/+X, where X is the number of lands you control.",
+          "Reach, trample"
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": {},
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ]
+      ],
+      "graveyards": [
+       {
+        "id": "player_0",
+        "graveyard": []
+       }
+      ],
+      "players": [
+       {
+        "id": "player_0",
+        "gameState": {
+         "isYourTurn": true
+        }
+       }
+      ]
+     }
+    ],
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "55ad6a45-a840-45ba-89ad-066e20e983f3",
+     "oracle_id": "ed7bdb3e-5c51-4547-9266-76a791e0b2b0",
+     "multiverse_ids": [
+      397614
+     ],
+     "mtgo_id": 56658,
+     "mtgo_foil_id": 56659,
+     "name": "Humility",
+     "lang": "en",
+     "released_at": "2015-05-06",
+     "uri": "https://api.scryfall.com/cards/55ad6a45-a840-45ba-89ad-066e20e983f3",
+     "scryfall_uri": "https://scryfall.com/card/tpr/16/humility?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:28:27Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/5/55ad6a45-a840-45ba-89ad-066e20e983f3.jpg?1783938507",
+      "normal": "https://cards.scryfall.io/normal/front/5/5/55ad6a45-a840-45ba-89ad-066e20e983f3.jpg?1783938507",
+      "large": "https://cards.scryfall.io/large/front/5/5/55ad6a45-a840-45ba-89ad-066e20e983f3.jpg?1783938507",
+      "png": "https://cards.scryfall.io/png/front/5/5/55ad6a45-a840-45ba-89ad-066e20e983f3.png?1783938507",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/5/55ad6a45-a840-45ba-89ad-066e20e983f3.jpg?1783938507",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/5/55ad6a45-a840-45ba-89ad-066e20e983f3.jpg?1783938507",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/5/55ad6a45-a840-45ba-89ad-066e20e983f3.webp?1783938507",
+      "grid": "https://cards.scryfall.io/grid/front/5/5/55ad6a45-a840-45ba-89ad-066e20e983f3.webp?1783938507",
+      "display": "https://cards.scryfall.io/display/front/5/5/55ad6a45-a840-45ba-89ad-066e20e983f3.webp?1783938507",
+      "art": "https://cards.scryfall.io/art/front/5/5/55ad6a45-a840-45ba-89ad-066e20e983f3.webp?1783938507",
+      "crop": "https://cards.scryfall.io/crop/front/5/5/55ad6a45-a840-45ba-89ad-066e20e983f3.webp?1783938507",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/5/55ad6a45-a840-45ba-89ad-066e20e983f3.jpg?1783938507"
+     },
+     "mana_cost": "{2}{W}{W}",
+     "cmc": 4,
+     "type_line": "Enchantment",
+     "oracle_text": "All creatures lose all abilities and have base power and toughness 1/1.",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "banned",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "mtgo"
+     ],
+     "reserved": true,
+     "game_changer": true,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "41b3e002-ab58-46a0-8024-056ee843e267",
+     "set": "tpr",
+     "set_name": "Tempest Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/41b3e002-ab58-46a0-8024-056ee843e267",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atpr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tpr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/55ad6a45-a840-45ba-89ad-066e20e983f3/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aed7bdb3e-5c51-4547-9266-76a791e0b2b0&unique=prints",
+     "collector_number": "16",
+     "digital": true,
+     "rarity": "mythic",
+     "flavor_text": "\"One cannot cleanse the wounds of failure.\"\n—Karn, silver golem",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Phil Foglio",
+     "artist_ids": [
+      "3bfc0fd7-f6ce-4c3f-a755-aaafc84ac704"
+     ],
+     "illustration_id": "4aed7244-448e-45ab-a0f8-129943fdb8c6",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 11713,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": "16.96"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=397614&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHumility",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHumility",
+      "edhrec": "https://edhrec.com/route/?cc=Humility"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DHumility%26view%3Dgrid",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Humility&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/56658?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 9,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "d134385d-b01c-41c7-bb2d-30722b44dc5a",
+     "oracle_id": "c15bb7eb-aaaa-4468-9641-8f706d6137e8",
+     "multiverse_ids": [
+      442909
+     ],
+     "mtgo_id": 67507,
+     "arena_id": 67146,
+     "tcgplayer_id": 162200,
+     "cardmarket_id": 319801,
+     "name": "History of Benalia",
+     "lang": "en",
+     "released_at": "2018-04-27",
+     "uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a",
+     "scryfall_uri": "https://scryfall.com/card/dom/21/history-of-benalia?utm_source=api",
+     "layout": "saga",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:30:41Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "normal": "https://cards.scryfall.io/normal/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "large": "https://cards.scryfall.io/large/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "png": "https://cards.scryfall.io/png/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.png?1783935041",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "grid": "https://cards.scryfall.io/grid/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "display": "https://cards.scryfall.io/display/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "art": "https://cards.scryfall.io/art/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "crop": "https://cards.scryfall.io/crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041"
+     },
+     "mana_cost": "{1}{W}{W}",
+     "cmc": 3,
+     "type_line": "Enchantment — Saga",
+     "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Create a 2/2 white Knight creature token with vigilance.\nIII — Knights you control get +2/+1 until end of turn.",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "cc7d137c-f6c0-44e5-af9f-a8bbd52d3b2a",
+       "component": "token",
+       "name": "Knight",
+       "type_line": "Token Creature — Knight",
+       "uri": "https://api.scryfall.com/cards/cc7d137c-f6c0-44e5-af9f-a8bbd52d3b2a"
+      },
+      {
+       "object": "related_card",
+       "id": "d134385d-b01c-41c7-bb2d-30722b44dc5a",
+       "component": "combo_piece",
+       "name": "History of Benalia",
+       "type_line": "Enchantment — Saga",
+       "uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "be1daba3-51c9-4e7e-9212-36e68addc26c",
+     "set": "dom",
+     "set_name": "Dominaria",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/be1daba3-51c9-4e7e-9212-36e68addc26c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adom&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dom?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac15bb7eb-aaaa-4468-9641-8f706d6137e8&unique=prints",
+     "collector_number": "21",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Noah Bradley",
+     "artist_ids": [
+      "81995d11-da98-4f8b-89bd-b88ca2ddb06b"
+     ],
+     "illustration_id": "f743a27d-ec25-4341-aa24-6ed952b4be35",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 10618,
+     "penny_rank": 3957,
+     "prices": {
+      "usd": "0.85",
+      "usd_foil": "2.88",
+      "usd_etched": null,
+      "eur": "0.69",
+      "eur_foil": "3.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=442909&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHistory%2Bof%2BBenalia",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHistory%2Bof%2BBenalia",
+      "edhrec": "https://edhrec.com/route/?cc=History+of+Benalia"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F162200%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=319801&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/67507?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 10,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "lore": 3
+    },
+    "counterTimestamps": {
+     "lore": 11
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "chapters": [
+     {
+      "chapter": 3,
+      "timestamp": 12,
+      "controller": "player_0",
+      "states": [
+       [
+        "perm_1",
+        {
+         "name": "Urza's Saga",
+         "types": [
+          "Enchantment",
+          "Land"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Saga",
+          "Mountain"
+         ],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "{T}: Add {R}.",
+          "{T}: Add {C}.",
+          "{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'"
+         ],
+         "colors": [],
+         "manaValue": 0,
+         "manaCost": "",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "I — This Saga gains \"{T}: Add {C}.\"\nII — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"\nIII — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": true,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": 5,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 3
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_1",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I — This Saga gains \"{T}: Add {C}.\"",
+          "II — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"",
+          "III — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": {},
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_2",
+        {
+         "name": "Blood Moon",
+         "types": [
+          "Enchantment"
+         ],
+         "supertypes": [],
+         "subtypes": [],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "Nonbasic lands are Mountains."
+         ],
+         "colors": [
+          "R"
+         ],
+         "manaValue": 3,
+         "manaCost": "{2}{R}",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "Nonbasic lands are Mountains.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {},
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_2",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "Nonbasic lands are Mountains."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_3",
+        {
+         "name": "Summon: Titan",
+         "types": [
+          "Enchantment",
+          "Creature"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Saga",
+          "Giant"
+         ],
+         "power": 1,
+         "toughness": 1,
+         "basePower": 1,
+         "baseToughness": 1,
+         "abilities": [],
+         "colors": [
+          "G"
+         ],
+         "manaValue": 5,
+         "manaCost": "{3}{G}{G}",
+         "isCreature": true,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "I — Mill five cards.\nII — Return all land cards from your graveyard to the battlefield tapped.\nIII — Until end of turn, another target creature you control gains trample and gets +X/+X, where X is the number of lands you control.\nReach, trample",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": true,
+         "abilitiesGoneSince": 9,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 3
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_3",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I — Mill five cards.",
+          "II — Return all land cards from your graveyard to the battlefield tapped.",
+          "III — Until end of turn, another target creature you control gains trample and gets +X/+X, where X is the number of lands you control.",
+          "Reach, trample"
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": {},
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_4",
+        {
+         "name": "Humility",
+         "types": [
+          "Enchantment"
+         ],
+         "supertypes": [],
+         "subtypes": [],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "All creatures lose all abilities and have base power and toughness 1/1."
+         ],
+         "colors": [
+          "W"
+         ],
+         "manaValue": 4,
+         "manaCost": "{2}{W}{W}",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "All creatures lose all abilities and have base power and toughness 1/1.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {},
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_4",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "All creatures lose all abilities and have base power and toughness 1/1."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_5",
+        {
+         "name": "History of Benalia",
+         "types": [
+          "Enchantment"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Saga"
+         ],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "I, II — Create a 2/2 white Knight creature token with vigilance.",
+          "III — Knights you control get +2/+1 until end of turn."
+         ],
+         "colors": [
+          "W"
+         ],
+         "manaValue": 3,
+         "manaCost": "{1}{W}{W}",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "I, II — Create a 2/2 white Knight creature token with vigilance.\nIII — Knights you control get +2/+1 until end of turn.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 3
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_5",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I, II — Create a 2/2 white Knight creature token with vigilance.",
+          "III — Knights you control get +2/+1 until end of turn."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": {},
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ]
+      ],
+      "graveyards": [
+       {
+        "id": "player_0",
+        "graveyard": []
+       }
+      ],
+      "players": [
+       {
+        "id": "player_0",
+        "gameState": {
+         "isYourTurn": true
+        }
+       }
+      ]
+     }
+    ],
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Urza's Saga",
+    "final": {
+     "name": "Urza's Saga",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment",
+      "Land"
+     ],
+     "subtypes": [
+      "Saga",
+      "Mountain"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {R}.",
+      "{T}: Add {C}.",
+      "{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'"
+     ],
+     "counters": {
+      "lore": 3
+     }
+    },
+    "changedBy": {
+     "4": [
+      "Blood Moon"
+     ],
+     "6": [
+      "Urza's Saga",
+      "Urza's Saga"
+     ]
+    }
+   },
+   {
+    "perm": "Blood Moon",
+    "final": {
+     "name": "Blood Moon",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Nonbasic lands are Mountains."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Summon: Titan",
+    "final": {
+     "name": "Summon: Titan",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment",
+      "Creature"
+     ],
+     "subtypes": [
+      "Saga",
+      "Giant"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "G"
+     ],
+     "abilities": [],
+     "allAbilitiesRemoved": true,
+     "counters": {
+      "lore": 3
+     }
+    },
+    "changedBy": {
+     "6": [
+      "Humility"
+     ],
+     "7b": [
+      "Humility"
+     ]
+    }
+   },
+   {
+    "perm": "Humility",
+    "final": {
+     "name": "Humility",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "All creatures lose all abilities and have base power and toughness 1/1."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "History of Benalia",
+    "final": {
+     "name": "History of Benalia",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Saga"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "I, II — Create a 2/2 white Knight creature token with vigilance.",
+      "III — Knights you control get +2/+1 until end of turn."
+     ],
+     "counters": {
+      "lore": 3
+     }
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "4": [
+    "Blood Moon"
+   ],
+   "6": [
+    "Urza's Saga",
+    "Urza's Saga",
+    "Summon: Titan",
+    "Humility"
+   ],
+   "7b": [
+    "Humility"
+   ],
+   "7c": [
+    "Summon: Titan",
+    "History of Benalia"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Urza's Saga",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "{T}: Add {C}."
+    }
+   },
+   {
+    "source": "Urza's Saga",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'"
+    }
+   },
+   {
+    "source": "Blood Moon",
+    "layer": "4",
+    "type": "set_types",
+    "scope": "global",
+    "params": {
+     "keepSupertypes": true,
+     "keepTypes": true,
+     "replaceSubtypeCategory": "land",
+     "subtypes": [
+      "Mountain"
+     ]
+    }
+   },
+   {
+    "source": "Summon: Titan",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "params": {
+     "basePower": 1,
+     "baseToughness": 1,
+     "forEachDesc": "lands you control",
+     "isGraveyardCount": false,
+     "power": 1,
+     "toughness": 1,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Summon: Titan",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Humility",
+    "layer": "6",
+    "type": "remove_abilities",
+    "scope": "global",
+    "params": {}
+   },
+   {
+    "source": "Humility",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "global",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "History of Benalia",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 2,
+     "toughness": 1
+    }
+   }
+  ]
+ }
+}

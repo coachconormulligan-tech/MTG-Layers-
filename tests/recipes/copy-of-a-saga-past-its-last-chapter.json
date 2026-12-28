@@ -1,0 +1,40 @@
+{
+ "name": "Copy Enchantment on History of Benalia — sacrificed after its last chapter",
+ "notes": "CR 704.5s asks the chapter abilities it has now, which are the copied card's.",
+ "steps": [
+  {
+   "add": "History of Benalia",
+   "as": "u"
+  },
+  {
+   "add": "Copy Enchantment",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@u"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@c",
+    "lore",
+    3
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "stateBased": "Copy Enchantment",
+   "are": [
+    "saga"
+   ]
+  },
+  {
+   "stateBased": "History of Benalia",
+   "are": []
+  }
+ ]
+}

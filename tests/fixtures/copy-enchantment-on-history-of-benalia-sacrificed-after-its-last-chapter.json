@@ -1,0 +1,1261 @@
+{
+ "name": "Copy Enchantment on History of Benalia — sacrificed after its last chapter",
+ "notes": "CR 704.5s asks the chapter abilities it has now, which are the copied card's.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "History of Benalia",
+    "as": "u"
+   },
+   {
+    "add": "Copy Enchantment",
+    "as": "c"
+   },
+   {
+    "copy": [
+     "@c",
+     "@u"
+    ]
+   },
+   {
+    "call": [
+     "addCounter",
+     "@c",
+     "lore",
+     3
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "stateBased": "Copy Enchantment",
+   "are": [
+    "saga"
+   ]
+  },
+  {
+   "stateBased": "History of Benalia",
+   "are": []
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "d134385d-b01c-41c7-bb2d-30722b44dc5a",
+     "oracle_id": "c15bb7eb-aaaa-4468-9641-8f706d6137e8",
+     "multiverse_ids": [
+      442909
+     ],
+     "mtgo_id": 67507,
+     "arena_id": 67146,
+     "tcgplayer_id": 162200,
+     "cardmarket_id": 319801,
+     "name": "History of Benalia",
+     "lang": "en",
+     "released_at": "2018-04-27",
+     "uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a",
+     "scryfall_uri": "https://scryfall.com/card/dom/21/history-of-benalia?utm_source=api",
+     "layout": "saga",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:30:41Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "normal": "https://cards.scryfall.io/normal/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "large": "https://cards.scryfall.io/large/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "png": "https://cards.scryfall.io/png/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.png?1783935041",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "grid": "https://cards.scryfall.io/grid/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "display": "https://cards.scryfall.io/display/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "art": "https://cards.scryfall.io/art/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "crop": "https://cards.scryfall.io/crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041"
+     },
+     "mana_cost": "{1}{W}{W}",
+     "cmc": 3,
+     "type_line": "Enchantment — Saga",
+     "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Create a 2/2 white Knight creature token with vigilance.\nIII — Knights you control get +2/+1 until end of turn.",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "cc7d137c-f6c0-44e5-af9f-a8bbd52d3b2a",
+       "component": "token",
+       "name": "Knight",
+       "type_line": "Token Creature — Knight",
+       "uri": "https://api.scryfall.com/cards/cc7d137c-f6c0-44e5-af9f-a8bbd52d3b2a"
+      },
+      {
+       "object": "related_card",
+       "id": "d134385d-b01c-41c7-bb2d-30722b44dc5a",
+       "component": "combo_piece",
+       "name": "History of Benalia",
+       "type_line": "Enchantment — Saga",
+       "uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "be1daba3-51c9-4e7e-9212-36e68addc26c",
+     "set": "dom",
+     "set_name": "Dominaria",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/be1daba3-51c9-4e7e-9212-36e68addc26c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adom&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dom?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac15bb7eb-aaaa-4468-9641-8f706d6137e8&unique=prints",
+     "collector_number": "21",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Noah Bradley",
+     "artist_ids": [
+      "81995d11-da98-4f8b-89bd-b88ca2ddb06b"
+     ],
+     "illustration_id": "f743a27d-ec25-4341-aa24-6ed952b4be35",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 10618,
+     "penny_rank": 3957,
+     "prices": {
+      "usd": "0.85",
+      "usd_foil": "2.88",
+      "usd_etched": null,
+      "eur": "0.69",
+      "eur_foil": "3.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=442909&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHistory%2Bof%2BBenalia",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHistory%2Bof%2BBenalia",
+      "edhrec": "https://edhrec.com/route/?cc=History+of+Benalia"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F162200%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=319801&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/67507?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "ce82b316-8982-41bf-a990-6b776a9e83ac",
+     "oracle_id": "87bc0b1f-49ef-4c06-9049-2c148b467882",
+     "multiverse_ids": [
+      643046
+     ],
+     "mtgo_id": 120605,
+     "tcgplayer_id": 531049,
+     "cardmarket_id": 748387,
+     "name": "Copy Enchantment",
+     "lang": "en",
+     "released_at": "2024-01-12",
+     "uri": "https://api.scryfall.com/cards/ce82b316-8982-41bf-a990-6b776a9e83ac",
+     "scryfall_uri": "https://scryfall.com/card/rvr/39/copy-enchantment?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:28:59Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "normal": "https://cards.scryfall.io/normal/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "large": "https://cards.scryfall.io/large/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "png": "https://cards.scryfall.io/png/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.png?1783913339",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "grid": "https://cards.scryfall.io/grid/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "display": "https://cards.scryfall.io/display/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "art": "https://cards.scryfall.io/art/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "crop": "https://cards.scryfall.io/crop/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.webp?1783913339",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/e/ce82b316-8982-41bf-a990-6b776a9e83ac.jpg?1783913339"
+     },
+     "mana_cost": "{2}{U}",
+     "cmc": 3,
+     "type_line": "Enchantment",
+     "oracle_text": "You may have this enchantment enter as a copy of any enchantment on the battlefield.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "fed2c8cd-ab92-44f6-808a-41e7809bcfe2",
+     "set": "rvr",
+     "set_name": "Ravnica Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/fed2c8cd-ab92-44f6-808a-41e7809bcfe2",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Arvr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/rvr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/ce82b316-8982-41bf-a990-6b776a9e83ac/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A87bc0b1f-49ef-4c06-9049-2c148b467882&unique=prints",
+     "collector_number": "39",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Simic mages create redundant backups of their experiments to reduce the consequences of catastrophe.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Joel Thomas",
+     "artist_ids": [
+      "87723513-8114-4e78-bf30-a2957fb16fd0"
+     ],
+     "illustration_id": "eac3dfda-52e4-48e3-a728-cf413912d6de",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 1952,
+     "penny_rank": 8139,
+     "prices": {
+      "usd": "1.80",
+      "usd_foil": "3.25",
+      "usd_etched": null,
+      "eur": "1.06",
+      "eur_foil": "1.25",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=643046&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCopy%2BEnchantment",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCopy%2BEnchantment",
+      "edhrec": "https://edhrec.com/route/?cc=Copy+Enchantment"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F531049%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=748387&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/120605?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "lore": 3
+    },
+    "counterTimestamps": {
+     "lore": 3
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "chapters": [
+     {
+      "chapter": 3,
+      "timestamp": 4,
+      "controller": "player_0",
+      "states": [
+       [
+        "perm_1",
+        {
+         "name": "History of Benalia",
+         "types": [
+          "Enchantment"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Saga"
+         ],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "I, II — Create a 2/2 white Knight creature token with vigilance.",
+          "III — Knights you control get +2/+1 until end of turn."
+         ],
+         "colors": [
+          "W"
+         ],
+         "manaValue": 3,
+         "manaCost": "{1}{W}{W}",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "I, II — Create a 2/2 white Knight creature token with vigilance.\nIII — Knights you control get +2/+1 until end of turn.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": false,
+         "copySource": null,
+         "copied": null,
+         "copiableText": null,
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {},
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_1",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I, II — Create a 2/2 white Knight creature token with vigilance.",
+          "III — Knights you control get +2/+1 until end of turn."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": {},
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ],
+       [
+        "perm_2",
+        {
+         "name": "History of Benalia",
+         "types": [
+          "Enchantment"
+         ],
+         "supertypes": [],
+         "subtypes": [
+          "Saga"
+         ],
+         "power": null,
+         "toughness": null,
+         "basePower": null,
+         "baseToughness": null,
+         "abilities": [
+          "I, II — Create a 2/2 white Knight creature token with vigilance.",
+          "III — Knights you control get +2/+1 until end of turn."
+         ],
+         "colors": [
+          "W"
+         ],
+         "manaValue": 3,
+         "manaCost": "{1}{W}{W}",
+         "isCreature": false,
+         "isToken": false,
+         "isFaceDown": false,
+         "isTransformed": false,
+         "isEmblem": false,
+         "isSpell": false,
+         "isZoneCard": false,
+         "oracleText": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Create a 2/2 white Knight creature token with vigilance.\nIII — Knights you control get +2/+1 until end of turn.",
+         "hasChangeling": false,
+         "isAllCreatureTypes": false,
+         "isAllLandTypes": false,
+         "allNames": null,
+         "opponentsControlEffects": [],
+         "abilitiesRemovedBy305_7": false,
+         "allAbilitiesRemoved": false,
+         "abilitiesGoneSince": null,
+         "cantHave": null,
+         "cantHaveCounters": null,
+         "cantUntap": null,
+         "cantTurn": null,
+         "cantBeAttached": null,
+         "targetableDespite": null,
+         "cantBeTargeted": null,
+         "oracleTextModified": true,
+         "copySource": {
+          "object": "card",
+          "id": "d134385d-b01c-41c7-bb2d-30722b44dc5a",
+          "oracle_id": "c15bb7eb-aaaa-4468-9641-8f706d6137e8",
+          "multiverse_ids": [
+           442909
+          ],
+          "mtgo_id": 67507,
+          "arena_id": 67146,
+          "tcgplayer_id": 162200,
+          "cardmarket_id": 319801,
+          "name": "History of Benalia",
+          "lang": "en",
+          "released_at": "2018-04-27",
+          "uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a",
+          "scryfall_uri": "https://scryfall.com/card/dom/21/history-of-benalia?utm_source=api",
+          "layout": "saga",
+          "highres_image": true,
+          "image_status": "highres_scan",
+          "image_updated_at": "2026-07-13T09:30:41Z",
+          "image_uris": {
+           "small": "https://cards.scryfall.io/small/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+           "normal": "https://cards.scryfall.io/normal/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+           "large": "https://cards.scryfall.io/large/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+           "png": "https://cards.scryfall.io/png/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.png?1783935041",
+           "art_crop": "https://cards.scryfall.io/art_crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+           "border_crop": "https://cards.scryfall.io/border_crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+           "thumb": "https://cards.scryfall.io/thumb/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+           "grid": "https://cards.scryfall.io/grid/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+           "display": "https://cards.scryfall.io/display/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+           "art": "https://cards.scryfall.io/art/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+           "crop": "https://cards.scryfall.io/crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+           "jpeg": "https://cards.scryfall.io/normal/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041"
+          },
+          "mana_cost": "{1}{W}{W}",
+          "cmc": 3,
+          "type_line": "Enchantment — Saga",
+          "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Create a 2/2 white Knight creature token with vigilance.\nIII — Knights you control get +2/+1 until end of turn.",
+          "colors": [
+           "W"
+          ],
+          "color_identity": [
+           "W"
+          ],
+          "keywords": [],
+          "all_parts": [
+           {
+            "object": "related_card",
+            "id": "cc7d137c-f6c0-44e5-af9f-a8bbd52d3b2a",
+            "component": "token",
+            "name": "Knight",
+            "type_line": "Token Creature — Knight",
+            "uri": "https://api.scryfall.com/cards/cc7d137c-f6c0-44e5-af9f-a8bbd52d3b2a"
+           },
+           {
+            "object": "related_card",
+            "id": "d134385d-b01c-41c7-bb2d-30722b44dc5a",
+            "component": "combo_piece",
+            "name": "History of Benalia",
+            "type_line": "Enchantment — Saga",
+            "uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a"
+           }
+          ],
+          "legalities": {
+           "standard": "not_legal",
+           "future": "not_legal",
+           "historic": "legal",
+           "timeless": "legal",
+           "gladiator": "legal",
+           "pioneer": "legal",
+           "modern": "legal",
+           "legacy": "legal",
+           "pauper": "not_legal",
+           "vintage": "legal",
+           "penny": "not_legal",
+           "commander": "legal",
+           "oathbreaker": "legal",
+           "standardbrawl": "not_legal",
+           "brawl": "legal",
+           "competitivebrawl": "legal",
+           "alchemy": "not_legal",
+           "paupercommander": "not_legal",
+           "duel": "legal",
+           "oldschool": "not_legal",
+           "premodern": "not_legal",
+           "predh": "not_legal",
+           "tlr": "legal"
+          },
+          "games": [
+           "arena",
+           "paper",
+           "mtgo"
+          ],
+          "reserved": false,
+          "game_changer": false,
+          "foil": true,
+          "nonfoil": true,
+          "finishes": [
+           "nonfoil",
+           "foil"
+          ],
+          "oversized": false,
+          "promo": false,
+          "reprint": false,
+          "variation": false,
+          "set_id": "be1daba3-51c9-4e7e-9212-36e68addc26c",
+          "set": "dom",
+          "set_name": "Dominaria",
+          "set_type": "expansion",
+          "set_uri": "https://api.scryfall.com/sets/be1daba3-51c9-4e7e-9212-36e68addc26c",
+          "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adom&unique=prints",
+          "scryfall_set_uri": "https://scryfall.com/sets/dom?utm_source=api",
+          "rulings_uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a/rulings",
+          "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac15bb7eb-aaaa-4468-9641-8f706d6137e8&unique=prints",
+          "collector_number": "21",
+          "digital": false,
+          "rarity": "mythic",
+          "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+          "artist": "Noah Bradley",
+          "artist_ids": [
+           "81995d11-da98-4f8b-89bd-b88ca2ddb06b"
+          ],
+          "illustration_id": "f743a27d-ec25-4341-aa24-6ed952b4be35",
+          "border_color": "black",
+          "frame": "2015",
+          "security_stamp": "oval",
+          "full_art": false,
+          "textless": false,
+          "booster": true,
+          "story_spotlight": false,
+          "edhrec_rank": 10618,
+          "penny_rank": 3957,
+          "prices": {
+           "usd": "0.85",
+           "usd_foil": "2.88",
+           "usd_etched": null,
+           "eur": "0.69",
+           "eur_foil": "3.37",
+           "tix": "0.03"
+          },
+          "related_uris": {
+           "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=442909&printed=false",
+           "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHistory%2Bof%2BBenalia",
+           "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHistory%2Bof%2BBenalia",
+           "edhrec": "https://edhrec.com/route/?cc=History+of+Benalia"
+          },
+          "purchase_uris": {
+           "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F162200%3Fpage%3D1",
+           "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=319801&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+           "cardhoarder": "https://www.cardhoarder.com/cards/67507?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+          }
+         },
+         "copied": {
+          "name": "History of Benalia",
+          "room": null,
+          "supertypes": [],
+          "types": [
+           "Enchantment"
+          ],
+          "subtypes": [
+           "Saga"
+          ],
+          "oracleText": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Create a 2/2 white Knight creature token with vigilance.\nIII — Knights you control get +2/+1 until end of turn.",
+          "colors": [
+           "W"
+          ],
+          "power": null,
+          "toughness": null,
+          "manaValue": 3,
+          "manaCost": "{1}{W}{W}",
+          "by": "perm_2",
+          "entered": true,
+          "loyalty": 0
+         },
+         "copiableText": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Create a 2/2 white Knight creature token with vigilance.\nIII — Knights you control get +2/+1 until end of turn.",
+         "room": null,
+         "roomLocked": null,
+         "cdaUserValue": null,
+         "counters": {
+          "lore": 3
+         },
+         "stickers": [],
+         "traits": [],
+         "suspectedMenace": false,
+         "attackingPlayerId": null,
+         "blockingId": null,
+         "pairedWith": null,
+         "changedQuestions": null,
+         "ringBearerOf": null,
+         "turnMarks": null,
+         "permId": "perm_2",
+         "timesAttackedThisTurn": 0,
+         "allPrintedAbilities": [
+          "I, II — Create a 2/2 white Knight creature token with vigilance.",
+          "III — Knights you control get +2/+1 until end of turn."
+         ],
+         "cdaAbilities": [],
+         "conditionalAbilityIndices": null,
+         "conditionalAbilityConditions": null,
+         "sagaChapterThresholds": null,
+         "classLevelThresholds": null,
+         "classLevel": null,
+         "levelerData": null,
+         "spacecraftData": null,
+         "sideData": null,
+         "chosenSide": null,
+         "form": null,
+         "protectedFromPlayers": null,
+         "protectionGrants": null,
+         "plainText": null,
+         "owner": "player_0",
+         "controller": "player_0",
+         "tapped": false,
+         "isCommander": false
+        }
+       ]
+      ],
+      "graveyards": [
+       {
+        "id": "player_0",
+        "graveyard": []
+       }
+      ],
+      "players": [
+       {
+        "id": "player_0",
+        "gameState": {
+         "isYourTurn": true
+        }
+       }
+      ]
+     }
+    ],
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "d134385d-b01c-41c7-bb2d-30722b44dc5a",
+     "oracle_id": "c15bb7eb-aaaa-4468-9641-8f706d6137e8",
+     "multiverse_ids": [
+      442909
+     ],
+     "mtgo_id": 67507,
+     "arena_id": 67146,
+     "tcgplayer_id": 162200,
+     "cardmarket_id": 319801,
+     "name": "History of Benalia",
+     "lang": "en",
+     "released_at": "2018-04-27",
+     "uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a",
+     "scryfall_uri": "https://scryfall.com/card/dom/21/history-of-benalia?utm_source=api",
+     "layout": "saga",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:30:41Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "normal": "https://cards.scryfall.io/normal/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "large": "https://cards.scryfall.io/large/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "png": "https://cards.scryfall.io/png/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.png?1783935041",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "grid": "https://cards.scryfall.io/grid/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "display": "https://cards.scryfall.io/display/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "art": "https://cards.scryfall.io/art/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "crop": "https://cards.scryfall.io/crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041"
+     },
+     "mana_cost": "{1}{W}{W}",
+     "cmc": 3,
+     "type_line": "Enchantment — Saga",
+     "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Create a 2/2 white Knight creature token with vigilance.\nIII — Knights you control get +2/+1 until end of turn.",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "cc7d137c-f6c0-44e5-af9f-a8bbd52d3b2a",
+       "component": "token",
+       "name": "Knight",
+       "type_line": "Token Creature — Knight",
+       "uri": "https://api.scryfall.com/cards/cc7d137c-f6c0-44e5-af9f-a8bbd52d3b2a"
+      },
+      {
+       "object": "related_card",
+       "id": "d134385d-b01c-41c7-bb2d-30722b44dc5a",
+       "component": "combo_piece",
+       "name": "History of Benalia",
+       "type_line": "Enchantment — Saga",
+       "uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "be1daba3-51c9-4e7e-9212-36e68addc26c",
+     "set": "dom",
+     "set_name": "Dominaria",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/be1daba3-51c9-4e7e-9212-36e68addc26c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adom&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dom?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac15bb7eb-aaaa-4468-9641-8f706d6137e8&unique=prints",
+     "collector_number": "21",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Noah Bradley",
+     "artist_ids": [
+      "81995d11-da98-4f8b-89bd-b88ca2ddb06b"
+     ],
+     "illustration_id": "f743a27d-ec25-4341-aa24-6ed952b4be35",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 10618,
+     "penny_rank": 3957,
+     "prices": {
+      "usd": "0.85",
+      "usd_foil": "2.88",
+      "usd_etched": null,
+      "eur": "0.69",
+      "eur_foil": "3.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=442909&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHistory%2Bof%2BBenalia",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHistory%2Bof%2BBenalia",
+      "edhrec": "https://edhrec.com/route/?cc=History+of+Benalia"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F162200%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=319801&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/67507?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "copyTargetPermId": "perm_1",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "History of Benalia",
+    "final": {
+     "name": "History of Benalia",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Saga"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "I, II — Create a 2/2 white Knight creature token with vigilance.",
+      "III — Knights you control get +2/+1 until end of turn."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Copy Enchantment",
+    "final": {
+     "name": "History of Benalia",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Saga"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "I, II — Create a 2/2 white Knight creature token with vigilance.",
+      "III — Knights you control get +2/+1 until end of turn."
+     ],
+     "oracleTextModified": true,
+     "counters": {
+      "lore": 3
+     }
+    },
+    "changedBy": {
+     "1": [
+      "History of Benalia"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "1": [
+    "History of Benalia"
+   ],
+   "7c": [
+    "History of Benalia",
+    "History of Benalia"
+   ]
+  },
+  "effects": [
+   {
+    "source": "History of Benalia",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 2,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Copy Enchantment",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@History of Benalia",
+     "copySource": {
+      "all_parts": [
+       {
+        "component": "token",
+        "id": "cc7d137c-f6c0-44e5-af9f-a8bbd52d3b2a",
+        "name": "Knight",
+        "object": "related_card",
+        "type_line": "Token Creature — Knight",
+        "uri": "https://api.scryfall.com/cards/cc7d137c-f6c0-44e5-af9f-a8bbd52d3b2a"
+       },
+       {
+        "component": "combo_piece",
+        "id": "d134385d-b01c-41c7-bb2d-30722b44dc5a",
+        "name": "History of Benalia",
+        "object": "related_card",
+        "type_line": "Enchantment — Saga",
+        "uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a"
+       }
+      ],
+      "arena_id": 67146,
+      "artist": "Noah Bradley",
+      "artist_ids": [
+       "81995d11-da98-4f8b-89bd-b88ca2ddb06b"
+      ],
+      "booster": true,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 319801,
+      "cmc": 3,
+      "collector_number": "21",
+      "color_identity": [
+       "W"
+      ],
+      "colors": [
+       "W"
+      ],
+      "digital": false,
+      "edhrec_rank": 10618,
+      "finishes": [
+       "nonfoil",
+       "foil"
+      ],
+      "foil": true,
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "arena",
+       "paper",
+       "mtgo"
+      ],
+      "highres_image": true,
+      "id": "d134385d-b01c-41c7-bb2d-30722b44dc5a",
+      "illustration_id": "f743a27d-ec25-4341-aa24-6ed952b4be35",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-07-13T09:30:41Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+       "crop": "https://cards.scryfall.io/crop/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+       "display": "https://cards.scryfall.io/display/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+       "grid": "https://cards.scryfall.io/grid/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041",
+       "jpeg": "https://cards.scryfall.io/normal/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+       "large": "https://cards.scryfall.io/large/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+       "normal": "https://cards.scryfall.io/normal/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+       "png": "https://cards.scryfall.io/png/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.png?1783935041",
+       "small": "https://cards.scryfall.io/small/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.jpg?1783935041",
+       "thumb": "https://cards.scryfall.io/thumb/front/d/1/d134385d-b01c-41c7-bb2d-30722b44dc5a.webp?1783935041"
+      },
+      "keywords": [],
+      "lang": "en",
+      "layout": "saga",
+      "legalities": {
+       "alchemy": "not_legal",
+       "brawl": "legal",
+       "commander": "legal",
+       "competitivebrawl": "legal",
+       "duel": "legal",
+       "future": "not_legal",
+       "gladiator": "legal",
+       "historic": "legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "not_legal",
+       "pioneer": "legal",
+       "predh": "not_legal",
+       "premodern": "not_legal",
+       "standard": "not_legal",
+       "standardbrawl": "not_legal",
+       "timeless": "legal",
+       "tlr": "legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{1}{W}{W}",
+      "mtgo_id": 67507,
+      "multiverse_ids": [
+       442909
+      ],
+      "name": "History of Benalia",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "c15bb7eb-aaaa-4468-9641-8f706d6137e8",
+      "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Create a 2/2 white Knight creature token with vigilance.\nIII — Knights you control get +2/+1 until end of turn.",
+      "oversized": false,
+      "penny_rank": 3957,
+      "prices": {
+       "eur": "0.69",
+       "eur_foil": "3.37",
+       "tix": "0.03",
+       "usd": "0.85",
+       "usd_etched": null,
+       "usd_foil": "2.88"
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac15bb7eb-aaaa-4468-9641-8f706d6137e8&unique=prints",
+      "promo": false,
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards/67507?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=319801&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F162200%3Fpage%3D1"
+      },
+      "rarity": "mythic",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=History+of+Benalia",
+       "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=442909&printed=false",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHistory%2Bof%2BBenalia",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHistory%2Bof%2BBenalia"
+      },
+      "released_at": "2018-04-27",
+      "reprint": false,
+      "reserved": false,
+      "rulings_uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/dom?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/dom/21/history-of-benalia?utm_source=api",
+      "security_stamp": "oval",
+      "set": "dom",
+      "set_id": "be1daba3-51c9-4e7e-9212-36e68addc26c",
+      "set_name": "Dominaria",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adom&unique=prints",
+      "set_type": "expansion",
+      "set_uri": "https://api.scryfall.com/sets/be1daba3-51c9-4e7e-9212-36e68addc26c",
+      "story_spotlight": false,
+      "tcgplayer_id": 162200,
+      "textless": false,
+      "type_line": "Enchantment — Saga",
+      "uri": "https://api.scryfall.com/cards/d134385d-b01c-41c7-bb2d-30722b44dc5a",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   },
+   {
+    "source": "History of Benalia",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 2,
+     "toughness": 1
+    }
+   }
+  ]
+ }
+}

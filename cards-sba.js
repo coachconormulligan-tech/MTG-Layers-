@@ -1,7 +1,7 @@
 /* cards-sba.js: state-based actions (CR 704). Extends Battlefield. No DOM: the renderer draws what these say.
 
    judgeStateBased()  what the board as it stands asks for, over every permanent, whichever player's tab is open:
-                      marks: Map of permanent id -> ['legend', 'toughness', 'loyalty', 'saga', 'aura-unattached'], which the player carries out;
+                      marks: Map of permanent id -> ['legend', 'world', 'role', 'toughness', 'loyalty', 'saga', 'aura-unattached'], which the player carries out;
                       fallsOff: [{ id, message }], Auras, Equipment and Fortifications that can't stay on what they are attached to.
    syncAttached()     takes those off and returns the messages. Run as the board is drawn, as syncCombat is; never inside an evaluation. */
 
@@ -90,7 +90,7 @@ Object.assign(Battlefield, {
 
   judgeStateBased(states) {
     states = states || this.getAllFinalStates();
-    const marks = new Map(), fallsOff = [], legends = [];
+    const marks = new Map(), fallsOff = [], legends = [], worlds = [], roles = new Map();
     const mark = (id, why) => { if (!marks.has(id)) marks.set(id, []); marks.get(id).push(why); };
     let exceptions = null;
     for (const p of this.permanents) {
@@ -104,13 +104,20 @@ Object.assign(Battlefield, {
       if (types.includes('Creature') && st.toughness != null && st.toughness <= 0
         && !(p.needsChosenForm && !p.chosenForm && !p.formChoices[0].cast)) mark(p.id, 'toughness');   // (Primal Clay, until what it enters as is chosen)
       if (types.includes('Planeswalker') && (counters.loyalty || 0) <= 0) mark(p.id, 'loyalty');
-      if (subs.includes('Saga') && p._sagaMaxChapter && (counters.lore || 0) >= p._sagaMaxChapter) mark(p.id, 'saga');
+      // (By the chapter abilities it has now: none under Blood Moon or Humility, the copied card's on a copy. CR 704.5s.)
+      const lastChapter = subs.includes('Saga') ? Math.max(0, ...(st.abilities || []).flatMap(_chapterNumbersOf)) : 0;
+      if (lastChapter && (counters.lore || 0) >= lastChapter) mark(p.id, 'saga');
+      if (!under && (st.supertypes || []).includes('World')) worlds.push(p);
       const toId = this.attachedToOf(p.id, states), to = toId && this.getPermById(toId);
       const why = to && _whyFallsOff(p, to, states);
       if (why) fallsOff.push({ id: p.id, message: why });
+      else if (to && subs.includes('Role')) { const k = toId + '|' + (st.controller || p.owner); roles.set(k, [...(roles.get(k) || []), p]); }
       // (On a card in a graveyard: Animate Dead before its trigger is fired.)
-      else if (subs.includes('Aura') && !toId && !(p._isEnchantPlayer && p._enchantedPlayerId) && !this.getGraveyardEnchant(p.id)) mark(p.id, 'aura-unattached');
+      if (!why && subs.includes('Aura') && !toId && !(p._isEnchantPlayer && p._enchantedPlayerId) && !this.getGraveyardEnchant(p.id)) mark(p.id, 'aura-unattached');
     }
+    // The world rule (CR 704.5k), and Roles of one player on a permanent (704.5z): only the newest stays.
+    for (const p of worlds) if (worlds.some(q => q !== p && _cameBefore(p, q))) mark(p.id, 'world');
+    for (const list of roles.values()) for (const p of list) if (list.some(q => q.timestamp > p.timestamp)) mark(p.id, 'role');
     // Two legendary permanents one player controls with the same name (CR 704.5j): one of the names of one is one of the names of the other
     // (Spy Kit), and one with no name shares it with nothing. An exempt one doesn't count against another either.
     const counted = legends.filter(([p, st]) => !(exceptions = exceptions || _legendRuleExceptions(states)).some(f => f(st, p.id)));

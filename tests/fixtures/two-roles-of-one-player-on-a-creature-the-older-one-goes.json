@@ -1,0 +1,1593 @@
+{
+ "name": "Two Roles of one player on a creature — the older one goes",
+ "notes": "CR 704.5z. The Role on another creature stays.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Grizzly Bears",
+    "as": "b"
+   },
+   {
+    "add": "Hill Giant",
+    "as": "h"
+   },
+   {
+    "add": "Monster // Sorcerer",
+    "as": "m",
+    "opts": {
+     "faceIndex": 0
+    }
+   },
+   {
+    "call": [
+     "setTarget",
+     "@m",
+     "@b"
+    ]
+   },
+   {
+    "add": "Royal // Young Hero",
+    "as": "r",
+    "opts": {
+     "faceIndex": 0
+    }
+   },
+   {
+    "call": [
+     "setTarget",
+     "@r",
+     "@b"
+    ]
+   },
+   {
+    "add": "Monster // Sorcerer",
+    "as": "s",
+    "opts": {
+     "faceIndex": 1
+    }
+   },
+   {
+    "call": [
+     "setTarget",
+     "@s",
+     "@h"
+    ]
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "stateBased": "Monster",
+   "are": [
+    "role"
+   ]
+  },
+  {
+   "stateBased": "Royal",
+   "are": []
+  },
+  {
+   "stateBased": "Sorcerer",
+   "are": []
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8",
+     "oracle_id": "342199e0-15b6-4824-83da-25caef2592b3",
+     "multiverse_ids": [
+      129591
+     ],
+     "mtgo_id": 27040,
+     "mtgo_foil_id": 27041,
+     "tcgplayer_id": 15162,
+     "cardmarket_id": 16376,
+     "name": "Hill Giant",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8",
+     "scryfall_uri": "https://scryfall.com/card/10e/212/hill-giant?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "normal": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "large": "https://cards.scryfall.io/large/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "png": "https://cards.scryfall.io/png/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.png?1783943018",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "grid": "https://cards.scryfall.io/grid/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "display": "https://cards.scryfall.io/display/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "art": "https://cards.scryfall.io/art/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "crop": "https://cards.scryfall.io/crop/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.webp?1783943018",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/4/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8.jpg?1783943018"
+     },
+     "mana_cost": "{3}{R}",
+     "cmc": 4,
+     "type_line": "Creature — Giant",
+     "oracle_text": "",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/14c2be6a-9ca6-4d3a-8dd0-db4ea40799f8/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A342199e0-15b6-4824-83da-25caef2592b3&unique=prints",
+     "collector_number": "212",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Fortunately, hill giants have large blind spots in which a human can easily hide. Unfortunately, these blind spots are beneath the bottoms of their feet.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Kev Walker",
+     "artist_ids": [
+      "f366a0ee-a0cd-466d-ba6a-90058c7a31a6"
+     ],
+     "illustration_id": "fd46160d-4dd0-4ab6-b452-cff004f5e6f2",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 29630,
+     "prices": {
+      "usd": "0.05",
+      "usd_foil": "0.83",
+      "usd_etched": null,
+      "eur": "0.02",
+      "eur_foil": "0.28",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129591&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHill%2BGiant",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHill%2BGiant",
+      "edhrec": "https://edhrec.com/route/?cc=Hill+Giant"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15162%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16376&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27040?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "6b8a810b-8538-41c3-a792-dbd1a1845faa",
+     "oracle_id": "ed95e696-3e4d-4b2b-9327-46fc2604652c",
+     "multiverse_ids": [],
+     "tcgplayer_id": 514899,
+     "name": "Monster // Sorcerer",
+     "lang": "en",
+     "released_at": "2023-09-08",
+     "uri": "https://api.scryfall.com/cards/6b8a810b-8538-41c3-a792-dbd1a1845faa",
+     "scryfall_uri": "https://scryfall.com/card/twoe/15/monster-sorcerer?utm_source=api",
+     "layout": "flip",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:56:34Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.jpg?1783914994",
+      "normal": "https://cards.scryfall.io/normal/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.jpg?1783914994",
+      "large": "https://cards.scryfall.io/large/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.jpg?1783914994",
+      "png": "https://cards.scryfall.io/png/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.png?1783914994",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.jpg?1783914994",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.jpg?1783914994",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.webp?1783914994",
+      "grid": "https://cards.scryfall.io/grid/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.webp?1783914994",
+      "display": "https://cards.scryfall.io/display/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.webp?1783914994",
+      "art": "https://cards.scryfall.io/art/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.webp?1783914994",
+      "crop": "https://cards.scryfall.io/crop/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.webp?1783914994",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.jpg?1783914994"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Token Enchantment — Aura Role // Token Enchantment — Aura Role",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Enchant",
+      "Scry"
+     ],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Monster",
+       "mana_cost": "",
+       "type_line": "Token Enchantment — Aura Role",
+       "oracle_text": "Enchant creature\nEnchanted creature gets +1/+1 and has trample.",
+       "artist": "Rovina Cai",
+       "artist_id": "b64d0979-4028-4409-8285-eec2fa282dd4",
+       "illustration_id": "be1e30a0-1b5f-461f-8ba5-4655e50e1b96"
+      },
+      {
+       "object": "card_face",
+       "name": "Sorcerer",
+       "mana_cost": "",
+       "type_line": "Token Enchantment — Aura Role",
+       "oracle_text": "Enchant creature\nEnchanted creature gets +1/+1 and has \"Whenever this creature attacks, scry 1.\"",
+       "artist": "Rovina Cai",
+       "artist_id": "b64d0979-4028-4409-8285-eec2fa282dd4"
+      }
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "169afcaf-7ebf-4590-9e51-2a1a5eb3ac76",
+       "component": "combo_piece",
+       "name": "Living Lectern",
+       "type_line": "Artifact Creature — Construct",
+       "uri": "https://api.scryfall.com/cards/169afcaf-7ebf-4590-9e51-2a1a5eb3ac76"
+      },
+      {
+       "object": "related_card",
+       "id": "a66fbaeb-1624-43b3-83e2-a37ce7588a5a",
+       "component": "combo_piece",
+       "name": "Unassuming Sage",
+       "type_line": "Creature — Human Peasant Wizard",
+       "uri": "https://api.scryfall.com/cards/a66fbaeb-1624-43b3-83e2-a37ce7588a5a"
+      },
+      {
+       "object": "related_card",
+       "id": "73ebd7f0-a54d-43a8-a5ee-9d6835308794",
+       "component": "combo_piece",
+       "name": "Splashy Spellcaster",
+       "type_line": "Creature — Elemental Wizard",
+       "uri": "https://api.scryfall.com/cards/73ebd7f0-a54d-43a8-a5ee-9d6835308794"
+      },
+      {
+       "object": "related_card",
+       "id": "2a243d72-b196-433b-aef5-0159f5a69017",
+       "component": "combo_piece",
+       "name": "Spellbook Vendor",
+       "type_line": "Creature — Human Peasant",
+       "uri": "https://api.scryfall.com/cards/2a243d72-b196-433b-aef5-0159f5a69017"
+      },
+      {
+       "object": "related_card",
+       "id": "85050609-baf0-430a-ab33-83a6ea6d4741",
+       "component": "combo_piece",
+       "name": "Syr Armont, the Redeemer",
+       "type_line": "Legendary Creature — Human Knight",
+       "uri": "https://api.scryfall.com/cards/85050609-baf0-430a-ab33-83a6ea6d4741"
+      },
+      {
+       "object": "related_card",
+       "id": "eef5a0ae-5907-42c9-a097-3f973737e392",
+       "component": "combo_piece",
+       "name": "Monstrous Rage",
+       "type_line": "Instant",
+       "uri": "https://api.scryfall.com/cards/eef5a0ae-5907-42c9-a097-3f973737e392"
+      },
+      {
+       "object": "related_card",
+       "id": "89148458-1fd6-48ef-a2d9-7b434c9723ec",
+       "component": "combo_piece",
+       "name": "Curse of the Werefox",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/89148458-1fd6-48ef-a2d9-7b434c9723ec"
+      },
+      {
+       "object": "related_card",
+       "id": "a154dadc-be5b-4ad6-9946-bdc54c251bff",
+       "component": "combo_piece",
+       "name": "Become Brutes",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/a154dadc-be5b-4ad6-9946-bdc54c251bff"
+      },
+      {
+       "object": "related_card",
+       "id": "6418718b-cb9d-47fb-b502-b3cc41cf3479",
+       "component": "combo_piece",
+       "name": "Faunsbane Troll",
+       "type_line": "Creature — Troll",
+       "uri": "https://api.scryfall.com/cards/6418718b-cb9d-47fb-b502-b3cc41cf3479"
+      },
+      {
+       "object": "related_card",
+       "id": "a7a4f3bf-ab87-4732-827b-09f23fecf44c",
+       "component": "combo_piece",
+       "name": "Gylwain, Casting Director",
+       "type_line": "Legendary Creature — Human Bard",
+       "uri": "https://api.scryfall.com/cards/a7a4f3bf-ab87-4732-827b-09f23fecf44c"
+      },
+      {
+       "object": "related_card",
+       "id": "6b8a810b-8538-41c3-a792-dbd1a1845faa",
+       "component": "token",
+       "name": "Monster // Sorcerer",
+       "type_line": "Token Enchantment — Aura Role // Token Enchantment — Aura Role",
+       "uri": "https://api.scryfall.com/cards/6b8a810b-8538-41c3-a792-dbd1a1845faa"
+      },
+      {
+       "object": "related_card",
+       "id": "ac1907e8-0713-47dd-ac42-bf1323c5bec0",
+       "component": "combo_piece",
+       "name": "Ferocious Werefox // Guard Change",
+       "type_line": "Creature — Elf Fox Warrior // Instant — Adventure",
+       "uri": "https://api.scryfall.com/cards/ac1907e8-0713-47dd-ac42-bf1323c5bec0"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "not_legal",
+      "pauper": "not_legal",
+      "vintage": "not_legal",
+      "penny": "not_legal",
+      "commander": "not_legal",
+      "oathbreaker": "not_legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "not_legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "273c0661-0af3-4b64-880f-e287799325e9",
+     "set": "twoe",
+     "set_name": "Wilds of Eldraine Tokens",
+     "set_type": "token",
+     "set_uri": "https://api.scryfall.com/sets/273c0661-0af3-4b64-880f-e287799325e9",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atwoe&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/twoe?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6b8a810b-8538-41c3-a792-dbd1a1845faa/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aed95e696-3e4d-4b2b-9327-46fc2604652c&unique=prints",
+     "collector_number": "15",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Rovina Cai",
+     "artist_ids": [
+      "b64d0979-4028-4409-8285-eec2fa282dd4"
+     ],
+     "illustration_id": "be1e30a0-1b5f-461f-8ba5-4655e50e1b96",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "",
+      "previewed_at": "2023-08-16"
+     },
+     "prices": {
+      "usd": "0.37",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMonster%2B%252F%252F%2BSorcerer",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMonster%2B%252F%252F%2BSorcerer",
+      "edhrec": "https://edhrec.com/route/?cc=Monster"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F514899%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Monster&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Monster&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": true,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "cff8ef48-2988-4d21-837e-01f1459e07c5",
+     "oracle_id": "48b92b4d-ba82-4ea4-a48b-3d2813350260",
+     "multiverse_ids": [],
+     "name": "Royal // Young Hero",
+     "lang": "en",
+     "released_at": "2023-09-08",
+     "uri": "https://api.scryfall.com/cards/cff8ef48-2988-4d21-837e-01f1459e07c5",
+     "scryfall_uri": "https://scryfall.com/card/twoe/16/royal-young-hero?utm_source=api",
+     "layout": "flip",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:56:32Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/f/cff8ef48-2988-4d21-837e-01f1459e07c5.jpg?1783914992",
+      "normal": "https://cards.scryfall.io/normal/front/c/f/cff8ef48-2988-4d21-837e-01f1459e07c5.jpg?1783914992",
+      "large": "https://cards.scryfall.io/large/front/c/f/cff8ef48-2988-4d21-837e-01f1459e07c5.jpg?1783914992",
+      "png": "https://cards.scryfall.io/png/front/c/f/cff8ef48-2988-4d21-837e-01f1459e07c5.png?1783914992",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/f/cff8ef48-2988-4d21-837e-01f1459e07c5.jpg?1783914992",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/f/cff8ef48-2988-4d21-837e-01f1459e07c5.jpg?1783914992",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/f/cff8ef48-2988-4d21-837e-01f1459e07c5.webp?1783914992",
+      "grid": "https://cards.scryfall.io/grid/front/c/f/cff8ef48-2988-4d21-837e-01f1459e07c5.webp?1783914992",
+      "display": "https://cards.scryfall.io/display/front/c/f/cff8ef48-2988-4d21-837e-01f1459e07c5.webp?1783914992",
+      "art": "https://cards.scryfall.io/art/front/c/f/cff8ef48-2988-4d21-837e-01f1459e07c5.webp?1783914992",
+      "crop": "https://cards.scryfall.io/crop/front/c/f/cff8ef48-2988-4d21-837e-01f1459e07c5.webp?1783914992",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/f/cff8ef48-2988-4d21-837e-01f1459e07c5.jpg?1783914992"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Token Enchantment — Aura Role // Token Enchantment — Aura Role",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Enchant"
+     ],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Royal",
+       "mana_cost": "",
+       "type_line": "Token Enchantment — Aura Role",
+       "oracle_text": "Enchant creature\nEnchanted creature gets +1/+1 and has ward {1}. (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.)",
+       "artist": "Rovina Cai",
+       "artist_id": "b64d0979-4028-4409-8285-eec2fa282dd4",
+       "illustration_id": "7e6d0a00-7115-40a1-b262-f176d395b9cd"
+      },
+      {
+       "object": "card_face",
+       "name": "Young Hero",
+       "mana_cost": "",
+       "type_line": "Token Enchantment — Aura Role",
+       "oracle_text": "Enchant creature\nEnchanted creature has \"Whenever this creature attacks, if its toughness is 3 or less, put a +1/+1 counter on it.\"",
+       "artist": "Rovina Cai",
+       "artist_id": "b64d0979-4028-4409-8285-eec2fa282dd4"
+      }
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "bc7130b8-3168-421f-912a-46ed5b769807",
+       "component": "combo_piece",
+       "name": "Embereth Veteran",
+       "type_line": "Creature — Human Knight",
+       "uri": "https://api.scryfall.com/cards/bc7130b8-3168-421f-912a-46ed5b769807"
+      },
+      {
+       "object": "related_card",
+       "id": "cff8ef48-2988-4d21-837e-01f1459e07c5",
+       "component": "token",
+       "name": "Royal // Young Hero",
+       "type_line": "Token Enchantment — Aura Role // Token Enchantment — Aura Role",
+       "uri": "https://api.scryfall.com/cards/cff8ef48-2988-4d21-837e-01f1459e07c5"
+      },
+      {
+       "object": "related_card",
+       "id": "b0058b9b-e919-45eb-9da0-690f62aa252e",
+       "component": "combo_piece",
+       "name": "Merry Bards",
+       "type_line": "Creature — Human Bard",
+       "uri": "https://api.scryfall.com/cards/b0058b9b-e919-45eb-9da0-690f62aa252e"
+      },
+      {
+       "object": "related_card",
+       "id": "8ea4d40a-7657-4ff8-9fc2-915b99432275",
+       "component": "combo_piece",
+       "name": "Cut In",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/8ea4d40a-7657-4ff8-9fc2-915b99432275"
+      },
+      {
+       "object": "related_card",
+       "id": "f5209c13-9591-48eb-8d6c-112b3bdd429a",
+       "component": "combo_piece",
+       "name": "Return Triumphant",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/f5209c13-9591-48eb-8d6c-112b3bdd429a"
+      },
+      {
+       "object": "related_card",
+       "id": "994f4473-dfc9-45cd-8528-945db3aa6a9a",
+       "component": "combo_piece",
+       "name": "Charmed Clothier",
+       "type_line": "Creature — Faerie Advisor",
+       "uri": "https://api.scryfall.com/cards/994f4473-dfc9-45cd-8528-945db3aa6a9a"
+      },
+      {
+       "object": "related_card",
+       "id": "5980a930-c7f8-45e1-a18a-87734d9ed09e",
+       "component": "combo_piece",
+       "name": "Besotted Knight // Betroth the Beast",
+       "type_line": "Creature — Human Knight // Sorcery — Adventure",
+       "uri": "https://api.scryfall.com/cards/5980a930-c7f8-45e1-a18a-87734d9ed09e"
+      },
+      {
+       "object": "related_card",
+       "id": "68cc9653-80ef-4606-a0ec-6d4228fdb118",
+       "component": "combo_piece",
+       "name": "Protective Parents",
+       "type_line": "Creature — Human Peasant",
+       "uri": "https://api.scryfall.com/cards/68cc9653-80ef-4606-a0ec-6d4228fdb118"
+      },
+      {
+       "object": "related_card",
+       "id": "a7a4f3bf-ab87-4732-827b-09f23fecf44c",
+       "component": "combo_piece",
+       "name": "Gylwain, Casting Director",
+       "type_line": "Legendary Creature — Human Bard",
+       "uri": "https://api.scryfall.com/cards/a7a4f3bf-ab87-4732-827b-09f23fecf44c"
+      },
+      {
+       "object": "related_card",
+       "id": "99c81440-66eb-4443-a83f-e2f15cb68a3e",
+       "component": "combo_piece",
+       "name": "Redtooth Genealogist",
+       "type_line": "Creature — Elf Advisor",
+       "uri": "https://api.scryfall.com/cards/99c81440-66eb-4443-a83f-e2f15cb68a3e"
+      },
+      {
+       "object": "related_card",
+       "id": "b6516b8f-ecfb-401e-ba8e-bf561aa2be64",
+       "component": "combo_piece",
+       "name": "Royal Treatment",
+       "type_line": "Instant",
+       "uri": "https://api.scryfall.com/cards/b6516b8f-ecfb-401e-ba8e-bf561aa2be64"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "not_legal",
+      "pauper": "not_legal",
+      "vintage": "not_legal",
+      "penny": "not_legal",
+      "commander": "not_legal",
+      "oathbreaker": "not_legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "not_legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "273c0661-0af3-4b64-880f-e287799325e9",
+     "set": "twoe",
+     "set_name": "Wilds of Eldraine Tokens",
+     "set_type": "token",
+     "set_uri": "https://api.scryfall.com/sets/273c0661-0af3-4b64-880f-e287799325e9",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atwoe&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/twoe?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/cff8ef48-2988-4d21-837e-01f1459e07c5/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A48b92b4d-ba82-4ea4-a48b-3d2813350260&unique=prints",
+     "collector_number": "16",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Rovina Cai",
+     "artist_ids": [
+      "b64d0979-4028-4409-8285-eec2fa282dd4"
+     ],
+     "illustration_id": "7e6d0a00-7115-40a1-b262-f176d395b9cd",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "",
+      "previewed_at": "2023-08-16"
+     },
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRoyal%2B%252F%252F%2BYoung%2BHero",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRoyal%2B%252F%252F%2BYoung%2BHero",
+      "edhrec": "https://edhrec.com/route/?cc=Royal"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DRoyal%26view%3Dgrid",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Royal&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Royal&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": true,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_1",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "6b8a810b-8538-41c3-a792-dbd1a1845faa",
+     "oracle_id": "ed95e696-3e4d-4b2b-9327-46fc2604652c",
+     "multiverse_ids": [],
+     "tcgplayer_id": 514899,
+     "name": "Monster // Sorcerer",
+     "lang": "en",
+     "released_at": "2023-09-08",
+     "uri": "https://api.scryfall.com/cards/6b8a810b-8538-41c3-a792-dbd1a1845faa",
+     "scryfall_uri": "https://scryfall.com/card/twoe/15/monster-sorcerer?utm_source=api",
+     "layout": "flip",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:56:34Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.jpg?1783914994",
+      "normal": "https://cards.scryfall.io/normal/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.jpg?1783914994",
+      "large": "https://cards.scryfall.io/large/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.jpg?1783914994",
+      "png": "https://cards.scryfall.io/png/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.png?1783914994",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.jpg?1783914994",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.jpg?1783914994",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.webp?1783914994",
+      "grid": "https://cards.scryfall.io/grid/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.webp?1783914994",
+      "display": "https://cards.scryfall.io/display/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.webp?1783914994",
+      "art": "https://cards.scryfall.io/art/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.webp?1783914994",
+      "crop": "https://cards.scryfall.io/crop/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.webp?1783914994",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/b/6b8a810b-8538-41c3-a792-dbd1a1845faa.jpg?1783914994"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Token Enchantment — Aura Role // Token Enchantment — Aura Role",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Enchant",
+      "Scry"
+     ],
+     "card_faces": [
+      {
+       "object": "card_face",
+       "name": "Monster",
+       "mana_cost": "",
+       "type_line": "Token Enchantment — Aura Role",
+       "oracle_text": "Enchant creature\nEnchanted creature gets +1/+1 and has trample.",
+       "artist": "Rovina Cai",
+       "artist_id": "b64d0979-4028-4409-8285-eec2fa282dd4",
+       "illustration_id": "be1e30a0-1b5f-461f-8ba5-4655e50e1b96"
+      },
+      {
+       "object": "card_face",
+       "name": "Sorcerer",
+       "mana_cost": "",
+       "type_line": "Token Enchantment — Aura Role",
+       "oracle_text": "Enchant creature\nEnchanted creature gets +1/+1 and has \"Whenever this creature attacks, scry 1.\"",
+       "artist": "Rovina Cai",
+       "artist_id": "b64d0979-4028-4409-8285-eec2fa282dd4"
+      }
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "169afcaf-7ebf-4590-9e51-2a1a5eb3ac76",
+       "component": "combo_piece",
+       "name": "Living Lectern",
+       "type_line": "Artifact Creature — Construct",
+       "uri": "https://api.scryfall.com/cards/169afcaf-7ebf-4590-9e51-2a1a5eb3ac76"
+      },
+      {
+       "object": "related_card",
+       "id": "a66fbaeb-1624-43b3-83e2-a37ce7588a5a",
+       "component": "combo_piece",
+       "name": "Unassuming Sage",
+       "type_line": "Creature — Human Peasant Wizard",
+       "uri": "https://api.scryfall.com/cards/a66fbaeb-1624-43b3-83e2-a37ce7588a5a"
+      },
+      {
+       "object": "related_card",
+       "id": "73ebd7f0-a54d-43a8-a5ee-9d6835308794",
+       "component": "combo_piece",
+       "name": "Splashy Spellcaster",
+       "type_line": "Creature — Elemental Wizard",
+       "uri": "https://api.scryfall.com/cards/73ebd7f0-a54d-43a8-a5ee-9d6835308794"
+      },
+      {
+       "object": "related_card",
+       "id": "2a243d72-b196-433b-aef5-0159f5a69017",
+       "component": "combo_piece",
+       "name": "Spellbook Vendor",
+       "type_line": "Creature — Human Peasant",
+       "uri": "https://api.scryfall.com/cards/2a243d72-b196-433b-aef5-0159f5a69017"
+      },
+      {
+       "object": "related_card",
+       "id": "85050609-baf0-430a-ab33-83a6ea6d4741",
+       "component": "combo_piece",
+       "name": "Syr Armont, the Redeemer",
+       "type_line": "Legendary Creature — Human Knight",
+       "uri": "https://api.scryfall.com/cards/85050609-baf0-430a-ab33-83a6ea6d4741"
+      },
+      {
+       "object": "related_card",
+       "id": "eef5a0ae-5907-42c9-a097-3f973737e392",
+       "component": "combo_piece",
+       "name": "Monstrous Rage",
+       "type_line": "Instant",
+       "uri": "https://api.scryfall.com/cards/eef5a0ae-5907-42c9-a097-3f973737e392"
+      },
+      {
+       "object": "related_card",
+       "id": "89148458-1fd6-48ef-a2d9-7b434c9723ec",
+       "component": "combo_piece",
+       "name": "Curse of the Werefox",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/89148458-1fd6-48ef-a2d9-7b434c9723ec"
+      },
+      {
+       "object": "related_card",
+       "id": "a154dadc-be5b-4ad6-9946-bdc54c251bff",
+       "component": "combo_piece",
+       "name": "Become Brutes",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/a154dadc-be5b-4ad6-9946-bdc54c251bff"
+      },
+      {
+       "object": "related_card",
+       "id": "6418718b-cb9d-47fb-b502-b3cc41cf3479",
+       "component": "combo_piece",
+       "name": "Faunsbane Troll",
+       "type_line": "Creature — Troll",
+       "uri": "https://api.scryfall.com/cards/6418718b-cb9d-47fb-b502-b3cc41cf3479"
+      },
+      {
+       "object": "related_card",
+       "id": "a7a4f3bf-ab87-4732-827b-09f23fecf44c",
+       "component": "combo_piece",
+       "name": "Gylwain, Casting Director",
+       "type_line": "Legendary Creature — Human Bard",
+       "uri": "https://api.scryfall.com/cards/a7a4f3bf-ab87-4732-827b-09f23fecf44c"
+      },
+      {
+       "object": "related_card",
+       "id": "6b8a810b-8538-41c3-a792-dbd1a1845faa",
+       "component": "token",
+       "name": "Monster // Sorcerer",
+       "type_line": "Token Enchantment — Aura Role // Token Enchantment — Aura Role",
+       "uri": "https://api.scryfall.com/cards/6b8a810b-8538-41c3-a792-dbd1a1845faa"
+      },
+      {
+       "object": "related_card",
+       "id": "ac1907e8-0713-47dd-ac42-bf1323c5bec0",
+       "component": "combo_piece",
+       "name": "Ferocious Werefox // Guard Change",
+       "type_line": "Creature — Elf Fox Warrior // Instant — Adventure",
+       "uri": "https://api.scryfall.com/cards/ac1907e8-0713-47dd-ac42-bf1323c5bec0"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "not_legal",
+      "pauper": "not_legal",
+      "vintage": "not_legal",
+      "penny": "not_legal",
+      "commander": "not_legal",
+      "oathbreaker": "not_legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "not_legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "273c0661-0af3-4b64-880f-e287799325e9",
+     "set": "twoe",
+     "set_name": "Wilds of Eldraine Tokens",
+     "set_type": "token",
+     "set_uri": "https://api.scryfall.com/sets/273c0661-0af3-4b64-880f-e287799325e9",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atwoe&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/twoe?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/6b8a810b-8538-41c3-a792-dbd1a1845faa/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aed95e696-3e4d-4b2b-9327-46fc2604652c&unique=prints",
+     "collector_number": "15",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Rovina Cai",
+     "artist_ids": [
+      "b64d0979-4028-4409-8285-eec2fa282dd4"
+     ],
+     "illustration_id": "be1e30a0-1b5f-461f-8ba5-4655e50e1b96",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "",
+      "previewed_at": "2023-08-16"
+     },
+     "prices": {
+      "usd": "0.37",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMonster%2B%252F%252F%2BSorcerer",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMonster%2B%252F%252F%2BSorcerer",
+      "edhrec": "https://edhrec.com/route/?cc=Monster"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F514899%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Monster&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Monster&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 1,
+    "isToken": true,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_2",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Trample",
+      "Ward {1}"
+     ],
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Monster",
+      "Royal"
+     ],
+     "7c": [
+      "Monster",
+      "Royal"
+     ]
+    }
+   },
+   {
+    "perm": "Hill Giant",
+    "final": {
+     "name": "Hill Giant",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Giant"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Whenever this creature attacks, scry 1"
+     ],
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Sorcerer"
+     ],
+     "7c": [
+      "Sorcerer"
+     ]
+    }
+   },
+   {
+    "perm": "Monster",
+    "final": {
+     "name": "Monster",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura",
+      "Role"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Enchant creature",
+      "Enchanted creature gets +1/+1 and has trample."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Royal",
+    "final": {
+     "name": "Royal",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura",
+      "Role"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Enchant creature",
+      "Enchanted creature gets +1/+1 and has ward {1}."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Sorcerer",
+    "final": {
+     "name": "Sorcerer",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura",
+      "Role"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "Enchant creature",
+      "Enchanted creature gets +1/+1 and has \"Whenever this creature attacks, scry 1.\""
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "6": [
+    "Monster",
+    "Royal",
+    "Sorcerer"
+   ],
+   "7c": [
+    "Monster",
+    "Royal",
+    "Sorcerer"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Monster",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Grizzly Bears",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Monster",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Grizzly Bears",
+    "params": {
+     "ability": "Trample"
+    }
+   },
+   {
+    "source": "Royal",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Grizzly Bears",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Royal",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Grizzly Bears",
+    "params": {
+     "ability": "Ward {1}"
+    }
+   },
+   {
+    "source": "Sorcerer",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "target": "Hill Giant",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   },
+   {
+    "source": "Sorcerer",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Hill Giant",
+    "params": {
+     "ability": "Whenever this creature attacks, scry 1"
+    }
+   }
+  ]
+ }
+}

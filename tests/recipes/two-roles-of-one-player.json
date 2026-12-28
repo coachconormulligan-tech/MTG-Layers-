@@ -1,0 +1,72 @@
+{
+ "name": "Two Roles of one player on a creature — the older one goes",
+ "notes": "CR 704.5z. The Role on another creature stays.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Monster // Sorcerer",
+   "as": "m",
+   "opts": {
+    "faceIndex": 0
+   }
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@b"
+   ]
+  },
+  {
+   "add": "Royal // Young Hero",
+   "as": "r",
+   "opts": {
+    "faceIndex": 0
+   }
+  },
+  {
+   "call": [
+    "setTarget",
+    "@r",
+    "@b"
+   ]
+  },
+  {
+   "add": "Monster // Sorcerer",
+   "as": "s",
+   "opts": {
+    "faceIndex": 1
+   }
+  },
+  {
+   "call": [
+    "setTarget",
+    "@s",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "stateBased": "Monster",
+   "are": [
+    "role"
+   ]
+  },
+  {
+   "stateBased": "Royal",
+   "are": []
+  },
+  {
+   "stateBased": "Sorcerer",
+   "are": []
+  }
+ ]
+}
