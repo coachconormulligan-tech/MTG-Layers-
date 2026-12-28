@@ -1,0 +1,49 @@
+{
+ "name": "Assault on Osgiliath — the Army amassed is one of the Orcs",
+ "notes": "\"Amass Orcs X, then Goblins and Orcs you control gain double strike and haste\": a Zombie Army is an Orc by then.",
+ "steps": [
+  {
+   "add": "Zombie Army",
+   "as": "z"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@z",
+    "+1/+1",
+    1
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Assault on Osgiliath",
+   "as": "s",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Zombie Army",
+   "final": {
+    "subtypes": [
+     "Zombie",
+     "Army",
+     "Orc"
+    ],
+    "abilities": [
+     "Double strike",
+     "Haste"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

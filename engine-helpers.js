@@ -411,9 +411,10 @@ function additiveDeltaDiffers(before1, after1, before2, after2) {
 // (params.refPermId)? Base P/T from another creature (Belligerent Yearling) and activated
 // abilities of a target (Quicksilver Elemental). The effect itself stays on its own subject.
 // Or a group that leaves the picked object out (params.exceptRef: "Target opponent chooses a
-// creature they control. Other creatures they control can't block this turn" — Goblin War Cry).
+// creature they control. Other creatures they control can't block this turn" — Goblin War Cry),
+// or an effect on the picked object itself (params.onRef: the Army that is amassed).
 function _takesFromRef(effect) {
-  return !!(effect && effect.params && (effect.params.ptFromRef || effect.params.abilitiesFromRef || effect.params.powerBoundFromRef || effect.params.exceptRef || effect.params.amountFromRef || effect.params.colorsFromRef));
+  return !!(effect && effect.params && (effect.params.ptFromRef || effect.params.abilitiesFromRef || effect.params.powerBoundFromRef || effect.params.exceptRef || effect.params.onRef || effect.params.amountFromRef || effect.params.colorsFromRef));
 }
 
 // Whether a target's state is within the bound a fired ability takes from the object picked for

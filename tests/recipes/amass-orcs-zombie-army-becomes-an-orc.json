@@ -1,0 +1,48 @@
+{
+ "name": "Amass Orcs with a Zombie Army — it becomes an Orc too",
+ "notes": "CR 701.47a: \"If it isn't a [subtype], it becomes a [subtype] in addition to its other types.\" Amassing changed nothing; a lone Army is chosen by itself.",
+ "steps": [
+  {
+   "add": "Zombie Army",
+   "as": "z"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@z",
+    "+1/+1",
+    1
+   ]
+  },
+  {
+   "add": "Orcish Bowmasters",
+   "as": "o"
+  },
+  {
+   "fire": "@o",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "add": "Goblin King",
+   "as": "g"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Zombie Army",
+   "final": {
+    "types": [
+     "Creature"
+    ],
+    "subtypes": [
+     "Zombie",
+     "Army",
+     "Orc"
+    ],
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

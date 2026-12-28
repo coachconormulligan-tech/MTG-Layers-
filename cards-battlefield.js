@@ -1498,6 +1498,7 @@ const Battlefield = {
     if (newEffects.some(e => e._phaseWho) && opts.mode === undefined) this._applyFiredPhase(pseudoPerm.id);
     // "… attacks alone, … attach this Equipment to it" (Ancestral Katana): likewise. (A restore has the attachment and its record saved.)
     if (newEffects.some(e => e._attachGroup || e._attachAll) && !this._restoringBoard && opts.mode === undefined) this._applyFiredAttach(pseudoPerm.id);
+    if (opts.mode === undefined) this._chooseOnlyArmy(pseudoPerm.id);
     return pseudoPerm;
   },
 
@@ -3800,6 +3801,13 @@ const Battlefield = {
     this._invalidate();
   },
 
+  /* Amassing with one Army on the board (CR 701.47a): there is nothing to choose. */
+  _chooseOnlyArmy(id) {
+    if (this._restoringBoard || !this.effects.some(e => e.sourceId === id && e.params && e.params.onRef && !e.params.refPermId)) return;
+    const armies = getRefCandidates(id);
+    if (armies.length === 1) this.setRefPerm(id, armies[0].id);
+  },
+
   /* Set the chosen opponent for a "target opponent" source (Curious Colossus): recorded on the permanent and stamped onto every effect
      tagged _targetsOpponentPlayer, so the engine restricts application to that player's permanents. */
   setTargetOpponent(effectSourceId, playerId) {
@@ -4564,7 +4572,7 @@ const Battlefield = {
     perm.counterTimestamps[counterType] = this.nextTimestamp++;
     this._annihilateCounters(perm.counters, counterType, perm.counterTimestamps);
     this._syncCounterEffects(permId);
-    if (counterType === 'lore') { this._missChapters(perm, had); this._applyChapters(perm, had); this._applyFiredMarkers(permId); this._applyChapterPhase(perm, had); this._applyChapterRing(perm, had); }
+    if (counterType === 'lore') { this._missChapters(perm, had); this._applyChapters(perm, had); this._chooseOnlyArmy(permId); this._applyFiredMarkers(permId); this._applyChapterPhase(perm, had); this._applyChapterRing(perm, had); }
     return true;
   },
 
@@ -4994,6 +5002,7 @@ const Battlefield = {
     if (!this._restoringBoard && (perm.modalRepeatable || (instead && !instead.may && instead.max !== Infinity && this._modalInsteadHolds(perm)))) this.fitModes(perm.id, true);
     // "All permanents you control phase out." (Teferi's Protection): done as it resolves.
     if (this.effects.some(e => e.sourceId === perm.id && e._phaseWho)) this._applyFiredPhase(perm.id);
+    this._chooseOnlyArmy(perm.id);
     return perm;
   },
 

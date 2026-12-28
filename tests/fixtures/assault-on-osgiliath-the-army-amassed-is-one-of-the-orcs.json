@@ -1,0 +1,1262 @@
+{
+ "name": "Assault on Osgiliath — the Army amassed is one of the Orcs",
+ "notes": "\"Amass Orcs X, then Goblins and Orcs you control gain double strike and haste\": a Zombie Army is an Orc by then.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Zombie Army",
+    "as": "z"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@z",
+     "+1/+1",
+     1
+    ]
+   },
+   {
+    "add": "Grizzly Bears",
+    "as": "b"
+   },
+   {
+    "add": "Assault on Osgiliath",
+    "as": "s",
+    "spell": true
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Zombie Army",
+   "final": {
+    "subtypes": [
+     "Zombie",
+     "Army",
+     "Orc"
+    ],
+    "abilities": [
+     "Double strike",
+     "Haste"
+    ]
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "14474e29-27a4-475a-9d2c-eb1d6c146421",
+     "oracle_id": "8bf1137a-163c-446f-8d34-168a7705df4e",
+     "multiverse_ids": [],
+     "name": "Zombie Army",
+     "lang": "en",
+     "released_at": "2026-10-02",
+     "uri": "https://api.scryfall.com/cards/14474e29-27a4-475a-9d2c-eb1d6c146421",
+     "scryfall_uri": "https://scryfall.com/card/tfrc/8/zombie-army?utm_source=api",
+     "layout": "token",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-09-18T13:17:57Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.jpg?1789737477",
+      "normal": "https://cards.scryfall.io/normal/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.jpg?1789737477",
+      "large": "https://cards.scryfall.io/large/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.jpg?1789737477",
+      "png": "https://cards.scryfall.io/png/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.png?1789737477",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.jpg?1789737477",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.jpg?1789737477",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.webp?1789737477",
+      "grid": "https://cards.scryfall.io/grid/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.webp?1789737477",
+      "display": "https://cards.scryfall.io/display/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.webp?1789737477",
+      "art": "https://cards.scryfall.io/art/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.webp?1789737477",
+      "crop": "https://cards.scryfall.io/crop/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.webp?1789737477",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.jpg?1789737477"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Token Creature — Zombie Army",
+     "oracle_text": "",
+     "power": "0",
+     "toughness": "0",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "9bbfad2d-a3b5-4119-aea4-0793b7a9da88",
+       "component": "combo_piece",
+       "name": "Dreadhorde Invasion",
+       "type_line": "Enchantment",
+       "uri": "https://api.scryfall.com/cards/9bbfad2d-a3b5-4119-aea4-0793b7a9da88"
+      },
+      {
+       "object": "related_card",
+       "id": "ac82422c-8ac8-4fbb-b9b9-d0aa23dded61",
+       "component": "combo_piece",
+       "name": "Bleeding Edge",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/ac82422c-8ac8-4fbb-b9b9-d0aa23dded61"
+      },
+      {
+       "object": "related_card",
+       "id": "ab5b3aba-8542-4157-b6b6-265611a2a52f",
+       "component": "combo_piece",
+       "name": "Eternal Skylord",
+       "type_line": "Creature — Zombie Wizard",
+       "uri": "https://api.scryfall.com/cards/ab5b3aba-8542-4157-b6b6-265611a2a52f"
+      },
+      {
+       "object": "related_card",
+       "id": "96b358db-f798-42c7-9666-ab9fe112dc6c",
+       "component": "combo_piece",
+       "name": "Widespread Brutality",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/96b358db-f798-42c7-9666-ab9fe112dc6c"
+      },
+      {
+       "object": "related_card",
+       "id": "4471c2a5-aa2c-47e2-8238-1eb366c8adc9",
+       "component": "combo_piece",
+       "name": "Toll of the Invasion",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/4471c2a5-aa2c-47e2-8238-1eb366c8adc9"
+      },
+      {
+       "object": "related_card",
+       "id": "cfc67c6d-ba1e-4e30-a5a4-5672ec146cbd",
+       "component": "combo_piece",
+       "name": "Crush Dissent",
+       "type_line": "Instant",
+       "uri": "https://api.scryfall.com/cards/cfc67c6d-ba1e-4e30-a5a4-5672ec146cbd"
+      },
+      {
+       "object": "related_card",
+       "id": "82017bf6-352f-4e81-8fd5-c1b0daf05b01",
+       "component": "combo_piece",
+       "name": "Dreadhorde Twins",
+       "type_line": "Creature — Zombie Jackal Warrior",
+       "uri": "https://api.scryfall.com/cards/82017bf6-352f-4e81-8fd5-c1b0daf05b01"
+      },
+      {
+       "object": "related_card",
+       "id": "90f422c7-622a-42d2-bfaa-df6fdbf45789",
+       "component": "combo_piece",
+       "name": "Invade the City",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/90f422c7-622a-42d2-bfaa-df6fdbf45789"
+      },
+      {
+       "object": "related_card",
+       "id": "b30fd369-68db-41f1-bb1e-eabfe4eb5356",
+       "component": "combo_piece",
+       "name": "Honor the God-Pharaoh",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/b30fd369-68db-41f1-bb1e-eabfe4eb5356"
+      },
+      {
+       "object": "related_card",
+       "id": "db9beaff-8253-49d9-b57f-20b8cf14c802",
+       "component": "combo_piece",
+       "name": "Vizier of the Scorpion",
+       "type_line": "Creature — Zombie Wizard",
+       "uri": "https://api.scryfall.com/cards/db9beaff-8253-49d9-b57f-20b8cf14c802"
+      },
+      {
+       "object": "related_card",
+       "id": "d1da08b8-08c2-44e8-874b-eb93b535e90b",
+       "component": "combo_piece",
+       "name": "Enter the God-Eternals",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/d1da08b8-08c2-44e8-874b-eb93b535e90b"
+      },
+      {
+       "object": "related_card",
+       "id": "674e408b-f052-451c-9bf9-ac6f98753a9d",
+       "component": "combo_piece",
+       "name": "Invading Manticore",
+       "type_line": "Creature — Zombie Manticore",
+       "uri": "https://api.scryfall.com/cards/674e408b-f052-451c-9bf9-ac6f98753a9d"
+      },
+      {
+       "object": "related_card",
+       "id": "8eebe9a9-b25e-4cf6-a438-cbf794d9c791",
+       "component": "combo_piece",
+       "name": "Lazotep Reaver",
+       "type_line": "Creature — Zombie Beast",
+       "uri": "https://api.scryfall.com/cards/8eebe9a9-b25e-4cf6-a438-cbf794d9c791"
+      },
+      {
+       "object": "related_card",
+       "id": "14474e29-27a4-475a-9d2c-eb1d6c146421",
+       "component": "token",
+       "name": "Zombie Army",
+       "type_line": "Token Creature — Zombie Army",
+       "uri": "https://api.scryfall.com/cards/14474e29-27a4-475a-9d2c-eb1d6c146421"
+      },
+      {
+       "object": "related_card",
+       "id": "66cef326-339c-49e5-9905-21a1603a46ae",
+       "component": "combo_piece",
+       "name": "Callous Dismissal",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/66cef326-339c-49e5-9905-21a1603a46ae"
+      },
+      {
+       "object": "related_card",
+       "id": "29b6ec9d-3861-48bf-a198-dc7efba5d89c",
+       "component": "combo_piece",
+       "name": "Grim Initiate",
+       "type_line": "Creature — Zombie Warrior",
+       "uri": "https://api.scryfall.com/cards/29b6ec9d-3861-48bf-a198-dc7efba5d89c"
+      },
+      {
+       "object": "related_card",
+       "id": "d7ae9cb7-a3af-4224-89a5-a72f4d09dacf",
+       "component": "combo_piece",
+       "name": "Herald of the Dreadhorde",
+       "type_line": "Creature — Zombie Warrior",
+       "uri": "https://api.scryfall.com/cards/d7ae9cb7-a3af-4224-89a5-a72f4d09dacf"
+      },
+      {
+       "object": "related_card",
+       "id": "548a76ed-8dd1-4e1c-8cfe-d37f1b4b0376",
+       "component": "combo_piece",
+       "name": "Lazotep Plating",
+       "type_line": "Instant",
+       "uri": "https://api.scryfall.com/cards/548a76ed-8dd1-4e1c-8cfe-d37f1b4b0376"
+      },
+      {
+       "object": "related_card",
+       "id": "fe479484-a827-4d3c-8e35-e905e4f6664a",
+       "component": "combo_piece",
+       "name": "Aven Eternal",
+       "type_line": "Creature — Zombie Bird Warrior",
+       "uri": "https://api.scryfall.com/cards/fe479484-a827-4d3c-8e35-e905e4f6664a"
+      },
+      {
+       "object": "related_card",
+       "id": "1af5b195-101a-4265-98a7-522a968cf218",
+       "component": "combo_piece",
+       "name": "Mindless Conscription",
+       "type_line": "Enchantment",
+       "uri": "https://api.scryfall.com/cards/1af5b195-101a-4265-98a7-522a968cf218"
+      },
+      {
+       "object": "related_card",
+       "id": "604d4c94-c73f-423b-8dc0-86a92674adf7",
+       "component": "combo_piece",
+       "name": "Lazotep Chancellor",
+       "type_line": "Creature — Zombie Wizard",
+       "uri": "https://api.scryfall.com/cards/604d4c94-c73f-423b-8dc0-86a92674adf7"
+      },
+      {
+       "object": "related_card",
+       "id": "d4d21c37-c468-4501-8d75-e8a7ad85153b",
+       "component": "combo_piece",
+       "name": "Angrath, Captain of Chaos",
+       "type_line": "Legendary Planeswalker — Angrath",
+       "uri": "https://api.scryfall.com/cards/d4d21c37-c468-4501-8d75-e8a7ad85153b"
+      },
+      {
+       "object": "related_card",
+       "id": "4258e242-91c6-4b30-86ec-7759705aa97c",
+       "component": "combo_piece",
+       "name": "Relentless Advance",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/4258e242-91c6-4b30-86ec-7759705aa97c"
+      },
+      {
+       "object": "related_card",
+       "id": "6369ff49-0b82-4722-b04f-ca5f529d1e82",
+       "component": "combo_piece",
+       "name": "Gleaming Overseer",
+       "type_line": "Creature — Zombie Wizard",
+       "uri": "https://api.scryfall.com/cards/6369ff49-0b82-4722-b04f-ca5f529d1e82"
+      },
+      {
+       "object": "related_card",
+       "id": "4ed00cef-17e0-4d21-97b7-2f7e31c7d752",
+       "component": "combo_piece",
+       "name": "Commence the Endgame",
+       "type_line": "Instant",
+       "uri": "https://api.scryfall.com/cards/4ed00cef-17e0-4d21-97b7-2f7e31c7d752"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "not_legal",
+      "pauper": "not_legal",
+      "vintage": "not_legal",
+      "penny": "not_legal",
+      "commander": "not_legal",
+      "oathbreaker": "not_legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "not_legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "c4c1ce20-ddbc-48e1-83ad-7c3b849ec9ef",
+     "set": "tfrc",
+     "set_name": "Reality Fracture Commander Tokens",
+     "set_type": "token",
+     "set_uri": "https://api.scryfall.com/sets/c4c1ce20-ddbc-48e1-83ad-7c3b849ec9ef",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atfrc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/tfrc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/14474e29-27a4-475a-9d2c-eb1d6c146421/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8bf1137a-163c-446f-8d34-168a7705df4e&unique=prints",
+     "collector_number": "8",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "David Astruga",
+     "artist_ids": [
+      "4fa5b0e2-1324-4407-98b8-3282395a03e3"
+     ],
+     "illustration_id": "386b17ff-f849-40b7-a4f8-7502a25895bf",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DZombie%2BArmy",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DZombie%2BArmy",
+      "edhrec": "https://edhrec.com/route/?cc=Zombie+Army"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DZombie%2BArmy%26view%3Dgrid",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Zombie+Army&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Zombie+Army&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": true,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "+1/+1": 1
+    },
+    "counterTimestamps": {
+     "+1/+1": 2
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "2549b70a-6bd0-4c9b-96b7-4ab775a30cd3",
+     "oracle_id": "d2aa50d2-d22d-495e-afc9-23a51c8c8f32",
+     "multiverse_ids": [
+      620040
+     ],
+     "mtgo_id": 111714,
+     "arena_id": 84978,
+     "tcgplayer_id": 499344,
+     "cardmarket_id": 716302,
+     "name": "Assault on Osgiliath",
+     "lang": "en",
+     "released_at": "2023-06-23",
+     "uri": "https://api.scryfall.com/cards/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3",
+     "scryfall_uri": "https://scryfall.com/card/ltr/285/assault-on-osgiliath?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:17:00Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/2/5/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3.jpg?1783916220",
+      "normal": "https://cards.scryfall.io/normal/front/2/5/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3.jpg?1783916220",
+      "large": "https://cards.scryfall.io/large/front/2/5/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3.jpg?1783916220",
+      "png": "https://cards.scryfall.io/png/front/2/5/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3.png?1783916220",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/2/5/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3.jpg?1783916220",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/2/5/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3.jpg?1783916220",
+      "thumb": "https://cards.scryfall.io/thumb/front/2/5/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3.webp?1783916220",
+      "grid": "https://cards.scryfall.io/grid/front/2/5/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3.webp?1783916220",
+      "display": "https://cards.scryfall.io/display/front/2/5/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3.webp?1783916220",
+      "art": "https://cards.scryfall.io/art/front/2/5/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3.webp?1783916220",
+      "crop": "https://cards.scryfall.io/crop/front/2/5/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3.webp?1783916220",
+      "jpeg": "https://cards.scryfall.io/normal/front/2/5/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3.jpg?1783916220"
+     },
+     "mana_cost": "{X}{R}{R}{R}",
+     "cmc": 3,
+     "type_line": "Sorcery",
+     "oracle_text": "Amass Orcs X, then Goblins and Orcs you control gain double strike and haste until end of turn. (To amass Orcs X, put X +1/+1 counters on an Army you control. It's also an Orc. If you don't control an Army, create a 0/0 black Orc Army creature token first.)",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Amass"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "6943f966-fd21-427c-a13f-44727edcaa4b",
+       "component": "token",
+       "name": "Orc Army",
+       "type_line": "Token Creature — Orc Army",
+       "uri": "https://api.scryfall.com/cards/6943f966-fd21-427c-a13f-44727edcaa4b"
+      },
+      {
+       "object": "related_card",
+       "id": "3e2c07f3-5854-4243-b4ac-eed9a9711ce9",
+       "component": "combo_piece",
+       "name": "Assault on Osgiliath",
+       "type_line": "Sorcery",
+       "uri": "https://api.scryfall.com/cards/3e2c07f3-5854-4243-b4ac-eed9a9711ce9"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "08078706-ac5d-439b-8f01-894d38751367",
+     "set": "ltr",
+     "set_name": "The Lord of the Rings: Tales of Middle-earth",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/08078706-ac5d-439b-8f01-894d38751367",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Altr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ltr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/2549b70a-6bd0-4c9b-96b7-4ab775a30cd3/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad2aa50d2-d22d-495e-afc9-23a51c8c8f32&unique=prints",
+     "collector_number": "285",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Warren Mahy",
+     "artist_ids": [
+      "002c739e-aa1f-4c1d-921b-37cb2d1b1c5b"
+     ],
+     "illustration_id": "47e40fcd-b24b-468a-81b3-938371a8eab6",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 8051,
+     "penny_rank": 15716,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://www.twitch.tv/videos/1839333853",
+      "previewed_at": "2023-06-06"
+     },
+     "prices": {
+      "usd": "0.97",
+      "usd_foil": "4.71",
+      "usd_etched": null,
+      "eur": "0.59",
+      "eur_foil": "3.24",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=620040&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAssault%2Bon%2BOsgiliath",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAssault%2Bon%2BOsgiliath",
+      "edhrec": "https://edhrec.com/route/?cc=Assault+on+Osgiliath"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F499344%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=716302&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/111714?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": true,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": "perm_1",
+    "choices": null,
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     }
+    ],
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Zombie Army",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Zombie",
+         "Army"
+        ],
+        "power": 1,
+        "toughness": 1,
+        "basePower": 0,
+        "baseToughness": 0,
+        "abilities": [],
+        "colors": [
+         "B"
+        ],
+        "manaValue": 0,
+        "manaCost": "",
+        "isCreature": true,
+        "isToken": true,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "cantBeTargeted": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {
+         "+1/+1": 1
+        },
+        "stickers": [],
+        "traits": [],
+        "suspectedMenace": false,
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Grizzly Bears",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [],
+        "subtypes": [
+         "Bear"
+        ],
+        "power": 2,
+        "toughness": 2,
+        "basePower": 2,
+        "baseToughness": 2,
+        "abilities": [],
+        "colors": [
+         "G"
+        ],
+        "manaValue": 2,
+        "manaCost": "{1}{G}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "cantBeTargeted": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "suspectedMenace": false,
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Zombie Army",
+       "imageUri": "https://cards.scryfall.io/small/front/1/4/14474e29-27a4-475a-9d2c-eb1d6c146421.jpg?1789737477",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": true,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {
+        "+1/+1": 1
+       },
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Zombie",
+        "Army"
+       ],
+       "printedPower": 0,
+       "printedToughness": 0,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Grizzly Bears",
+       "imageUri": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [
+        "Bear"
+       ],
+       "printedPower": 2,
+       "printedToughness": 2,
+       "timestamp": 3
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      }
+     ]
+    }
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Zombie Army",
+    "final": {
+     "name": "Zombie Army",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Zombie",
+      "Army",
+      "Orc"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Double strike",
+      "Haste"
+     ],
+     "counters": {
+      "+1/+1": 1
+     }
+    },
+    "changedBy": {
+     "4": [
+      "Assault on Osgiliath"
+     ],
+     "6": [
+      "Assault on Osgiliath",
+      "Assault on Osgiliath"
+     ],
+     "7c": [
+      "Zombie Army"
+     ]
+    }
+   },
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Bear"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": []
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Assault on Osgiliath",
+    "final": {
+     "name": "Assault on Osgiliath",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Sorcery"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Amass Orcs X, then Goblins and Orcs you control gain double strike and haste until end of turn."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "4": [
+    "Assault on Osgiliath"
+   ],
+   "6": [
+    "Assault on Osgiliath",
+    "Assault on Osgiliath"
+   ],
+   "7c": [
+    "Zombie Army"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Zombie Army",
+    "layer": "7c",
+    "type": "add_counters",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "count": 1,
+     "counterType": "+1/+1",
+     "powerMod": 1,
+     "toughnessMod": 1
+    }
+   },
+   {
+    "source": "Assault on Osgiliath",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Double strike"
+    }
+   },
+   {
+    "source": "Assault on Osgiliath",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Haste"
+    }
+   },
+   {
+    "source": "Assault on Osgiliath",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "global",
+    "params": {
+     "onRef": true,
+     "refPermId": "@Zombie Army",
+     "subtypes": [
+      "Orc"
+     ]
+    }
+   }
+  ]
+ }
+}

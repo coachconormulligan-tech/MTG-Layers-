@@ -84,6 +84,8 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   if (_takesFromRef(effect) && !effect.params.refPermId) return false;
   // "Other creatures they control can't block" (Goblin War Cry): every one but the chosen one.
   if (effect.params && effect.params.exceptRef && permId === effect.params.refPermId) return false;
+  // "Amass Orcs 1": the Army chosen, and no other.
+  if (effect.params && effect.params.onRef && permId !== effect.params.refPermId) return false;
 
   // (And every one but the chosen ones: Oracle en-Vec.)
   if (effect._exceptPicks && Battlefield.effects.some(e => e.sourceId === effect.sourceId && (e.targetIds || []).includes(permId))) return false;
@@ -428,6 +430,8 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
             const typeChanging = [EFFECT_TYPE.ADD_TYPE, EFFECT_TYPE.SET_TYPE, EFFECT_TYPE.ADD_COLOR,
               EFFECT_TYPE.SET_COLOR, EFFECT_TYPE.COPY, EFFECT_TYPE.TEXT_CHANGE];
             const hasEarlierRelevantEffect = Battlefield.effects.some(e => {
+              // ("Amass Orcs X, then Goblins and Orcs you control gain …": the Army is one by then.)
+              if (e.sourceId === effect.sourceId && e.params && e.params.onRef && e.params.refPermId === permId && !e.disabled) return true;
               // (The spell's own effects don't validate themselves.)
               if (e.disabled || e.timestamp >= effect.timestamp || e.sourceId === effect.sourceId) return false;
               if (!typeChanging.includes(e.type)) return false;

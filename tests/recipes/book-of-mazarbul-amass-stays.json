@@ -1,0 +1,49 @@
+{
+ "name": "Book of Mazarbul — the Army stays an Orc when the Saga is gone",
+ "notes": "A chapter amasses as its lore counter goes on, and what it did lasts without the Saga.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Zombie Army",
+   "as": "z"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@z",
+    "+1/+1",
+    1
+   ]
+  },
+  {
+   "add": "Book of Mazarbul",
+   "as": "b"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Zombie Army",
+   "final": {
+    "subtypes": [
+     "Zombie",
+     "Army",
+     "Orc"
+    ]
+   }
+  }
+ ]
+}

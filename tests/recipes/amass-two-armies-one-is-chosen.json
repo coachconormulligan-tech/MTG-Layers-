@@ -1,0 +1,77 @@
+{
+ "name": "Amass with two Armies — the one chosen, and no other",
+ "notes": "Two Armies: nothing is chosen until the player does, and only the one picked gets the type. The opponent's Army is not offered.",
+ "steps": [
+  {
+   "add": "Zombie Army",
+   "as": "z"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@z",
+    "+1/+1",
+    1
+   ]
+  },
+  {
+   "add": "Orc Army",
+   "as": "y"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@y",
+    "+1/+1",
+    1
+   ]
+  },
+  {
+   "add": "Goblin Plate Mail",
+   "as": "p"
+  },
+  {
+   "fire": "@p",
+   "trigger": 0,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setRefPerm",
+    "@f",
+    "@y"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Goblin Plate Mail (trigger)",
+    "kind": "ref"
+   },
+   "are": [
+    "Orc Army",
+    "Zombie Army"
+   ]
+  },
+  {
+   "perm": "Zombie Army",
+   "final": {
+    "subtypes": [
+     "Zombie",
+     "Army"
+    ]
+   }
+  },
+  {
+   "perm": "Orc Army",
+   "final": {
+    "subtypes": [
+     "Orc",
+     "Army",
+     "Goblin"
+    ]
+   }
+  }
+ ]
+}

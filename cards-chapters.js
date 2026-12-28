@@ -158,6 +158,7 @@ Object.assign(Battlefield, {
     }
     if (saga._targetOpponentPlayerId) this.setTargetOpponent(row.id, saga._targetOpponentPlayerId);
     if (saga._targetPlayerId) this.setTargetPlayer(row.id, saga._targetPlayerId);
+    if (saga._chosenRefPermId && row._refPick) this.setRefPerm(row.id, saga._chosenRefPermId);
     const asked = (p) => [1, 2, 3, 4, 5, 6].map(n => ({ n, label: p['additionalCostLabel' + (n > 1 ? n : '')], paid: !!p['additionalCostPaid' + (n > 1 ? n : '')] })).filter(q => q.label);
     for (const q of asked(row)) if (asked(saga).some(s => s.paid && s.label === q.label)) this.setAdditionalCostPaid(row.id, true, q.n > 1 ? q.n : undefined);
     const to = this.effects.filter(e => e.sourceId === row.id && !_isMarkerOnly(e)), ts = to.map(e => e.timestamp);
@@ -189,6 +190,7 @@ Object.assign(Battlefield, {
     _carryCopyPicks(from.map(e => ({ ...e, _targetSlot: slots.length ? slots[e._targetSlot || 0] : undefined })), rest);
     if (row._targetOpponentPlayerId && !saga._targetOpponentPlayerId) this.setTargetOpponent(saga.id, row._targetOpponentPlayerId);
     if (row._targetPlayerId && !saga._targetPlayerId) this.setTargetPlayer(saga.id, row._targetPlayerId);
+    if (row._chosenRefPermId && saga._refPick) this.setRefPerm(saga.id, row._chosenRefPermId);
     // (An effect on the Saga itself has no pick: "This Saga gains …", Urza's Saga.)
     to.forEach((e, i) => { e.timestamp = ts[i]; if (e.selfTarget) delete e.targetId; });
   },

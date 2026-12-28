@@ -8739,6 +8739,22 @@ function parseCardEffects(permanent, card, opts = {}) {
           ...(onSaga ? { _ringChapters: _sagaLineChapters.get(oracle.slice(0, tm.index).split('\n').length - 1) || [1] } : {}) });
     }
   }
+  // --- "Amass Orcs 2" (CR 701.47a) ---
+  // The Army you choose becomes an Orc in addition to its other types, for good; the token and the counters are the player's. It is picked with the
+  // reference picker ("Amassed Army"), as the ability may have targets of its own; a lone Army is chosen by itself (Battlefield._chooseOnlyArmy).
+  if (/\bamass(?:es)?\b/i.test(oracle)) {
+    const unquoted = oracle.replace(/["“][^"”]*["”]/g, (q) => ' '.repeat(q.length)), kinds = new Set();
+    for (const am of unquoted.matchAll(/(\bits controller )?\bamass(?:es)? ([A-Z][\w'-]*) (?:\w+)\b/gi)) {
+      const type = singularizeCreatureType(capitalizeFirst(am[2])), onSaga = _onSagaChapterLine(am.index);
+      if ((!_phaseFired && !onSaga) || kinds.has(type) || /\beach player\s+$/i.test(unquoted.slice(0, am.index))) continue;
+      if (permanent.isSpell && _isInActivatedEffect(am.index)) continue;
+      kinds.add(type);
+      const cond = _getConditionForSentence(am.index);
+      pushEff('4', EFFECT_TYPE.ADD_TYPE, { subtypes: [type], onRef: true, refPermId: permanent._chosenRefPermId || null }, { appliesTo: () => true, scope: 'global' },
+        `The Army you amassed becomes ${/^[AEIOU]/.test(type) ? 'an' : 'a'} ${type} in addition to its other types.`, { _oraclePos: am.index, ...(cond ? { asLongAsCondition: cond } : {}) });
+      permanent._refPick = { filter: 'Army creature', isTarget: false, excludeSource: false, youControl: !am[1], label: 'Amassed Army' };
+    }
+  }
   // --- "You get an emblem with …" (CR 114): who gets it, for cards-emblems.js to give it. ---
   if (_emblems) for (const em of oracle.matchAll(new RegExp(`\\b(${_EMBLEM_WHO}) gets? emblem number (\\d+)`, 'gi'))) {
     const who = em[1].toLowerCase(), cond = _getConditionForSentence(em.index);
@@ -9014,7 +9030,8 @@ function parseCardEffects(permanent, card, opts = {}) {
         if (mode >= 0) { eff.modalModeIndex = mode; continue; }
         // A d20 spell's lines outside its table happen whatever the roll: "Creatures you control gain vigilance and trample until end of turn. Roll
         // a d20." (Overwhelming Encounter).
-        if (_isD20Spell) continue;
+        // (So is an amassing beside the modes: Orcish Medicine.)
+        if (_isD20Spell || eff.params.onRef) continue;
         // On a permanent, a line outside the bullets is no mode at all: "Attacking creatures you control have deathtouch. / {1}{G}, {T}:
         // Choose one — • …" (Bow of Nylea). Guessed into a mode by its words, the static effect was switched off with that mode. (The
         // position can miss a line that is a mode, so the line's own words decide: one that is the text of a mode belongs to it.)
