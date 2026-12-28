@@ -412,14 +412,20 @@ function _boardHasContent(data) {
 function _autosaveBoard() {
   if (_restoreInProgress || _urlRestoreInFlight) return;
   clearTimeout(_autosaveTimer);
-  _autosaveTimer = setTimeout(() => {
-    try {
-      const data = Battlefield.serialize();
-      if (_boardHasContent(data)) localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(data));
-      else localStorage.removeItem(AUTOSAVE_KEY);
-    } catch (e) { /* quota / serialization error — ignore */ }
-  }, 600);
+  _autosaveTimer = setTimeout(_saveBoardNow, 600);
 }
+function _saveBoardNow() {
+  clearTimeout(_autosaveTimer); _autosaveTimer = null;
+  try {
+    const data = Battlefield.serialize();
+    if (_boardHasContent(data)) localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(data));
+    else localStorage.removeItem(AUTOSAVE_KEY);
+  } catch (e) { /* quota / serialization error — ignore */ }
+}
+/* A change still waiting to be saved is saved before the page goes (a phone locked, another app opened, the tab closed). */
+function _saveBeforeLeaving() { if (_autosaveTimer && !_restoreInProgress && !_urlRestoreInFlight) _saveBoardNow(); }
+window.addEventListener('pagehide', _saveBeforeLeaving);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _saveBeforeLeaving(); });
 
 /* Auto-restore the autosaved board on page load, if present. */
 function _autoRestoreBoard() {
@@ -468,7 +474,7 @@ function exportBoard() {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);   // (Safari on a phone fetches it after the press)
 }
 
 /* Pick a JSON file and restore the board from it. */
@@ -476,7 +482,11 @@ function importBoard() {
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'application/json,.json';
+  input.hidden = true;
+  document.body.appendChild(input);   // (Safari may drop one that is not in the page while the picker is open)
+  input.oncancel = () => input.remove();
   input.onchange = () => {
+    input.remove();
     const file = input.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -577,36 +587,108 @@ function _stripBoardHash() {
   history.replaceState(history.state, document.title, window.location.pathname + window.location.search);
 }
 
-/* A card of a shared board, by name (a token through the token search, else as a card). */
-async function _cardForSharedBoard(name, isToken) {
-  return (isToken && await fetchTokenByName(name)) || fetchCardByName(name);
+/* Open the board of a link in place of the one here, which is an Undo away. Its cards are fetched by name first, and nothing changes until
+   they are here: where Scryfall can't be reached, a dialog says how many are missing and tries again. `onLoad`: the page was opened by the
+   link, so there is no board behind it yet. */
+let _linkNo = 0;
+async function openSharedBoard(payload, onLoad) {
+  const no = ++_linkNo, found = new Map(), key = (name, isToken) => (isToken ? 'T:' : 'C:') + name;
+  if (onLoad) _urlRestoreInFlight = true;   // (the empty page is not saved over the reader's own board)
+  const ownBoard = () => {
+    if (!onLoad) return;
+    _urlRestoreInFlight = false; onLoad = false;
+    if (!_autoRestoreBoard()) _loadDefaultBoard(); else _undoNow = _undoRead();
+    renderAll();
+  };
+  const open = (data, missing) => {
+    _urlRestoreInFlight = false; onLoad = false;
+    _keepBoardForUndo();
+    const back = _undoNow;
+    if (!_restoreFromData(data)) {
+      if (back) { const cur = JSON.parse(back.json); cur.inspectedId = back.sel; _restoreFromData(cur); }
+      renderAll();
+      _showSBAToast('This link is damaged, so its board could not be opened.');
+      return;
+    }
+    for (let i = 0; i < 9 && _visibleOverlays().length; i++) dismissTopmost();
+    _zoneView = 'battlefield';
+    _zoneSel = null;
+    showPhoneView('board');
+    if (document.body.classList.contains('landing-active')) hideLandingPage();
+    renderAll();
+    if (missing.length) _showSBAToast(`Missing from this board: ${missing.join(', ')}.`);
+  };
+  const attempt = async () => {
+    _showProcessingBar();
+    try {
+      const failed = [], unknown = [], asked = new Set();
+      const data = await boardFromLink(await _decodeBoardFromPayload(payload), async (name, isToken) => {
+        const k = key(name, isToken);
+        asked.add(k);
+        if (!found.has(k)) {
+          try { found.set(k, (isToken && await lookUpToken(name)) || await lookUpCard(name)); }
+          catch (e) { failed.push(name); return null; }
+        }
+        if (!found.get(k)) unknown.push(name);
+        return found.get(k);
+      });
+      if (no !== _linkNo) return;   // (another link was opened meanwhile)
+      if (!failed.length) { open(data, unknown); return; }
+      ownBoard();
+      _showLinkFailed(failed, asked.size, attempt, () => open(data, [...unknown, ...failed]));
+    } catch (e) {
+      console.error('Shared board restore failed:', e);
+      if (no !== _linkNo) return;
+      ownBoard();
+      _showSBAToast('This link is damaged, so its board could not be opened.');
+    } finally { _hideProcessingBar(); }
+  };
+  await attempt();
 }
 
-/* Page-load restore: a #board= URL takes precedence over the autosave. The URL path is async (cards are
-   re-fetched by name) and renders again when done. A corrupt payload or failed restore falls back to the
-   autosave. */
+/* Some cards of a shared board could not be fetched. */
+function _showLinkFailed(failed, total, again, openWithout) {
+  const some = failed.length < total, names = failed.length <= 6 ? `: ${failed.join(', ')}` : '';
+  const { modal, close } = _openDialog('link-failed-overlay', 'modal confirm-modal', `
+    <div class="modal-header">
+      <h3>The shared board is not open yet</h3>
+      <button class="modal-close" aria-label="Close">${uiIcon('close')}</button>
+    </div>
+    <div class="modal-body">
+      <p>Scryfall could not be reached, so ${some ? `${failed.length} of its ${total} cards could not be fetched${escapeHtml(names)}.` : `its ${total === 1 ? 'card' : total + ' cards'} could not be fetched.`}</p>
+      <p>Your own board is unchanged.</p>
+    </div>
+    <div class="modal-footer">
+      ${some ? '<button class="btn btn-ghost btn-sm" data-do="without">Open without them</button>' : ''}
+      <button class="btn btn-primary btn-sm" data-do="again">Try again</button>
+    </div>`);
+  modal.querySelector('.modal-footer').addEventListener('click', (e) => {
+    const what = e.target.closest('button')?.dataset.do;
+    if (!what) return;
+    close();
+    if (what === 'again') again(); else openWithout();
+  });
+}
+
+/* The board of a page opened by a link, else the saved one, else (first visit) the bundled Default Board. */
 function _restoreFromUrlOrAutosave() {
   const payload = _getBoardPayloadFromUrl();
   if (!payload) {
-    // No shared-link board: the autosaved board, else (first visit) the bundled Default Board.
     if (!_autoRestoreBoard()) _loadDefaultBoard();
     return;
   }
-
   // Strip the hash at once so a slow or failed decode/fetch can't leave a re-shareable URL.
   _stripBoardHash();
-
-  // Suppress autosave until the async restore settles, so the empty initial render can't wipe the
-  // user's autosaved board before (or instead of) the URL board loads.
-  _urlRestoreInFlight = true;
-  _showProcessingBar();
-  Promise.resolve()
-    .then(() => _decodeBoardFromPayload(payload))
-    .then(lite => boardFromLink(lite, _cardForSharedBoard))
-    .then(hydrated => { if (!_restoreFromData(hydrated)) _autoRestoreBoard(); })
-    .catch(e => { console.error('Shared board restore failed:', e); _autoRestoreBoard(); })
-    .finally(() => { _urlRestoreInFlight = false; _hideProcessingBar(); renderAll(); });
+  openSharedBoard(payload, true);
 }
+
+/* A link pasted into the address bar while the site is open: only the hash changes. */
+window.addEventListener('hashchange', () => {
+  const payload = _getBoardPayloadFromUrl();
+  if (!payload) return;
+  _stripBoardHash();
+  openSharedBoard(payload);
+});
 
 /* Copy text to the clipboard, resolving true/false (async Clipboard API, else execCommand). */
 function _copyToClipboard(text) {

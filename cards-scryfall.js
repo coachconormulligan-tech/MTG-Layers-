@@ -24,6 +24,18 @@ function _rankByName(cards, query) {
 
 function scryfallSearchFailed() { return _scryfallFailed; }
 
+/* One request to Scryfall: { ok, status, data }. It throws where no answer comes, within ten seconds at most. */
+const SCRYFALL_WAIT = 10000;
+async function _askScryfall(url) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), SCRYFALL_WAIT);
+  try {
+    const res = await fetch(url, { signal: stop.signal });
+    return { ok: res.ok, status: res.status, data: res.ok ? await res.json() : null };
+  } finally { clearTimeout(timer); }
+}
+/* (No answer that says anything of the card: Scryfall is down, or refuses.) */
+function _scryfallRefused(status) { return status >= 500 || status === 429 || status === 403; }
+
 async function searchScryfall(query, opts = {}) {
   const { loadMore = false, searchTokens = false } = opts;
   let url;
@@ -37,10 +49,10 @@ async function searchScryfall(query, opts = {}) {
   const no = ++_scryfallSearchNo;
   _scryfallFailed = false;
   try {
-    const res = await fetch(url);
+    const res = await _askScryfall(url);
     if (no !== _scryfallSearchNo) return [];      // (typed on meanwhile: this answer is not the list's)
     if (!res.ok) {
-      _scryfallFailed = res.status >= 500 || res.status === 429;
+      _scryfallFailed = _scryfallRefused(res.status);
       // A name with a slip in it ("Opalecence"): the one card Scryfall takes it for.
       if (res.status === 404 && !loadMore && !searchTokens && _isNameSearch(query)) {
         const card = await fetchCardByName(query);
@@ -48,8 +60,7 @@ async function searchScryfall(query, opts = {}) {
       }
       return _scryfallLastResults;
     }
-    const data = await res.json();
-    if (no !== _scryfallSearchNo) return [];
+    const data = res.data;
     const found = data.data || [];
     const newCards = _isNameSearch(query) ? _rankByName(found, query) : found;
     for (const card of newCards) learnTypesFromCard(card);   // a new set's types, before a card of it is added
@@ -65,22 +76,29 @@ async function searchScryfall(query, opts = {}) {
 
 function hasMoreScryfallResults() { return !!_scryfallNextPage; }
 
+/* The card of a name, null when there is none. It throws when Scryfall can't be reached or refuses. */
+async function lookUpCard(name) {
+  const res = await _askScryfall(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(name)}`);
+  if (_scryfallRefused(res.status)) throw new Error('Scryfall ' + res.status);
+  if (!res.ok) return null;
+  learnTypesFromCard(res.data);
+  return res.data;
+}
+
 async function fetchCardByName(name) {
-  const url = `https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(name)}`;
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const card = await res.json();
-    learnTypesFromCard(card);
-    return card;
-  } catch (e) {
+  try { return await lookUpCard(name); }
+  catch (e) {
     console.error('Scryfall fetch failed:', e);
     return null;
   }
 }
 
-async function fetchTokenByName(name) {
-  const results = await searchScryfall(`!"${name}"`, { searchTokens: true });
+/* As lookUpCard, for a token. (Not through searchScryfall, where a later search takes the place of the one before: a board has many tokens.) */
+async function lookUpToken(name) {
+  const res = await _askScryfall(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`is:token !"${name}"`)}&order=name&unique=cards`);
+  if (_scryfallRefused(res.status)) throw new Error('Scryfall ' + res.status);
+  const results = res.ok ? res.data.data || [] : [];
+  for (const card of results) learnTypesFromCard(card);
   // Prefer a single-faced token whose name matches exactly
   const exact = results.find(c => c.name === name);
   if (exact) return exact;
