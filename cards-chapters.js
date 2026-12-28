@@ -129,11 +129,14 @@ Object.assign(Battlefield, {
     }
   },
 
-  /* A Saga is about to leave, or to turn over: a row for each chapter line that resolved and gave something. Returns the rows' ids. */
-  _chaptersStay(saga) {
+  /* A Saga is about to leave, or to turn over (`turns`): a row for each chapter line that resolved and gave something, or for each chapter of the
+     line where each has effects of its own (Time of Ice, one target a chapter). Returns the rows' ids. */
+  _chaptersStay(saga, turns) {
     if (!saga || this._restoringBoard || saga.isSpell || saga.isManualEffect || saga.isEmblem || saga.phasedOut) return [];
     const lore = (saga.counters || {}).lore || 0, all = this.effects.filter(e => e.sourceId === saga.id && _chaptersOfEffect(e) && !e.disabled);
-    if (!lore || !all.length) return [];
+    // (What a chapter phased out stays so, and can't phase in while the Saga, whichever way up, is there: The Phasing of Zhalfir.)
+    const phased = (n) => (turns ? this._chapterPhasePick(saga.id, n) : null);
+    if (!lore || (!all.length && !this.permanents.some(p => p.phasedOutBy === saga.id))) return [];
     // (A Saga that never had its abilities had no chapter to resolve.)
     const st = this.getAllFinalStates().get(saga.id) || {};
     if ((st.abilitiesRemovedBy305_7 || st.allAbilitiesRemoved) && !all.some(e => _chapterResolved(e, st))) return [];
@@ -141,22 +144,36 @@ Object.assign(Battlefield, {
     const resolved = (n) => n <= lore && !this.chapterMissed(saga.id, n);
     const rows = [], last = Math.max(0, ...lines.flatMap(_chapterNumbersOf).filter(resolved));
     lines.forEach((line, index) => {
-      const n = Math.max(0, ..._chapterNumbersOf(line).filter(resolved));
-      const own = n && !_modalChapterNumbers(line) ? all.filter(e => _chaptersOfEffect(e).includes(n) && !_isMarkerOnly(e)) : [];
-      if (!own.length) return;
-      const rec = (saga._chapters || []).find(r => r.chapter === n) || this._chapterRecord(saga, n, ((saga.counterTimestamps || {}).lore) || saga.timestamp);
-      const text = line.trim().replace(_CHAPTER_LINE_RE, '');
-      const row = this._addAbilityPseudo(saga.id, index, text, line, 'trigger', rec.states, undefined, { controller: rec.controller, chapter: n });
-      if (!row) return;
-      Object.assign(row, { timestamp: rec.timestamp, _chapterOf: { id: saga.id, chapter: n, name: row.name.replace(/ \(chapter \w+\)$/, '') } });
-      row._firedAtPlayers = rec.players;
-      if (row._firedAtGraveyards) row._firedAtGraveyards = rec.graveyards;
-      this._chapterPicks(saga, own, row);
-      for (const e of this.effects) if (e.sourceId === row.id) e.timestamp = rec.timestamp;
-      rows.push({ id: row.id, last: n === last });
+      const done = _modalChapterNumbers(line) ? [] : _chapterNumbersOf(line).filter(resolved);
+      for (const [i, n] of done.entries()) {
+        const later = done.slice(i + 1), pick = phased(n);
+        const own = all.filter(e => _chaptersOfEffect(e).includes(n) && !later.some(k => _chaptersOfEffect(e).includes(k)) && !_isMarkerOnly(e));
+        if (!own.length && !pick) continue;
+        const rec = (saga._chapters || []).find(r => r.chapter === n) || this._chapterRecord(saga, n, ((saga.counterTimestamps || {}).lore) || saga.timestamp);
+        const text = line.trim().replace(_CHAPTER_LINE_RE, '');
+        const row = this._addAbilityPseudo(saga.id, index, text, line, 'trigger', rec.states, undefined, { controller: rec.controller, chapter: n });
+        if (!row) continue;
+        Object.assign(row, { timestamp: rec.timestamp, _chapterOf: { id: saga.id, chapter: n, name: row.name.replace(/ \(chapter \w+\)$/, '') } });
+        row._firedAtPlayers = rec.players;
+        if (row._firedAtGraveyards) row._firedAtGraveyards = rec.graveyards;
+        this._chapterPicks(saga, own, row);
+        for (const e of this.effects) if (e.sourceId === row.id) e.timestamp = rec.timestamp;
+        if (pick) {
+          const mark = this.effects.find(e => e.sourceId === row.id && e._phaseMarker);
+          if (mark) { mark.targetId = pick.id; pick.phasedOutBy = row.id; }
+        }
+        rows.push({ id: row.id, last: n === last });
+      }
     });
     this._invalidate();
     return rows;
+  },
+  /* What a chapter of a Saga phased out and holds ("I, II — Another target nonland permanent phases out": a pick for each chapter it did), or null. */
+  _chapterPhasePick(sagaId, n) {
+    const mark = this.effects.find(e => e.sourceId === sagaId && e._phaseMarker && !e._phaseWho && (e._phaseChapters || []).includes(n));
+    const at = mark ? mark._phaseChapters.filter(k => this.chapterReached(sagaId, [k])).indexOf(n) : -1;
+    const perm = at < 0 ? null : this.getPermById(mark.targetIds ? mark.targetIds[at] : mark.targetId);
+    return perm && perm.phasedOut && perm.phasedOutBy === sagaId ? perm : null;
   },
   /* What was picked and answered for the chapter goes with it. */
   _chapterPicks(saga, from, row) {
@@ -184,8 +201,14 @@ Object.assign(Battlefield, {
 
   /* Turned back up, a Saga has its chapters' effects again, read anew from its text: what was picked for each is on the chapter's row. */
   _chapterPicksBack(saga, row) {
-    const chapters = _chapterNumbersOf(_chapterLine(saga.id, row._chapterOf.chapter));
-    const to = this.effects.filter(e => e.sourceId === saga.id && !_isMarkerOnly(e) && (_chaptersOfEffect(e) || []).some(n => chapters.includes(n)));
+    const n = row._chapterOf.chapter;
+    const to = this.effects.filter(e => e.sourceId === saga.id && !_isMarkerOnly(e) && (_chaptersOfEffect(e) || []).includes(n));
+    const mark = this.effects.find(e => e.sourceId === saga.id && e._phaseMarker && !e._phaseWho && (e._phaseChapters || []).includes(n));
+    const phased = mark && this.permanents.find(p => p.phasedOut && p.phasedOutBy === row.id);
+    if (phased) {
+      phased.phasedOutBy = saga.id;
+      if (mark.targetIds) mark.targetIds[mark._phaseChapters.filter(k => this.chapterReached(saga.id, [k])).indexOf(n)] = phased.id; else mark.targetId = phased.id;
+    }
     const from = this.effects.filter(e => e.sourceId === row.id && !_isMarkerOnly(e)), ts = to.map(e => e.timestamp);
     const slots = [...new Set(to.filter(e => e._targetSlot !== undefined).map(e => e._targetSlot))].sort((a, b) => a - b);
     const several = to.filter(e => e._slotGroup !== undefined);
@@ -221,10 +244,10 @@ Object.assign(Battlefield, {
 for (const name of ['removePermanent', 'flipCard', 'setFaceDown']) {
   const act = Battlefield[name];
   Battlefield[name] = function (id, ...rest) {
-    const saga = this.getPermById(id), rows = this._chaptersStay(saga);
+    const saga = this.getPermById(id), rows = this._chaptersStay(saga, name !== 'removePermanent');
     const done = act.call(this, id, ...rest);
     // (Turned back: what its chapters did is its own again.)
-    if (!this._restoringBoard && this.getPermById(id) && this.effects.some(e => e.sourceId === id && _chaptersOfEffect(e))) {
+    if (!this._restoringBoard && this.getPermById(id) && this.effects.some(e => e.sourceId === id && (_chaptersOfEffect(e) || e._phaseChapters))) {
       for (const p of this.permanents.filter(p => p._chapterOf && p._chapterOf.id === id)) { this._chapterPicksBack(this.getPermById(id), p); this.removePermanent(p.id); }
       this._stampChapters(saga);
       this._invalidate();

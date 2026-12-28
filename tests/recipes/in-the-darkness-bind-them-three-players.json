@@ -1,0 +1,112 @@
+{
+ "name": "In the Darkness Bind Them with two opponents — both creatures taken gain haste",
+ "notes": "\"They gain haste\" are all that were picked.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a",
+   "controller": "p3"
+  },
+  {
+   "add": "In the Darkness Bind Them",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    0,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    1,
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_0",
+    "abilities": [
+     "Haste"
+    ]
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "controller": "player_0",
+    "abilities": [
+     "Flying",
+     "Vigilance",
+     "Haste"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "In the Darkness Bind Them",
+    "pick": 1
+   },
+   "are": [
+    "Serra Angel"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "name": "The Phasing of Zhalfir turned face down — what it phased out still can't phase in",
+ "notes": "Its controller still controls the permanent. The player's own Phase in is tried on both.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "The Phasing of Zhalfir",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    0,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setMultiTarget",
+    "@s",
+    1,
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "turnDown",
+    "@s",
+    "manifest"
+   ]
+  },
+  {
+   "call": [
+    "togglePhased",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "togglePhased",
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "phasedOut": true
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "phasedOut": true
+   }
+  }
+ ]
+}

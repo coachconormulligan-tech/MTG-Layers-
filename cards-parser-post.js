@@ -349,6 +349,12 @@ function _slotEachChapter(effects) {
     const key = JSON.stringify(e.asLongAsCondition._chapter);
     lines.set(key, [...(lines.get(key) || []), e]);
   }
+  // ("For each opponent, gain control of up to one target creature that player controls …. They gain haste": they are all that were picked, as on a
+  // spell, _propagateMaxTargets. In the Darkness Bind Them.)
+  for (const line of lines.values()) {
+    const many = line.find(e => e.maxTargets > 1 && e.targetIds);
+    for (const e of many ? line : []) if (!e.maxTargets && !_isMarkerOnly(e)) Object.assign(e, { maxTargets: many.maxTargets, targetIds: [] });
+  }
   if (lines.size < 2) return;
   const inOrder = [...lines].sort((a, b) => JSON.parse(a[0])[0] - JSON.parse(b[0])[0]).map(l => l[1]);
   let next = 0;

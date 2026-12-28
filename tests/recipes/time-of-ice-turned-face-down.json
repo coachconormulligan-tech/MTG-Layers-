@@ -1,0 +1,84 @@
+{
+ "name": "Time of Ice turned face down — both chapters go on, each for its own creature",
+ "notes": "Its controller still controls the permanent (CR 708.2): neither creature untaps. Until 2026-12-28 only the last chapter stayed.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Time of Ice",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@s",
+    0,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@s",
+    1,
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "turnDown",
+    "@s",
+    "manifest"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": [
+     "Doesn't untap during Player 2's untap step"
+    ]
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "traits": [
+     "Doesn't untap during Player 2's untap step"
+    ]
+   }
+  }
+ ]
+}

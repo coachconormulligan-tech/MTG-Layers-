@@ -1,0 +1,110 @@
+{
+ "name": "Time of Ice turned face down and up — each pick is back in its own list",
+ "notes": "",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "a",
+   "controller": "p2"
+  },
+  {
+   "add": "Time of Ice",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@s",
+    0,
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "lore",
+    1
+   ]
+  },
+  {
+   "call": [
+    "setSlottedTarget",
+    "@s",
+    1,
+    "@a"
+   ]
+  },
+  {
+   "call": [
+    "turnDown",
+    "@s",
+    "manifest"
+   ]
+  },
+  {
+   "call": [
+    "turnUp",
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "traits": [
+     "Doesn't untap during Player 2's untap step"
+    ]
+   }
+  },
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "traits": [
+     "Doesn't untap during Player 2's untap step"
+    ]
+   }
+  },
+  {
+   "targetCandidates": {
+    "perm": "Time of Ice",
+    "slot": 0
+   },
+   "are": [
+    "Grizzly Bears",
+    "Serra Angel"
+   ]
+  },
+  {
+   "targetCandidates": {
+    "perm": "Time of Ice",
+    "slot": 1
+   },
+   "are": [
+    "Grizzly Bears",
+    "Serra Angel"
+   ]
+  }
+ ]
+}
