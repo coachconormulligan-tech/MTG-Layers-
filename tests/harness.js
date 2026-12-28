@@ -179,6 +179,14 @@ function changeLogs() {
   return out;
 }
 
+// What the rules say against something done by hand (Battlefield.againstRules): what the site says as it does it all the same. "against" asserts read it.
+function againstRules(asserts) {
+  return (asserts || []).filter(a => a.against).map(a => {
+    const p = Battlefield.permanents.find(x => x.name + (x.label ? ' ' + x.label : '') === a.against);
+    return { perm: a.against, act: a.act, what: a.what, says: p ? Battlefield.againstRules(p.id, a.act, a.what) : null };
+  });
+}
+
 // What the state-based actions ask of each permanent (Battlefield.judgeStateBased): 'legend', 'toughness', …, and 'falls off'. "stateBased" asserts read it.
 function stateBased() {
   const { marks, fallsOff } = Battlefield.judgeStateBased();
@@ -571,6 +579,7 @@ function analyzedCards(asserts) {
 /* Everything the runner compares or asserts of the board as it stands. */
 function record(out, asserts) {
   out.analyzed = analyzedCards(asserts);
+  out.against = againstRules(asserts);
   out.actual = summarizeBoard();
   out.triggerConditions = triggerConditions();
   out.zoneCards = zoneCardStates();

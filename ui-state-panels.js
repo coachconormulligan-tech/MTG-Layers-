@@ -22,13 +22,13 @@ const COUNTER_PRESETS = [
 let _counterKey = null;
 let _counterRows = new Set();   // the kinds with a row of their own: they keep it while the pop-up is open, so that no button moves under a finger
 
-/* What the pop-up needs to know of the card: { name, counters, own: the kinds its text names, stop(kind), change(kind, by) }, or null. */
+/* What the pop-up needs to know of the card: { name, counters, own: the kinds its text names, against(kind): what the rules say against one more, change(kind, by) }, or null. */
 function _counterCard(key) {
   const ref = zoneRef(key);
   if (ref) {
     if (!ref.entry) return null;
     const type = parseTypeLine(ref.card.type_line || '');
-    return { name: ref.entry.isFaceDown ? 'Face-down card' : ref.card.name, counters: ref.entry.counters || {}, stop: () => null,
+    return { name: ref.entry.isFaceDown ? 'Face-down card' : ref.card.name, counters: ref.entry.counters || {}, against: () => '',
       own: ref.entry.isFaceDown ? [] : _extractOracleCounterTypes(ref.card.oracle_text || '', type.subtypes, type.types),
       change: (kind, by) => { if (by > 0) Battlefield.addExileCounter(ref.entry.id, kind, by); else Battlefield.removeExileCounter(ref.entry.id, kind, -by); renderAll(); } };
   }
@@ -37,7 +37,7 @@ function _counterCard(key) {
   // (A Saga with read ahead that has not started: the chapters it may enter with.)
   const chapters = (p.counters || {}).lore ? 0 : Battlefield.readsAhead(p.id);
   return { name: p.name + (p.label ? ' ' + p.label : ''), counters: p.counters || {}, own: p.oracleCounterTypes || [], chapters,
-    stop: (kind) => Battlefield.counterStop(p.id, kind), change: (kind, by) => modifyCounter(p.id, kind, by) };
+    against: (kind) => Battlefield.againstRules(p.id, 'counter', kind), change: (kind, by) => modifyCounter(p.id, kind, by) };
 }
 
 /* How many counters, for a menu ('' for none). */
@@ -77,9 +77,8 @@ function renderCounterPanel() {
   const kinds = new Set(h.own);
   for (const p of Battlefield.permanents) (p.oracleCounterTypes || []).forEach(t => kinds.add(t));
   COUNTER_PRESETS.forEach(c => kinds.add(c.type));
-  // A counter that can't be put on it (Tatterkite, Solemnity, Melira) is off, and what stops it is said.
-  const stops = new Set();
-  const stopOf = (kind) => { const s = h.stop(kind); if (s) stops.add(_counterStopText(s)); return s ? _counterStopText(s) : ''; };
+  // A counter that can't be put on it (Tatterkite, Solemnity, Melira) is put there all the same, and why it could not be is said under the rows.
+  const against = new Set([...kinds].map(kind => h.against(kind)).filter(Boolean));
   const change = (kind, by) => `_changeCounter('${String(kind).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}', ${by})`;
 
   // A keyword counter is a switch, as a second one changes nothing. Any other kind has a number.
@@ -92,18 +91,13 @@ function renderCounterPanel() {
     Array.from({ length: h.chapters }, (_, i) => `<button class="btn btn-sm" onclick="${escapeAttr(change('lore', i + 1))}" aria-label="Start at chapter ${i + 1}">${i + 1}</button>`).join('')}</span></div>` : '';
   drawInto(panel, ahead + [..._counterRows].map(k => {
       const n = h.counters[k] || 0;
-      return `<div class="counter-row${n ? '' : ' counter-none'}"><span class="counter-type">${escapeHtml(kindName(k))}</span>${_stepHtml(n, change(k, -1), change(k, 1), stopOf(k), !n)}</div>`;
+      return `<div class="counter-row${n ? '' : ' counter-none'}"><span class="counter-type">${escapeHtml(kindName(k))}</span>${_stepHtml(n, change(k, -1), change(k, 1), '', !n)}</div>`;
     }).join('')
     + `<div class="counter-kinds">${chips.map(k => {
-        const on = h.counters[k] > 0, off = on ? '' : stopOf(k);
-        return `<button class="btn btn-sm${on ? ' active' : ''}" aria-pressed="${on}" onclick="${escapeAttr(change(k, on ? -1 : 1))}"${off ? ` disabled title="${escapeAttr(off)}"` : ''}>${escapeHtml(kindName(k))}</button>`;
+        const on = h.counters[k] > 0;
+        return `<button class="btn btn-sm${on ? ' active' : ''}" aria-pressed="${on}" onclick="${escapeAttr(change(k, on ? -1 : 1))}">${escapeHtml(kindName(k))}</button>`;
       }).join('')}</div>`
-    + [...stops].map(text => `<div class="counter-stop">${escapeHtml(text)}</div>`).join(''));
-}
-
-/* Why a counter can't be put on a permanent, from Battlefield.counterStop's entry. */
-function _counterStopText(stop) {
-  return `Can't have ${stop.kind === 'all' ? '' : stop.kind + ' '}counters put on it: ${stop.by}.`;
+    + [...against].map(text => `<div class="counter-stop">By the rules ${escapeHtml(text)}.</div>`).join(''));
 }
 
 function modifyCounter(permId, counterType, delta) {
@@ -147,7 +141,6 @@ function _gsCommit() {
 const PLAYER_COUNTER_STATS = { poisonCounters: 'poison', experienceCounters: 'experience' };
 
 function _adjustGameStat(key, delta) {
-  if (delta > 0 && PLAYER_COUNTER_STATS[key] && Battlefield.playerCounterStop(Battlefield.activePlayerId, PLAYER_COUNTER_STATS[key])) return;
   const gs = Battlefield.gameState;
   gs[key] = Math.min(_statMost(key), Math.max(0, (Number(gs[key]) || 0) + delta));
   _gsCommit();
@@ -225,16 +218,16 @@ function renderGameStatePanel() {
   const panel = document.getElementById('game-state-panel');
   if (!panel) return;
   const gs = Battlefield.gameState;
-  // A counter this player can't get (Solemnity, Melira's poison): no "+", and the reason under the rows.
+  // A counter this player can't get (Solemnity, Melira's poison): the reason is under the rows, and the "+" works all the same (Conor, 2026-12-28).
   const stopText = (key) => {
     const stop = PLAYER_COUNTER_STATS[key] && Battlefield.playerCounterStop(Battlefield.activePlayerId, PLAYER_COUNTER_STATS[key]);
-    return stop ? `Can't get ${stop.kind === 'all' ? '' : stop.kind + ' '}counters: ${stop.by}.` : '';
+    return stop ? `By the rules this player can't get ${stop.kind === 'all' ? '' : stop.kind + ' '}counters: ${stop.by}.` : '';
   };
   const row = (label, control) => `<div class="gs-row"><span class="gs-label">${label}</span>${control}</div>`;
   const atMost = (n, most) => n >= most ? 'More would change nothing.' : '';
   const stat = (label, key) => {
     const n = Number(gs[key]) || 0;
-    return row(label, _stepHtml(n, `_adjustGameStat('${key}', -1)`, `_adjustGameStat('${key}', 1)`, stopText(key) || atMost(n, _statMost(key)), n <= 0));
+    return row(label, _stepHtml(n, `_adjustGameStat('${key}', -1)`, `_adjustGameStat('${key}', 1)`, atMost(n, _statMost(key)), n <= 0));
   };
   const yesNo = (label, active, fn) => row(label, `<button class="gs-turn-toggle ${active ? 'active' : ''}" onclick="${fn}()" aria-pressed="${!!active}">${active ? 'Yes' : 'No'}</button>`);
 

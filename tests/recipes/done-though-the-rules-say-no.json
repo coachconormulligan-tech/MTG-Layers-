@@ -1,0 +1,116 @@
+{
+ "name": "Counters, untapping and transforming by hand against the rules — done, and the rule is said",
+ "notes": "Conor, 2026-12-28: allowed with a word on why the rules would not (cards-against.js).",
+ "live": true,
+ "steps": [
+  {
+   "add": "Tatterkite",
+   "as": "t"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Blossombind",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@b",
+    "@g"
+   ]
+  },
+  {
+   "add": "Immerwolf",
+   "as": "i"
+  },
+  {
+   "add": "Huntmaster of the Fells",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@t",
+    "+1/+1",
+    1
+   ]
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@g"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@g",
+    "+1/+1",
+    2
+   ]
+  },
+  {
+   "call": [
+    "transform",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Tatterkite",
+   "final": {
+    "power": 3,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Ravager of the Fells",
+   "final": {
+    "power": 5
+   }
+  },
+  {
+   "against": "Tatterkite",
+   "act": "counter",
+   "what": "+1/+1",
+   "says": "it can't have counters put on it: Tatterkite"
+  },
+  {
+   "against": "Grizzly Bears",
+   "act": "counter",
+   "what": "flying",
+   "says": "it can't have counters put on it: Blossombind"
+  },
+  {
+   "against": "Grizzly Bears",
+   "act": "untap"
+  },
+  {
+   "against": "Ravager of the Fells",
+   "act": "transform",
+   "says": "it can't transform: Immerwolf"
+  },
+  {
+   "against": "Immerwolf",
+   "act": "counter",
+   "what": "+1/+1"
+  }
+ ]
+}

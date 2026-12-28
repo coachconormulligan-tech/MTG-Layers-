@@ -21,6 +21,13 @@ function _showPopupOverlay(id, close) {
   return overlay;
 }
 
+/* Why the rules would not have this ability used now ('' if they would): the permanent does not have it yet, or it was used as often as it can
+   be this turn. It is fired all the same (saidAgainst). */
+function _firedAgainst(sourceId, ab, limit, count) {
+  return Battlefield.againstRules(sourceId, 'ability', ab.index)
+    || (limit != null && count >= limit ? `this ability can be used only ${limit === 1 ? 'once' : limit === 2 ? 'twice' : limit + ' times'} each turn` : '');
+}
+
 /* Fire a triggered ability: put a pseudo-permanent for it in the timeline. */
 function fireTriggeredAbility(permId, abilityIdx) {
   const finalStates = Battlefield.getAllFinalStates();
@@ -28,7 +35,6 @@ function fireTriggeredAbility(permId, abilityIdx) {
   if (!fState) return;
   const t = Battlefield.triggersOf(permId, fState.abilities).find(tr => tr.index === abilityIdx);
   if (!t) return;
-  if (t.triggerLimit !== null && Battlefield.getTriggerCount(permId, abilityIdx) >= t.triggerLimit) return;
   // Renown: the Renowned trait, no pseudo-permanent (as Monstrosity below).
   if (t.isRenown) { if (Battlefield.becomeRenowned(permId)) _evaluateAndRender(); return; }
   // CR 603.4: an "if …" right after the trigger's condition that the board shows is not true. (One it does not show is asked on the fired
@@ -38,6 +44,7 @@ function fireTriggeredAbility(permId, abilityIdx) {
     _showSBAToast(`This ability triggers only if ${_replaceYouControl(cond.words, permId)}.`);
     return;
   }
+  saidAgainst(_firedAgainst(permId, t, t.triggerLimit, Battlefield.getTriggerCount(permId, abilityIdx)));
   // "Choose two —", "choose one or more —" (Black Market Connections): fired once, and asked for all its modes at once.
   if (t.severalText) {
     _fireTriggeredWithText(permId, abilityIdx, t.severalText, t.fullText, finalStates);
@@ -131,7 +138,7 @@ function fireActivatedAbility(permId, abilityIdx, by) {
   if (!fState) return;
   const a = Battlefield.extractActivatedAbilities(fState.abilities || []).find(ac => ac.index === abilityIdx);
   if (!a) return;
-  if (a.activateLimit !== null && Battlefield.getActivateCount(permId, abilityIdx) >= a.activateLimit) return;
+  let against = _firedAgainst(permId, a, a.activateLimit, Battlefield.getActivateCount(permId, abilityIdx));
   // "Any player may activate this ability": who does is asked where it matters.
   _activatedBy = by || null;
   const who = getActivators(permId, a.fullText, finalStates);
@@ -153,8 +160,9 @@ function fireActivatedAbility(permId, abilityIdx, by) {
       if (!st.types || !st.types.includes('Creature')) continue;
       if (st.power != null) distinctPowers.add(Number(st.power));
     }
-    if (distinctPowers.size < threshold) return;
+    if (distinctPowers.size < threshold) against = against || `it can be activated only if you control ${covenMatch[1].toLowerCase()} or more creatures with different powers`;
   }
+  saidAgainst(against);
   // Monstrosity: the Monstrous trait, no pseudo-permanent (the +1/+1 counters stay the player's).
   if (a.isMonstrosity) {
     const perm = Battlefield.getPermById(permId);
@@ -371,7 +379,8 @@ function _abilityFullTextShown(fullText, permId) {
   return _replaceYouControl(fullText, permId).replace(/(\u2022\s*)([a-z])/g, (_, dot, c) => dot + c.toUpperCase());
 }
 
-/* What a permanent can fire now: [{ ab, isTrigger, verb, count, limit, atLimit, run }], triggered abilities first. */
+/* What a permanent can fire now: [{ ab, isTrigger, verb, count, limit, atLimit, off, run }], triggered abilities first. One used as often as it can be this
+   turn, or that the permanent does not have yet, is fired all the same, with a word on why (_firedAgainst); off is one that would do nothing. */
 function abilitiesToFire(permId) {
   const perm = Battlefield.getPermById(permId), fState = Battlefield.getAllFinalStates().get(permId);
   if (!perm || !fState) return [];
@@ -379,18 +388,18 @@ function abilitiesToFire(permId) {
   return [
     ...Battlefield.triggersOf(permId, fState.abilities).map(ab => {
       const count = Battlefield.getTriggerCount(permId, ab.index), limit = ab.triggerLimit;
-      return { ab, isTrigger: true, verb: 'Trigger', count, limit, atLimit: (limit !== null && count >= limit) || !!(ab.isRenown && has('Renowned')), run: () => fireTriggeredAbility(permId, ab.index) };
+      return { ab, isTrigger: true, verb: 'Trigger', count, limit, atLimit: limit !== null && count >= limit, off: ab.isRenown && has('Renowned') ? 'It is renowned already.' : '', run: () => fireTriggeredAbility(permId, ab.index) };
     }),
     ...Battlefield.extractActivatedAbilities(fState.abilities || []).map(ab => {
       const count = Battlefield.getActivateCount(permId, ab.index), limit = ab.activateLimit;
       const verb = ab.isCrew ? 'Crew' : ab.isSaddle ? 'Saddle' : ab.isReconfigure ? 'Reconfigure' : ab.isFortify ? 'Fortify' : ab.isEquip ? 'Equip' : 'Activate';
-      return { ab, isTrigger: false, verb, count, limit, atLimit: (limit !== null && count >= limit) || !!(ab.isMonstrosity && has('Monstrous')), run: () => fireActivatedAbility(permId, ab.index) };
+      return { ab, isTrigger: false, verb, count, limit, atLimit: limit !== null && count >= limit, off: ab.isMonstrosity && has('Monstrous') ? 'It is monstrous already.' : '', run: () => fireActivatedAbility(permId, ab.index) };
     }),
   ];
 }
 
 /* One row of the ability popup: its text, a count badge when limited, and the fire button. */
-function _abilityPopupRow(permId, { ab, isTrigger, verb, count, limit, atLimit }) {
+function _abilityPopupRow(permId, { ab, isTrigger, verb, count, limit, atLimit, off }) {
   const kind = isTrigger ? 'trigger' : 'activated';
   const limitBadge = limit !== null
     ? `<span class="ability-popup-limit${atLimit ? ' at-limit' : ''}">${count}/${limit}</span>`
@@ -400,9 +409,9 @@ function _abilityPopupRow(permId, { ab, isTrigger, verb, count, limit, atLimit }
           ${limitBadge}
           <span class="ability-popup-ability-text">${symbolsHtml(escapeHtml(_abilityFullTextShown(ab.fullText, permId)))}</span>
         </div>
-        <button class="ability-popup-fire-btn ability-popup-${kind}-fire${atLimit ? ' disabled' : ''}"
+        <button class="ability-popup-fire-btn ability-popup-${kind}-fire${off ? ' disabled' : ''}"
           onclick="${isTrigger ? '_fireTriggeredFromPopup' : '_fireActivatedFromPopup'}('${escapeAttr(permId)}', ${ab.index})"
-          ${atLimit ? 'disabled' : ''}>${verb}</button>
+          ${off ? `disabled title="${escapeAttr(off)}"` : ''}>${verb}</button>
       </div>`;
 }
 

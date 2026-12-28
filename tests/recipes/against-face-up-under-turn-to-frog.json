@@ -1,0 +1,35 @@
+{
+ "name": "Turn to Frog on a face-down morph creature — face up it would have no morph cost",
+ "notes": "CR 708.8: the spell still affects it face up.",
+ "steps": [
+  {
+   "add": "Exalted Angel",
+   "as": "a"
+  },
+  {
+   "call": [
+    "turnDown",
+    "@a",
+    "morph"
+   ]
+  },
+  {
+   "add": "Turn to Frog",
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Exalted Angel",
+   "act": "up",
+   "says": "it can't be turned face up: face up it would have lost its morph or disguise cost"
+  }
+ ]
+}

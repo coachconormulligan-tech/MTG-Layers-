@@ -40,9 +40,9 @@ function buildCardMenuItems(permId) {
   const isCreature = fs ? (fs.types || []).includes('Creature') : (p.printedTypes || []).includes('Creature');
   const traits = p.traits || [];
 
-  // (Off, beside what stops it, for one that can't become untapped: Blossombind.)
-  const untapStop = p.tapped ? Battlefield.untapStop(permId) : null;
-  items.push({ label: p.tapped ? 'Untap' : 'Tap', key: 'T', hint: untapStop ? untapStop.by : '', off: untapStop ? _untapStopText(untapStop) : '', run: () => toggleTapped(permId) });
+  // (What the rules say against an action stands under it; pressed, it is done all the same and said again: saidAgainst.)
+  const against = (act) => capitalizeFirst(Battlefield.againstRules(permId, act));
+  items.push({ label: p.tapped ? 'Untap' : 'Tap', key: 'T', hint: against('untap'), run: () => toggleTapped(permId) });
   if (isCreature) {
     // Only the player whose turn it is attacks; a creature blocks only when its controller is
     // being attacked (Battlefield.toggleAttacking / toggleBlocking refuse the rest).
@@ -55,12 +55,11 @@ function buildCardMenuItems(permId) {
   // card's details (Conor, 2026-12-27; _fireButtons, ui-inspector.js).
   const abilities = isPhoneLayout() ? [] : abilitiesToFire(permId);
   if (abilities.length > 2) items.push({ label: 'Abilities', hint: String(abilities.length), run: () => openAbilityPopup(permId) });
-  else items.push(...abilities.map(a => ({ label: a.verb, hint: _abilityHint(a, permId), wide: true, off: a.atLimit ? 'It has been used as often as it can be this turn.' : '', run: a.run })));
+  else items.push(...abilities.map(a => ({ label: a.verb, hint: _abilityHint(a, permId), wide: true, off: a.off, run: a.run })));
   for (const c of Battlefield.entryChoicesOf(permId)) items.push({ label: c.label, toggle: c.on, run: () => { Battlefield.setEntryChoice(permId, c.key, !c.on); renderAll(); } });
   for (const m of Battlefield.turnMarksOf(permId)) items.push({ label: m.label, toggle: m.on, run: () => { Battlefield.setTurnMark(permId, m.key, !m.on); renderAll(); } });
-  const turns = (how) => { const stop = Battlefield.turnStop(permId, how); return { hint: stop ? stop.by : '', off: _turnStopText(stop) }; };
-  if (Battlefield.turnsOver(permId)) items.push({ label: Battlefield.turnsOver(permId) === 'copy' || (p.scryfallData || {}).layout === 'flip' ? 'Flip' : 'Transform', key: 'F', ...turns('transform'), run: () => flipCard(permId) });
-  if (p.isFaceDown) items.push({ label: 'Turn face up', ...turns('up'), run: () => turnFaceUp(permId) });
+  if (Battlefield.turnsOver(permId)) items.push({ label: Battlefield.turnsOver(permId) === 'copy' || (p.scryfallData || {}).layout === 'flip' ? 'Flip' : 'Transform', key: 'F', hint: against('transform'), off: p.isFaceDown ? 'It is face down.' : '', run: () => flipCard(permId) });
+  if (p.isFaceDown) items.push({ label: 'Turn face up', hint: against('up'), run: () => turnFaceUp(permId) });
   if (p.isChooseableFace) items.push({ label: 'Choose half', run: () => openDualOptionsPopup(permId) });
   if (Battlefield.roomOf(permId)) items.push({ label: 'Room options', run: () => openDualOptionsPopup(permId) });
   items.push({ label: 'Counters', hint: _counterTotal(p.counters), run: () => openCounters(permId) });
@@ -82,9 +81,7 @@ function buildCardMenuItems(permId) {
   if (Battlefield.getBestowTarget(permId)) items.push({ label: 'Remove bestow', run: () => removeBestow(permId) });
 
   // (One phased out with what it is attached to phases in only with it, CR 702.26h.)
-  const phaseStop = Battlefield.phaseInStop(permId);
-  const phase = p.phasedOutWith ? null : { label: p.phasedOut ? 'Phase in' : 'Phase out', hint: phaseStop ? phaseStop.by : '',
-    off: phaseStop ? _phaseInStopText(phaseStop) : '', run: () => togglePhased(permId) };
+  const phase = p.phasedOutWith ? null : { label: p.phasedOut ? 'Phase in' : 'Phase out', hint: against('phaseIn'), run: () => togglePhased(permId) };
   if (phase && p.phasedOut) items.push(phase);
   const down = (label, mode, hint) => ({ label, hint, run: () => setFaceDown(permId, mode) });
   sep();
@@ -92,7 +89,7 @@ function buildCardMenuItems(permId) {
   if (!phone) items.push(analyze);
   items.push({ label: 'More', children: [
     ...(phone ? [analyze] : []),
-    ...(p.isFaceDown ? [] : [{ ...down('Turn face down', 'morph', 'Morph'), ...(Battlefield.turnStop(permId, 'down') ? turns('down') : {}) }, down('Manifest', 'manifest', 'Face down'), down('Cloak', 'cloak', 'Face down, ward {2}'),
+    ...(p.isFaceDown ? [] : [down('Turn face down', 'morph', against('down') || 'Morph'), down('Manifest', 'manifest', 'Face down'), down('Cloak', 'cloak', 'Face down, ward {2}'),
       ...(_hasDisguise(p) ? [down('Disguise', 'disguise', 'Cast face down, ward {2}')] : [])]),
     ...(phase && !p.phasedOut ? [phase] : []),
     { label: 'Stickers', run: () => openStickerModal(permId) },

@@ -1,0 +1,41 @@
+{
+ "name": "A double-faced card, or a permanent merged with one, can't be turned face down",
+ "notes": "CR 712.13, 731.2j. The menu does it all the same.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Huntmaster of the Fells",
+   "as": "h"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "call": [
+    "turnDown",
+    "@h",
+    "morph"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Huntmaster of the Fells",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  },
+  {
+   "against": "Grizzly Bears",
+   "act": "down"
+  },
+  {
+   "against": "Huntmaster of the Fells",
+   "act": "down",
+   "says": "it can't be turned face down: it is a double-faced card"
+  }
+ ]
+}

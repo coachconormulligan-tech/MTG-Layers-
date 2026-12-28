@@ -53,7 +53,7 @@ function _firesOf(key) {
   if (perm.isManualEffect) return [];
   const abilities = Battlefield.getAllFinalStates().get(key)?.abilities || [];
   return abilitiesToFire(key).map(a => ({ text: abilities[a.ab.index], full: a.ab.fullText, verb: a.verb,
-    off: a.atLimit ? 'It has been used as often as it can be this turn.' : '', note: a.limit !== null ? `${a.count}/${a.limit}` : '', run: a.run }));
+    off: a.off, note: a.limit !== null ? `${a.count}/${a.limit}` : '', run: a.run }));
 }
 
 /* An ability as the button it is: its words, under what a press does with it (not said twice: "Equip {1}"). */
@@ -304,14 +304,14 @@ function _inspectorHtml() {
 
   if (!spellPrefix) {
     const title = perm ? _stateName(result.final, perm) : result.final.name;
-    const turns = perm ? Battlefield.turnsOver(perm.id) : '', noTurn = turns ? _turnStopText(Battlefield.turnStop(perm.id, 'transform')) : '';
+    const turns = perm ? Battlefield.turnsOver(perm.id) : '', noTurn = turns ? Battlefield.againstRules(perm.id, 'transform') : '';
     html += `<div class="insp-header">
     <div class="insp-title-block">
       <h2 class="insp-title">${result.final.name !== result.base.name ? `<span class="state-new">${escapeHtml(title)}</span>` : escapeHtml(title)}${inspFs?.copySource ? '<span class="insp-copy-label"> (Copy)</span>' : ''}${perm?.fullCardName ? `<span class="insp-split-full-name"> (${escapeHtml(perm.fullCardName)})</span>` : ''}${_allNamesChipHtml(result.final, result.base)}</h2>
       ${perm?.illustrator ? `<div class="insp-illustrator">Illus. ${escapeHtml(perm.illustrator)}</div>` : ''}
     </div>
     ${perm?.imageUri ? `<img src="${perm.imageUri}" class="insp-thumb" alt="">` : ''}
-    ${turns ? `<button class="insp-flip-btn" onclick="flipCard('${perm.id}')" ${noTurn ? `disabled title="${escapeAttr(noTurn)}"` : 'title="Transform / Flip"'}>Flip</button>` : ''}
+    ${turns ? `<button class="insp-flip-btn" onclick="flipCard('${perm.id}')" ${perm.isFaceDown ? 'disabled ' : ''}title="${escapeAttr(noTurn ? `By the rules ${noTurn}.` : 'Transform / Flip')}">Flip</button>` : ''}
     ${perm?.isChooseableFace ? `<button class="insp-flip-btn" onclick="openDualOptionsPopup('${perm.id}')" title="Choose half">Choose half</button>` : ''}
   </div>`;
   }
@@ -319,11 +319,11 @@ function _inspectorHtml() {
   // Phased out (CR 702.26b): its effects apply to nothing and none reaches it, so the layers are empty
   if (perm?.phasedOut) {
     const host = perm.phasedOutWith ? Battlefield.getPermById(perm.phasedOutWith) : null;
-    const stop = Battlefield.phaseInStop(perm.id);
+    const against = Battlefield.againstRules(perm.id, 'phaseIn');
     html += `<div class="insp-section insp-phased">
       <div class="insp-section-body"><div class="state-block">
         <div class="state-row">Phased out${host ? ` with ${escapeHtml(host.name)}` : ''}: treated as though it doesn't exist (rule 702.26), so none of its abilities apply and no other effect reaches it.${host ? ' It phases in with ' + escapeHtml(host.name) + '.' : ''}</div>
-        ${host ? '' : `<button class="insp-flip-btn" onclick="togglePhased('${perm.id}')"${stop ? ` disabled title="${escapeAttr(_phaseInStopText(stop))}"` : ''}>Phase in</button>${stop ? `<div class="state-row">${escapeHtml(_phaseInStopText(stop))}</div>` : ''}`}
+        ${host ? '' : `<button class="insp-flip-btn" onclick="togglePhased('${perm.id}')">Phase in</button>${against ? `<div class="state-row">By the rules ${escapeHtml(against)}.</div>` : ''}`}
       </div></div>
     </div>`;
   }

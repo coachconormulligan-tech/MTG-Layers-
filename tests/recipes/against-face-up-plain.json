@@ -1,0 +1,38 @@
+{
+ "name": "A morph creature face down on an ordinary board — nothing is said against turning it up",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Exalted Angel",
+   "as": "a"
+  },
+  {
+   "call": [
+    "turnDown",
+    "@a",
+    "morph"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Turn to Frog",
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Exalted Angel",
+   "act": "up"
+  }
+ ]
+}

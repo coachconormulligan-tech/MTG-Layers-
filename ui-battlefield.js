@@ -855,22 +855,14 @@ function removePermanent(id) {
 }
 
 function toggleTapped(id) {
-  if (Battlefield.toggleTapped(id)) _bfCommit();
+  const against = Battlefield.againstRules(id, 'untap');
+  if (Battlefield.toggleTapped(id)) { _bfCommit(); saidAgainst(against); }
 }
 
-/* Why a permanent can't be untapped, from Battlefield.untapStop's entry. */
-function _untapStopText(stop) {
-  return `Can't become untapped: ${stop.by}.`;
-}
-
-/* Why a permanent can't be turned face up or transform, from Battlefield.turnStop's entry. */
-function _turnStopText(stop) {
-  return stop ? `Can't ${{ up: 'be turned face up', down: 'be turned face down' }[stop.how] || 'transform'}: ${stop.by}.` : '';
-}
-
-/* Why a phased-out permanent can't phase in, from Battlefield.phaseInStop's entry. */
-function _phaseInStopText(stop) {
-  return `Can't phase in: ${stop.by}.`;
+/* Something was done by hand that the rules don't allow: it is done, and why it would not be is said (Conor, 2026-12-28).
+   `against` is what Battlefield.againstRules answered before it was done ('' for nothing). */
+function saidAgainst(against) {
+  if (against) _showSBAToast(`Done, but by the rules ${against}.`);
 }
 
 function toggleAttacking(id) {
@@ -918,20 +910,25 @@ function toggleBlocking(id) {
 }
 
 function flipCard(id) {
-  if (Battlefield.transform(id)) _bfCommit();
+  const against = Battlefield.againstRules(id, 'transform');
+  if (Battlefield.transform(id)) { _bfCommit(); saidAgainst(against); }
 }
 
 function setFaceDown(permId, mode) {
-  if (Battlefield.turnDown(permId, mode)) renderAll();
+  // (To manifest or cloak is to put the card there face down, which any card can be.)
+  const against = /^(?:morph|plain)$/.test(mode || 'morph') ? Battlefield.againstRules(permId, 'down') : '';
+  if (Battlefield.turnDown(permId, mode)) { renderAll(); saidAgainst(against); }
 }
 
 /* Phasing (CR 702.26): a phased-out permanent is treated as though it doesn't exist; what is
    attached to it phases out and in with it (Battlefield.setPhasedOut). */
 function togglePhased(permId) {
-  if (Battlefield.togglePhased(permId)) renderAll();
+  const against = Battlefield.againstRules(permId, 'phaseIn');
+  if (Battlefield.togglePhased(permId)) { renderAll(); saidAgainst(against); }
 }
 
 function turnFaceUp(permId) {
-  if (Battlefield.turnUp(permId)) renderAll();
+  const against = Battlefield.againstRules(permId, 'up');
+  if (Battlefield.turnUp(permId)) { renderAll(); saidAgainst(against); }
 }
 /* [END: BATTLEFIELD-UI] */

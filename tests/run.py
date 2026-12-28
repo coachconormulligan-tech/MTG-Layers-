@@ -63,7 +63,9 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         (a fired ability whose {Q} cost could not be paid, and what stopped it; "by": null when it was)
     { "ended": "Seasinger (activated)", "says": ["Ended: Seasinger became untapped."], "over": true }
   the row's note on an Aura or Equipment that was picked but not attached (null: no note):
-    { "stateBased": "Bonesplitter", "are": ["falls off"] }     (what the state-based actions ask of it: legend, toughness, loyalty, saga, aura-unattached, falls off)
+    { "stateBased": "Bonesplitter", "are": ["falls off"] }     (what the state-based actions ask of it: legend, world, role, toughness, loyalty, saga, aura-unattached, falls off)
+    { "against": "Tatterkite", "act": "counter", "what": "+1/+1", "says": "it can't have counters put on it: Tatterkite" }
+                                                               (what the rules say against something done by hand, which the site does all the same: cards-against.js; no "says": nothing)
     { "notAttached": "Cloud, Ex-SOLDIER (trigger)", "says": "Not attached: Cloud, Ex-SOLDIER has protection from artifacts." }
         (what its row says of a "for as long as …" effect that is over; "over": the row is dimmed)
     { "choices": "Clone", "chosen": { "creature type": "Elf" }, "note": "", "level": null }
@@ -436,7 +438,7 @@ def matches(spec, value):
     return spec == value
 
 
-def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None, ended_durations=None, choice_rows=None, attach_notes=None, state_based=None, analyzed=(), rows=()):
+def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None, ended_durations=None, choice_rows=None, attach_notes=None, state_based=None, analyzed=(), rows=(), against=()):
     """List of failure messages for a fixture's hand-written asserts."""
     out = []
     for a in asserts or []:
@@ -498,6 +500,11 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             got = next((n['note'] for n in attach_notes or [] if n['perm'] == a['notAttached']), None)
             if got != a.get('says'):
                 out.append('assert on the not-attached note of %s: expected %s, got %s' % (a['notAttached'], short(a.get('says')), short(got)))
+            continue
+        if 'against' in a:
+            got = next((c['says'] for c in against or [] if (c['perm'], c['act'], c.get('what')) == (a['against'], a['act'], a.get('what'))), None)
+            if got != a.get('says', ''):
+                out.append('assert on what the rules say against "%s" on %s: expected %s, got %s' % (a['act'], a['against'], short(a.get('says', '')), short(got)))
             continue
         if 'stateBased' in a:
             got = next((c['asks'] for c in state_based or [] if c['perm'] == a['stateBased']), [])
@@ -588,7 +595,7 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
 def failures(asserts, r):
     """check_asserts on a fixture's result, and for a "live" recipe on the board as its steps leave it, never saved."""
     def of(r):
-        return check_asserts(asserts, r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'), r.get('stateBased'), r.get('analyzed'), r.get('rows'))
+        return check_asserts(asserts, r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'), r.get('stateBased'), r.get('analyzed'), r.get('rows'), r.get('against'))
     return of(r) + ['live, before any save: ' + p for p in (of(r['live']) if r.get('live') else [])]
 
 

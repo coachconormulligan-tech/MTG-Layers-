@@ -1,0 +1,95 @@
+{
+ "name": "Humility — a morph or disguise creature has no cost to be turned face up for, a manifested creature card has",
+ "notes": "CR 702.37e, 702.168d, 701.40b. Turned up by hand all the same.",
+ "steps": [
+  {
+   "add": "Exalted Angel",
+   "as": "a"
+  },
+  {
+   "add": "Nervous Gardener",
+   "as": "n"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Serra Angel",
+   "as": "s"
+  },
+  {
+   "add": "Lightning Bolt",
+   "as": "l"
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "call": [
+    "turnDown",
+    "@a",
+    "morph"
+   ]
+  },
+  {
+   "call": [
+    "turnDown",
+    "@n",
+    "disguise"
+   ]
+  },
+  {
+   "call": [
+    "turnDown",
+    "@g",
+    "manifest"
+   ]
+  },
+  {
+   "call": [
+    "turnDown",
+    "@s",
+    "morph"
+   ]
+  },
+  {
+   "call": [
+    "turnDown",
+    "@f",
+    "manifest"
+   ]
+  },
+  {
+   "add": "Humility",
+   "as": "h"
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Exalted Angel",
+   "act": "up",
+   "says": "it can't be turned face up: face up it would have lost its morph or disguise cost"
+  },
+  {
+   "against": "Nervous Gardener",
+   "act": "up",
+   "says": "it can't be turned face up: face up it would have lost its morph or disguise cost"
+  },
+  {
+   "against": "Grizzly Bears",
+   "act": "up"
+  },
+  {
+   "against": "Serra Angel",
+   "act": "up",
+   "says": "it can't be turned face up: it has no morph or disguise cost"
+  },
+  {
+   "against": "Forest",
+   "act": "up",
+   "says": "it can't be turned face up: it is no creature card with a mana cost"
+  }
+ ]
+}

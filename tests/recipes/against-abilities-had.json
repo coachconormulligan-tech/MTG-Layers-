@@ -1,0 +1,57 @@
+{
+ "name": "The same abilities once the permanent has them — nothing is said",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Embalmed Ascendant",
+   "as": "e"
+  },
+  {
+   "call": [
+    "updateGameState",
+    "hasMaxSpeed",
+    true
+   ]
+  },
+  {
+   "add": "The Eternity Elevator",
+   "as": "v"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@v",
+    "charge",
+    20
+   ]
+  },
+  {
+   "add": "Druid Class",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setClassLevel",
+    "@d",
+    3
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Embalmed Ascendant",
+   "act": "ability",
+   "what": 2
+  },
+  {
+   "against": "The Eternity Elevator",
+   "act": "ability",
+   "what": 2
+  },
+  {
+   "against": "Druid Class",
+   "act": "ability",
+   "what": 4
+  }
+ ]
+}

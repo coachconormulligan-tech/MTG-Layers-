@@ -1,0 +1,53 @@
+{
+ "name": "Blossombind and Immerwolf — what the rules say against untapping and transforming",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Blossombind",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@b",
+    "@g"
+   ]
+  },
+  {
+   "add": "Immerwolf",
+   "as": "i"
+  },
+  {
+   "add": "Tovolar, Dire Overlord",
+   "as": "h"
+  },
+  {
+   "call": [
+    "transform",
+    "@h"
+   ]
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Grizzly Bears",
+   "act": "untap",
+   "says": "it can't become untapped: Blossombind"
+  },
+  {
+   "against": "Tovolar, the Midnight Scourge",
+   "act": "transform",
+   "says": "it can't transform: Immerwolf"
+  }
+ ]
+}

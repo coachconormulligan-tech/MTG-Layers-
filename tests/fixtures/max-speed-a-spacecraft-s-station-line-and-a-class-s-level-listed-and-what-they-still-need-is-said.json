@@ -1,0 +1,817 @@
+{
+ "name": "Max speed, a Spacecraft's station line and a Class's level — listed, and what they still need is said",
+ "notes": "CR 702.178a, 722.2a, 717.2a.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Embalmed Ascendant",
+    "as": "e"
+   },
+   {
+    "add": "The Eternity Elevator",
+    "as": "v"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@v",
+     "charge",
+     3
+    ]
+   },
+   {
+    "add": "Druid Class",
+    "as": "d"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "against": "Embalmed Ascendant",
+   "act": "ability",
+   "what": 2,
+   "says": "it doesn't have this ability until you have max speed"
+  },
+  {
+   "against": "Embalmed Ascendant",
+   "act": "ability",
+   "what": 1
+  },
+  {
+   "against": "The Eternity Elevator",
+   "act": "ability",
+   "what": 2,
+   "says": "it doesn't have this ability until it has 20 charge counters"
+  },
+  {
+   "against": "The Eternity Elevator",
+   "act": "ability",
+   "what": 0
+  },
+  {
+   "against": "Druid Class",
+   "act": "ability",
+   "what": 4,
+   "says": "it doesn't have this ability until it is level 3"
+  },
+  {
+   "against": "Druid Class",
+   "act": "ability",
+   "what": 3,
+   "says": "it must be level 2 first"
+  },
+  {
+   "against": "Druid Class",
+   "act": "ability",
+   "what": 1
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "5cf181ae-daa7-42f9-b667-5e679d80cf34",
+     "oracle_id": "2f4d7988-3f5b-45d7-9838-02897d7180be",
+     "multiverse_ids": [
+      690638
+     ],
+     "mtgo_id": 136525,
+     "arena_id": 95003,
+     "tcgplayer_id": 615235,
+     "cardmarket_id": 808218,
+     "name": "Embalmed Ascendant",
+     "lang": "en",
+     "released_at": "2025-02-14",
+     "uri": "https://api.scryfall.com/cards/5cf181ae-daa7-42f9-b667-5e679d80cf34",
+     "scryfall_uri": "https://scryfall.com/card/dft/201/embalmed-ascendant?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:57:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.jpg?1783907858",
+      "normal": "https://cards.scryfall.io/normal/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.jpg?1783907858",
+      "large": "https://cards.scryfall.io/large/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.jpg?1783907858",
+      "png": "https://cards.scryfall.io/png/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.png?1783907858",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.jpg?1783907858",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.jpg?1783907858",
+      "thumb": "https://cards.scryfall.io/thumb/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.webp?1783907858",
+      "grid": "https://cards.scryfall.io/grid/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.webp?1783907858",
+      "display": "https://cards.scryfall.io/display/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.webp?1783907858",
+      "art": "https://cards.scryfall.io/art/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.webp?1783907858",
+      "crop": "https://cards.scryfall.io/crop/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.webp?1783907858",
+      "jpeg": "https://cards.scryfall.io/normal/front/5/c/5cf181ae-daa7-42f9-b667-5e679d80cf34.jpg?1783907858"
+     },
+     "mana_cost": "{1}{W}{B}",
+     "cmc": 3,
+     "type_line": "Creature — Zombie",
+     "oracle_text": "Start your engines! (If you have no speed, it starts at 1. It increases once on each of your turns when an opponent loses life. Max speed is 4.)\nWhen this creature enters, create a 2/2 black Zombie creature token.\nMax speed — Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life.",
+     "power": "1",
+     "toughness": "2",
+     "colors": [
+      "B",
+      "W"
+     ],
+     "color_identity": [
+      "B",
+      "W"
+     ],
+     "keywords": [
+      "Max speed",
+      "Start your engines!"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "5cf181ae-daa7-42f9-b667-5e679d80cf34",
+       "component": "combo_piece",
+       "name": "Embalmed Ascendant",
+       "type_line": "Creature — Zombie",
+       "uri": "https://api.scryfall.com/cards/5cf181ae-daa7-42f9-b667-5e679d80cf34"
+      },
+      {
+       "object": "related_card",
+       "id": "82613de6-ed37-48c1-8d2f-d91a3f496794",
+       "component": "combo_piece",
+       "name": "Start Your Engines! // Max Speed",
+       "type_line": "Card // Card",
+       "uri": "https://api.scryfall.com/cards/82613de6-ed37-48c1-8d2f-d91a3f496794"
+      },
+      {
+       "object": "related_card",
+       "id": "b82be730-c63b-4c2b-99f4-476befdb95cb",
+       "component": "token",
+       "name": "Zombie",
+       "type_line": "Token Creature — Zombie",
+       "uri": "https://api.scryfall.com/cards/b82be730-c63b-4c2b-99f4-476befdb95cb"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set": "dft",
+     "set_name": "Aetherdrift",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/23464cc2-a69c-427d-b8a7-08e5d80235d7",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adft&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dft?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/5cf181ae-daa7-42f9-b667-5e679d80cf34/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A2f4d7988-3f5b-45d7-9838-02897d7180be&unique=prints",
+     "collector_number": "201",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Edgar Sánchez Hidalgo",
+     "artist_ids": [
+      "cd897b75-a7b0-4902-8dc4-b1fda5303ec8"
+     ],
+     "illustration_id": "3f2e587b-c3ee-409b-ab59-87e552280b60",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 15854,
+     "penny_rank": 10130,
+     "preview": {
+      "source": "Good Games Morley",
+      "source_uri": "https://www.tiktok.com/@goodgamesmorley/video/7463721505851985170",
+      "previewed_at": "2025-01-25"
+     },
+     "prices": {
+      "usd": "0.29",
+      "usd_foil": "0.28",
+      "usd_etched": null,
+      "eur": "0.10",
+      "eur_foil": "0.08",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=690638&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DEmbalmed%2BAscendant",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DEmbalmed%2BAscendant",
+      "edhrec": "https://edhrec.com/route/?cc=Embalmed+Ascendant"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F615235%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=808218&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/136525?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "1bb90ab9-43b9-4991-806a-0afc4d8caf5f",
+     "oracle_id": "11323af4-b8b8-4ca9-932f-377c7fd77dea",
+     "multiverse_ids": [],
+     "resource_id": "2457637469CB5276A3ABE214CA22C87DE746B0DFA436B5B9E4DA20157819A68A",
+     "mtgo_id": 143095,
+     "arena_id": 96815,
+     "tcgplayer_id": 641745,
+     "cardmarket_id": 834028,
+     "name": "The Eternity Elevator",
+     "lang": "en",
+     "released_at": "2025-08-01",
+     "uri": "https://api.scryfall.com/cards/1bb90ab9-43b9-4991-806a-0afc4d8caf5f",
+     "scryfall_uri": "https://scryfall.com/card/eoe/241/the-eternity-elevator?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T01:25:19Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/b/1bb90ab9-43b9-4991-806a-0afc4d8caf5f.jpg?1783905919",
+      "normal": "https://cards.scryfall.io/normal/front/1/b/1bb90ab9-43b9-4991-806a-0afc4d8caf5f.jpg?1783905919",
+      "large": "https://cards.scryfall.io/large/front/1/b/1bb90ab9-43b9-4991-806a-0afc4d8caf5f.jpg?1783905919",
+      "png": "https://cards.scryfall.io/png/front/1/b/1bb90ab9-43b9-4991-806a-0afc4d8caf5f.png?1783905919",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/b/1bb90ab9-43b9-4991-806a-0afc4d8caf5f.jpg?1783905919",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/b/1bb90ab9-43b9-4991-806a-0afc4d8caf5f.jpg?1783905919",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/b/1bb90ab9-43b9-4991-806a-0afc4d8caf5f.webp?1783905919",
+      "grid": "https://cards.scryfall.io/grid/front/1/b/1bb90ab9-43b9-4991-806a-0afc4d8caf5f.webp?1783905919",
+      "display": "https://cards.scryfall.io/display/front/1/b/1bb90ab9-43b9-4991-806a-0afc4d8caf5f.webp?1783905919",
+      "art": "https://cards.scryfall.io/art/front/1/b/1bb90ab9-43b9-4991-806a-0afc4d8caf5f.webp?1783905919",
+      "crop": "https://cards.scryfall.io/crop/front/1/b/1bb90ab9-43b9-4991-806a-0afc4d8caf5f.webp?1783905919",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/b/1bb90ab9-43b9-4991-806a-0afc4d8caf5f.jpg?1783905919"
+     },
+     "mana_cost": "{5}",
+     "cmc": 5,
+     "type_line": "Legendary Artifact — Spacecraft",
+     "oracle_text": "{T}: Add {C}{C}{C}.\nStation (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery.)\n20+ | {T}: Add X mana of any one color, where X is the number of charge counters on The Eternity Elevator.",
+     "colors": [],
+     "color_identity": [],
+     "keywords": [
+      "Station"
+     ],
+     "produced_mana": [
+      "B",
+      "C",
+      "G",
+      "R",
+      "U",
+      "W"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "452951cf-378b-4472-b7fe-572fe2af2ac0",
+     "set": "eoe",
+     "set_name": "Edge of Eternities",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/452951cf-378b-4472-b7fe-572fe2af2ac0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aeoe&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/eoe?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/1bb90ab9-43b9-4991-806a-0afc4d8caf5f/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A11323af4-b8b8-4ca9-932f-377c7fd77dea&unique=prints",
+     "collector_number": "241",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Josu Solano",
+     "artist_ids": [
+      "fb7b61a8-13c5-4813-a749-9d3396801906"
+     ],
+     "illustration_id": "2970b1c9-db28-44b1-80c1-c921fa0a3c2c",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 1392,
+     "penny_rank": 14122,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://magic.wizards.com/en/products/edge-of-eternities/card-image-gallery",
+      "previewed_at": "2025-07-08"
+     },
+     "prices": {
+      "usd": "4.73",
+      "usd_foil": "5.29",
+      "usd_etched": null,
+      "eur": "2.15",
+      "eur_foil": "2.29",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DThe%2BEternity%2BElevator",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DThe%2BEternity%2BElevator",
+      "edhrec": "https://edhrec.com/route/?cc=The+Eternity+Elevator"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F641745%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=834028&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/143095?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "charge": 3
+    },
+    "counterTimestamps": {
+     "charge": 3
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "09278e95-eaae-4cd4-a0d8-a2d15b0abb58",
+     "oracle_id": "dcbcbf42-4654-487a-acad-21f2606d229b",
+     "multiverse_ids": [
+      527467
+     ],
+     "mtgo_id": 91862,
+     "arena_id": 77285,
+     "tcgplayer_id": 243352,
+     "cardmarket_id": 571533,
+     "name": "Druid Class",
+     "lang": "en",
+     "released_at": "2021-07-23",
+     "uri": "https://api.scryfall.com/cards/09278e95-eaae-4cd4-a0d8-a2d15b0abb58",
+     "scryfall_uri": "https://scryfall.com/card/afr/180/druid-class?utm_source=api",
+     "layout": "class",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:07:44Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/9/09278e95-eaae-4cd4-a0d8-a2d15b0abb58.jpg?1783926464",
+      "normal": "https://cards.scryfall.io/normal/front/0/9/09278e95-eaae-4cd4-a0d8-a2d15b0abb58.jpg?1783926464",
+      "large": "https://cards.scryfall.io/large/front/0/9/09278e95-eaae-4cd4-a0d8-a2d15b0abb58.jpg?1783926464",
+      "png": "https://cards.scryfall.io/png/front/0/9/09278e95-eaae-4cd4-a0d8-a2d15b0abb58.png?1783926464",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/9/09278e95-eaae-4cd4-a0d8-a2d15b0abb58.jpg?1783926464",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/9/09278e95-eaae-4cd4-a0d8-a2d15b0abb58.jpg?1783926464",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/9/09278e95-eaae-4cd4-a0d8-a2d15b0abb58.webp?1783926464",
+      "grid": "https://cards.scryfall.io/grid/front/0/9/09278e95-eaae-4cd4-a0d8-a2d15b0abb58.webp?1783926464",
+      "display": "https://cards.scryfall.io/display/front/0/9/09278e95-eaae-4cd4-a0d8-a2d15b0abb58.webp?1783926464",
+      "art": "https://cards.scryfall.io/art/front/0/9/09278e95-eaae-4cd4-a0d8-a2d15b0abb58.webp?1783926464",
+      "crop": "https://cards.scryfall.io/crop/front/0/9/09278e95-eaae-4cd4-a0d8-a2d15b0abb58.webp?1783926464",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/9/09278e95-eaae-4cd4-a0d8-a2d15b0abb58.jpg?1783926464"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Enchantment — Class",
+     "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nLandfall — Whenever a land you control enters, you gain 1 life.\n{2}{G}: Level 2\nYou may play an additional land on each of your turns.\n{4}{G}: Level 3\nWhen this Class becomes level 3, target land you control becomes a creature with haste and \"This creature's power and toughness are each equal to the number of lands you control.\" It's still a land.",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Landfall"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set": "afr",
+     "set_name": "Adventures in the Forgotten Realms",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aafr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/afr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/09278e95-eaae-4cd4-a0d8-a2d15b0abb58/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Adcbcbf42-4654-487a-acad-21f2606d229b&unique=prints",
+     "collector_number": "180",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Svetlin Velinov",
+     "artist_ids": [
+      "ffd063ae-c097-4f26-b2e6-b1e2137708bc"
+     ],
+     "illustration_id": "00e3f921-1d98-4249-81ef-cc42153154cb",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 1715,
+     "penny_rank": 3085,
+     "preview": {
+      "source": "TheAsianAvenger",
+      "source_uri": "https://twitter.com/Theasianavenger/status/1411030546700902402",
+      "previewed_at": "2021-07-02"
+     },
+     "prices": {
+      "usd": "1.70",
+      "usd_foil": "2.30",
+      "usd_etched": null,
+      "eur": "1.66",
+      "eur_foil": "2.74",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=527467&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDruid%2BClass",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDruid%2BClass",
+      "edhrec": "https://edhrec.com/route/?cc=Druid+Class"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F243352%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=571533&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/91862?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": 1,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Embalmed Ascendant",
+    "final": {
+     "name": "Embalmed Ascendant",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Zombie"
+     ],
+     "power": 1,
+     "toughness": 2,
+     "colors": [
+      "B",
+      "W"
+     ],
+     "abilities": [
+      "Start your engines!",
+      "When this creature enters, create a 2/2 black Zombie creature token.",
+      "Max speed — Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "The Eternity Elevator",
+    "final": {
+     "name": "The Eternity Elevator",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Artifact"
+     ],
+     "subtypes": [
+      "Spacecraft"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "{T}: Add {C}{C}{C}.",
+      "Station",
+      "20+ | {T}: Add X mana of any one color, where X is the number of charge counters on this card."
+     ],
+     "counters": {
+      "charge": 3
+     }
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Druid Class",
+    "final": {
+     "name": "Druid Class",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Class"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Landfall — Whenever a land you control enters, you gain 1 life.",
+      "{2}{G}: Level 2",
+      "You may play an additional land on each of your turns.",
+      "{4}{G}: Level 3",
+      "When this Class becomes level 3, target land you control becomes a creature with haste and \"This creature's power and toughness are each equal to the number of lands you control.\" It's still a land."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {},
+  "effects": []
+ }
+}

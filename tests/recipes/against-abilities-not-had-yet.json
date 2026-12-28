@@ -1,0 +1,67 @@
+{
+ "name": "Max speed, a Spacecraft's station line and a Class's level — listed, and what they still need is said",
+ "notes": "CR 702.178a, 722.2a, 717.2a.",
+ "steps": [
+  {
+   "add": "Embalmed Ascendant",
+   "as": "e"
+  },
+  {
+   "add": "The Eternity Elevator",
+   "as": "v"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@v",
+    "charge",
+    3
+   ]
+  },
+  {
+   "add": "Druid Class",
+   "as": "d"
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Embalmed Ascendant",
+   "act": "ability",
+   "what": 2,
+   "says": "it doesn't have this ability until you have max speed"
+  },
+  {
+   "against": "Embalmed Ascendant",
+   "act": "ability",
+   "what": 1
+  },
+  {
+   "against": "The Eternity Elevator",
+   "act": "ability",
+   "what": 2,
+   "says": "it doesn't have this ability until it has 20 charge counters"
+  },
+  {
+   "against": "The Eternity Elevator",
+   "act": "ability",
+   "what": 0
+  },
+  {
+   "against": "Druid Class",
+   "act": "ability",
+   "what": 4,
+   "says": "it doesn't have this ability until it is level 3"
+  },
+  {
+   "against": "Druid Class",
+   "act": "ability",
+   "what": 3,
+   "says": "it must be level 2 first"
+  },
+  {
+   "against": "Druid Class",
+   "act": "ability",
+   "what": 1
+  }
+ ]
+}

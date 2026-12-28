@@ -147,7 +147,7 @@ function renderZoneCards(container) {
     if (ref) return _zoneCardHtml(ref);
     const emblem = Battlefield.getPermById(key);
     const text = emblem && !emblem.imageUri ? `<div class="bf-emblem-text">${symbolsHtml(escapeHtml(emblem.oracleText)).replace(/\n/g, '<br>')}</div>` : '';
-    return emblem ? _zoneCardShell(key, emblem, '', key === Battlefield.inspectedId, text + `<div class="bf-card-token-badge">${_emblemWord(emblem)}</div>`) : '';
+    return emblem ? _zoneCardShell(key, emblem, _cardIsSideways(emblem) ? 'bf-card-sideways' : '', key === Battlefield.inspectedId, text + `<div class="bf-card-token-badge">${_emblemWord(emblem)}</div>`) : '';
   }).join('') + _addCardTile(), _gridPlace());
   applyLiveBackgrounds();
 }
@@ -356,8 +356,8 @@ function _eminenceItems(ref) {
     if (!t && !a) return null;   // (a static one just applies)
     const count = t ? Battlefield.getTriggerCount(sourceId, ai) : Battlefield.getActivateCount(sourceId, ai);
     const limit = t ? t.triggerLimit : a.activateLimit;
-    return { label: t ? 'Trigger eminence' : 'Activate eminence', hint: capitalizeFirst((t || a).effectText), off: limit != null && count >= limit ? 'Already used this turn.' : '',
-      text, isTrigger: !!t, run: () => fireCommandZoneAbility(ref.index, ai, t ? 'trigger' : 'activated') };
+    return { label: t ? 'Trigger eminence' : 'Activate eminence', hint: capitalizeFirst((t || a).effectText),
+      text, isTrigger: !!t, run: () => { const against = _firedAgainst(sourceId, t || a, limit, count); fireCommandZoneAbility(ref.index, ai, t ? 'trigger' : 'activated'); saidAgainst(against); } };
   }).filter(Boolean);
 }
 
@@ -384,13 +384,11 @@ function buildEmblemMenuItems(p, firesOnly) {
   const fs = Battlefield.getAllFinalStates().get(p.id);
   const abilities = (fs && fs.abilities) || [];
   const fire = (ab, isTrigger) => {
-    const count = isTrigger ? Battlefield.getTriggerCount(p.id, ab.index) : Battlefield.getActivateCount(p.id, ab.index);
-    const limit = isTrigger ? ab.triggerLimit : ab.activateLimit;
     // (A dungeon's room goes by its name: "Arena", "Goad target creature.")
     const room = ab.printed && ab.printed.split(/\s*\u2014\s*/);
     const text = ab.printed || abilities[ab.index];
     if (room) return { label: room[0], hint: room.slice(1).join(' \u2014 '), wide: true, text, isTrigger, run: () => fireTriggeredAbility(p.id, ab.index) };
-    return { label: isTrigger ? 'Trigger' : 'Activate', hint: _replaceYouControl(ab.fullText, p.id), off: limit != null && count >= limit ? 'Already used this turn.' : '',
+    return { label: isTrigger ? 'Trigger' : 'Activate', hint: _replaceYouControl(ab.fullText, p.id),
       text, isTrigger, run: () => (isTrigger ? fireTriggeredAbility : fireActivatedAbility)(p.id, ab.index) };
   };
   const items = isPhoneLayout() && !firesOnly ? [] : [...Battlefield.triggersOf(p.id, abilities).map(t => fire(t, true)), ...Battlefield.extractActivatedAbilities(abilities).map(a => fire(a, false))];

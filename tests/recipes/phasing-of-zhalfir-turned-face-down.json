@@ -1,6 +1,6 @@
 {
  "name": "The Phasing of Zhalfir turned face down — what it phased out still can't phase in",
- "notes": "Its controller still controls the permanent. The player's own Phase in is tried on both.",
+ "notes": "Its controller still controls the permanent. What the rules say against the player's own Phase in is asked of both.",
  "live": true,
  "steps": [
   {
@@ -61,18 +61,6 @@
     "@s",
     "manifest"
    ]
-  },
-  {
-   "call": [
-    "togglePhased",
-    "@g"
-   ]
-  },
-  {
-   "call": [
-    "togglePhased",
-    "@a"
-   ]
   }
  ],
  "asserts": [
@@ -87,6 +75,16 @@
    "final": {
     "phasedOut": true
    }
+  },
+  {
+   "against": "Grizzly Bears",
+   "act": "phaseIn",
+   "says": "it can't phase in: The Phasing of Zhalfir"
+  },
+  {
+   "against": "Serra Angel",
+   "act": "phaseIn",
+   "says": "it can't phase in: The Phasing of Zhalfir"
   }
  ]
 }

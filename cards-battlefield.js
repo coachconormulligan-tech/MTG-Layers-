@@ -2902,10 +2902,10 @@ const Battlefield = {
     const st = this.getAllFinalStates().get((this.getStack(permId) || [permId])[0]);
     return (st && st.cantUntap && st.cantUntap[0]) || null;
   },
-  /* Returns false when a tapped permanent can't become untapped: the tap controls say why (Conor, 2026-12-22). It can still be tapped. */
+  /* The player's own Tap / Untap. (What the rules say against it, untapStop, the control says: againstRules.) */
   toggleTapped(id) {
     const perm = this.getPermById(id);
-    if (!perm || (perm.tapped && this.untapStop(id))) return false;
+    if (!perm) return false;
     this._flipTapped(perm);
     return true;
   },
@@ -2915,31 +2915,30 @@ const Battlefield = {
     // A double-faced permanent can't be turned face down (CR 712.13), and one that is face down (manifested, cloaked) can't transform (CR 712.12a).
     // (Nor a merged permanent with a double-faced card anywhere in it, 731.2j.)
     if (how === 'down') {
-      if (_isDoubleFaced(perm)) return { how, by: 'It is a double-faced card' };
+      if (_isDoubleFaced(perm)) return { how, by: 'it is a double-faced card' };
       const under = (this.getStack(permId) || []).map(id => this.getPermById(id)).find(_isDoubleFaced);
       return under ? { how, by: `${under.name}, a double-faced card, is part of it` } : null;
     }
-    if (how === 'transform' && perm && perm.isFaceDown) return { how, by: 'It is face down' };
+    if (how === 'transform' && perm && perm.isFaceDown) return { how, by: 'it is face down' };
     if (!this._mayStop('cantTurn')) return null;
     const st = this.getAllFinalStates().get((this.getStack(permId) || [permId])[0]);
     return ((st && st.cantTurn) || []).find(e => e.how === how) || null;
   },
-  /* The two controls: false when refused (Conor, 2026-12-25). setFaceDown and flipCard themselves ignore the rule. */
+  /* The player's own controls: done whatever turnStop says, which the control says as it is done (againstRules; Conor, 2026-12-28). */
   turnUp(id) {
     const perm = this.getPermById(id);
-    if (!perm || !perm.isFaceDown || this.turnStop(id, 'up')) return false;
+    if (!perm || !perm.isFaceDown) return false;
     this.setFaceDown(id);
     return true;
   },
-  /* "Turn face down" in the menu. To manifest or cloak is to put the card there face down, which any card can be. */
   turnDown(id, mode) {
-    if (/^(?:morph|plain)$/.test(mode || 'morph') && this.turnStop(id, 'down')) return false;
     this.setFaceDown(id, mode);
     return true;
   },
   transform(id) {
     const perm = this.getPermById(id);
-    if (!this.turnsOver(id) || this.turnStop(id, 'transform')) return false;
+    // (A face-down card has no other face to show.)
+    if (!this.turnsOver(id) || perm.isFaceDown) return false;
     if (this.turnsOver(id) === 'copy') { this._invalidate(); if (perm.flipped) delete perm.flipped; else perm.flipped = true; this.syncCopies(); this.updateLabels(); }
     else this.flipCard(id);
     return true;
@@ -3670,10 +3669,10 @@ const Battlefield = {
     const card = this.getPermById(src.abilitySourceId) || src;
     return { by: card.name + (card.label ? ' ' + card.label : '') };
   },
-  /* The player's own Phase out / Phase in. Returns false when it can't phase in: the controls say why (Conor, 2026-12-22). */
+  /* The player's own Phase out / Phase in, whatever phaseInStop says (againstRules). */
   togglePhased(id) {
     const perm = this.getPermById(id);
-    if (!perm || (perm.phasedOut && this.phaseInStop(id))) return false;
+    if (!perm) return false;
     this.setPhasedOut(id, !perm.phasedOut);
     return true;
   },
@@ -4590,10 +4589,10 @@ const Battlefield = {
     }) || null;
   },
 
-  /* Refused (false) when the counter can't be put there: the counter controls say why (Conor, 2026-12-21). */
+  /* Put there by the player's own hand, whatever counterStop says (againstRules). */
   addCounter(permId, counterType, count = 1) {
     const perm = this.getPermById(permId);
-    if (!perm || this.counterStop(permId, counterType)) return false;
+    if (!perm) return false;
     this._invalidate();
     if (!perm.counters) perm.counters = {};
     if (!perm.counterTimestamps) perm.counterTimestamps = {};
