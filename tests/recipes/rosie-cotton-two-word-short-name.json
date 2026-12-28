@@ -1,0 +1,49 @@
+{
+ "name": "Rosie Cotton of South Lane — her short name is two words",
+ "notes": "CR 201.5b: the short name of a legendary card is the card itself. \"Rosie Cotton\", \"King Darien\" and \"Tor Wauki\" (what stands before \"of\", \"the\" or a Roman number) read \"Rosie Cotton of South Lane Cotton\".",
+ "steps": [
+  {
+   "add": "Rosie Cotton of South Lane",
+   "as": "r"
+  },
+  {
+   "add": "King Darien XLVIII",
+   "as": "k"
+  },
+  {
+   "add": "Tor Wauki the Younger",
+   "as": "t"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Rosie Cotton of South Lane",
+   "final": {
+    "abilities": [
+     "When this card enters, create a Food token.",
+     "Whenever you create a token, put a +1/+1 counter on target creature you control other than this card."
+    ]
+   }
+  },
+  {
+   "perm": "King Darien XLVIII",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Sacrifice this card: Creature tokens you control gain hexproof and indestructible until end of turn."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Tor Wauki the Younger",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever you cast an instant or sorcery spell, this card deals 2 damage to any target."
+     ]
+    }
+   }
+  }
+ ]
+}

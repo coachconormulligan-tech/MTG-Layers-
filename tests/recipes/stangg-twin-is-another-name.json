@@ -1,0 +1,58 @@
+{
+ "name": "Stangg — Stangg Twin is another name",
+ "notes": "The first word of a card's name followed by a word that is not in it is the name of something else (Stangg Twin, Marit Lage, Lizard Formula), and \"Space sculptor\" is a keyword.",
+ "steps": [
+  {
+   "add": "Stangg",
+   "as": "s"
+  },
+  {
+   "add": "Marit Lage's Slumber",
+   "as": "m"
+  },
+  {
+   "add": "Lizard, Connors's Curse",
+   "as": "l"
+  },
+  {
+   "add": "Space Beleren",
+   "as": "b"
+  },
+  {
+   "add": "Braska's Final Aeon",
+   "as": "j"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Stangg",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "When this card enters, create Stangg Twin, a legendary 3/4 red and green Human Warrior creature token. Exile that token when this card leaves the battlefield. Sacrifice this card when that token leaves the battlefield."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Marit Lage's Slumber",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "At the beginning of your upkeep, if you control ten or more snow permanents, sacrifice this card. If you do, create Marit Lage, a legendary 20/20 black Avatar creature token with flying and indestructible."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Space Beleren",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Space sculptor"
+     ]
+    }
+   }
+  }
+ ]
+}

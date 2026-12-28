@@ -1,0 +1,835 @@
+{
+ "name": "Rosie Cotton of South Lane — her short name is two words",
+ "notes": "CR 201.5b: the short name of a legendary card is the card itself. \"Rosie Cotton\", \"King Darien\" and \"Tor Wauki\" (what stands before \"of\", \"the\" or a Roman number) read \"Rosie Cotton of South Lane Cotton\".",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Rosie Cotton of South Lane",
+    "as": "r"
+   },
+   {
+    "add": "King Darien XLVIII",
+    "as": "k"
+   },
+   {
+    "add": "Tor Wauki the Younger",
+    "as": "t"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Rosie Cotton of South Lane",
+   "final": {
+    "abilities": [
+     "When this card enters, create a Food token.",
+     "Whenever you create a token, put a +1/+1 counter on target creature you control other than this card."
+    ]
+   }
+  },
+  {
+   "perm": "King Darien XLVIII",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Sacrifice this card: Creature tokens you control gain hexproof and indestructible until end of turn."
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Tor Wauki the Younger",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Whenever you cast an instant or sorcery spell, this card deals 2 damage to any target."
+     ]
+    }
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "75338f49-1f02-4333-87e4-5779ef14e688",
+     "oracle_id": "168d5711-4459-440f-8de4-aabffd47c44d",
+     "multiverse_ids": [
+      616857
+     ],
+     "mtgo_id": 111964,
+     "arena_id": 84719,
+     "tcgplayer_id": 498377,
+     "cardmarket_id": 715891,
+     "name": "Rosie Cotton of South Lane",
+     "lang": "en",
+     "released_at": "2023-06-23",
+     "uri": "https://api.scryfall.com/cards/75338f49-1f02-4333-87e4-5779ef14e688",
+     "scryfall_uri": "https://scryfall.com/card/ltr/27/rosie-cotton-of-south-lane?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:18:48Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/5/75338f49-1f02-4333-87e4-5779ef14e688.jpg?1783916328",
+      "normal": "https://cards.scryfall.io/normal/front/7/5/75338f49-1f02-4333-87e4-5779ef14e688.jpg?1783916328",
+      "large": "https://cards.scryfall.io/large/front/7/5/75338f49-1f02-4333-87e4-5779ef14e688.jpg?1783916328",
+      "png": "https://cards.scryfall.io/png/front/7/5/75338f49-1f02-4333-87e4-5779ef14e688.png?1783916328",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/5/75338f49-1f02-4333-87e4-5779ef14e688.jpg?1783916328",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/5/75338f49-1f02-4333-87e4-5779ef14e688.jpg?1783916328",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/5/75338f49-1f02-4333-87e4-5779ef14e688.webp?1783916328",
+      "grid": "https://cards.scryfall.io/grid/front/7/5/75338f49-1f02-4333-87e4-5779ef14e688.webp?1783916328",
+      "display": "https://cards.scryfall.io/display/front/7/5/75338f49-1f02-4333-87e4-5779ef14e688.webp?1783916328",
+      "art": "https://cards.scryfall.io/art/front/7/5/75338f49-1f02-4333-87e4-5779ef14e688.webp?1783916328",
+      "crop": "https://cards.scryfall.io/crop/front/7/5/75338f49-1f02-4333-87e4-5779ef14e688.webp?1783916328",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/5/75338f49-1f02-4333-87e4-5779ef14e688.jpg?1783916328"
+     },
+     "mana_cost": "{2}{W}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Halfling Peasant",
+     "oracle_text": "When Rosie Cotton enters, create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\nWhenever you create a token, put a +1/+1 counter on target creature you control other than Rosie Cotton.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [
+      "Food"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "d44790d3-39ce-4e79-99b8-6b58cd578890",
+       "component": "combo_piece",
+       "name": "Rosie Cotton of South Lane",
+       "type_line": "Legendary Creature — Halfling Peasant",
+       "uri": "https://api.scryfall.com/cards/d44790d3-39ce-4e79-99b8-6b58cd578890"
+      },
+      {
+       "object": "related_card",
+       "id": "4a029bdc-92e3-4d85-8af5-e33429a5f017",
+       "component": "token",
+       "name": "Food",
+       "type_line": "Token Artifact — Food",
+       "uri": "https://api.scryfall.com/cards/4a029bdc-92e3-4d85-8af5-e33429a5f017"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "08078706-ac5d-439b-8f01-894d38751367",
+     "set": "ltr",
+     "set_name": "The Lord of the Rings: Tales of Middle-earth",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/08078706-ac5d-439b-8f01-894d38751367",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Altr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ltr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/75338f49-1f02-4333-87e4-5779ef14e688/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A168d5711-4459-440f-8de4-aabffd47c44d&unique=prints",
+     "collector_number": "27",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Claudiu-Antoniu Magherusan",
+     "artist_ids": [
+      "8ccd6428-4503-4d7a-99db-c361b924165d"
+     ],
+     "illustration_id": "069ca149-19fa-4073-a064-0c5224e1401a",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 1297,
+     "prices": {
+      "usd": "0.32",
+      "usd_foil": "0.45",
+      "usd_etched": null,
+      "eur": "0.13",
+      "eur_foil": "0.42",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=616857&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRosie%2BCotton%2Bof%2BSouth%2BLane",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRosie%2BCotton%2Bof%2BSouth%2BLane",
+      "edhrec": "https://edhrec.com/route/?cc=Rosie+Cotton+of+South+Lane"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F498377%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=715891&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/111964?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "10eca3b1-f35a-4984-bfc0-818e619b1ece",
+     "oracle_id": "e923d956-b036-4789-9311-4763a71fcbf8",
+     "multiverse_ids": [
+      574684
+     ],
+     "mtgo_id": 102884,
+     "arena_id": 82256,
+     "tcgplayer_id": 283353,
+     "cardmarket_id": 672110,
+     "name": "King Darien XLVIII",
+     "lang": "en",
+     "released_at": "2022-09-09",
+     "uri": "https://api.scryfall.com/cards/10eca3b1-f35a-4984-bfc0-818e619b1ece",
+     "scryfall_uri": "https://scryfall.com/card/dmu/204/king-darien-xlviii?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T05:41:22Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/0/10eca3b1-f35a-4984-bfc0-818e619b1ece.jpg?1783921282",
+      "normal": "https://cards.scryfall.io/normal/front/1/0/10eca3b1-f35a-4984-bfc0-818e619b1ece.jpg?1783921282",
+      "large": "https://cards.scryfall.io/large/front/1/0/10eca3b1-f35a-4984-bfc0-818e619b1ece.jpg?1783921282",
+      "png": "https://cards.scryfall.io/png/front/1/0/10eca3b1-f35a-4984-bfc0-818e619b1ece.png?1783921282",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/0/10eca3b1-f35a-4984-bfc0-818e619b1ece.jpg?1783921282",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/0/10eca3b1-f35a-4984-bfc0-818e619b1ece.jpg?1783921282",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/0/10eca3b1-f35a-4984-bfc0-818e619b1ece.webp?1783921282",
+      "grid": "https://cards.scryfall.io/grid/front/1/0/10eca3b1-f35a-4984-bfc0-818e619b1ece.webp?1783921282",
+      "display": "https://cards.scryfall.io/display/front/1/0/10eca3b1-f35a-4984-bfc0-818e619b1ece.webp?1783921282",
+      "art": "https://cards.scryfall.io/art/front/1/0/10eca3b1-f35a-4984-bfc0-818e619b1ece.webp?1783921282",
+      "crop": "https://cards.scryfall.io/crop/front/1/0/10eca3b1-f35a-4984-bfc0-818e619b1ece.webp?1783921282",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/0/10eca3b1-f35a-4984-bfc0-818e619b1ece.jpg?1783921282"
+     },
+     "mana_cost": "{1}{G}{W}",
+     "cmc": 3,
+     "type_line": "Legendary Creature — Human Soldier",
+     "oracle_text": "Other creatures you control get +1/+1.\n{3}{G}{W}: Put a +1/+1 counter on King Darien and create a 1/1 white Soldier creature token.\nSacrifice King Darien: Creature tokens you control gain hexproof and indestructible until end of turn.",
+     "power": "2",
+     "toughness": "3",
+     "colors": [
+      "G",
+      "W"
+     ],
+     "color_identity": [
+      "G",
+      "W"
+     ],
+     "keywords": [],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "f19b1257-2766-45d3-abc9-97f0d85d7010",
+       "component": "combo_piece",
+       "name": "King Darien XLVIII",
+       "type_line": "Legendary Creature — Human Soldier",
+       "uri": "https://api.scryfall.com/cards/f19b1257-2766-45d3-abc9-97f0d85d7010"
+      },
+      {
+       "object": "related_card",
+       "id": "8c4b0257-2ca5-4015-9d63-d7cf6e87ab9d",
+       "component": "token",
+       "name": "Soldier",
+       "type_line": "Token Creature — Soldier",
+       "uri": "https://api.scryfall.com/cards/8c4b0257-2ca5-4015-9d63-d7cf6e87ab9d"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "4e47a6cd-cdeb-4b0f-8f24-cfe1a0127cb3",
+     "set": "dmu",
+     "set_name": "Dominaria United",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/4e47a6cd-cdeb-4b0f-8f24-cfe1a0127cb3",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Admu&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dmu?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/10eca3b1-f35a-4984-bfc0-818e619b1ece/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae923d956-b036-4789-9311-4763a71fcbf8&unique=prints",
+     "collector_number": "204",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Donato Giancola",
+     "artist_ids": [
+      "90332db2-aecb-4d79-917b-95cbeb8d0cb6"
+     ],
+     "illustration_id": "dae38d2e-5977-408a-8022-9884414fc57d",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 5273,
+     "penny_rank": 3755,
+     "preview": {
+      "source": "Cassius Marsh",
+      "source_uri": "https://www.instagram.com/p/ChnQcSdP5wR/?igshid=YTgzYjQ4ZTY%3D",
+      "previewed_at": "2022-08-23"
+     },
+     "prices": {
+      "usd": "0.48",
+      "usd_foil": "0.61",
+      "usd_etched": null,
+      "eur": "0.53",
+      "eur_foil": "0.48",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=574684&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKing%2BDarien%2BXLVIII",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKing%2BDarien%2BXLVIII",
+      "edhrec": "https://edhrec.com/route/?cc=King+Darien+XLVIII"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F283353%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=672110&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/102884?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "adea296b-b320-4588-9d6e-cbb5db7c39e3",
+     "oracle_id": "b44d5457-b4d6-4521-a25a-8ef96adba461",
+     "multiverse_ids": [
+      597922
+     ],
+     "mtgo_id": 103534,
+     "tcgplayer_id": 282730,
+     "cardmarket_id": 669196,
+     "name": "Tor Wauki the Younger",
+     "lang": "en",
+     "released_at": "2022-09-09",
+     "uri": "https://api.scryfall.com/cards/adea296b-b320-4588-9d6e-cbb5db7c39e3",
+     "scryfall_uri": "https://scryfall.com/card/dmc/46/tor-wauki-the-younger?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T05:44:19Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/d/adea296b-b320-4588-9d6e-cbb5db7c39e3.jpg?1783921459",
+      "normal": "https://cards.scryfall.io/normal/front/a/d/adea296b-b320-4588-9d6e-cbb5db7c39e3.jpg?1783921459",
+      "large": "https://cards.scryfall.io/large/front/a/d/adea296b-b320-4588-9d6e-cbb5db7c39e3.jpg?1783921459",
+      "png": "https://cards.scryfall.io/png/front/a/d/adea296b-b320-4588-9d6e-cbb5db7c39e3.png?1783921459",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/d/adea296b-b320-4588-9d6e-cbb5db7c39e3.jpg?1783921459",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/d/adea296b-b320-4588-9d6e-cbb5db7c39e3.jpg?1783921459",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/d/adea296b-b320-4588-9d6e-cbb5db7c39e3.webp?1783921459",
+      "grid": "https://cards.scryfall.io/grid/front/a/d/adea296b-b320-4588-9d6e-cbb5db7c39e3.webp?1783921459",
+      "display": "https://cards.scryfall.io/display/front/a/d/adea296b-b320-4588-9d6e-cbb5db7c39e3.webp?1783921459",
+      "art": "https://cards.scryfall.io/art/front/a/d/adea296b-b320-4588-9d6e-cbb5db7c39e3.webp?1783921459",
+      "crop": "https://cards.scryfall.io/crop/front/a/d/adea296b-b320-4588-9d6e-cbb5db7c39e3.webp?1783921459",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/d/adea296b-b320-4588-9d6e-cbb5db7c39e3.jpg?1783921459"
+     },
+     "mana_cost": "{3}{B}{R}",
+     "cmc": 5,
+     "type_line": "Legendary Creature — Human Archer",
+     "oracle_text": "Reach, lifelink\nIf another source you control would deal noncombat damage to a permanent or player, it deals that much damage plus 1 to that permanent or player instead.\nWhenever you cast an instant or sorcery spell, Tor Wauki deals 2 damage to any target.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "B",
+      "R"
+     ],
+     "color_identity": [
+      "B",
+      "R"
+     ],
+     "keywords": [
+      "Lifelink",
+      "Reach"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "78076b27-f888-4723-b27c-44074accd261",
+     "set": "dmc",
+     "set_name": "Dominaria United Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/78076b27-f888-4723-b27c-44074accd261",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Admc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dmc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/adea296b-b320-4588-9d6e-cbb5db7c39e3/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab44d5457-b4d6-4521-a25a-8ef96adba461&unique=prints",
+     "collector_number": "46",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Karl Kopinski",
+     "artist_ids": [
+      "0fad2c48-a56e-4a0b-b512-224f6f238f20"
+     ],
+     "illustration_id": "a8b5b6b1-0182-4743-946e-136aaf3dcdb0",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 6371,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://magic.wizards.com/en/articles/archive/card-image-gallery/dominaria-united-commander",
+      "previewed_at": "2022-07-21"
+     },
+     "prices": {
+      "usd": "0.47",
+      "usd_foil": "0.82",
+      "usd_etched": null,
+      "eur": "0.59",
+      "eur_foil": "0.56",
+      "tix": "1.18"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=597922&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DTor%2BWauki%2Bthe%2BYounger",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DTor%2BWauki%2Bthe%2BYounger",
+      "edhrec": "https://edhrec.com/route/?cc=Tor+Wauki+the+Younger"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F282730%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=669196&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/103534?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Rosie Cotton of South Lane",
+    "final": {
+     "name": "Rosie Cotton of South Lane",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Halfling",
+      "Peasant"
+     ],
+     "power": 2,
+     "toughness": 2,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "When this card enters, create a Food token.",
+      "Whenever you create a token, put a +1/+1 counter on target creature you control other than this card."
+     ]
+    },
+    "changedBy": {
+     "7c": [
+      "King Darien XLVIII"
+     ]
+    }
+   },
+   {
+    "perm": "King Darien XLVIII",
+    "final": {
+     "name": "King Darien XLVIII",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Soldier"
+     ],
+     "power": 2,
+     "toughness": 3,
+     "colors": [
+      "G",
+      "W"
+     ],
+     "abilities": [
+      "Other creatures you control get +1/+1.",
+      "{3}{G}{W}: Put a +1/+1 counter on this card and create a 1/1 white Soldier creature token.",
+      "Sacrifice this card: Creature tokens you control gain hexproof and indestructible until end of turn."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Tor Wauki the Younger",
+    "final": {
+     "name": "Tor Wauki the Younger",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Human",
+      "Archer"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "B",
+      "R"
+     ],
+     "abilities": [
+      "Reach, lifelink",
+      "If another source you control would deal noncombat damage to a permanent or player, it deals that much damage plus 1 to that permanent or player instead.",
+      "Whenever you cast an instant or sorcery spell, this card deals 2 damage to any target."
+     ]
+    },
+    "changedBy": {
+     "7c": [
+      "King Darien XLVIII"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "7c": [
+    "King Darien XLVIII"
+   ]
+  },
+  "effects": [
+   {
+    "source": "King Darien XLVIII",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "power": 1,
+     "toughness": 1
+    }
+   }
+  ]
+ }
+}

@@ -702,7 +702,13 @@ function _replaceProperNounSelfRef(cardName, oracleText, isToken, legendary) {
       const firstLast = words[0] + ' ' + words[words.length - 1];
       if (!candidates.includes(firstLast)) candidates.push(firstLast);
     }
+    // "When Rosie Cotton enters" on Rosie Cotton of South Lane, "Sacrifice King Darien" on King Darien XLVIII, "Tor Wauki deals" on Tor Wauki
+    // the Younger: what stands before "of", "the" or a Roman number.
+    const until = legendary ? words.findIndex((w, i) => i > 1 && /^(?:of|the|[IVXLC]+)$/.test(w)) : -1;
+    const named = until > 1 ? words.slice(0, until).join(' ') : '';
+    if (named && !candidates.includes(named)) candidates.push(named);
   }
+  const nameWords = new Set(normalizedName.split(/[\s,]+/));
   // Also try first word if it's a proper noun (capitalized, >2 chars)
   const firstWord = normalizedName.split(/[\s,]/)[0];
   // (Never an article: "The Minstrel's Ballad" on The Wandering Minstrel read "This card Minstrel's Ballad".)
@@ -743,6 +749,13 @@ function _replaceProperNounSelfRef(cardName, oracleText, isToken, legendary) {
       if (/\b(?:a|an|the|is\s+a|is\s+an|becomes?\s+a|becomes?\s+an|colorless|white|blue|black|red|green)[ \t]*$/i.test(before)) return match;
       // Opening an ability word of the card's own: "Midnight Entity — Whenever …" on Midnight Crusader Shuttle read "This card Entity —".
       if (_isFirstWordOnly && /(?:^|\n)$/.test(before) && /^(?: [\p{L}'-]+){1,4} \u2014 /u.test(result.substring(offset + match.length, offset + match.length + 60))) return match;
+      // The first word of another name: "create Stangg Twin" on Stangg, "create Marit Lage" on Marit Lage's Slumber; or of a keyword, alone on
+      // its line without a full stop: "Space sculptor" on Space Beleren.
+      if (candidate === firstWord) {
+        const after = result.substring(offset + match.length, offset + match.length + 60), next = /^ (\p{Lu}[\p{L}\p{N}'-]*)/u.exec(after);
+        if (next && !nameWords.has(next[1])) return match;
+        if (/(?:^|\n)$/.test(before) && /^ [a-z]+[ \t]*(?:\(|\n|$)/.test(after)) return match;
+      }
       // "creatures you control named Timberpack Wolf", "exactly two permanents named Mothers
       // Yamazaki": a name to match, not the card itself (CR 201.4).
       if (/\bnamed\s+$/i.test(before)) return match;
