@@ -1,0 +1,45 @@
+{
+ "name": "Cyber Conversion on Dreamtail Heron over Village Ironsmith — nothing happens",
+ "notes": "CR 731.2j: a merged permanent with a double-faced component can't be turned face down.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Village Ironsmith // Ironfang",
+   "as": "w"
+  },
+  {
+   "add": "Dreamtail Heron",
+   "as": "h"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@h",
+    "@w",
+    "top"
+   ]
+  },
+  {
+   "add": "Cyber Conversion",
+   "as": "c",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Dreamtail Heron",
+   "final": {
+    "name": "Dreamtail Heron",
+    "power": 3,
+    "toughness": 4
+   }
+  }
+ ]
+}

@@ -2899,7 +2899,12 @@ const Battlefield = {
   turnStop(permId, how) {
     const perm = this.getPermById(permId);
     // A double-faced permanent can't be turned face down (CR 712.13), and one that is face down (manifested, cloaked) can't transform (CR 712.12a).
-    if (how === 'down') return _isDoubleFaced(perm) ? { how, by: 'It is a double-faced card' } : null;
+    // (Nor a merged permanent with a double-faced card anywhere in it, 731.2j.)
+    if (how === 'down') {
+      if (_isDoubleFaced(perm)) return { how, by: 'It is a double-faced card' };
+      const under = (this.getStack(permId) || []).map(id => this.getPermById(id)).find(_isDoubleFaced);
+      return under ? { how, by: `${under.name}, a double-faced card, is part of it` } : null;
+    }
     if (how === 'transform' && perm && perm.isFaceDown) return { how, by: 'It is face down' };
     if (!this._mayStop('cantTurn')) return null;
     const st = this.getAllFinalStates().get((this.getStack(permId) || [permId])[0]);
