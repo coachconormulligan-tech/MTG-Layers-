@@ -726,8 +726,9 @@ function _countForEach(forEachDesc, allStates, selfState, effect) {
   if (thatAreMatch) {
     const baseCheck = TYPE_MAP[thatAreMatch[1]];
     const subParts = thatAreMatch[2].split(/\s*,\s*(?:and\/or\s+|or\s+|and\s+)?|\s+and\/or\s+|\s+and\s+|\s+or\s+/).filter(Boolean)
-      .map(s => _singularize(s.trim())).filter(Boolean);
-    if (baseCheck && subParts.length) return countPool(st => baseCheck(st) && subParts.some(sub => st.subtypes.includes(sub)));
+      .map(s => s.trim().replace(/^an?\s+/, '')).filter(Boolean)
+      .map(s => { const sub = _singularize(s); return TYPE_MAP[s] || (st => st.subtypes.includes(sub)); });   // (a card type too: "Spirits and/or enchantments", Katilda)
+    if (baseCheck && subParts.length) return countPool(st => baseCheck(st) && subParts.some(is => is(st)));
   }
 
   // "Other creature on the battlefield that shares at least one creature type with it" (Coat of Arms; any

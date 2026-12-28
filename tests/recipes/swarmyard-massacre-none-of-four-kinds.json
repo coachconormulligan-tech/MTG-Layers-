@@ -1,0 +1,57 @@
+{
+ "name": "Swarmyard Massacre — the creatures that are none of its four kinds",
+ "notes": "\"Each creature that isn't an Insect, Rat, Spider, or Squirrel\": only one word after \"isn't a\" was read, so the Rats and Spiders got -1/-1 and the Bears nothing.",
+ "steps": [
+  {
+   "add": "Typhoid Rats",
+   "as": "r"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Giant Spider",
+   "as": "g"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "h"
+  },
+  {
+   "add": "Swarmyard Massacre",
+   "as": "s",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Typhoid Rats",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Giant Spider",
+   "final": {
+    "power": 2,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 0,
+    "toughness": 0
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 1,
+    "toughness": 1
+   }
+  }
+ ]
+}

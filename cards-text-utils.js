@@ -1960,7 +1960,13 @@ function _buildAppliesToFromTextInner(filterText) {
     // any creature. (Once chosen, _reparseWithChoices writes the type in: "that isn't Goblin".)
     .replace(/\s+that\s+(?:isn't|is not)\s+of the chosen (?:creature )?type$/, '')
     // "attacking Vampire that isn't a Demon" (Clavileño) reads as "non-demon attacking vampire".
-    .replace(/^(.+?)\s+that\s+(?:isn't|is not|aren't|are not)\s+(?:an?\s+)?([a-z-]+)$/, 'non-$2 $1');
+    .replace(/^(.+?)\s+that\s+(?:isn't|is not|aren't|are not)\s+(?:an?\s+)?([a-z-]+)$/, 'non-$2 $1')
+    // "Creature that isn't an Insect, Rat, Spider, or Squirrel" (Swarmyard Massacre), "creatures other than Rats and Spiders": none of the list.
+    .replace(/^(.+?)\s+(?:that\s+(?:isn't|is not|aren't|are not)|other than)\s+((?:(?:an?\s+)?[\w'-]+,\s+)*(?:an?\s+)?[\w'-]+,?\s+(?:and\/or|and|or|nor)\s+(?:an?\s+)?[\w'-]+)$/, (m, what, list) => {
+      const kinds = list.split(/,?\s+(?:and\/or|and|or|nor)\s+|,\s+/).map(x => x.replace(/^an?\s+/, ''));
+      const known = kinds.map(x => (normalizeTypeWord(x) || _knownTypeWord(x) || _knownTypeWord(singularizeCreatureType(x).toLowerCase()) || '').toLowerCase());
+      return known.every(x => x && !/\s/.test(x)) ? known.map(x => 'non-' + x).join(' ') + ' ' + what : m;
+    });
 
   // "green, white, or blue creature" (Bant), "red, green, or white creature you control" (Naya): the noun belongs to every colour.
   const _threeColors = f.match(/^(white|blue|black|red|green), (white|blue|black|red|green),? or ((?:white|blue|black|red|green)) (\S.*)$/);

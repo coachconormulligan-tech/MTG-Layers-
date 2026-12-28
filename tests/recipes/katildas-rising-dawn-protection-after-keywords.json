@@ -1,0 +1,42 @@
+{
+ "name": "Katilda's Rising Dawn — protection after a list of keywords",
+ "notes": "\"Enchanted creature has flying, lifelink, and protection from Vampires, and it gets +X/+X\": the protection was dropped, and only Spirits counted for X.",
+ "steps": [
+  {
+   "add": "Katilda, Dawnhart Martyr // Katilda's Rising Dawn",
+   "as": "k",
+   "opts": {
+    "faceIndex": 1
+   }
+  },
+  {
+   "add": "Ghostly Prison",
+   "as": "g"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@k",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "abilities": [
+     "Protection from Vampires",
+     "Flying",
+     "Lifelink"
+    ]
+   }
+  }
+ ]
+}

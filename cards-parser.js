@@ -5970,11 +5970,13 @@ function parseCardEffects(permanent, card, opts = {}) {
     }
   }
 
-  // Enchanted/equipped creature protection: "enchanted creature has/gains protection from [X]"
-  const enchantProtRegex = /(?:enchanted|equipped)\s+(?:(?:non\w+\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle))\s+(?:has|gains?)\s+(protection from [^.,;]+(?:\s+and from [^.,;]+)*)/gmi;
+  // Enchanted/equipped creature protection: "enchanted creature has/gains [flying, lifelink, and] protection from [X]"
+  const enchantProtRegex = /(?:enchanted|equipped)\s+(?:(?:non\w+\s+)?(?:creature|permanent|land|artifact|enchantment|planeswalker|battle|vehicle))\s+(?:has|gains?)\s+((?:[a-z][a-z ]*,? (?:and )?)*?)(protection from [^.,;]+(?:\s+and from [^.,;]+)*)/gmi;
   let enchantProtMatch;
   while ((enchantProtMatch = enchantProtRegex.exec(oracle)) !== null) {
-    const rawAbility = enchantProtMatch[1].trim().replace(/\s+until (?:end of turn|your next turn)$/i, '');
+    // (Keywords may stand before it: "has flying, lifelink, and protection from Vampires", Katilda's Rising Dawn.)
+    if (!enchantProtMatch[1].split(/,\s*(?:and\s+)?|\s+and\s+/).map(x => x.trim().toLowerCase()).filter(Boolean).every(x => KEYWORD_LIST.includes(x))) continue;
+    const rawAbility = enchantProtMatch[2].trim().replace(/\s+until (?:end of turn|your next turn)$/i, '');
     const splitAbilities = _splitProtectionAbilities(rawAbility);
     const enchantProtCond = _getConditionForPos(enchantProtMatch.index);
     for (const abilityCapitalized of splitAbilities) {
