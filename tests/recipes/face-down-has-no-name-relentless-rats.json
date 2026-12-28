@@ -1,0 +1,88 @@
+{
+ "name": "Relentless Rats and Brothers Yamazaki — face down they are named nothing",
+ "notes": "CR 708.2a: neither counts for the one that is face up, and none of its \"named …\" rules reach the one face down.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Relentless Rats",
+   "as": "a"
+  },
+  {
+   "add": "Relentless Rats",
+   "as": "b"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@b",
+    "morph"
+   ]
+  },
+  {
+   "add": "Brothers Yamazaki",
+   "as": "c"
+  },
+  {
+   "add": "Brothers Yamazaki",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@d",
+    "morph"
+   ]
+  },
+  {
+   "add": "Cylian Sunsinger",
+   "as": "s"
+  },
+  {
+   "add": "Cylian Sunsinger",
+   "as": "t"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@t",
+    "morph"
+   ]
+  },
+  {
+   "fire": "@s",
+   "activated": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Relentless Rats A",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Brothers Yamazaki B",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Cylian Sunsinger A",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  },
+  {
+   "perm": "Cylian Sunsinger B",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

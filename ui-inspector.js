@@ -143,7 +143,7 @@ function toggleOrderShowAll() {
   const result = zone ? zoneCardState(zone) : Battlefield.evaluate();
   if (!result) return;
   const isRulesMode = Battlefield.explanationMode === 'rules';
-  const cardName = result.base.name;
+  const cardName = _stateName(result.base, Battlefield.getPermById(Battlefield.inspectedId) || result.base);   // (a face-down one is called by its card here)
   document.querySelectorAll('.insp-section').forEach(section => {
     const badge = section.querySelector('.layer-badge');
     if (!badge) return;
@@ -358,7 +358,7 @@ function _inspectorHtml() {
         <span class="insp-head-actions">${_renderHighlightToggleBtn()}</span>
       </div>
       <div class="insp-section-body">
-        ${renderStateBlock(result.final, isRulesMode, result.final.name, result.base, true, isPhoneLayout() && perm ? _fireButtons(perm.id) : null)}
+        ${renderStateBlock(result.final, isRulesMode, perm ? _stateName(result.final, perm) : result.final.name, result.base, true, isPhoneLayout() && perm ? _fireButtons(perm.id) : null)}
         ${result.final.types.includes('Creature') ? `<div class="insp-final-pt">${_finalPtHtml(result.final, result.base)}</div>` : ''}
       </div>
     </div>`;
@@ -370,6 +370,7 @@ function _inspectorHtml() {
 /* The layers, last first and closed, then the printed card. */
 function _layerSectionsHtml(result, isRulesMode) {
   let html = '';
+  const perm = zoneSelection() ? null : Battlefield.getPermById(Battlefield.inspectedId);
   const renderLayerSection = (layer) => {
     const hasChanges = layer.applicationLog.some(a => a.changes.length > 0);
     // An effect can apply with no visible delta ("gain control" of a creature you control): still green
@@ -387,7 +388,7 @@ function _layerSectionsHtml(result, isRulesMode) {
         <span class="layer-cr">${layer.cr}</span>
       </div>
       <div class="insp-section-body">
-        ${renderLayerBody(layer, isRulesMode, result.base.name, result.base)}
+        ${renderLayerBody(layer, isRulesMode, perm ? _stateName(result.base, perm) : result.base.name, result.base)}
       </div>
     </div>`;
   };
@@ -428,7 +429,7 @@ function _layerSectionsHtml(result, isRulesMode) {
       <h3>Base State (Printed Characteristics)</h3>
     </div>
     <div class="insp-section-body">
-      ${renderStateBlock(result.base, isRulesMode, result.base.name)}
+      ${renderStateBlock(result.base, isRulesMode, perm ? _stateName(result.base, perm) : result.base.name)}
     </div>
   </div>`;
 

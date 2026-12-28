@@ -29,8 +29,8 @@ function _legendRuleExceptions(states) {
       if (!m) continue;
       const who = (m[1] || '').trim(), only = _LEGEND_EXACTLY_RE.exec(text);
       if (/^them$/i.test(who) && only) {
-        const name = /^this (?:card|creature|permanent)$/i.test(only[3]) ? _stateName(st, p) : only[3];
-        const those = Battlefield.permanents.filter(q => { const s = states.get(q.id); return s && !q.phasedOut && _isPermanent(q) && _stateName(s, q) === name && (!only[1] || s.controller === ctrl); }).map(q => q.id);
+        const name = /^this (?:card|creature|permanent)$/i.test(only[3]) ? st.name : only[3];
+        const those = Battlefield.permanents.filter(q => { const s = states.get(q.id); return s && !q.phasedOut && _isPermanent(q) && !!s.name && s.name === name && (!only[1] || s.controller === ctrl); }).map(q => q.id);
         if (those.length === _parseWordNumber(only[2])) out.push((s, id) => those.includes(id));
         continue;
       }

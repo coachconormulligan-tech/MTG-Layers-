@@ -230,7 +230,7 @@ function renderSnapshotBoard(container, snap) {
       const cards = stack.map(id => permById.get(id)).filter(Boolean);
       const top = cards[0];
       const topFs = finalStates.get(top.id);
-      const mergedName = topFs ? topFs.name : top.name;
+      const mergedName = _stateName(topFs, top);
       const stackHtml = `<div class="bf-mutate-stack">
         <div class="bf-mutate-stack-label">Mutate: ${escapeHtml(mergedName)}</div>
         <div class="bf-mutate-stack-cards">

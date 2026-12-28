@@ -107,7 +107,7 @@ function _readControls(ct, srcId, selfId, bearer) {
         for (const [, s] of mine) for (const x of new Set(s.subtypes || [])) if (TypeCatalog.isCreatureType(x)) kinds.set(x, (kinds.get(x) || 0) + 1);
         return Math.max(0, ...kinds.values());
       }
-      return distinct ? new Set(mine.map(([, s]) => distinct[3] === 'names' ? s.name : Number(s.power) || 0)).size : mine.length;
+      return distinct ? new Set(mine.map(([, s]) => distinct[3] === 'names' ? s.name : Number(s.power) || 0).filter(x => x !== '')).size : mine.length;
     };
     const holds = (id) => !!id && passes(countOf(id), countOf, you);
     const players = (Battlefield.players || []).map(pl => pl.id), opponents = players.filter(id => id !== you);

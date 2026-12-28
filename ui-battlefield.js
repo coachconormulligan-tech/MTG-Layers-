@@ -281,7 +281,7 @@ function renderBattlefield() {
       // Mutate stack: render as a grouped container with stacked cards (top first)
       const topPerm = item.stackPerms[0];
       const topFs = finalStates.get(topPerm ? topPerm.id : '');
-      const mergedName = topFs ? topFs.name : (topPerm ? topPerm.name : '');
+      const mergedName = topPerm ? _stateName(topFs, topPerm) : '';
       const isAnySelected = item.stackPerms.some(sp => sp.id === Battlefield.inspectedId);
       let stackHtml = `<div class="bf-mutate-stack ${isAnySelected ? 'bf-mutate-stack-selected' : ''}">
         <div class="bf-mutate-stack-label">Mutate: ${escapeHtml(mergedName)}</div>
@@ -895,7 +895,7 @@ function renderBlockedAttackerSelect(p) {
   return `<select class="bf-card-attack-select" title="Which attacking creature this creature blocks" onclick="event.stopPropagation()" onchange="setBlockedAttacker('${p.id}', this.value)">${
     ids.map(id => {
       const a = Battlefield.getPermById(id), st = states.get(id);
-      const name = ((st && st.name) || a.name) + (a.label ? ' ' + a.label : '');
+      const name = _stateName(st, a) + (a.label ? ' ' + a.label : '');
       return `<option value="${escapeAttr(id)}"${id === p.blockingId ? ' selected' : ''}>Blocking ${escapeHtml(name)}</option>`;
     }).join('')}</select>`;
 }

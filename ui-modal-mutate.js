@@ -54,7 +54,7 @@ function openMutateModal(permId) {
       for (const grp of stackTargetGroups) {
         const topPerm = grp.perms[0];
         const topFs = finalStates.get(topPerm ? topPerm.id : '');
-        const stackName = topFs ? topFs.name : (topPerm ? topPerm.name : 'Stack');
+        const stackName = topPerm ? _stateName(topFs, topPerm) : 'Stack';
         targetsHtml += `<div class="mutate-stack-group">
           <div class="mutate-stack-group-label">Mutate: ${escapeHtml(stackName)} (${grp.perms.length} cards)</div>
           <div class="modal-perm-list">${grp.perms.map(t => renderTarget(t, t.id)).join('')}</div>

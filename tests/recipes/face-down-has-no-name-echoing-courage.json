@@ -1,0 +1,109 @@
+{
+ "name": "Echoing Courage — a face-down target alone, and no face-down creature of that name",
+ "notes": "CR 708.2a: the target face down has no name to share; and a face-down Grizzly Bears is no other creature named Grizzly Bears.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@a",
+    "morph"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Llanowar Elves",
+   "as": "e"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@e",
+    "morph"
+   ]
+  },
+  {
+   "add": "Echoing Courage",
+   "as": "c",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@a"
+   ]
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "w"
+  },
+  {
+   "add": "Craw Wurm",
+   "as": "x"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@x",
+    "morph"
+   ]
+  },
+  {
+   "add": "Bile Blight",
+   "as": "d",
+   "spell": true
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@w"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears A",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Grizzly Bears B",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Llanowar Elves",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Craw Wurm A",
+   "final": {
+    "power": 3,
+    "toughness": 1
+   }
+  },
+  {
+   "perm": "Craw Wurm B",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

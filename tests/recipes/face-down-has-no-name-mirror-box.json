@@ -1,0 +1,51 @@
+{
+ "name": "Mirror Box — two face-down creatures share no name",
+ "notes": "CR 708.2a: a face-down permanent has no name, so it has the same name as no other (ruling of Kozilek, the Broken Reality and 93 more). Both Bears were 3/3.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Mirror Box",
+   "as": "m"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@a",
+    "morph"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@b",
+    "morph"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears A",
+   "final": {
+    "name": "",
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Grizzly Bears B",
+   "final": {
+    "name": "",
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

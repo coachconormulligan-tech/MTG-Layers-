@@ -1,0 +1,48 @@
+{
+ "name": "Awakened Amalgam — a permanent without a name is no differently named one",
+ "notes": "CR 201.2b: objects have different names only if each has at least one. The land put back face down by Yedora counted as one more name.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Island",
+   "as": "i"
+  },
+  {
+   "add": "Yedora, Grave Gardener",
+   "as": "y"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "fire": "@y",
+   "trigger": 0,
+   "as": "t"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@t",
+    "@g"
+   ]
+  },
+  {
+   "add": "Awakened Amalgam",
+   "as": "a"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Awakened Amalgam",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}

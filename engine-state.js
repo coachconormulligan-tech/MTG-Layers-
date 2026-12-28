@@ -27,7 +27,7 @@ function createBaseState(permanent) {
   });
   const room = _roomPermValues(permanent);   // (a Room has the name, mana cost and color of its open doors)
   const state = {
-    name:       room ? room.name : permanent.name,
+    name:       permanent.isFaceDown ? '' : room ? room.name : permanent.name, // (no name face down either: ask _stateName for what to call it)
     types:      [...permanent.printedTypes],
     supertypes: [...(permanent.printedSupertypes || [])],
     subtypes:   [...(permanent.printedSubtypes || [])],

@@ -1007,7 +1007,7 @@ function _countForEach(forEachDesc, allStates, selfState, effect) {
     const names = new Set();
     for (const [, st] of pool) {
       const inGroup = _groupFnSafe(namedGroup, st, allStates, ctrlId);
-      if (inGroup) names.add(String(st.name || '').toLowerCase());
+      if (inGroup && st.name) names.add(st.name.toLowerCase());   // (one without a name differs from none, CR 201.2b)
     }
     return names.size;
   }

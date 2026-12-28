@@ -232,7 +232,7 @@ function _sourceHasQuality(p, realSourcePerm, realSourceState) {
   const sColors = (realSourceState && realSourceState.colors) || (realSourcePerm && realSourcePerm.printedColors) || [];
   const sTypes = (realSourceState && realSourceState.types) || (realSourcePerm && realSourcePerm.printedTypes) || [];
   const sSubs = (realSourceState && realSourceState.subtypes) || (realSourcePerm && realSourcePerm.printedSubtypes) || [];
-  const sName = (realSourceState && realSourceState.name) || (realSourcePerm && realSourcePerm.name) || '';
+  const sName = (realSourceState ? realSourceState.name : realSourcePerm && !realSourcePerm.isFaceDown && realSourcePerm.name) || '';
   // "from creatures with no names": a source with a name lacks the quality (a face-down one has none).
   if (p.noName) {
     const named = realSourceState

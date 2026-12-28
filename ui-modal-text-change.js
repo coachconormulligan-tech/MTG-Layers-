@@ -620,7 +620,7 @@ function textChangeTargetSelected() {
   // The card at the END of Layer 3 (after copy and text changes, before Layer 4 types), the layer this modal
   // edits: the final state would wrongly show e.g. a land's Layer-4-granted types
   const l3State = Battlefield.getLayer3State(targetId, _textModalSourceId);
-  const displayName = l3State ? l3State.name : perm.name;
+  const displayName = _stateName(l3State, perm);
   const leftTypes = l3State ? [...(l3State.supertypes || []), ...(l3State.types || [])]
     : [...(perm.printedSupertypes || []), ...(perm.printedTypes || [])];
   const subtypesArr = l3State ? (l3State.subtypes || []) : (perm.printedSubtypes || []);
