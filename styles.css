@@ -3144,7 +3144,11 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .board-btn .ui-icon { width: 19px; height: 19px; }
   .board-btn:disabled { visibility: hidden; }
   .player-tab { min-height: 44px; font-size: 14px; }
-  .zone-btn { min-width: 164px; height: 44px; padding: 0 14px; font-size: 16px; }
+  /* (The zone's button gives way first, so that Options is never pushed out of a narrow screen.) */
+  .zone-picker { flex: 0 1 164px; min-width: 0; }
+  .zone-btn { flex: 1; min-width: 0; height: 44px; padding: 0 14px; font-size: 16px; }
+  .zone-btn span { overflow: hidden; text-overflow: ellipsis; }
+  .zone-list { min-width: max(100%, 164px); }
   .zone-btn .ui-icon { width: 17px; height: 17px; }
   .zone-row { height: 46px; padding: 0 10px; font-size: 16px; }
   .zone-row .ui-icon { width: 17px; height: 17px; }
@@ -3301,5 +3305,9 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .header-controls .header-icon-button { width: 36px; }
   .board-btn { min-width: 34px; padding: 0 6px; }
   .player-tab { padding: 0 8px; }
+}
+@media (max-width: 300px) {
+  .board-btn { min-width: 32px; padding: 0 4px; }
+  .zone-btn { gap: 4px; padding: 0 8px; font-size: 14px; }
 }
 /* [END: PHONE] */
