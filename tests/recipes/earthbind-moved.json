@@ -1,0 +1,54 @@
+{
+ "name": "Earthbind moved after its trigger — the line it gained is about the creature it is on now",
+ "notes": "The gained ability is a static one of the Aura (CR 113.3d).",
+ "steps": [
+  {
+   "add": "Serra Angel",
+   "as": "g"
+  },
+  {
+   "add": "Air Elemental",
+   "as": "a"
+  },
+  {
+   "add": "Earthbind",
+   "as": "e"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e",
+    "@g"
+   ]
+  },
+  {
+   "fire": "@e",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e",
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Serra Angel",
+   "final": {
+    "abilities": [
+     "Flying",
+     "Vigilance"
+    ]
+   }
+  },
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "abilities": []
+   }
+  }
+ ]
+}

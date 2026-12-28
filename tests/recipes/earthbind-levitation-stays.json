@@ -1,0 +1,40 @@
+{
+ "name": "Earthbind not moved, Levitation after it — the creature flies",
+ "notes": "The Aura's gained ability is the older one.",
+ "steps": [
+  {
+   "add": "Air Elemental",
+   "as": "a"
+  },
+  {
+   "add": "Earthbind",
+   "as": "e"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@e",
+    "@a"
+   ]
+  },
+  {
+   "fire": "@e",
+   "trigger": 1,
+   "as": "f"
+  },
+  {
+   "add": "Levitation",
+   "as": "l"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Air Elemental",
+   "final": {
+    "abilities": [
+     "Flying"
+    ]
+   }
+  }
+ ]
+}

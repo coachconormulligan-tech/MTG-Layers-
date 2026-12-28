@@ -1460,6 +1460,7 @@ const Battlefield = {
       // A bestow creature's "enchanted creature …" (Everflame Eidolon): the creature it is bestowed on, or nobody.
       this._pinAboutAttached(newEffects, sourcePermId, null);
     }
+    this._followAttached(newEffects, sourcePermId, parsedEffectText);
     this.effects.push(...newEffects);
     if (newEffects.some(e => e._attachToHost)) pseudoPerm._attachHost = this.getBestowTarget(sourcePermId) || this._attachedOfSource(sourcePermId);
     // A source the ability attaches ("… becomes an Aura enchantment … Attach it to target creature" — a Licid) with no targeted effect of its
@@ -1626,6 +1627,19 @@ const Battlefield = {
     if (!effects.some(about)) return;
     const on = this.getBestowTarget(sourcePermId) || attachedId || null;
     for (const e of effects) if (about(e)) e.targetId = on;
+  },
+
+  /* 'This Aura gains "Enchanted creature loses flying."' (Earthbind): from then on a static ability of the Aura's own (CR 113.3d), so it reaches
+     whatever the Aura is on at the time, with the later of the two timestamps (613.7a, _placeGranted). */
+  _followAttached(effects, sourcePermId, text) {
+    // (One that becomes an Aura by the ability has a holder of its own: Old-Growth Troll.)
+    if (!/\bthis (?:aura|equipment|card) gains? "(?:enchanted|equipped|fortified) /i.test(text || '') || /\bbecomes? an? (?:\w+ )*aura\b/i.test(text)) return;
+    const gives = effects.find(e => e.type === EFFECT_TYPE.ADD_ABILITY && e.targetId === sourcePermId && /^(?:enchanted|equipped|fortified) /i.test((e.params || {}).ability || ''));
+    for (const e of gives ? effects : []) {
+      if (e.scope !== 'targeted' || e.selfTarget || e._sourceHalf || e === gives || e.targetId === sourcePermId) continue;
+      Object.defineProperty(e, 'targetId', { enumerable: true, configurable: true, get: () => this._attachedOfSource(sourcePermId), set() { /* Always what it is on. */ } });
+      Object.assign(e, { _grantedBy: gives, isSpellEffect: false, _firedAtStates: null, _abilityTargetRestriction: null });
+    }
   },
 
   addTriggeredAbility(sourcePermId, abilityIdx, effectText, fullText, firedAtStates, savedGuesses) {

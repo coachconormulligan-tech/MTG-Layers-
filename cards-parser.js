@@ -8440,7 +8440,7 @@ function parseCardEffects(permanent, card, opts = {}) {
 
     // "you control enchanted [type]" on auras → Layer 2 CONTROL for the enchanted permanent
     // ("The monarch controls enchanted creature", Fealty to the Realm: whoever that is at the time.)
-    const youControlEnchanted = oracle.match(/\b(you control|the monarch controls) enchanted (creature|permanent|artifact|enchantment|land|planeswalker)\b/i);
+    const youControlEnchanted = oracle.match(/\b(you control|the monarch controls) enchanted (creature|permanent|artifact|enchantment|land|planeswalker|equipment|vehicle|battle)\b/i);
     if (youControlEnchanted && !effects.some(e => e.type === EFFECT_TYPE.CONTROL)) {
       pushEff('2', EFFECT_TYPE.CONTROL,
         /^the/i.test(youControlEnchanted[1]) ? { newController: null, monarchControls: true } : { newController: _newController, useSourceController: true },

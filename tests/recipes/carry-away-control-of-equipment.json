@@ -1,0 +1,54 @@
+{
+ "name": "Carry Away — you control the enchanted Equipment",
+ "notes": "\"You control enchanted Equipment.\" was not read.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Colossus Hammer",
+   "as": "h",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@h",
+    "@g"
+   ]
+  },
+  {
+   "add": "Carry Away",
+   "as": "c"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@h"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Colossus Hammer",
+   "final": {
+    "controller": "player_0"
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "controller": "player_1"
+   }
+  }
+ ]
+}
