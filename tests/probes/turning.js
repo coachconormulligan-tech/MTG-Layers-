@@ -1,4 +1,4 @@
-/* Turning cards over (CR 708, 712): a double-faced permanent can't be turned face down, by the menu or by Cyber Conversion; put there face down it can't
+/* Turning cards over (CR 708, 712): a double-faced permanent can't be turned face down: Cyber Conversion does nothing, the menu says why and does it; put there face down it can't
    transform, and turned up it has its front face up. Any other permanent is turned down, and up again is what it was. */
 const _CONVERT = { layout: 'normal', name: 'Convert', type_line: 'Instant', oracle_text: "Turn target creature face down. It's a 2/2 Cyberman artifact creature.", mana_cost: '{U}', cmc: 1, colors: ['U'], color_identity: ['U'], keywords: [] };
 const _WEAVE = { layout: 'normal', name: 'Weave', type_line: 'Instant', oracle_text: 'Each other creature becomes a copy of target nonlegendary creature until end of turn.', mana_cost: '{U}', cmc: 1, colors: ['U'] };
@@ -36,7 +36,9 @@ function probe(card, fi, out) {
     Battlefield.removePermanent(spell.id);
     if (sig(p) !== was) out({ w: 'not as it was without the spell', a: was, b: sig(p) });
   }
-  if (Battlefield.turnDown(p.id, 'morph') === two) out({ w: two ? 'double-faced, the menu turns it down' : 'the menu refuses' });
+  // (By hand it is done all the same, and said why the rules would not: cards-against.js.)
+  if (!!Battlefield.againstRules(p.id, 'down') !== two) out({ w: two ? 'double-faced, turned down by hand without a word' : 'the menu says something against it' });
+  if (!Battlefield.turnDown(p.id, 'morph')) out({ w: 'the menu refuses' });
   if (!p.isFaceDown) Battlefield.turnDown(p.id, 'manifest');
   if (!p.isFaceDown) { out({ w: 'cannot be manifested' }); return; }
   const down = sig(p);

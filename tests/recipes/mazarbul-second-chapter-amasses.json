@@ -1,0 +1,46 @@
+{
+ "name": "Book of Mazarbul started at chapter II with read ahead — the second chapter still makes the Army an Orc",
+ "notes": "CR 702.155b, 701.47a: each chapter amasses for itself.",
+ "steps": [
+  {
+   "add": "Barbara Wright",
+   "as": "b"
+  },
+  {
+   "add": "Zombie Army",
+   "as": "z"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@z",
+    "+1/+1",
+    1
+   ]
+  },
+  {
+   "add": "Book of Mazarbul",
+   "as": "m"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@m",
+    "lore",
+    2
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Zombie Army",
+   "final": {
+    "subtypes": [
+     "Zombie",
+     "Army",
+     "Orc"
+    ]
+   }
+  }
+ ]
+}

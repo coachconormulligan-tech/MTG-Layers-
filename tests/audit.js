@@ -1808,6 +1808,10 @@ function auditEnchantPlayer(card, faceIndex, rec, face, text, phrase) {
   rec.units.push(u);
 }
 
+/* The Army amassed beside a target of the text's own ("Target creature gets -3/-0 … Amass Orcs 1."): nobody is picked for it here, so the target alone
+   must change. Not where the target is told by the Army (Grishnákh). */
+const _amassApart = (pseudo) => pseudo._refPick.label === 'Amassed Army' && !/\bArmy\b/.test(_stripReminderText(pseudo.abilityFullText || pseudo.oracleText || ''));
+
 /* Audits one unit that has already been fired/cast: `id` is the permanent whose effects are the
    unit's (the ability pseudo-permanent, or the spell). */
 function auditFired(ctx, u, id) {
@@ -1822,7 +1826,7 @@ function auditFired(ctx, u, id) {
   if (info.hasText) return { skip: 'text-change-modal' };
   if (info.hasExchangeControl) return { skip: 'exchange-control-modal' };
   if (info.hasEquipSource) return { skip: 'equip' };
-  if (pseudo && pseudo._refPick) return { skip: 'ref-picker' };
+  if (pseudo && pseudo._refPick && !_amassApart(pseudo)) return { skip: 'ref-picker' };
   if (pseudo && (pseudo._targetsOpponentPlayer || pseudo._isEnchantPlayer)) return { skip: 'player-picker' };
   if (info.hasCopy) { const r = prepareCopy(ctx, u, id, info, finding); if (r) return r; }
   if (pseudo && pseudo._targetsChosenPlayer) { const r = prepareGiveControl(ctx, u, id, finding); if (r) return r; }
@@ -2051,7 +2055,7 @@ function auditFiredTargets(ctx, u, id) {
   if (info.hasText) return { skip: 'text-change-modal' };
   if (info.hasExchangeControl) return { skip: 'exchange-control-modal' };
   if (info.hasEquipSource) return { skip: 'equip' };
-  if (pseudo && pseudo._refPick) return { skip: 'ref-picker' };
+  if (pseudo && pseudo._refPick && !_amassApart(pseudo)) return { skip: 'ref-picker' };
   if (pseudo && (pseudo._targetsOpponentPlayer || pseudo._isEnchantPlayer)) return { skip: 'player-picker' };
   if (info.hasCopy) { const r = prepareCopy(ctx, u, id, info, finding); if (r) return r; }
   if (pseudo && pseudo._targetsChosenPlayer) { const r = prepareGiveControl(ctx, u, id, finding); if (r) return r; }
@@ -2573,7 +2577,7 @@ function roundTripUnit(u, id, opts) {
     Battlefield.restore(data);
     Battlefield._noTapCosts = Battlefield._ownIfsMet = true;
     Battlefield._invalidate();
-    const np = Battlefield.permanents.find(p => p.timestamp === ts && isPseudo(p) === wantPseudo && !!p.isDungeon === !!me.isDungeon && (!p.isEmblem || p.isDungeon));
+    const np = Battlefield.permanents.find(p => p.timestamp === ts && isPseudo(p) === wantPseudo && !!p.isDungeon === !!me.isDungeon && (!p.isEmblem || p.isDungeon || !!p.commandKind));
     if (!np) u.findings.push({ check: 'roundtrip', code: 'rt-lost', diffs: [] });
     else {
       const after = rtFull(np.id);

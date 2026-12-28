@@ -1,0 +1,32 @@
+{
+ "name": "Treason of Isengard — the opened layer says \"Amass Orcs 2.\"",
+ "notes": "",
+ "steps": [
+  {
+   "add": "Zombie Army",
+   "as": "z"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@z",
+    "+1/+1",
+    1
+   ]
+  },
+  {
+   "add": "Treason of Isengard",
+   "as": "t",
+   "spell": true
+  }
+ ],
+ "asserts": [
+  {
+   "said": "Zombie Army",
+   "layer": "4",
+   "are": [
+    "Amass Orcs 2."
+   ]
+  }
+ ]
+}

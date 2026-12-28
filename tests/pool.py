@@ -24,7 +24,7 @@ tests/probes/common.js. No output is what a probe should give; exit code 1 when 
   lines     A permanent that loses its abilities goes on with the lines that change a type, a color or a text, and with no other (CR 613.6).
   counters  Every kind of counter a card names does what CR 122.1 says: +X/+Y, the keyword counters, hone, and nothing for the rest.
   targets   "Can't be the target of …" keeps a permanent out of the lists of those spells and abilities, and of no others.
-  turning   A double-faced permanent can't be turned face down nor transform while face down (CR 712); any other card turned down and up is itself.
+  turning   A double-faced permanent can't be turned face down (the menu says so) nor transform while face down (CR 712); any other card turned down and up is itself.
             Turned down while it is a copy, a creature has nothing of its own.
   amount    "+X/+X", "-X/-Y": every amount has a number, a count or a box behind it.
   says      What an opened layer says of an effect is the card's own sentence, and the one that makes it: without it that effect is gone.

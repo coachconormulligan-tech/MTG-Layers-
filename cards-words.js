@@ -26,6 +26,7 @@ function _effectTokens(e) {
   if (e.type === EFFECT_TYPE.CONTROL) say('gain control', 'gains control', 'exchange control');
   if (p.addAllCreatureTypes || p.gainsAllCreatureTypes || /every creature type/.test(e.desc || '')) say('changeling', 'every creature type', 'all creature types');
   say(...((e.desc || '').match(/\b(?:goaded|suspected|detained)\b/g) || []));
+  if (/^The Army you amassed\b/.test(e.desc || '')) say('amass');
   if (p.forEachDesc) say(p.forEachDesc);
   if (p.variantsFromExile) say(...(String(e.desc).match(/\b(?:hexproof|protection|landwalk)\b/i) || []));
   for (const a of [p.ability, ...(p.replaceWith || []), ...(p.abilities || [])]) if (typeof a === 'string') say(a);

@@ -457,6 +457,8 @@ function layerWords(text, ctx, star) {
   // (Keywords whose rules text is a type change, CR 702.161a, 702.176a, and a solved Case's ability, which it has.)
   if (/^\s*(?:living metal|impending \d)/.test(low)) allow.add('4');
   if (/^\s*solved \u2014/.test(low)) allow.add('6');
+  // ("Amass Orcs 2": the Army becomes an Orc, 701.47a.)
+  if (/\bamass(?:es)? [a-z]/.test(hm)) { allow.add('4'); if (!/\beach player amass/.test(low)) demand.add('4'); }
   // ("Y is equal to X or to …": the number of the "-X/-Y" before it, Snowblind.)
   if (/^\s*[xyz] is equal to\b/.test(low)) allow.add('7c');
   if (/\bcop(?:y|ies)\b/.test(ml)) allow.add('1');

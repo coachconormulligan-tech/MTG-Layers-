@@ -8746,9 +8746,10 @@ function parseCardEffects(permanent, card, opts = {}) {
     const unquoted = oracle.replace(/["“][^"”]*["”]/g, (q) => ' '.repeat(q.length)), kinds = new Set();
     for (const am of unquoted.matchAll(/(\bits controller )?\bamass(?:es)? ([A-Z][\w'-]*) (?:\w+)\b/gi)) {
       const type = singularizeCreatureType(capitalizeFirst(am[2])), onSaga = _onSagaChapterLine(am.index);
-      if ((!_phaseFired && !onSaga) || kinds.has(type) || /\beach player\s+$/i.test(unquoted.slice(0, am.index))) continue;
+      const kind = type + (onSaga ? oracle.slice(0, am.index).split('\n').length : '');   // (Each chapter for itself: the first may have been skipped.)
+      if ((!_phaseFired && !onSaga) || kinds.has(kind) || /\beach player\s+$/i.test(unquoted.slice(0, am.index))) continue;
       if (permanent.isSpell && _isInActivatedEffect(am.index)) continue;
-      kinds.add(type);
+      kinds.add(kind);
       const cond = _getConditionForSentence(am.index);
       pushEff('4', EFFECT_TYPE.ADD_TYPE, { subtypes: [type], onRef: true, refPermId: permanent._chosenRefPermId || null }, { appliesTo: () => true, scope: 'global' },
         `The Army you amassed becomes ${/^[AEIOU]/.test(type) ? 'an' : 'a'} ${type} in addition to its other types.`, { _oraclePos: am.index, ...(cond ? { asLongAsCondition: cond } : {}) });
