@@ -319,15 +319,70 @@ function _resolveTraitText(ab, effect, state) {
   // "They" is the permanent's controller only once that player has been named ("unless their
   // controller pays {2} for each creature they control …").
   const named = /\b(?:their|its|that (?:creature|permanent)'s) controller\b/i.test(ab);
-  return (named ? ab.replace(/\bthey control\b/gi, `${them} controls`) : ab)
-    .replace(/\b(?:their|its|that (?:creature|permanent)'s) controller\b/gi, them)
-    .replace(/\byou control\b/gi, `${you} controls`)
-    .replace(/\byou(?:'ve| have)\b/gi, `${you} has`)
-    .replace(/\byour\b/gi, `${you}'s`)
-    .replace(/\byou\b/gi, you)
+  return _saidOfPlayer((named ? ab.replace(/\bthey control\b/gi, `${them} controls`) : ab)
+    .replace(/\b(?:their|its|that (?:creature|permanent)'s) controller\b/gi, them), you)
     .replace(/\bthis (?:creature|permanent|card|artifact|enchantment|land|vehicle|equipment|aura)\b/gi, srcName || '$&');
 }
 /* [END: STATE] */
+
+/* A rules text that speaks to "you", said of the player `name`: "you have" is "Player 1 has", "your" "Player 1's". The third person is made
+   from the verb itself, whichever it is; a past form ("you discarded") and "may / can / would" stay as they are, as does "you" that something
+   is done to ("deals damage to you"), and what someone else has "you" do ("may have you draw"). */
+const _NO_VERB = new Set(('a an the this that these those it its and or but nor as at by for from in into of on onto off out over per than then to toward under until unless ' +
+  'up upon with within without while where when whenever who whose which if so not no all any both each every either neither other another one two three four five x more less ' +
+  'next last first only again also already even just instead during before after equal like way is ' +
+  'may might can could would should must will shall did had').split(' '));
+const _PAST_FORMS = new Set('won chose lost paid drew made took spent began got gave came became went ran kept held left found sent said told was'.split(' '));
+const _YOU_ADVERBS = 'also|already|always|both|even|first|fully|instead|just|last|neither|never|next|only|simultaneously|then';
+const _DEED = 'add|attack|become|block|cast|choose|control|copy|create|cycle|deal|destroy|discard|discover|draw|exile|explore|flip|gain|get|have|incubate|investigate|look|lose|manifest|mill|own|pay|play|proliferate|put|return|reveal|roll|sacrifice|scry|search|shuffle|skip|surveil|take|tap|untap|win';
+function _thirdPerson(verb) {
+  const irregular = { do: 'does', "don't": "doesn't", have: 'has', "haven't": "hasn't", are: 'is', "aren't": "isn't", were: 'was', "weren't": "wasn't" };
+  const v = verb.toLowerCase();
+  if (irregular[v]) return irregular[v];
+  if (/n't$/.test(v) || _NO_VERB.has(v) || _PAST_FORMS.has(v) || (/ed$/.test(v) && !/eed$/.test(v)) || /..ing$/.test(v) && v !== 'bring') return verb;
+  if (/[^aeiou]y$/.test(v)) return verb.slice(0, -1) + 'ies';
+  return verb + (/(?:s|x|z|ch|sh|o)$/.test(v) ? 'es' : 's');
+}
+function _saidOfPlayer(text, name) {
+  const adverb = new RegExp(`^((?:${_YOU_ADVERBS}) )([a-z]+)`), deed = new RegExp(`^(?:${_DEED})$`);
+  // What the same player does next: "you draw a card and lose 1 life", "whenever you scry or surveil". Not past a word that brings in someone
+  // else or a choice, nor over a comma in "whenever you …," / "if you …,", after which the card gives an order ("draw a card").
+  const further = (rest, clause) => {
+    const end = rest.search(clause ? /[,.;:"\n]| (?:may|can|can't|would|if|unless|that|who|where|to|they|each|target|the chosen|player|opponent)\b/ : /[.;:"\n]| (?:may|can|can't|would|if|unless|that|who|where|when|whenever|to|they|each|target|the chosen|player|opponent|you)\b/);
+    const own = end < 0 ? rest : rest.slice(0, end);
+    return own.replace(new RegExp(`(${clause ? '' : ', (?:and |or |then )?|'} (?:and |or )(?:then )?| then )(${_DEED})(?= |$)( [a-z]+)?`, 'g'),
+      (m, link, verb, after) => verb === 'exile' && !/^ (?:a|an|all|another|any|it|one|that|the|them|this|those|two|up|your)$/.test(after || '') ? m : link + _thirdPerson(verb) + (after || '')) + rest.slice(own.length);
+  };
+  let out = '', at = 0;
+  for (const m of text.matchAll(/\b(your(?:self|s)?|you)\b(['’](?:re|ve|ll|d)\b)?/gi)) {
+    if (m.index < at) continue;
+    const before = text.slice(0, m.index), word = m[1].toLowerCase(), rest = text.slice(m.index + m[0].length);
+    out += text.slice(at, m.index); at = m.index + m[0].length;
+    if (word === 'yourself') { out += 'themself'; continue; }
+    if (word !== 'you') { out += `${name}'s`; continue; }
+    if (m[2]) { out += name + ({ re: ' is', ve: ' has', ll: ' will', d: ' would' })[m[2].slice(1).toLowerCase()]; continue; }
+    if (/^ each (?!combat|turn|time)/.test(rest) && /(?:^|[.\n] ?)$/.test(before)) { out += m[0]; continue; }   // ("You each lose life": two players.)
+    out += name;
+    if (/\b(?:to|by|of|with|for|against|from|on|have|has|having|let|lets|make|makes) $/i.test(before)) continue;
+    const adv = adverb.exec(rest.slice(1)), next = /^ ([a-z]+(?:['’]t)?)(?![\w'’-])/.exec(rest);
+    const [lead, verb] = adv && deed.test(adv[2]) ? [' ' + adv[1], adv[2]] : adv && adv[1] === 'fully ' ? [' ' + adv[1], adv[2]] : next ? [' ', next[1]] : [];
+    if (!verb) continue;
+    const said = _thirdPerson(verb);
+    if (said === verb) continue;
+    let tail = rest.slice(lead.length + verb.length), clause = /\b(?:when|whenever|if|until|unless|as|after|before|while) $/i.test(before);
+    const pair = /^( (?:and|or|nor) )(control|own)\b/.exec(tail);
+    out += lead + said; at += lead.length + verb.length;
+    if (pair && /^(?:own|control)$/.test(verb)) { out += pair[1] + _thirdPerson(pair[2]); at += pair[0].length; continue; }
+    const list = clause && /^(?:, [a-z]+)+,? or [a-z]+(?=, )/.exec(tail);   // ("Whenever you waterbend, earthbend, firebend, or airbend, …")
+    if (list) { out += list[0].replace(/(, (?:or )?| or )([a-z]+)/g, (m, link, v) => link + _thirdPerson(v)); at += list[0].length; continue; }
+    if (clause || /(?:^|[.,;:"\n—] ?|\b(?:and|then) )$/i.test(before)) {
+      // (Only as far as the next "you", which is read by itself.)
+      const stop = tail.search(/\byou/i), part = stop < 0 ? tail : tail.slice(0, stop), then = further(part, clause);
+      if (then !== part) { out += then; at += part.length; }
+    }
+  }
+  return out + text.slice(at);
+}
 
 /* Compare two states for meaningful differences. */
 function statesAreDifferent(a, b) {

@@ -593,18 +593,7 @@ function _replaceYouForPlayer(text, playerId) {
   if (!text || !playerId) return text;
   const name = Battlefield.getPlayerName(playerId);
   if (!name) return text;
-  return _rewriteOutsideNestedQuotes(text, t => t
-    .replace(/\byou control\b/gi, `${name} controls`)
-    .replace(/\byour control\b/gi, `${name}'s control`)
-    .replace(/\byou own\b/gi, `${name} owns`)
-    .replace(/\byou cast\b/gi, `${name} casts`)
-    .replace(/\byou lose\b/gi, `${name} loses`)
-    .replace(/\byou gain\b/gi, `${name} gains`)
-    .replace(/\byou draw\b/gi, `${name} draws`)
-    .replace(/\byou pay\b/gi, `${name} pays`)
-    .replace(/\byou may\b/gi, `${name} may`)
-    .replace(/\byour\b/gi, `${name}'s`)
-    .replace(/\byou\b/gi, name));
+  return _rewriteOutsideNestedQuotes(text, t => _saidOfPlayer(t, name));
 }
 
 function _replaceYouControl(text, sourceId) {
