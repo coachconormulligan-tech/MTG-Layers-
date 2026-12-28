@@ -343,7 +343,7 @@ function _setFaceMechanics(perm, resolvedCard, types) {
   for (const k of FACE_MECHANIC_FIELDS) delete perm[k];
   const rawOracle = resolvedCard.oracle_text || '';
   if (/\bmutate\b/i.test(rawOracle)) perm.hasMutate = true;
-  if (/\bbestow\b/i.test(rawOracle)) perm.hasBestow = true;   // CR 702.102
+  if (/\bbestow\b/i.test(rawOracle)) perm.hasBestow = true;   // CR 702.103
   // Imprint (CR 702.49): the keyword does nothing itself, only the payoff sentences create effects. The flag drives the Imprint button.
   if (/^imprint\s*[—\-]/im.test(rawOracle)) perm.hasImprint = true;
 

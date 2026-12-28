@@ -459,7 +459,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
   for (const p of allPermanents) { if (!p.isManualEffect) permById.set(p.id, p); }
   _placeGranted(workingEffects, permById);
 
-  // BESTOW (CR 702.102): a bestow card's effects were parsed as creature effects (selfTarget: true, no
+  // BESTOW (CR 702.103): a bestow card's effects were parsed as creature effects (selfTarget: true, no
   // targetId); when bestowed they apply to the enchanted creature, like an Aura's.
   if (Battlefield.bestowTargets && Battlefield.bestowTargets.size) {
     for (const [bestowPermId, targetPermId] of Battlefield.bestowTargets) {
@@ -669,7 +669,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
       _applyMutateLayer1(Battlefield, allStates, layerResults);
     }
 
-    // BESTOW (CR 702.102): applied at end of Layer 4, after other type effects.
+    // BESTOW (CR 702.103): applied at end of Layer 4, after other type effects.
     if (layerDef.id === '4') {
       _applyBestowLayer4(Battlefield, allStates, layerResults);
       _reStampAttachmentTraits(workingEffects, allStates);

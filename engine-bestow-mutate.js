@@ -8,7 +8,7 @@
 
    Extracted from engine-helpers.js. */
 
-/* Apply bestow at end of Layer 4 (CR 702.102).
+/* Apply bestow at end of Layer 4 (CR 702.103).
    A bestow creature with an active bestow target loses Creature type and creature subtypes,
    retains Enchantment, gains Aura subtype and "Enchant creature". */
 function _applyBestowLayer4(Battlefield, allStates, layerResults) {
@@ -27,7 +27,7 @@ function _applyBestowLayer4(Battlefield, allStates, layerResults) {
     if (creatureIdx >= 0) st.types.splice(creatureIdx, 1);
     if (!st.types.includes('Enchantment')) st.types.push('Enchantment');
 
-    // CR 702.102: loses all creature types
+    // CR 702.103: loses all creature types
     const creatureSubtypes = TypeCatalog.getSubtypeCategory('creature');
     st.subtypes = st.subtypes.filter(s => !creatureSubtypes.has(s));
     if (!st.subtypes.includes('Aura')) st.subtypes.push('Aura');
@@ -48,7 +48,7 @@ function _applyBestowLayer4(Battlefield, allStates, layerResults) {
       layerResult.applicationLog.push({
         source: 'Bestow (enchanting ' + (targetPerm.name || targetPermId) + ')',
         timestamp: Battlefield.getPermById(bestowPermId)?.timestamp || 0,
-        reason: 'CR 702.102: While enchanting a creature via bestow, this card is an Aura enchantment, not a creature. It loses all creature subtypes and gains "Enchant creature".',
+        reason: 'CR 702.103b: While enchanting a creature via bestow, this card is an Aura enchantment, not a creature. It loses all creature subtypes and gains "Enchant creature".',
         changes,
       });
     }

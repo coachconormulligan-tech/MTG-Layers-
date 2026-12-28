@@ -4607,7 +4607,7 @@ function parseCardEffects(permanent, card, opts = {}) {
     // (Nighthowler) — must be treated as a pure SELF boost, not a combined OR filter. buildAppliesToFromText would OR "this creature"
     // (fn:()=>true) with "enchanted creature", producing a filter that matches EVERY permanent and leaks the boost onto the whole board. A
     // self boost is correct for both states: while a creature on the battlefield it boosts only itself; once bestowed, engine-layer's
-    // bestow redirect (CR 702.102) moves the self-target effect onto the enchanted creature automatically.
+    // bestow redirect (CR 702.103) moves the self-target effect onto the enchanted creature automatically.
     let recipients = [{ isSelf, isTargeted: _needsTarget, fn, selfAffect, build: _buildResult, desc }];
     const _conjMatch = filterText.match(/^(.+?)\s+and\s+(.+?)$/i);
     if (_conjMatch) {

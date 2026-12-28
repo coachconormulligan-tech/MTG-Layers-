@@ -775,11 +775,11 @@ function renderLivePatches(p, fs) {
 const _SBA_MESSAGES = {
   toughness: 'This creature has 0 or less toughness. As a state-based action, it must be put into the graveyard.',
   loyalty: 'This planeswalker has no loyalty counters on it. As a state-based action, it must be put into the graveyard.',
-  saga: 'This Saga has lore counters equal to or greater than its final chapter number. As a state-based action (rule 714.4), it must be sacrificed.',
+  saga: 'This Saga has lore counters equal to or greater than its final chapter number. As a state-based action (rule 704.5s), it must be sacrificed.',
   world: 'This permanent is not the newest with the supertype world. As a state-based action (rule 704.5k, the "world rule"), it must be put into its owner\'s graveyard.',
   role: 'This Aura is a Role, and its controller has a newer Role on the same permanent. As a state-based action (rule 704.5z), it must be put into its owner\'s graveyard.',
   'creature-attached': 'This permanent is a creature and was attached to another object. As a state-based action (rule 704.5p), it has become unattached and remains on the battlefield.',
-  'aura-unattached': 'This Aura is not attached to a legal permanent or player. As a state-based action (CR 704.5d/e), it must be put into its owner\'s graveyard.',
+  'aura-unattached': 'This Aura is not attached to a legal permanent or player. As a state-based action (rule 704.5m), it must be put into its owner\'s graveyard.',
 };
 
 /* A press on a card, of the battlefield or of another zone (`key`: ui-zones.js). With a mouse

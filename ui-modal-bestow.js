@@ -1,4 +1,4 @@
-/* ui-modal-bestow.js — Bestow target selection modal (CR 702.102).
+/* ui-modal-bestow.js — Bestow target selection modal (CR 702.103).
    Extracted from ui-modals.js. */
 
 /* [KEY: MODAL-BESTOW]  —  Bestow target selection modal */
@@ -26,7 +26,7 @@ function openBestowModal(permId) {
     closeFn: 'closeBestowModal',
     body: `
       <p class="dim" style="margin-bottom:10px;font-size:0.85em">
-      CR 702.102: While enchanting a creature via bestow, this card is an Aura enchantment, not a creature.
+      CR 702.103b: While enchanting a creature via bestow, this card is an Aura enchantment, not a creature.
       If the enchanted creature leaves the battlefield, this card becomes a creature again.
       </p>
       <div class="modal-section-title">Choose a creature</div>
