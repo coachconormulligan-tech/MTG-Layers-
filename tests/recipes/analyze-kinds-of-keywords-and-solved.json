@@ -1,0 +1,83 @@
+{
+ "name": "Analyze: Unearth, a solved Case's ability and a regeneration are activated, \"instead\" is a replacement effect",
+ "notes": "CR 702.84a, 602.1, 614.1a. Each line has its own effects only.",
+ "steps": [
+  {
+   "add": "Molten Gatekeeper",
+   "as": "m"
+  },
+  {
+   "add": "Case of the Stashed Skeleton",
+   "as": "c"
+  },
+  {
+   "add": "Grim Roustabout",
+   "as": "g"
+  },
+  {
+   "add": "Harmonious Emergence",
+   "as": "h"
+  }
+ ],
+ "asserts": [
+  {
+   "analyzed": "Molten Gatekeeper",
+   "are": [
+    [
+     "triggered"
+    ],
+    [
+     "activated",
+     "6: Gains haste"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Case of the Stashed Skeleton",
+   "are": [
+    [
+     "triggered",
+     "6: Suspected"
+    ],
+    [
+     null
+    ],
+    [
+     "activated"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Grim Roustabout",
+   "are": [
+    [
+     "static",
+     "6: Can't block"
+    ],
+    [
+     "activated"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Harmonious Emergence",
+   "are": [
+    [
+     null
+    ],
+    [
+     "static",
+     "4: Becomes a Spirit Creature in addition to its other types",
+     "5: Also becomes green",
+     "6: Gains vigilance",
+     "6: Gains haste",
+     "7b: Base power/toughness set to 4/5"
+    ],
+    [
+     "replacement",
+     "6: Gains indestructible"
+    ]
+   ]
+  }
+ ]
+}

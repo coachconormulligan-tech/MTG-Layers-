@@ -1,0 +1,31 @@
+{
+ "name": "Nowhere to Run — the opened layer has the sentence of each of its two rules",
+ "notes": "The ward rule was shown with the hexproof sentence.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g",
+   "controller": "p2"
+  },
+  {
+   "add": "Nowhere to Run",
+   "as": "n"
+  }
+ ],
+ "asserts": [
+  {
+   "said": "Grizzly Bears",
+   "layer": "6",
+   "are": [
+    "Ward abilities of those creatures don't trigger.",
+    "Creatures your opponents control can be the targets of spells and abilities as though they didn't have hexproof."
+   ]
+  }
+ ]
+}

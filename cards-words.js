@@ -35,9 +35,11 @@ function _effectTokens(e) {
 
 function _sentenceScore(s, e) {
   const low = s.toLowerCase(), has = (w) => low.includes(w) || (w.length > 3 && low.includes(w.replace(/(?:y|e|f|fe)$/, '')));
-  const words = (e.desc || '').split(' Applies to: ')[0].toLowerCase().replace(/[^a-z0-9+/'-]+/g, ' ').split(' ').filter(w => w.length > 2 || /\d/.test(w));
+  // (A rule is told by its own words, not by whom it is about: Nowhere to Run has two of the same creatures.)
+  const rule = (e.params || {}).traitOnly && !/^(?:goaded|suspected|detained)\b/i.test(e.params.ability || '') && /\s\S+\s/.test(e.params.ability) && e.params.ability;
+  const words = (rule || (e.desc || '').split(' Applies to: ')[0]).toLowerCase().replace(/[^a-z0-9+/'-]+/g, ' ').split(' ').filter(w => w.length > 2 || /\d/.test(w));
   const re = _LAYER_WORDS[parseInt(e.layer, 10)];
-  return (re && re.test(s) ? 3 : 0) + _effectTokens(e).filter(has).length * 6 + (words.length ? 3 * new Set(words.filter(has)).size / new Set(words).size : 0);
+  return (re && re.test(s) ? 3 : 0) + _effectTokens(e).filter(has).length * 6 + (words.length ? (rule ? 6 : 3) * new Set(words.filter(has)).size / new Set(words).size : 0);
 }
 
 /* A keyword that does it, by what the site says of the effect. */
@@ -52,6 +54,9 @@ const _POINTS_BACK = /^(?:it|its|it's|they|they're|those|that|these|he|she|him|h
 
 function effectWords(effect, states) {
   const at = _wordsOf(effect, states);
+  // (Its cost goes, but not that of an ability it gives itself: "Solved — {1}{B}, Sacrifice this Case: Search …".)
+  const start = (t) => _stripAbilityWord(String(t || '')).replace(/\bthis \w+/gi, 'this').toLowerCase().slice(0, 25), given = String((effect.params || {}).ability || '');
+  if (at && /^[^"]*: /.test(given) && start(at.sentences[at.from]) === start(given)) return at.sentences.slice(at.from, (at.to || at.i) + 1).join(' ');
   return at && at.sentences.slice(at.from, (at.to || at.i) + 1).join(' ').replace(/^[^"\u201c.]*?(?:\{[^}]+\}|\b(?:sacrifice|discard|exile|pay|tap|remove)\b)[^"\u201c.]*?: (?=[A-Z])/i, '');
 }
 /* Where that sentence is: { line (its place among the text's lines), sentences (of that line), from, i }. */
@@ -71,7 +76,10 @@ function _wordsOf(effect, states) {
     if (!text) continue;
     const lines = _stripReminderText(text).split('\n');
     const modes = lines.filter(l => /^(?:\u2022|\+ ?\{)/.test(l));
-    const only = effect.modalModeIndex !== undefined && modes[effect.modalModeIndex] ? [modes[effect.modalModeIndex]]
+    // (What every mode does is said before them: "… gains "When this creature dies, …" and has the chosen base power and toughness", Vincent's Limit Break.)
+    const mode = effect.modalModeIndex !== undefined && modes[effect.modalModeIndex], names = (l) => _effectTokens(effect).some(w => l.toLowerCase().includes(w));
+    const before = mode && !names(mode) ? lines.filter(l => !modes.includes(l) && names(l)) : [];
+    const only = mode ? (before.length ? before : [mode])
       : typeof effect._line === 'number' && !(effect.params || {}).variantsFromExile && lines[effect._line] && !perm.abilitySourceId ? [lines[effect._line]] : lines;
     const keyword = _MEANT_BY.find(([re, means]) => means.test(said) && re.test(text));
     let best = null;

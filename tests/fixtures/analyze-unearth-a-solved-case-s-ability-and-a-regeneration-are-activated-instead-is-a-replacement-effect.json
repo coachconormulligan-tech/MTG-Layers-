@@ -1,0 +1,1117 @@
+{
+ "name": "Analyze: Unearth, a solved Case's ability and a regeneration are activated, \"instead\" is a replacement effect",
+ "notes": "CR 702.84a, 602.1, 614.1a. Each line has its own effects only.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Molten Gatekeeper",
+    "as": "m"
+   },
+   {
+    "add": "Case of the Stashed Skeleton",
+    "as": "c"
+   },
+   {
+    "add": "Grim Roustabout",
+    "as": "g"
+   },
+   {
+    "add": "Harmonious Emergence",
+    "as": "h"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "analyzed": "Molten Gatekeeper",
+   "are": [
+    [
+     "triggered"
+    ],
+    [
+     "activated",
+     "6: Gains haste"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Case of the Stashed Skeleton",
+   "are": [
+    [
+     "triggered",
+     "6: Suspected"
+    ],
+    [
+     null
+    ],
+    [
+     "activated"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Grim Roustabout",
+   "are": [
+    [
+     "static",
+     "6: Can't block"
+    ],
+    [
+     "activated"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Harmonious Emergence",
+   "are": [
+    [
+     null
+    ],
+    [
+     "static",
+     "4: Becomes a Spirit Creature in addition to its other types",
+     "5: Also becomes green",
+     "6: Gains vigilance",
+     "6: Gains haste",
+     "7b: Base power/toughness set to 4/5"
+    ],
+    [
+     "replacement",
+     "6: Gains indestructible"
+    ]
+   ]
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "9f5ba065-2806-4e99-a330-168cfe76250f",
+     "oracle_id": "90fdfba8-f29e-44f9-91d2-7bf3c458a9c1",
+     "multiverse_ids": [
+      662280
+     ],
+     "mtgo_id": 126273,
+     "arena_id": 90978,
+     "tcgplayer_id": 553280,
+     "cardmarket_id": 772459,
+     "name": "Molten Gatekeeper",
+     "lang": "en",
+     "released_at": "2024-06-14",
+     "uri": "https://api.scryfall.com/cards/9f5ba065-2806-4e99-a330-168cfe76250f",
+     "scryfall_uri": "https://scryfall.com/card/mh3/128/molten-gatekeeper?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:54:29Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/9/f/9f5ba065-2806-4e99-a330-168cfe76250f.jpg?1783911269",
+      "normal": "https://cards.scryfall.io/normal/front/9/f/9f5ba065-2806-4e99-a330-168cfe76250f.jpg?1783911269",
+      "large": "https://cards.scryfall.io/large/front/9/f/9f5ba065-2806-4e99-a330-168cfe76250f.jpg?1783911269",
+      "png": "https://cards.scryfall.io/png/front/9/f/9f5ba065-2806-4e99-a330-168cfe76250f.png?1783911269",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/9/f/9f5ba065-2806-4e99-a330-168cfe76250f.jpg?1783911269",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/9/f/9f5ba065-2806-4e99-a330-168cfe76250f.jpg?1783911269",
+      "thumb": "https://cards.scryfall.io/thumb/front/9/f/9f5ba065-2806-4e99-a330-168cfe76250f.webp?1783911269",
+      "grid": "https://cards.scryfall.io/grid/front/9/f/9f5ba065-2806-4e99-a330-168cfe76250f.webp?1783911269",
+      "display": "https://cards.scryfall.io/display/front/9/f/9f5ba065-2806-4e99-a330-168cfe76250f.webp?1783911269",
+      "art": "https://cards.scryfall.io/art/front/9/f/9f5ba065-2806-4e99-a330-168cfe76250f.webp?1783911269",
+      "crop": "https://cards.scryfall.io/crop/front/9/f/9f5ba065-2806-4e99-a330-168cfe76250f.webp?1783911269",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/f/9f5ba065-2806-4e99-a330-168cfe76250f.jpg?1783911269"
+     },
+     "mana_cost": "{2}{R}",
+     "cmc": 3,
+     "type_line": "Artifact Creature — Golem",
+     "oracle_text": "Whenever another creature you control enters, this creature deals 1 damage to each opponent.\nUnearth {R} ({R}: Return this card from your graveyard to the battlefield. It gains haste. Exile it at the beginning of the next end step or if it would leave the battlefield. Unearth only as a sorcery.)",
+     "power": "2",
+     "toughness": "3",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Unearth"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "3ed80bb6-77e8-4aa7-8262-95377a38aba1",
+     "set": "mh3",
+     "set_name": "Modern Horizons 3",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/3ed80bb6-77e8-4aa7-8262-95377a38aba1",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amh3&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mh3?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/9f5ba065-2806-4e99-a330-168cfe76250f/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A90fdfba8-f29e-44f9-91d2-7bf3c458a9c1&unique=prints",
+     "collector_number": "128",
+     "digital": false,
+     "rarity": "common",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Joe Slucher",
+     "artist_ids": [
+      "13b6c9ee-f7a8-46a4-934f-ea6b4a1b14b2"
+     ],
+     "illustration_id": "5f13f015-ccd2-4c12-95ba-dc1c5d341ca5",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 1335,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "0.86",
+      "usd_etched": null,
+      "eur": "0.21",
+      "eur_foil": "0.39",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=662280&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMolten%2BGatekeeper",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMolten%2BGatekeeper",
+      "edhrec": "https://edhrec.com/route/?cc=Molten+Gatekeeper"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F553280%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=772459&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/126273?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "4b120cbe-f0af-46c5-863f-03ecadf0435c",
+     "oracle_id": "64219e17-1302-4a43-85d2-8a6214448890",
+     "multiverse_ids": [
+      646639
+     ],
+     "mtgo_id": 121640,
+     "arena_id": 88996,
+     "tcgplayer_id": 533408,
+     "cardmarket_id": 751196,
+     "name": "Case of the Stashed Skeleton",
+     "lang": "en",
+     "released_at": "2024-02-09",
+     "uri": "https://api.scryfall.com/cards/4b120cbe-f0af-46c5-863f-03ecadf0435c",
+     "scryfall_uri": "https://scryfall.com/card/mkm/80/case-of-the-stashed-skeleton?utm_source=api",
+     "layout": "case",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:21:42Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/b/4b120cbe-f0af-46c5-863f-03ecadf0435c.jpg?1783912902",
+      "normal": "https://cards.scryfall.io/normal/front/4/b/4b120cbe-f0af-46c5-863f-03ecadf0435c.jpg?1783912902",
+      "large": "https://cards.scryfall.io/large/front/4/b/4b120cbe-f0af-46c5-863f-03ecadf0435c.jpg?1783912902",
+      "png": "https://cards.scryfall.io/png/front/4/b/4b120cbe-f0af-46c5-863f-03ecadf0435c.png?1783912902",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/b/4b120cbe-f0af-46c5-863f-03ecadf0435c.jpg?1783912902",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/b/4b120cbe-f0af-46c5-863f-03ecadf0435c.jpg?1783912902",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/b/4b120cbe-f0af-46c5-863f-03ecadf0435c.webp?1783912902",
+      "grid": "https://cards.scryfall.io/grid/front/4/b/4b120cbe-f0af-46c5-863f-03ecadf0435c.webp?1783912902",
+      "display": "https://cards.scryfall.io/display/front/4/b/4b120cbe-f0af-46c5-863f-03ecadf0435c.webp?1783912902",
+      "art": "https://cards.scryfall.io/art/front/4/b/4b120cbe-f0af-46c5-863f-03ecadf0435c.webp?1783912902",
+      "crop": "https://cards.scryfall.io/crop/front/4/b/4b120cbe-f0af-46c5-863f-03ecadf0435c.webp?1783912902",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/b/4b120cbe-f0af-46c5-863f-03ecadf0435c.jpg?1783912902"
+     },
+     "mana_cost": "{1}{B}",
+     "cmc": 2,
+     "type_line": "Enchantment — Case",
+     "oracle_text": "When this Case enters, create a 2/1 black Skeleton creature token and suspect it. (It has menace and can't block.)\nTo solve — You control no suspected Skeletons. (If unsolved, solve at the beginning of your end step.)\nSolved — {1}{B}, Sacrifice this Case: Search your library for a card, put it into your hand, then shuffle. Activate only as a sorcery.",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Solved",
+      "Suspect"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "02404852-5788-4adb-b2dc-98bf705d8d96",
+       "component": "token",
+       "name": "Skeleton",
+       "type_line": "Token Creature — Skeleton",
+       "uri": "https://api.scryfall.com/cards/02404852-5788-4adb-b2dc-98bf705d8d96"
+      },
+      {
+       "object": "related_card",
+       "id": "4b120cbe-f0af-46c5-863f-03ecadf0435c",
+       "component": "combo_piece",
+       "name": "Case of the Stashed Skeleton",
+       "type_line": "Enchantment — Case",
+       "uri": "https://api.scryfall.com/cards/4b120cbe-f0af-46c5-863f-03ecadf0435c"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "2b17794b-15c3-4796-ad6f-0887a0eceeca",
+     "set": "mkm",
+     "set_name": "Murders at Karlov Manor",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/2b17794b-15c3-4796-ad6f-0887a0eceeca",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amkm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/mkm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/4b120cbe-f0af-46c5-863f-03ecadf0435c/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A64219e17-1302-4a43-85d2-8a6214448890&unique=prints",
+     "collector_number": "80",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Camille Alquier",
+     "artist_ids": [
+      "a0670296-0225-4630-95c6-feab68d14df4"
+     ],
+     "illustration_id": "a49ccad1-3da0-4ca5-bc77-da137da9cda5",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 6897,
+     "penny_rank": 3472,
+     "preview": {
+      "source": "Geekculture",
+      "source_uri": "https://geekculture.co/mtg-case-of-the-stashed-skeleton-card/",
+      "previewed_at": "2024-01-17"
+     },
+     "prices": {
+      "usd": "0.33",
+      "usd_foil": "0.41",
+      "usd_etched": null,
+      "eur": "0.56",
+      "eur_foil": "0.66",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=646639&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCase%2Bof%2Bthe%2BStashed%2BSkeleton",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCase%2Bof%2Bthe%2BStashed%2BSkeleton",
+      "edhrec": "https://edhrec.com/route/?cc=Case+of+the+Stashed+Skeleton"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F533408%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=751196&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/121640?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "1a5ae3f5-5466-4058-a2cd-1a036cb38a8e",
+     "oracle_id": "1adcc4a8-b2dd-4d9a-bded-188b81c84a10",
+     "multiverse_ids": [
+      265386
+     ],
+     "mtgo_id": 46317,
+     "mtgo_foil_id": 46318,
+     "tcgplayer_id": 66383,
+     "cardmarket_id": 258196,
+     "name": "Grim Roustabout",
+     "lang": "en",
+     "released_at": "2012-10-05",
+     "uri": "https://api.scryfall.com/cards/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e",
+     "scryfall_uri": "https://scryfall.com/card/rtr/68/grim-roustabout?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:59:22Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/a/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e.jpg?1783940362",
+      "normal": "https://cards.scryfall.io/normal/front/1/a/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e.jpg?1783940362",
+      "large": "https://cards.scryfall.io/large/front/1/a/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e.jpg?1783940362",
+      "png": "https://cards.scryfall.io/png/front/1/a/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e.png?1783940362",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/a/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e.jpg?1783940362",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/a/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e.jpg?1783940362",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/a/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e.webp?1783940362",
+      "grid": "https://cards.scryfall.io/grid/front/1/a/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e.webp?1783940362",
+      "display": "https://cards.scryfall.io/display/front/1/a/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e.webp?1783940362",
+      "art": "https://cards.scryfall.io/art/front/1/a/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e.webp?1783940362",
+      "crop": "https://cards.scryfall.io/crop/front/1/a/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e.webp?1783940362",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/a/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e.jpg?1783940362"
+     },
+     "mana_cost": "{1}{B}",
+     "cmc": 2,
+     "type_line": "Creature — Skeleton Warrior",
+     "oracle_text": "Unleash (You may have this creature enter with a +1/+1 counter on it. It can't block as long as it has a +1/+1 counter on it.)\n{1}{B}: Regenerate this creature.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Regenerate",
+      "Unleash"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "80b2374d-c5f1-403e-9772-f6c806fd275e",
+     "set": "rtr",
+     "set_name": "Return to Ravnica",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/80b2374d-c5f1-403e-9772-f6c806fd275e",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Artr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/rtr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/1a5ae3f5-5466-4058-a2cd-1a036cb38a8e/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A1adcc4a8-b2dd-4d9a-bded-188b81c84a10&unique=prints",
+     "collector_number": "68",
+     "digital": false,
+     "rarity": "common",
+     "watermark": "rakdos",
+     "flavor_text": "He'll point you to your death row seats.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Steven Belledin",
+     "artist_ids": [
+      "f07d73b9-52a0-4fe5-858b-61f7b42174a5"
+     ],
+     "illustration_id": "c31c81af-a919-4af4-b9e0-3e0f5bc6cb7b",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 24299,
+     "penny_rank": 17389,
+     "prices": {
+      "usd": "0.20",
+      "usd_foil": "0.29",
+      "usd_etched": null,
+      "eur": "0.05",
+      "eur_foil": "0.33",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=265386&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrim%2BRoustabout",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrim%2BRoustabout",
+      "edhrec": "https://edhrec.com/route/?cc=Grim+Roustabout"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F66383%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=258196&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/46317?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "c92ff968-b436-4313-8375-8a3bb41f9892",
+     "oracle_id": "ad8fd4e9-f6ae-4f24-b806-4509c8f4ee47",
+     "multiverse_ids": [
+      548498
+     ],
+     "mtgo_id": 97320,
+     "arena_id": 79625,
+     "tcgplayer_id": 262720,
+     "cardmarket_id": 608260,
+     "name": "Harmonious Emergence",
+     "lang": "en",
+     "released_at": "2022-02-18",
+     "uri": "https://api.scryfall.com/cards/c92ff968-b436-4313-8375-8a3bb41f9892",
+     "scryfall_uri": "https://scryfall.com/card/neo/190/harmonious-emergence?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T06:24:08Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/c/9/c92ff968-b436-4313-8375-8a3bb41f9892.jpg?1783923848",
+      "normal": "https://cards.scryfall.io/normal/front/c/9/c92ff968-b436-4313-8375-8a3bb41f9892.jpg?1783923848",
+      "large": "https://cards.scryfall.io/large/front/c/9/c92ff968-b436-4313-8375-8a3bb41f9892.jpg?1783923848",
+      "png": "https://cards.scryfall.io/png/front/c/9/c92ff968-b436-4313-8375-8a3bb41f9892.png?1783923848",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/c/9/c92ff968-b436-4313-8375-8a3bb41f9892.jpg?1783923848",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/c/9/c92ff968-b436-4313-8375-8a3bb41f9892.jpg?1783923848",
+      "thumb": "https://cards.scryfall.io/thumb/front/c/9/c92ff968-b436-4313-8375-8a3bb41f9892.webp?1783923848",
+      "grid": "https://cards.scryfall.io/grid/front/c/9/c92ff968-b436-4313-8375-8a3bb41f9892.webp?1783923848",
+      "display": "https://cards.scryfall.io/display/front/c/9/c92ff968-b436-4313-8375-8a3bb41f9892.webp?1783923848",
+      "art": "https://cards.scryfall.io/art/front/c/9/c92ff968-b436-4313-8375-8a3bb41f9892.webp?1783923848",
+      "crop": "https://cards.scryfall.io/crop/front/c/9/c92ff968-b436-4313-8375-8a3bb41f9892.webp?1783923848",
+      "jpeg": "https://cards.scryfall.io/normal/front/c/9/c92ff968-b436-4313-8375-8a3bb41f9892.jpg?1783923848"
+     },
+     "mana_cost": "{3}{G}",
+     "cmc": 4,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Enchant land you control\nEnchanted land is a 4/5 green Spirit creature with vigilance and haste. It's still a land.\nIf enchanted land would be destroyed, instead sacrifice this Aura and that land gains indestructible until end of turn.",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Enchant"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "59a2059f-5482-433f-8761-eb2e17859b71",
+     "set": "neo",
+     "set_name": "Kamigawa: Neon Dynasty",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/59a2059f-5482-433f-8761-eb2e17859b71",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aneo&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/neo?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/c92ff968-b436-4313-8375-8a3bb41f9892/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aad8fd4e9-f6ae-4f24-b806-4509c8f4ee47&unique=prints",
+     "collector_number": "190",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "Where the spirit and mortal realms overlap, the laws of reality are rewritten.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Simon Dominic",
+     "artist_ids": [
+      "b0e80135-db5a-4b88-a0bc-815a0e94faa1"
+     ],
+     "illustration_id": "32e4f2ee-0bd9-4be3-8bc6-2a7fa9432557",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 21293,
+     "penny_rank": 14429,
+     "prices": {
+      "usd": "0.19",
+      "usd_foil": "0.21",
+      "usd_etched": null,
+      "eur": "0.02",
+      "eur_foil": "0.13",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=548498&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHarmonious%2BEmergence",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHarmonious%2BEmergence",
+      "edhrec": "https://edhrec.com/route/?cc=Harmonious+Emergence"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F262720%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=608260&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/97320?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Molten Gatekeeper",
+    "final": {
+     "name": "Molten Gatekeeper",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Golem"
+     ],
+     "power": 2,
+     "toughness": 3,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Whenever another creature you control enters, this creature deals 1 damage to each opponent.",
+      "Unearth {R}"
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Case of the Stashed Skeleton",
+    "final": {
+     "name": "Case of the Stashed Skeleton",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Case"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "When this Case enters, create a 2/1 black Skeleton creature token and suspect it.",
+      "To solve — You control no suspected Skeletons."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Grim Roustabout",
+    "final": {
+     "name": "Grim Roustabout",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Skeleton",
+      "Warrior"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Unleash",
+      "{1}{B}: Regenerate this creature."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Harmonious Emergence",
+    "final": {
+     "name": "Harmonious Emergence",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Enchant land you control",
+      "Enchanted land is a 4/5 green Spirit creature with vigilance and haste. It's still a land.",
+      "If enchanted land would be destroyed, instead sacrifice this Aura and that land gains indestructible until end of turn."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "4": [
+    "Harmonious Emergence"
+   ],
+   "5": [
+    "Harmonious Emergence"
+   ],
+   "6": [
+    "Molten Gatekeeper",
+    "Case of the Stashed Skeleton",
+    "Grim Roustabout",
+    "Harmonious Emergence",
+    "Harmonious Emergence"
+   ],
+   "7b": [
+    "Harmonious Emergence"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Molten Gatekeeper",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Haste"
+    }
+   },
+   {
+    "source": "Case of the Stashed Skeleton",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "{1}{B}, Sacrifice this card: Search your library for a card, put it into your hand, then shuffle. Activate only as a sorcery."
+    }
+   },
+   {
+    "source": "Grim Roustabout",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Can't block",
+     "isTrait": true,
+     "traitOnly": true
+    }
+   },
+   {
+    "source": "Harmonious Emergence",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "params": {
+     "subtypes": [
+      "Spirit"
+     ],
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Harmonious Emergence",
+    "layer": "5",
+    "type": "add_color",
+    "scope": "targeted",
+    "params": {
+     "colors": [
+      "G"
+     ]
+    }
+   },
+   {
+    "source": "Harmonious Emergence",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "params": {
+     "ability": "Vigilance"
+    }
+   },
+   {
+    "source": "Harmonious Emergence",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "params": {
+     "ability": "Haste"
+    }
+   },
+   {
+    "source": "Harmonious Emergence",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 4,
+     "toughness": 5
+    }
+   }
+  ]
+ }
+}

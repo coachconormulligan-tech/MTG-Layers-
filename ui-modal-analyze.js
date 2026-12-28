@@ -234,7 +234,7 @@ function _aaRenderBreakdown() {
   if (!container) return;
 
   const block = abilities[selectedIdx];
-  const kind = block && { triggered: 'triggered ability', activated: 'activated ability', chapter: 'chapter ability', spell: 'spell' }[block.kind];
+  const kind = block && { triggered: 'triggered ability', activated: 'activated ability', replacement: 'replacement effect', chapter: 'chapter ability', spell: 'spell' }[block.kind];
   if (!block || !block.effects.length && !block.emblem.length) {
     container.innerHTML = kind
       ? `<div class="aa-empty"><strong>One-shot effect, no layer.</strong><br>This ${kind} resolves as a one-time action (drawing cards, gaining life, moving a card between zones, and the like). It doesn't create a continuous effect, so it never enters the CR 613 layer system.</div>`

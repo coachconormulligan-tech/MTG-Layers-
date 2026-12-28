@@ -34,6 +34,10 @@ const _ANALYZED_X = 7919;
 const _ANALYZED_CHOICES = [['needsChosenCreatureType', 'chosenCreatureType', 'setChosenCreatureType', 'Brushwagg'],
   ['needsChosenColor', 'chosenColor', 'setChosenColor', 'R'], ['needsChosenLandType', 'chosenLandType', 'setChosenLandType', 'Forest']];
 
+/* Keywords that are activated abilities (CR 702.6a to 702.184a), as a line begins with them. */
+const _KEYWORD_ACTIVATED = /^(?:equip|cycling|\w+cycling|ninjutsu|transmute|forecast|aura swap|fortify|transfigure|reinforce|unearth|level up|scavenge|outlast|crew|embalm|eternalize|encore|boast|reconfigure|craft|saddle|exhaust|station|power-up)\b/i;
+/* A replacement effect the site fires as if it were a trigger (_readAsTrigger: Harmonious Emergence, Khârn). */
+const _INSTEAD_RE = /^\s*If [^.]*\bwould\b[^.]*\binstead\b/i;
 /* What pressing an ability leads to: the text each way of firing it fires, with the mode it is (its place among the "• …" lines), null without modes.
    A color it asks for is red (said as "the chosen color"), a vote is won by the first option: which one changes no layer. */
 function _waysToFire(ab) {
@@ -59,7 +63,7 @@ function _counterEffectsSaid(text) {
 }
 
 /* The lines of the card's text, in order: [{ text, lineIndex, kind, effects, emblem }].
-   kind: 'static', 'triggered', 'activated', 'chapter', 'spell', or null for a line with nothing to say of (a keyword, a line of flavor).
+   kind: 'static', 'triggered', 'activated', 'replacement', 'chapter', 'spell', or null for a line with nothing to say of (a keyword, a line of flavor).
    effects: what the line makes, each once; empty for an ability that does a one-time thing. emblem: what the emblem it gives does.
    `perm` is one on the board; nothing on the board changes. */
 function analyzeAbilities(perm) {
@@ -104,9 +108,10 @@ function _analyzeAlone(card) {
     if (!line) continue;
     // (A level or a solved Case gives the card the very ability this line is: that is read below, as the ability it is.)
     const given = e.type === EFFECT_TYPE.ADD_ABILITY && e.selfTarget && String(e.params.ability || '');
-    if (given && /^(?:when|whenever|at)\b|^[^"]*:/i.test(given) && _stripAbilityWord(line.text.trim()).slice(0, 25) === given.slice(0, 25)) continue;
+    const start = (t) => t.replace(/\bthis \w+/gi, 'this').toLowerCase().slice(0, 25);
+    if (given && /^(?:when|whenever|at)\b|^[^"]*:/i.test(given) && start(_stripAbilityWord(line.text.trim())) === start(given)) continue;
     give(line, [e]);
-    line.kind = card.isSpell ? 'spell' : chapterOf(line) ? 'chapter' : 'static';
+    line.kind = card.isSpell ? 'spell' : chapterOf(line) ? 'chapter' : _KEYWORD_ACTIVATED.test(line.text) ? 'activated' : 'static';
   }
   if (card.isSpell) {
     // (Not what is only about casting it: its costs, a keyword such as flashback, the header of its modes.)
@@ -136,10 +141,10 @@ function _analyzeAlone(card) {
   for (const ab of listed) {
     const line = lineOf(ab.index % 1000);
     if (!line) continue;
-    if (!line.kind) line.kind = _chapterNumbersOf(line.text).length ? 'chapter' : ab.kind;
-    // (Its modes are the "• …" lines below it.)
+    if (!line.kind) line.kind = _chapterNumbersOf(line.text).length ? 'chapter' : _INSTEAD_RE.test(line.text) ? 'replacement' : ab.kind;
+    // (Its modes are the "• …" lines below it, or the rows of its d20 table.)
     const modes = [];
-    for (let i = line.lineIndex + 1; i < lines.length && /^\s*•/.test(lines[i].text); i++) modes.push(lines[i]);
+    for (let i = line.lineIndex + 1; i < lines.length && /^\s*(?:•|\d+(?:[\u2014-]\d+)? \|)/.test(lines[i].text); i++) modes.push(lines[i]);
     for (const way of _waysToFire(ab)) {
       const own = way.mode !== null && modes[way.mode] || line, permanents = Battlefield.permanents.slice(), effects = Battlefield.effects.slice();
       const row = _fireAlone(card, ab, way.text, states);

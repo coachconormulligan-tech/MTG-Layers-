@@ -1,0 +1,113 @@
+{
+ "name": "Analyze: an effect is under its own line where two lines read alike",
+ "notes": "Joraga Warcaller's counters, Righteous War, Crescendo of War, Blade of the Oni's own menace, a d20 table.",
+ "steps": [
+  {
+   "add": "Joraga Warcaller",
+   "as": "j"
+  },
+  {
+   "add": "Righteous War",
+   "as": "r"
+  },
+  {
+   "add": "Crescendo of War",
+   "as": "c"
+  },
+  {
+   "add": "Blade of the Oni",
+   "as": "b"
+  },
+  {
+   "add": "Lightfoot Rogue",
+   "as": "l"
+  }
+ ],
+ "asserts": [
+  {
+   "analyzed": "Joraga Warcaller",
+   "are": [
+    [
+     null
+    ],
+    [
+     null
+    ],
+    [
+     "static",
+     "7c: Power/toughness modified by +1/+1"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Righteous War",
+   "are": [
+    [
+     "static",
+     "6: Gains protection from black"
+    ],
+    [
+     "static",
+     "6: Gains protection from white"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Crescendo of War",
+   "are": [
+    [
+     "triggered"
+    ],
+    [
+     "static",
+     "7c: Power/toughness modified by +1/+0"
+    ],
+    [
+     "static",
+     "7c: Power/toughness modified by +1/+0"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Blade of the Oni",
+   "are": [
+    [
+     null
+    ],
+    [
+     "static",
+     "7b: Base power/toughness set to 5/5",
+     "5: Also becomes black",
+     "4: Becomes a Demon in addition to its other types",
+     "6: Gains menace"
+    ],
+    [
+     "activated"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Lightfoot Rogue",
+   "are": [
+    [
+     "triggered"
+    ],
+    [
+     "triggered",
+     "6: Gains deathtouch"
+    ],
+    [
+     "triggered",
+     "7c: Power/toughness modified by +1/+0",
+     "6: Gains deathtouch"
+    ],
+    [
+     "triggered",
+     "7c: Power/toughness modified by +3/+0",
+     "6: Gains first strike",
+     "6: Gains deathtouch"
+    ]
+   ]
+  }
+ ]
+}

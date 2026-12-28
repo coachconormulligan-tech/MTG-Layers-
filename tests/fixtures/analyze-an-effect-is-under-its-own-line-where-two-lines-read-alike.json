@@ -1,0 +1,1381 @@
+{
+ "name": "Analyze: an effect is under its own line where two lines read alike",
+ "notes": "Joraga Warcaller's counters, Righteous War, Crescendo of War, Blade of the Oni's own menace, a d20 table.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Joraga Warcaller",
+    "as": "j"
+   },
+   {
+    "add": "Righteous War",
+    "as": "r"
+   },
+   {
+    "add": "Crescendo of War",
+    "as": "c"
+   },
+   {
+    "add": "Blade of the Oni",
+    "as": "b"
+   },
+   {
+    "add": "Lightfoot Rogue",
+    "as": "l"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "analyzed": "Joraga Warcaller",
+   "are": [
+    [
+     null
+    ],
+    [
+     null
+    ],
+    [
+     "static",
+     "7c: Power/toughness modified by +1/+1"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Righteous War",
+   "are": [
+    [
+     "static",
+     "6: Gains protection from black"
+    ],
+    [
+     "static",
+     "6: Gains protection from white"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Crescendo of War",
+   "are": [
+    [
+     "triggered"
+    ],
+    [
+     "static",
+     "7c: Power/toughness modified by +1/+0"
+    ],
+    [
+     "static",
+     "7c: Power/toughness modified by +1/+0"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Blade of the Oni",
+   "are": [
+    [
+     null
+    ],
+    [
+     "static",
+     "7b: Base power/toughness set to 5/5",
+     "5: Also becomes black",
+     "4: Becomes a Demon in addition to its other types",
+     "6: Gains menace"
+    ],
+    [
+     "activated"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Lightfoot Rogue",
+   "are": [
+    [
+     "triggered"
+    ],
+    [
+     "triggered",
+     "6: Gains deathtouch"
+    ],
+    [
+     "triggered",
+     "7c: Power/toughness modified by +1/+0",
+     "6: Gains deathtouch"
+    ],
+    [
+     "triggered",
+     "7c: Power/toughness modified by +3/+0",
+     "6: Gains first strike",
+     "6: Gains deathtouch"
+    ]
+   ]
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "fa125071-ced8-4ccc-bbff-a2cbff13b9d2",
+     "oracle_id": "8959a147-75b1-4f4a-a699-cb354ff55e59",
+     "multiverse_ids": [
+      430339
+     ],
+     "tcgplayer_id": 132069,
+     "cardmarket_id": 298069,
+     "name": "Joraga Warcaller",
+     "lang": "en",
+     "released_at": "2017-06-09",
+     "uri": "https://api.scryfall.com/cards/fa125071-ced8-4ccc-bbff-a2cbff13b9d2",
+     "scryfall_uri": "https://scryfall.com/card/cma/120/joraga-warcaller?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:50:57Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/f/a/fa125071-ced8-4ccc-bbff-a2cbff13b9d2.jpg?1783936257",
+      "normal": "https://cards.scryfall.io/normal/front/f/a/fa125071-ced8-4ccc-bbff-a2cbff13b9d2.jpg?1783936257",
+      "large": "https://cards.scryfall.io/large/front/f/a/fa125071-ced8-4ccc-bbff-a2cbff13b9d2.jpg?1783936257",
+      "png": "https://cards.scryfall.io/png/front/f/a/fa125071-ced8-4ccc-bbff-a2cbff13b9d2.png?1783936257",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/f/a/fa125071-ced8-4ccc-bbff-a2cbff13b9d2.jpg?1783936257",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/f/a/fa125071-ced8-4ccc-bbff-a2cbff13b9d2.jpg?1783936257",
+      "thumb": "https://cards.scryfall.io/thumb/front/f/a/fa125071-ced8-4ccc-bbff-a2cbff13b9d2.webp?1783936257",
+      "grid": "https://cards.scryfall.io/grid/front/f/a/fa125071-ced8-4ccc-bbff-a2cbff13b9d2.webp?1783936257",
+      "display": "https://cards.scryfall.io/display/front/f/a/fa125071-ced8-4ccc-bbff-a2cbff13b9d2.webp?1783936257",
+      "art": "https://cards.scryfall.io/art/front/f/a/fa125071-ced8-4ccc-bbff-a2cbff13b9d2.webp?1783936257",
+      "crop": "https://cards.scryfall.io/crop/front/f/a/fa125071-ced8-4ccc-bbff-a2cbff13b9d2.webp?1783936257",
+      "jpeg": "https://cards.scryfall.io/normal/front/f/a/fa125071-ced8-4ccc-bbff-a2cbff13b9d2.jpg?1783936257"
+     },
+     "mana_cost": "{G}",
+     "cmc": 1,
+     "type_line": "Creature — Elf Warrior",
+     "oracle_text": "Multikicker {1}{G} (You may pay an additional {1}{G} any number of times as you cast this spell.)\nThis creature enters with a +1/+1 counter on it for each time it was kicked.\nOther Elf creatures you control get +1/+1 for each +1/+1 counter on this creature.",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Multikicker"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "fd4d8463-0156-4c60-a40e-778762bb90e4",
+     "set": "cma",
+     "set_name": "Commander Anthology",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/fd4d8463-0156-4c60-a40e-778762bb90e4",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acma&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cma?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/fa125071-ced8-4ccc-bbff-a2cbff13b9d2/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8959a147-75b1-4f4a-a699-cb354ff55e59&unique=prints",
+     "collector_number": "120",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Steven Belledin",
+     "artist_ids": [
+      "f07d73b9-52a0-4fe5-858b-61f7b42174a5"
+     ],
+     "illustration_id": "710bb5ae-14ba-43ab-a81b-d02a0869ccaf",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 4587,
+     "penny_rank": 2173,
+     "prices": {
+      "usd": "12.07",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "6.67",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=430339&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DJoraga%2BWarcaller",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DJoraga%2BWarcaller",
+      "edhrec": "https://edhrec.com/route/?cc=Joraga+Warcaller"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F132069%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=298069&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Joraga+Warcaller&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "bbcacb8e-1aff-4807-b70c-a17d6703d279",
+     "oracle_id": "acaab3fe-8b12-4f11-9714-7ca278674975",
+     "multiverse_ids": [
+      3741
+     ],
+     "mtgo_id": 7699,
+     "mtgo_foil_id": 7700,
+     "tcgplayer_id": 5915,
+     "cardmarket_id": 8535,
+     "name": "Righteous War",
+     "lang": "en",
+     "released_at": "1997-02-03",
+     "uri": "https://api.scryfall.com/cards/bbcacb8e-1aff-4807-b70c-a17d6703d279",
+     "scryfall_uri": "https://scryfall.com/card/vis/134/righteous-war?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:49:36Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/b/bbcacb8e-1aff-4807-b70c-a17d6703d279.jpg?1783946976",
+      "normal": "https://cards.scryfall.io/normal/front/b/b/bbcacb8e-1aff-4807-b70c-a17d6703d279.jpg?1783946976",
+      "large": "https://cards.scryfall.io/large/front/b/b/bbcacb8e-1aff-4807-b70c-a17d6703d279.jpg?1783946976",
+      "png": "https://cards.scryfall.io/png/front/b/b/bbcacb8e-1aff-4807-b70c-a17d6703d279.png?1783946976",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/b/bbcacb8e-1aff-4807-b70c-a17d6703d279.jpg?1783946976",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/b/bbcacb8e-1aff-4807-b70c-a17d6703d279.jpg?1783946976",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/b/bbcacb8e-1aff-4807-b70c-a17d6703d279.webp?1783946976",
+      "grid": "https://cards.scryfall.io/grid/front/b/b/bbcacb8e-1aff-4807-b70c-a17d6703d279.webp?1783946976",
+      "display": "https://cards.scryfall.io/display/front/b/b/bbcacb8e-1aff-4807-b70c-a17d6703d279.webp?1783946976",
+      "art": "https://cards.scryfall.io/art/front/b/b/bbcacb8e-1aff-4807-b70c-a17d6703d279.webp?1783946976",
+      "crop": "https://cards.scryfall.io/crop/front/b/b/bbcacb8e-1aff-4807-b70c-a17d6703d279.webp?1783946976",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/b/bbcacb8e-1aff-4807-b70c-a17d6703d279.jpg?1783946976"
+     },
+     "mana_cost": "{1}{W}{B}",
+     "cmc": 3,
+     "type_line": "Enchantment",
+     "oracle_text": "White creatures you control have protection from black.\nBlack creatures you control have protection from white.",
+     "colors": [
+      "B",
+      "W"
+     ],
+     "color_identity": [
+      "B",
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": true,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "2c32f1a9-7921-4826-bea0-80bbac70532c",
+     "set": "vis",
+     "set_name": "Visions",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/2c32f1a9-7921-4826-bea0-80bbac70532c",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Avis&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/vis?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/bbcacb8e-1aff-4807-b70c-a17d6703d279/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aacaab3fe-8b12-4f11-9714-7ca278674975&unique=prints",
+     "collector_number": "134",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"This is a war without neutrality.\"\n—Asmira, Holy Avenger",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Ian Miller",
+     "artist_ids": [
+      "d2200e9f-c40d-45d4-8d87-3f1412c61770"
+     ],
+     "illustration_id": "cb6ba42f-6440-4e46-a5f4-989fe84bc79c",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 23041,
+     "prices": {
+      "usd": "3.16",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.45",
+      "eur_foil": null,
+      "tix": "0.19"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=3741&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DRighteous%2BWar",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DRighteous%2BWar",
+      "edhrec": "https://edhrec.com/route/?cc=Righteous+War"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F5915%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=8535&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/7699?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "d25a66c0-28ab-4aa6-9680-193e35b6d34a",
+     "oracle_id": "3c6a8ad8-9b40-4136-9cfd-2b4cf9a9d900",
+     "multiverse_ids": [
+      382899
+     ],
+     "mtgo_id": 52971,
+     "mtgo_foil_id": 52972,
+     "name": "Crescendo of War",
+     "lang": "en",
+     "released_at": "2014-06-16",
+     "uri": "https://api.scryfall.com/cards/d25a66c0-28ab-4aa6-9680-193e35b6d34a",
+     "scryfall_uri": "https://scryfall.com/card/vma/21/crescendo-of-war?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:42:06Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/d/2/d25a66c0-28ab-4aa6-9680-193e35b6d34a.jpg?1783939326",
+      "normal": "https://cards.scryfall.io/normal/front/d/2/d25a66c0-28ab-4aa6-9680-193e35b6d34a.jpg?1783939326",
+      "large": "https://cards.scryfall.io/large/front/d/2/d25a66c0-28ab-4aa6-9680-193e35b6d34a.jpg?1783939326",
+      "png": "https://cards.scryfall.io/png/front/d/2/d25a66c0-28ab-4aa6-9680-193e35b6d34a.png?1783939326",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/d/2/d25a66c0-28ab-4aa6-9680-193e35b6d34a.jpg?1783939326",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/d/2/d25a66c0-28ab-4aa6-9680-193e35b6d34a.jpg?1783939326",
+      "thumb": "https://cards.scryfall.io/thumb/front/d/2/d25a66c0-28ab-4aa6-9680-193e35b6d34a.webp?1783939326",
+      "grid": "https://cards.scryfall.io/grid/front/d/2/d25a66c0-28ab-4aa6-9680-193e35b6d34a.webp?1783939326",
+      "display": "https://cards.scryfall.io/display/front/d/2/d25a66c0-28ab-4aa6-9680-193e35b6d34a.webp?1783939326",
+      "art": "https://cards.scryfall.io/art/front/d/2/d25a66c0-28ab-4aa6-9680-193e35b6d34a.webp?1783939326",
+      "crop": "https://cards.scryfall.io/crop/front/d/2/d25a66c0-28ab-4aa6-9680-193e35b6d34a.webp?1783939326",
+      "jpeg": "https://cards.scryfall.io/normal/front/d/2/d25a66c0-28ab-4aa6-9680-193e35b6d34a.jpg?1783939326"
+     },
+     "mana_cost": "{3}{W}",
+     "cmc": 4,
+     "type_line": "Enchantment",
+     "oracle_text": "At the beginning of each upkeep, put a strife counter on this enchantment.\nAttacking creatures get +1/+0 for each strife counter on this enchantment.\nBlocking creatures you control get +1/+0 for each strife counter on this enchantment.",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a944551a-73fa-41cd-9159-e8d0e4674403",
+     "set": "vma",
+     "set_name": "Vintage Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/a944551a-73fa-41cd-9159-e8d0e4674403",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Avma&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/vma?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/d25a66c0-28ab-4aa6-9680-193e35b6d34a/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A3c6a8ad8-9b40-4136-9cfd-2b4cf9a9d900&unique=prints",
+     "collector_number": "21",
+     "digital": true,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Daarken",
+     "artist_ids": [
+      "e607a0d4-fc12-4c01-9e3f-501f5269b9cb"
+     ],
+     "illustration_id": "031a65ca-667b-420e-a58b-bf8c8535db93",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 14034,
+     "penny_rank": 14969,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=382899&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCrescendo%2Bof%2BWar",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCrescendo%2Bof%2BWar",
+      "edhrec": "https://edhrec.com/route/?cc=Crescendo+of+War"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DCrescendo%2Bof%2BWar%26view%3Dgrid",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Crescendo+of+War&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/52971?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "b6bc3f71-b4ce-4c05-be3c-7a0faad476c3",
+     "oracle_id": "6d9ac636-3c6c-40ca-90f3-1a3387836bb4",
+     "multiverse_ids": [
+      548387
+     ],
+     "mtgo_id": 97098,
+     "arena_id": 79514,
+     "tcgplayer_id": 262570,
+     "cardmarket_id": 607624,
+     "name": "Blade of the Oni",
+     "lang": "en",
+     "released_at": "2022-02-18",
+     "uri": "https://api.scryfall.com/cards/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3",
+     "scryfall_uri": "https://scryfall.com/card/neo/89/blade-of-the-oni?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T06:24:50Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/6/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3.jpg?1783923890",
+      "normal": "https://cards.scryfall.io/normal/front/b/6/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3.jpg?1783923890",
+      "large": "https://cards.scryfall.io/large/front/b/6/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3.jpg?1783923890",
+      "png": "https://cards.scryfall.io/png/front/b/6/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3.png?1783923890",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/6/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3.jpg?1783923890",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/6/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3.jpg?1783923890",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/6/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3.webp?1783923890",
+      "grid": "https://cards.scryfall.io/grid/front/b/6/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3.webp?1783923890",
+      "display": "https://cards.scryfall.io/display/front/b/6/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3.webp?1783923890",
+      "art": "https://cards.scryfall.io/art/front/b/6/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3.webp?1783923890",
+      "crop": "https://cards.scryfall.io/crop/front/b/6/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3.webp?1783923890",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/6/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3.jpg?1783923890"
+     },
+     "mana_cost": "{1}{B}",
+     "cmc": 2,
+     "type_line": "Artifact Creature — Equipment Demon",
+     "oracle_text": "Menace\nEquipped creature has base power and toughness 5/5, has menace, and is a black Demon in addition to its other colors and types.\nReconfigure {2}{B}{B} ({2}{B}{B}: Attach to target creature you control; or unattach from a creature. Reconfigure only as a sorcery. While attached, this isn't a creature.)",
+     "power": "3",
+     "toughness": "1",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Menace",
+      "Reconfigure"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "59a2059f-5482-433f-8761-eb2e17859b71",
+     "set": "neo",
+     "set_name": "Kamigawa: Neon Dynasty",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/59a2059f-5482-433f-8761-eb2e17859b71",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aneo&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/neo?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/b6bc3f71-b4ce-4c05-be3c-7a0faad476c3/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6d9ac636-3c6c-40ca-90f3-1a3387836bb4&unique=prints",
+     "collector_number": "89",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Jason A. Engle",
+     "artist_ids": [
+      "02e2b5de-4341-464c-8fdb-a1adbf873bc0"
+     ],
+     "illustration_id": "89ebac1f-4950-49ee-8937-a10760c3c29a",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 10572,
+     "penny_rank": 3758,
+     "preview": {
+      "source": "TCGplayer",
+      "source_uri": "https://infinite.tcgplayer.com/article/EXCLUSIVE-Kamigawa-Neon-Dynasty-MTG-Preview-Card/98df47c9-4019-4fe2-a70c-084a763909e8/",
+      "previewed_at": "2022-02-02"
+     },
+     "prices": {
+      "usd": "0.77",
+      "usd_foil": "1.42",
+      "usd_etched": null,
+      "eur": "0.88",
+      "eur_foil": "1.61",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=548387&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBlade%2Bof%2Bthe%2BOni",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBlade%2Bof%2Bthe%2BOni",
+      "edhrec": "https://edhrec.com/route/?cc=Blade+of+the+Oni"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F262570%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=607624&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/97098?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "9f88de61-8dee-46b3-91b2-d4cdb4db36bf",
+     "oracle_id": "8a825e4c-4a87-4b8d-84f7-3e50b896d7cb",
+     "multiverse_ids": [
+      527398
+     ],
+     "mtgo_id": 91724,
+     "arena_id": 77216,
+     "tcgplayer_id": 243248,
+     "cardmarket_id": 571347,
+     "name": "Lightfoot Rogue",
+     "lang": "en",
+     "released_at": "2021-07-23",
+     "uri": "https://api.scryfall.com/cards/9f88de61-8dee-46b3-91b2-d4cdb4db36bf",
+     "scryfall_uri": "https://scryfall.com/card/afr/111/lightfoot-rogue?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T07:08:12Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/9/f/9f88de61-8dee-46b3-91b2-d4cdb4db36bf.jpg?1783926492",
+      "normal": "https://cards.scryfall.io/normal/front/9/f/9f88de61-8dee-46b3-91b2-d4cdb4db36bf.jpg?1783926492",
+      "large": "https://cards.scryfall.io/large/front/9/f/9f88de61-8dee-46b3-91b2-d4cdb4db36bf.jpg?1783926492",
+      "png": "https://cards.scryfall.io/png/front/9/f/9f88de61-8dee-46b3-91b2-d4cdb4db36bf.png?1783926492",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/9/f/9f88de61-8dee-46b3-91b2-d4cdb4db36bf.jpg?1783926492",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/9/f/9f88de61-8dee-46b3-91b2-d4cdb4db36bf.jpg?1783926492",
+      "thumb": "https://cards.scryfall.io/thumb/front/9/f/9f88de61-8dee-46b3-91b2-d4cdb4db36bf.webp?1783926492",
+      "grid": "https://cards.scryfall.io/grid/front/9/f/9f88de61-8dee-46b3-91b2-d4cdb4db36bf.webp?1783926492",
+      "display": "https://cards.scryfall.io/display/front/9/f/9f88de61-8dee-46b3-91b2-d4cdb4db36bf.webp?1783926492",
+      "art": "https://cards.scryfall.io/art/front/9/f/9f88de61-8dee-46b3-91b2-d4cdb4db36bf.webp?1783926492",
+      "crop": "https://cards.scryfall.io/crop/front/9/f/9f88de61-8dee-46b3-91b2-d4cdb4db36bf.webp?1783926492",
+      "jpeg": "https://cards.scryfall.io/normal/front/9/f/9f88de61-8dee-46b3-91b2-d4cdb4db36bf.jpg?1783926492"
+     },
+     "mana_cost": "{1}{B}",
+     "cmc": 2,
+     "type_line": "Creature — Halfling Rogue",
+     "oracle_text": "Sneak Attack — Whenever this creature attacks, roll a d20.\n1—9 | This creature gains deathtouch until end of turn.\n10—19 | It gets +1/+0 and gains deathtouch until end of turn.\n20 | It gets +3/+0 and gains first strike and deathtouch until end of turn.",
+     "power": "2",
+     "toughness": "1",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set": "afr",
+     "set_name": "Adventures in the Forgotten Realms",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/e1ef87ba-ba92-4573-817f-543b996d2851",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aafr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/afr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/9f88de61-8dee-46b3-91b2-d4cdb4db36bf/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8a825e4c-4a87-4b8d-84f7-3e50b896d7cb&unique=prints",
+     "collector_number": "111",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Michele Parisi",
+     "artist_ids": [
+      "0faf41b2-74e7-4e58-88b9-5ff71dec89fc"
+     ],
+     "illustration_id": "7709c433-5d5b-4e94-9598-fdc54b069996",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 7676,
+     "penny_rank": 16201,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://magic.wizards.com/en/articles/archive/card-preview/quest-dodecahedron-2021-07-01",
+      "previewed_at": "2021-07-01"
+     },
+     "prices": {
+      "usd": "0.32",
+      "usd_foil": "0.64",
+      "usd_etched": null,
+      "eur": "0.18",
+      "eur_foil": "0.18",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=527398&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DLightfoot%2BRogue",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DLightfoot%2BRogue",
+      "edhrec": "https://edhrec.com/route/?cc=Lightfoot+Rogue"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F243248%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=571347&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/91724?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Joraga Warcaller",
+    "final": {
+     "name": "Joraga Warcaller",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Elf",
+      "Warrior"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Multikicker {1}{G}",
+      "This creature enters with a +1/+1 counter on it for each time it was kicked.",
+      "Other Elf creatures you control get +1/+1 for each +1/+1 counter on this creature."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Righteous War",
+    "final": {
+     "name": "Righteous War",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B",
+      "W"
+     ],
+     "abilities": [
+      "White creatures you control have protection from black.",
+      "Black creatures you control have protection from white."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Crescendo of War",
+    "final": {
+     "name": "Crescendo of War",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "At the beginning of each upkeep, put a strife counter on this enchantment.",
+      "Attacking creatures get +1/+0 for each strife counter on this enchantment.",
+      "Blocking creatures you control get +1/+0 for each strife counter on this enchantment."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Blade of the Oni",
+    "final": {
+     "name": "Blade of the Oni",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Artifact",
+      "Creature"
+     ],
+     "subtypes": [
+      "Equipment",
+      "Demon"
+     ],
+     "power": 3,
+     "toughness": 1,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Menace",
+      "Equipped creature has base power and toughness 5/5, has menace, and is a black Demon in addition to its other colors and types.",
+      "Reconfigure {2}{B}{B}",
+      "Protection from white"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Righteous War"
+     ]
+    }
+   },
+   {
+    "perm": "Lightfoot Rogue",
+    "final": {
+     "name": "Lightfoot Rogue",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Halfling",
+      "Rogue"
+     ],
+     "power": 2,
+     "toughness": 1,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Sneak Attack — Whenever this creature attacks, roll a d20.",
+      "1—9 | This creature gains deathtouch until end of turn.",
+      "10—19 | It gets +1/+0 and gains deathtouch until end of turn.",
+      "20 | It gets +3/+0 and gains first strike and deathtouch until end of turn.",
+      "Protection from white"
+     ]
+    },
+    "changedBy": {
+     "6": [
+      "Righteous War"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "4": [
+    "Blade of the Oni"
+   ],
+   "5": [
+    "Blade of the Oni"
+   ],
+   "6": [
+    "Righteous War",
+    "Righteous War",
+    "Blade of the Oni"
+   ],
+   "7b": [
+    "Blade of the Oni",
+    "Blade of the Oni"
+   ],
+   "7c": [
+    "Joraga Warcaller",
+    "Crescendo of War",
+    "Crescendo of War"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Joraga Warcaller",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "basePower": 1,
+     "baseToughness": 1,
+     "forEachDesc": "+1/+1 counter on this creature",
+     "isGraveyardCount": false,
+     "power": 1,
+     "toughness": 1,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Righteous War",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Protection from black"
+    }
+   },
+   {
+    "source": "Righteous War",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Protection from white"
+    }
+   },
+   {
+    "source": "Crescendo of War",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "basePower": 1,
+     "baseToughness": 0,
+     "forEachDesc": "strife counter on this card",
+     "isGraveyardCount": false,
+     "power": 1,
+     "toughness": 0,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Crescendo of War",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "global",
+    "params": {
+     "basePower": 1,
+     "baseToughness": 0,
+     "forEachDesc": "strife counter on this card",
+     "isGraveyardCount": false,
+     "power": 1,
+     "toughness": 0,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Blade of the Oni",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 5,
+     "toughness": 5
+    }
+   },
+   {
+    "source": "Blade of the Oni",
+    "layer": "5",
+    "type": "add_color",
+    "scope": "targeted",
+    "params": {
+     "colors": [
+      "B"
+     ]
+    }
+   },
+   {
+    "source": "Blade of the Oni",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "params": {
+     "subtypes": [
+      "Demon"
+     ],
+     "supertypes": [],
+     "types": []
+    }
+   },
+   {
+    "source": "Blade of the Oni",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 5,
+     "toughness": 5
+    }
+   },
+   {
+    "source": "Blade of the Oni",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "params": {
+     "ability": "Menace"
+    }
+   }
+  ]
+ }
+}

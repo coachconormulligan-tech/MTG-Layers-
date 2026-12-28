@@ -314,8 +314,20 @@ function _tellLines(effects, permanent, text, contentPos, branchLines) {
       .concat(said.split(/[^a-z0-9+/'-]+/)).filter(w => w.length > 2 || /\d/.test(w)));
     if (p.power != null) tokens.add(`${p.power}/${p.toughness}`);
     const score = words.map(l => [...tokens].filter(t => new RegExp(`(?<![a-z0-9])${t.replace(/[+*/.]/g, '\\$&')}(?![a-z0-9])`).test(l)).length);
-    const best = Math.max(...score);
-    if (best > 0 && score.filter(n => n === best).length === 1) e._line = score.indexOf(best);
+    // (A keyword says itself what it does: "Unleash: this creature can't block …".)
+    const keyword = /^([A-Z][\w ]*): /.exec(e.desc || ''), named = keyword ? words.findIndex(l => l.startsWith(keyword[1].toLowerCase())) : -1;
+    if (named >= 0) { e._line = named; continue; }
+    // Lines that share as many words with it: the one about what it applies to (Joraga Warcaller, Blade of the Oni), then the one that has the most of
+    // its words in a row ("White creatures you control have protection from black" and the other way round, Righteous War).
+    let tied = words.map((_, i) => i).filter(i => score[i] === Math.max(...score) && score[i] > 0);
+    const about = ((e.desc || '').split(' Applies to: ')[1] || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && w !== 'creature');
+    const inRow = (l) => { const w = said.replace(/[^a-z0-9+/' -]+/g, '').split(' '); let most = 0; for (let i = 0; i < w.length; i++) while (l.includes(w.slice(i, i + most + 1).join(' ')) && i + most < w.length) most++; return most; };
+    for (const more of [l => /^(?:enchanted|equipped|fortified) /.test(said) && /\b(?:enchanted|equipped|fortified) /.test(l) ? 1 : 0, l => about.filter(w => l.includes(w)).length, inRow]) {
+      if (tied.length < 2) break;
+      const n = tied.map(i => more(words[i])), top = Math.max(...n);
+      tied = tied.filter((_, k) => n[k] === top);
+    }
+    if (tied.length === 1) e._line = tied[0];
     if (e._line !== undefined && e.abilityGroupId) byGroup.set(e.abilityGroupId, e._line);
   }
   for (const e of effects) if (e._line === undefined && byGroup.has(e.abilityGroupId)) e._line = byGroup.get(e.abilityGroupId);
