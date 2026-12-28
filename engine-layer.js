@@ -43,6 +43,9 @@ function _applyLayer(effects, allStates, allPermanents, tracedIds, appliedSource
   const realPerms = allPermanents.filter(p => !p.isManualEffect);
   const tr = _makeLayerTrace(tracedIds);
   const logReasons = {}; // maps log-entry text → human-readable reason string
+  // What the "?" of a dependency or loop adds when it was not there before an effect of this layer was applied.
+  const onlyNow = () => iteration > 1
+    ? '\n\nDependencies are re-calculated after each ability is applied, so this one came up only now (CR 613.8c).' : '';
   let remaining = [...effects];
   let iteration = 0;
   // Each pass applies one effect (or all the rest, below), so the loop ends after at most
@@ -83,8 +86,8 @@ function _applyLayer(effects, allStates, allPermanents, tracedIds, appliedSource
         logReasons[key] =
           `A dependency loop (circular dependency) was detected among these effects: ${loopNames}.\n\n` +
           interactionDesc +
-          `Each effect's outcome depends on the other(s), so the rules cannot establish a unique ordering.\n\n` +
-          `CR 613.8 resolves this by applying all effects in the loop in timestamp order.`;
+          `Each effect's outcome depends on the other(s), so no order satisfies them all, and CR 613.8b applies the effects in the loop in timestamp order.` +
+          onlyNow();
       }
     }
 
@@ -96,7 +99,7 @@ function _applyLayer(effects, allStates, allPermanents, tracedIds, appliedSource
       if (!tr.boardLines.has(key)) {
         _traceBoardLine(tr, key);
         // The explanation for the '?' popup in the layer inspector
-        if (depEff && onEff) logReasons[key] = getDependencyReason(depEff, onEff, allStates, realPerms);
+        if (depEff && onEff) logReasons[key] = getDependencyReason(depEff, onEff, allStates, realPerms) + onlyNow();
       }
     }
 

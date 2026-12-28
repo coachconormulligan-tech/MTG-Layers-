@@ -128,19 +128,12 @@ function showDepReasonPopup(btn) {
     <div class="dep-reason-popup-text">${escapeHtml(capitalizeFirst(reason))}</div>`;
   document.body.appendChild(popup);
 
-  // Position below the button, aligned to its left edge
-  const rect = btn.getBoundingClientRect();
-  const scrollX = window.scrollX || window.pageXOffset;
-  const scrollY = window.scrollY || window.pageYOffset;
-  popup.style.left = `${rect.left + scrollX}px`;
-  popup.style.top  = `${rect.bottom + scrollY + 4}px`;
-
-  // Clamp to viewport width
-  const popupW = 280;
-  const maxLeft = document.documentElement.clientWidth - popupW - 8;
-  if (rect.left + scrollX > maxLeft) {
-    popup.style.left = `${maxLeft + scrollX}px`;
-  }
+  // Below the button, from its left edge; above it where the window ends sooner, and never outside the window (a phone's page does not scroll)
+  const at = btn.getBoundingClientRect(), box = popup.getBoundingClientRect();
+  const lowest = window.innerHeight - box.height - 8, above = at.top - box.height - 4;
+  const top = at.bottom + 4 <= lowest ? at.bottom + 4 : above >= 8 ? above : Math.max(8, lowest);
+  popup.style.left = `${Math.max(8, Math.min(at.left, document.documentElement.clientWidth - box.width - 8)) + window.scrollX}px`;
+  popup.style.top = `${top + window.scrollY}px`;
 
   // Close on outside click
   setTimeout(() => {

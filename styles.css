@@ -1209,7 +1209,7 @@ input:placeholder-shown ~ .search-clear { display: none; }
 .layer-order-dep { padding-left: 14px; color: var(--text-dim); font-style: italic; }
 .dep-reason-btn { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; font-size: 10px; font-weight: 700; line-height: 1; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); background: transparent; cursor: pointer; padding: 0; flex-shrink: 0; vertical-align: middle; }
 @media (hover: hover) { .dep-reason-btn:hover { background: var(--accent); color: #fff; } }
-.dep-reason-popup { position: absolute; z-index: 9999; width: 280px; background: var(--surface2); border: 1px solid var(--border-hl); border-radius: var(--radius); padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+.dep-reason-popup { position: absolute; z-index: 9999; width: 280px; max-height: calc(100vh - 16px); overflow-y: auto; background: var(--surface2); border: 1px solid var(--border-hl); border-radius: var(--radius); padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
 .dep-reason-popup-title { font-size: 10px; font-weight: 700; color: var(--text-dim); margin-bottom: 6px; }
 .dep-reason-popup-text { font-size: 12px; line-height: 1.5; color: var(--text); white-space: pre-line; }
 
