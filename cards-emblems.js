@@ -82,6 +82,14 @@ Object.assign(Battlefield, {
 /* [KEY: DUNGEON] Dungeons (CR 309): a dungeon is in the command zone and never a permanent (309.2), so it is kept as an emblem is, without an effect of
    its own. A room ("Arena — Goad target creature.") is an ability that triggers as its owner moves their venture marker into it (309.4c): fired from
    the dungeon's menu. Where the marker is, and which room leads where, is not kept (Conor, 2026-12-26). */
+/* The other cards that stay in the command zone and are no permanents (311.2 to 315.2): a plane, phenomenon, vanguard, scheme or conspiracy. Such a card is
+   added as a permanent is, for its choices, counters and effects, and is then left out wherever an emblem is (`isEmblem`; `commandKind` says which
+   it is). */
+function _commandCardKind(card) {
+  const m = String((card && card.type_line) || '').match(/\b(Plane|Phenomenon|Vanguard|Scheme|Conspiracy)\b/);
+  return m ? m[1] : '';
+}
+const _emblemWord = (p) => p.isDungeon ? 'Dungeon' : p.commandKind || 'Emblem';
 function _dungeonFace(card) {
   return [...((card && card.card_faces) || []), card].find(f => f && /^Dungeon\b/.test(f.type_line || '')) || null;
 }

@@ -44,7 +44,8 @@ function _zoneKeys(zone, playerId) {
   if (!pl) return [];
   if (zone === 'graveyard') return (pl.graveyard || []).map((_, i) => `gy:${playerId}:${i}`).reverse();
   if (zone === 'exile') return Battlefield.exile.map(e => 'ex:' + e.id).reverse();
-  if (zone === 'command') return [...(pl.commanders || []).map((_, i) => `cz:${playerId}:${i}`), ...(pl.emblems || []).map(e => e.permId)];
+  if (zone === 'command') return [...(pl.commanders || []).map((_, i) => `cz:${playerId}:${i}`), ...(pl.emblems || []).map(e => e.permId),
+    ...Battlefield.permanents.filter(p => p.commandKind && p.owner === playerId).map(p => p.id)];
   if (zone === 'library') return pl.libraryTop ? ['lib:' + playerId] : [];
   return [];
 }
@@ -134,7 +135,7 @@ function returnToPlace(at) {
 }
 
 function _addCardTile() {
-  const text = { command: 'Add a commander, emblem or dungeon', library: Battlefield.getLibraryTop(Battlefield.activePlayerId) ? 'Change the top card' : 'Set the top card' }[_zoneView] || 'Add a card';
+  const text = { command: 'Add a commander, emblem or plane', library: Battlefield.getLibraryTop(Battlefield.activePlayerId) ? 'Change the top card' : 'Set the top card' }[_zoneView] || 'Add a card';
   return `<button class="bf-add-card" onclick="startCardSearch()">${uiIcon('plus')}<span>${text}</span></button>`;
 }
 
@@ -146,7 +147,7 @@ function renderZoneCards(container) {
     if (ref) return _zoneCardHtml(ref);
     const emblem = Battlefield.getPermById(key);
     const text = emblem && !emblem.imageUri ? `<div class="bf-emblem-text">${symbolsHtml(escapeHtml(emblem.oracleText)).replace(/\n/g, '<br>')}</div>` : '';
-    return emblem ? _zoneCardShell(key, emblem, '', key === Battlefield.inspectedId, text + `<div class="bf-card-token-badge">${emblem.isDungeon ? 'Dungeon' : 'Emblem'}</div>`) : '';
+    return emblem ? _zoneCardShell(key, emblem, '', key === Battlefield.inspectedId, text + `<div class="bf-card-token-badge">${_emblemWord(emblem)}</div>`) : '';
   }).join('') + _addCardTile(), _gridPlace());
   applyLiveBackgrounds();
 }
@@ -399,6 +400,11 @@ function buildEmblemMenuItems(p, firesOnly) {
   const items = isPhoneLayout() && !firesOnly ? [] : [...Battlefield.triggersOf(p.id, abilities).map(t => fire(t, true)), ...Battlefield.extractActivatedAbilities(abilities).map(a => fire(a, false))];
   if (firesOnly) return items;
   if (items.length) items.push({ sep: true });
+  if (p.commandKind) {
+    items.push({ label: 'Counters', hint: _counterTotal(p.counters), run: () => openCounters(p.id) }, { sep: true });
+    items.push({ label: 'Remove', danger: true, run: () => removePermanent(p.id) });
+    return items;
+  }
   items.push({ label: 'Remove', danger: true, run: () => {
     const pl = Battlefield.players.find(x => (x.emblems || []).some(e => e.permId === p.id));
     const was = Battlefield.activePlayerId;
@@ -420,8 +426,8 @@ const _SEARCH_PLACES = {
   exile: { text: 'Add a card to exile', add: (card) => _putIntoZone('exile', card, Battlefield.activePlayerId) },
   library: { text: 'Set the top card of the library', add: (card) => _putIntoZone('library', card, Battlefield.activePlayerId) },
   // is:commander covers legendary creatures, the "can be your commander" cards, and oddities like Grist, the Hunger Tide.
-  command: { text: 'Add to the command zone', query: (q) => `(${q}) (is:commander or t:emblem or t:dungeon)`,
-    add: (card) => /\bemblem\b/i.test(card.type_line || '') || _dungeonFace(card) ? Battlefield.addEmblem(card) : Battlefield.addCommander(card) },
+  command: { text: 'Add to the command zone', query: (q) => `(${q}) (is:commander or t:emblem or t:dungeon or layout:planar or t:vanguard or t:scheme or t:conspiracy)`,
+    add: (card) => _commandCardKind(card) ? Battlefield.addPermanent(card) : /\bemblem\b/i.test(card.type_line || '') || _dungeonFace(card) ? Battlefield.addEmblem(card) : Battlefield.addCommander(card) },
 };
 
 function searchPlace() { return _SEARCH_PLACES[_zoneView]; }

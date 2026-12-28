@@ -72,7 +72,7 @@ function analyzeAbilities(perm) {
   const other = (Battlefield.players.find(p => p.id !== record.owner) || {}).id || 'player_other';
   const data = { version: 1, perms: [{ ...only, controller: record.owner }], effects: [], players: [seat(record.owner, true), seat(other, false)],
     activePlayerId: record.owner, silverBorder: Battlefield.silverBorder, explanationMode: Battlefield.explanationMode };
-  return Battlefield.onScratchBoard(data, () => _analyzeAlone(Battlefield.permanents.find(p => !p.isManualEffect && !p.isEmblem && !p.abilitySourceId)));
+  return Battlefield.onScratchBoard(data, () => _analyzeAlone(Battlefield.permanents.find(p => !p.isManualEffect && (!p.isEmblem || p.commandKind) && !p.abilitySourceId)));
 }
 
 function _analyzeAlone(card) {

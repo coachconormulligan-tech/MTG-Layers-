@@ -400,7 +400,7 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
   // What an activated or triggered ability of a permanent does waits until it is fired: an effect whose subject still has the cost or the
   // condition in it ("{T}: Target nonland permanent becomes an artifact in addition …", Liquimetal Torque) reached nobody and only stood in
   // the timestamp list.
-  if (permanent && !permanent.isSpell && !permanent.isManualEffect && !permanent.isEmblem) {
+  if (permanent && !permanent.isSpell && !permanent.isManualEffect && (!permanent.isEmblem || permanent.commandKind)) {
     for (let i = effects.length - 1; i >= 0; i--) {
       // (Not the colon of an ability it gives: "All lands have "{T}: Add one mana of any color" and lose all other abilities", Toxicrene.)
       const given = [effects[i].params.ability, ...(effects[i].params.replaceWith || [])].filter(Boolean);

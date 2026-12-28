@@ -988,9 +988,9 @@ function _needsFaceChoice(card) {
 
 /* `done`, when given, is called with the permanent or spell once it is there (a card with two faces asks first). */
 function addCardToBattlefield(card, done) {
-  // A dungeon is never on the battlefield (CR 309.2): it goes to the command zone, which is then shown.
-  if (_dungeonFace(card)) {
-    const dungeon = Battlefield.addEmblem(card);
+  // A dungeon is never on the battlefield (CR 309.2), nor a plane, vanguard, scheme or conspiracy: it goes to the command zone, which is then shown.
+  if (_dungeonFace(card) || _commandCardKind(card)) {
+    const dungeon = Battlefield.addPermanent(card);
     closeSearch();
     if (done) done(dungeon);
     showZone('command');

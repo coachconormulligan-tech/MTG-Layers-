@@ -2849,7 +2849,7 @@ const Battlefield = {
       this.effects = this.effects.filter(e => e.sourceId !== pid);
     }
     // An ability outlives its source (CR 113.7a): what a saved board or an Undo needs to make the fired ability again goes with it.
-    if (removingPerm && !removingPerm.abilitySourceId && !removingPerm.isEmblem && removingPerm.scryfallData) {
+    if (removingPerm && !removingPerm.abilitySourceId && (!removingPerm.isEmblem || removingPerm.commandKind) && removingPerm.scryfallData) {
       for (const p of this.permanents) {
         if (p.abilitySourceId !== id) continue;
         p._leftSource = { card: removingPerm.scryfallData, faceIndex: removingPerm.activeFaceIndex || 0, isToken: !!removingPerm.isToken,
@@ -5253,7 +5253,7 @@ const Battlefield = {
      user's choices/state for each permanent) and replay the existing add pipeline on restore. */
   serialize() {
     const isRealPerm = (p) =>
-      p.scryfallData && !p.abilitySourceId && !p.isEmblem &&
+      p.scryfallData && !p.abilitySourceId && (!p.isEmblem || p.commandKind) &&
       !p._exchangeSourcePermId && !p._isCrewEffect && !p._isSaddleEffect;
 
     // Capture target intents from a given source's effects (real permanents and fired ability pseudo-perms alike).

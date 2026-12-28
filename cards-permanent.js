@@ -287,6 +287,7 @@ function createPermanent(card, timestamp, opts = {}) {
     illustrator:       resolvedCard.artist || card.artist || '',
     isManualEffect:    types.types.includes('Instant') || types.types.includes('Sorcery'),
     isToken:           isToken,
+    ...(_commandCardKind(card) ? { isEmblem: true, commandKind: _commandCardKind(card) } : {}),
     scryfallData:      card,
     cdaUserValue:      null,
     counters:          {},

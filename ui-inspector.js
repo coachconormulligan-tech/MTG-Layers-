@@ -234,7 +234,7 @@ function _inspectorHtml() {
   if (inspPerm && inspPerm.isManualEffect && !inspPerm.isSpell) {
     const spellEffects = Battlefield.effects.filter(e => e.sourceId === inspPerm.id);
     const detailLabel = inspPerm.isTriggeredAbility ? 'Triggered Ability'
-      : inspPerm.isActivatedAbility ? 'Activated Ability' : inspPerm.isDungeon ? 'Dungeon' : inspPerm.isEmblem ? 'Emblem' : 'Spell Details';
+      : inspPerm.isActivatedAbility ? 'Activated Ability' : inspPerm.isEmblem ? _emblemWord(inspPerm) : 'Spell Details';
     const fires = isPhoneLayout() && inspPerm.isEmblem ? _fireButtons(inspPerm.id) : null, rooms = fires ? fires.rest(t => _replaceYouControl(t, inspPerm.id)) : [];
     const sourcePerm = inspPerm.abilitySourceId
       ? Battlefield.getPermById(inspPerm.abilitySourceId) : null;

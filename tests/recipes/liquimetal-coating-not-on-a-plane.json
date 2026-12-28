@@ -1,0 +1,34 @@
+{
+ "name": "Liquimetal Coating — no plane is a target permanent",
+ "notes": "A plane is no permanent (311.2);",
+ "steps": [
+  {
+   "add": "Naya",
+   "as": "n"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "g"
+  },
+  {
+   "add": "Liquimetal Coating",
+   "as": "q"
+  },
+  {
+   "fire": "@q",
+   "activated": 0,
+   "as": "f"
+  }
+ ],
+ "asserts": [
+  {
+   "targetCandidates": {
+    "perm": "Liquimetal Coating (activated)"
+   },
+   "are": [
+    "Grizzly Bears",
+    "Liquimetal Coating"
+   ]
+  }
+ ]
+}

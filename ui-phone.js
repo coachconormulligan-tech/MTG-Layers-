@@ -99,7 +99,7 @@ function _layerStripHtml() {
   const result = pseudo ? null : zone ? zoneCardState(zone) : Battlefield.evaluate();
   const label = perm && perm.label ? ' ' + perm.label : '';
   if (!result || !result.final) {
-    const what = !perm ? '' : perm.isEmblem ? 'Emblem' : perm.isTriggeredAbility ? 'Triggered ability' : perm.isActivatedAbility ? 'Activated ability' : '';
+    const what = !perm ? '' : perm.isEmblem ? _emblemWord(perm) : perm.isTriggeredAbility ? 'Triggered ability' : perm.isActivatedAbility ? 'Activated ability' : '';
     return `<span class="strip-name">${escapeHtml((perm || zone.card || {}).name || '')}${label}</span><span class="strip-type">${what}</span>${pull}`;
   }
   const { final, base } = result;
