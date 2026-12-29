@@ -23,7 +23,7 @@ function openCopyModal(permId) {
     body: `
       <div class="modal-section-title">Search Scryfall</div>
       <div class="modal-search-bar">
-        <input type="text" id="copy-search-input" placeholder="Search for a card\u2026" autocomplete="off">
+        <input type="text" id="copy-search-input" aria-label="Search for a card" placeholder="Search for a card\u2026" autocomplete="off">
       </div>
       <div class="modal-search-results" id="copy-search-results"></div>
 
@@ -51,7 +51,7 @@ function openCopyModal(permId) {
     const mvValid = spentToCast === null || (p.manaValue || 0) <= spentToCast;
     const valid = (!restriction || restriction(state)) && mvValid;
     return `
-    <div class="modal-perm-item ${valid ? '' : 'disabled'}" data-id="${p.id}" ${valid ? `onclick="selectCopyFromBattlefield('${p.id}')"` : ''}>
+    <div class="modal-perm-item ${valid ? '' : 'disabled'}" data-id="${p.id}" ${valid ? `role="button" tabindex="0" onclick="selectCopyFromBattlefield('${p.id}')"` : ''}>
       ${p.imageUri ? `<img src="${p.imageUri}" alt="">` : ''}
       <div class="perm-info">
         <div class="perm-name">${escapeHtml(_stateName(fs, p))}</div>
@@ -89,7 +89,7 @@ function renderCopySearchResults(cards, restriction, spentToCast = null) {
     const mvValid = spentToCast === null || (card.cmc || 0) <= spentToCast;
     const valid = (!restriction || restriction(fakeState)) && mvValid;
     return `
-    <div class="modal-perm-item ${valid ? '' : 'disabled'}" ${valid ? `onclick="selectCopyFromSearch(${i})"` : ''}>
+    <div class="modal-perm-item ${valid ? '' : 'disabled'}" ${valid ? `role="button" tabindex="0" onclick="selectCopyFromSearch(${i})"` : ''}>
       <img src="${card.image_uris?.small || ''}" alt="" onerror="this.style.display='none'" style="width:28px;height:39px;object-fit:cover;border-radius:3px">
       <div class="perm-info">
         <div class="perm-name">${escapeHtml(card.name)}</div>
@@ -160,15 +160,15 @@ function showCopyEditor(card) {
 
     <div class="copy-editor-field">
       <label class="copy-editor-label">Name</label>
-      <input type="text" id="copy-ed-name" class="copy-editor-input" value="${escapeAttr(card.name || '')}">
+      <input type="text" id="copy-ed-name" aria-label="Name" class="copy-editor-input" value="${escapeAttr(card.name || '')}">
     </div>
 
     <div class="copy-editor-field">
       <label class="copy-editor-label">Type Line</label>
       <div class="copy-editor-typeline">
-        <input type="text" id="copy-ed-types-left" class="copy-editor-input" value="${escapeAttr(leftPart)}" placeholder="Supertypes + Types">
+        <input type="text" id="copy-ed-types-left" aria-label="Supertypes and types" class="copy-editor-input" value="${escapeAttr(leftPart)}" placeholder="Supertypes + Types">
         <span class="copy-editor-mdash">\u2014</span>
-        <input type="text" id="copy-ed-types-right" class="copy-editor-input" value="${escapeAttr(rightPart)}" placeholder="Subtypes">
+        <input type="text" id="copy-ed-types-right" aria-label="Subtypes" class="copy-editor-input" value="${escapeAttr(rightPart)}" placeholder="Subtypes">
       </div>
     </div>
 
@@ -187,15 +187,15 @@ function showCopyEditor(card) {
     <div class="copy-editor-field" id="copy-ed-pt-row" style="${(isCreature || hasPT) ? '' : 'display:none'}">
       <label class="copy-editor-label">Power / Toughness</label>
       <div style="display:flex;gap:6px;align-items:center;">
-        <input type="text" id="copy-ed-power" class="copy-editor-input" style="width:60px;text-align:center;" value="${escapeAttr(card.power != null ? String(card.power) : '')}">
+        <input type="text" id="copy-ed-power" aria-label="Power" class="copy-editor-input" style="width:60px;text-align:center;" value="${escapeAttr(card.power != null ? String(card.power) : '')}">
         <span style="color:var(--text-dim);font-weight:600;">/</span>
-        <input type="text" id="copy-ed-toughness" class="copy-editor-input" style="width:60px;text-align:center;" value="${escapeAttr(card.toughness != null ? String(card.toughness) : '')}">
+        <input type="text" id="copy-ed-toughness" aria-label="Toughness" class="copy-editor-input" style="width:60px;text-align:center;" value="${escapeAttr(card.toughness != null ? String(card.toughness) : '')}">
       </div>
     </div>
 
     <div class="copy-editor-field">
       <label class="copy-editor-label">Current text</label>
-      <textarea id="copy-ed-oracle" class="copy-editor-textarea" rows="5">${escapeHtml(_stripReminderText(card.oracle_text || ''))}</textarea>
+      <textarea id="copy-ed-oracle" aria-label="Current text" class="copy-editor-textarea" rows="5">${escapeHtml(_stripReminderText(card.oracle_text || ''))}</textarea>
     </div>`;
 
   footer.innerHTML = `

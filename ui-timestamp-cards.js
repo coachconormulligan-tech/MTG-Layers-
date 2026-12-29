@@ -30,6 +30,9 @@ function renderTimestampCards() {
   }).join('') : '<div class="ts-empty">No cards added yet</div>');
 }
 
+/* Nothing moves by itself for someone who asked for less motion. */
+const _tsStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /* The others glide to their new places when `change` has moved one of them. */
 function _tsGlide(box, but, change) {
   const cards = [...box.querySelectorAll('.ts-card')].filter(c => c !== but);
@@ -38,7 +41,7 @@ function _tsGlide(box, but, change) {
   change();
   cards.forEach((c, i) => {
     const r = c.getBoundingClientRect(), dx = from[i][0] - r.left, dy = from[i][1] - r.top;
-    if (dx || dy) c._tsGlide = c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    if ((dx || dy) && !_tsStill()) c._tsGlide = c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' });
   });
 }
 
@@ -52,8 +55,8 @@ function _bindTimestampCards(box) {
     if (card && pressed) pressTimestampName(e, card.dataset.id);
   });
   box.addEventListener('keydown', (e) => {
-    const card = e.key === 'Enter' && e.target.closest('.ts-card');
-    if (card) { const r = card.getBoundingClientRect(); pressTimestampName({ clientX: r.left, clientY: r.top }, card.dataset.id); }
+    const card = (e.key === 'Enter' || e.key === ' ') && e.target.closest('.ts-card');
+    if (card) { e.preventDefault(); const r = card.getBoundingClientRect(); pressTimestampName({ clientX: r.left, clientY: r.top }, card.dataset.id); }
   });
   box.addEventListener('pointerdown', (e) => {
     const card = e.target.closest('.ts-card');
@@ -111,7 +114,7 @@ function _bindTimestampCards(box) {
       const at = getComputedStyle(card).transform;
       card.style.transform = '';
       card.classList.remove('ts-card-held');
-      card.animate([{ transform: at, zIndex: 5 }, { transform: 'none', zIndex: 5 }], { duration: 180, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      if (!_tsStill()) card.animate([{ transform: at, zIndex: 5 }, { transform: 'none', zIndex: 5 }], { duration: 180, easing: 'cubic-bezier(.2, .8, .2, 1)' });
       const now = order().map(c => c.dataset.id);
       if (now.join() === was) return;
       // (What is not shown here, a dungeon, keeps its place among all.)

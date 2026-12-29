@@ -26,6 +26,7 @@ const _openLayers = new Set();
 function toggleInspLayer(head) {
   const section = head.parentElement;
   const closed = section.classList.toggle('collapsed');
+  head.setAttribute('aria-expanded', !closed);
   if (closed) _openLayers.delete(section.dataset.layer); else _openLayers.add(section.dataset.layer);
 }
 
@@ -331,7 +332,7 @@ function _inspectorHtml() {
   const room = perm && Battlefield.roomOf(perm.id);
   if (room) {
     html += `<div class="insp-section insp-rooms-section">
-      <div class="insp-section-head" onclick="this.parentElement.classList.toggle('collapsed')">
+      <div class="insp-section-head" role="button" tabindex="0" aria-expanded="true" onclick="this.setAttribute('aria-expanded', !this.parentElement.classList.toggle('collapsed'))">
         <span class="insp-section-arrow">${uiIcon('chevron')}</span>
         <h3>Rooms</h3>
       </div>
@@ -377,7 +378,7 @@ function _layerSectionsHtml(result, isRulesMode) {
     const appliesToInspected = layer.applicationLog.some(a => a.changes.length > 0 || a.appliedToInspected);
     const statusClass = !layer.active ? 'layer-inactive' : appliesToInspected ? 'layer-changed' : 'layer-unchanged';
     return `<div class="insp-section ${statusClass}${_openLayers.has(String(layer.id)) ? '' : ' collapsed'}" data-layer="${layer.id}">
-      <div class="insp-section-head" onclick="toggleInspLayer(this)">
+      <div class="insp-section-head" role="button" tabindex="0" aria-expanded="${_openLayers.has(String(layer.id))}" onclick="toggleInspLayer(this)">
         <span class="insp-section-arrow">${uiIcon('chevron')}</span>
         <h3>
           <span class="layer-badge">${layer.id}</span>
@@ -403,7 +404,7 @@ function _layerSectionsHtml(result, isRulesMode) {
     const grpActive = seventh.some(l => l.active);
     const grpStatus = !grpActive ? 'layer-inactive' : grpApplies ? 'layer-changed' : 'layer-unchanged';
     html += `<div class="insp-section insp-layer-group ${grpStatus}${_openLayers.has('7') ? '' : ' collapsed'}" data-layer="7">
-      <div class="insp-section-head" onclick="toggleInspLayer(this)">
+      <div class="insp-section-head" role="button" tabindex="0" aria-expanded="${_openLayers.has('7')}" onclick="toggleInspLayer(this)">
         <span class="insp-section-arrow">${uiIcon('chevron')}</span>
         <h3>
           <span class="layer-badge">7</span>
@@ -424,7 +425,7 @@ function _layerSectionsHtml(result, isRulesMode) {
   }
 
   html += `<div class="insp-section layer-base${_openLayers.has('base') ? '' : ' collapsed'}" data-layer="base">
-    <div class="insp-section-head" onclick="toggleInspLayer(this)">
+    <div class="insp-section-head" role="button" tabindex="0" aria-expanded="${_openLayers.has('base')}" onclick="toggleInspLayer(this)">
       <span class="insp-section-arrow">${uiIcon('chevron')}</span>
       <h3>Base State (Printed Characteristics)</h3>
     </div>
@@ -669,7 +670,7 @@ function _buildTypeLineHtml(state, baseState, highlight) {
       if (excluded.length === 0) chipLabel = `All ${kind} Types`;
       else if (excluded.length <= 3) chipLabel = `All ${kind} Types except ${excluded.join(', ')}`;
       else chipLabel = `All ${kind} Types except ${excluded.length} types`;
-      chips.push(`<span class="bf-card-alltypes-chip${highlight && !baseIsAll ? ' state-new' : ''}" `
+      chips.push(`<span role="button" tabindex="0" class="bf-card-alltypes-chip${highlight && !baseIsAll ? ' state-new' : ''}" `
         + `onclick="event.stopPropagation(); openAllTypesPopup('${kind.toLowerCase()}', this.dataset.subs, this.dataset.excluded)" `
         + `data-subs="${escapeAttr(subs.join('|'))}" data-excluded="${escapeAttr(excluded.join('|'))}" `
         + `title="Click to see every ${kind.toLowerCase()} type currently in effect">${escapeHtml(chipLabel)}</span>`);
@@ -698,7 +699,7 @@ function _allNamesChipHtml(state, baseState) {
   if (!state || !state.allNames) return '';
   const isNew = !(baseState && baseState.allNames);
   return `<span class="insp-split-full-name"> and </span>`
-    + `<span class="bf-card-alltypes-chip insp-allnames-chip${isNew ? ' state-new' : ''}" `
+    + `<span role="button" tabindex="0" class="bf-card-alltypes-chip insp-allnames-chip${isNew ? ' state-new' : ''}" `
     + `onclick="event.stopPropagation(); openAllNamesPopup(this.dataset.quality)" `
     + `data-quality="${escapeAttr(typeof state.allNames === 'string' ? state.allNames : '')}" `
     + `title="Click to see the names it has">${escapeHtml(_allNamesQualityLabel(state.allNames))}</span>`;
@@ -735,7 +736,7 @@ function openAllNamesPopup(quality) {
     <div class="modal ability-popup all-types-popup">
       <div class="modal-header">
         <h3>${escapeHtml(_allNamesQualityLabel(quality))}</h3>
-        <button class="modal-close" onclick="document.getElementById('all-creature-types-overlay').style.display='none'">${uiIcon('close')}</button>
+        <button class="modal-close" aria-label="Close" onclick="document.getElementById('all-creature-types-overlay').style.display='none'">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         <div class="modal-section-title">Cards seen so far (${shown.length})</div>
@@ -781,7 +782,7 @@ function openAllTypesPopup(kind, subsList, excludedList) {
     <div class="modal ability-popup all-types-popup">
       <div class="modal-header">
         <h3>${escapeHtml(header)}</h3>
-        <button class="modal-close" onclick="document.getElementById('all-creature-types-overlay').style.display='none'">${uiIcon('close')}</button>
+        <button class="modal-close" aria-label="Close" onclick="document.getElementById('all-creature-types-overlay').style.display='none'">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         ${subsHtml}

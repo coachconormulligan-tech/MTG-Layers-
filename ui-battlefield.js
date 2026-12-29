@@ -838,6 +838,7 @@ function _showSBAToast(msg, variant) {
   const host = isPhoneLayout() ? document.body : document.getElementById('battlefield').parentElement;
   if (toast.parentElement !== host) { host.prepend(toast); toast.offsetHeight; }
   toast.textContent = msg;
+  sayAloud(msg);
   toast.classList.toggle('sba-toast-success', variant === 'success');
   toast.classList.add('sba-toast-visible');
   clearTimeout(toast._timer);
@@ -878,7 +879,7 @@ function renderAttackedPlayerSelect(p) {
   const others = Battlefield.players.filter(pl => pl.id !== ctrl);
   if (!others.length) return '';
   const attacked = _attackedPlayerId(p);
-  return `<select class="bf-card-attack-select" title="Which player this creature is attacking" onclick="event.stopPropagation()" onchange="setAttackingPlayer('${p.id}', this.value)">${
+  return `<select class="bf-card-attack-select" aria-label="Player it attacks" title="Which player this creature is attacking" onclick="event.stopPropagation()" onchange="setAttackingPlayer('${p.id}', this.value)">${
     others.map(pl => `<option value="${escapeAttr(pl.id)}"${pl.id === attacked ? ' selected' : ''}>Attacking ${escapeHtml(pl.name)}</option>`).join('')}</select>`;
 }
 
@@ -888,7 +889,7 @@ function renderBlockedAttackerSelect(p) {
   const states = Battlefield.getAllFinalStates();
   const ids = Battlefield._attackersOnBlocker(p.id, states);
   if (!ids.length) return '';
-  return `<select class="bf-card-attack-select" title="Which attacking creature this creature blocks" onclick="event.stopPropagation()" onchange="setBlockedAttacker('${p.id}', this.value)">${
+  return `<select class="bf-card-attack-select" aria-label="Attacker it blocks" title="Which attacking creature this creature blocks" onclick="event.stopPropagation()" onchange="setBlockedAttacker('${p.id}', this.value)">${
     ids.map(id => {
       const a = Battlefield.getPermById(id), st = states.get(id);
       const name = _stateName(st, a) + (a.label ? ' ' + a.label : '');

@@ -67,7 +67,7 @@ function openStandardTextModal(permId, effect) {
     body: `
       <div class="text-change-target">
         <div class="modal-section-title">Target Permanent</div>
-        <select id="text-target-select" onchange="textChangeTargetSelected()">
+        <select id="text-target-select" aria-label="Target permanent" onchange="textChangeTargetSelected()">
           <option value="">Select a target</option>
           ${_permOptions(otherPerms, currentTarget)}
         </select>
@@ -78,9 +78,9 @@ function openStandardTextModal(permId, effect) {
       <div id="text-add-section" style="margin-top:10px;">
         <div class="modal-section-title">Change Word</div>
         <div style="display:flex;gap:6px;align-items:center;">
-          <select id="text-from-select" onchange="updateToOptions()" style="flex:1;padding:5px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></select>
+          <select id="text-from-select" aria-label="Word to change" onchange="updateToOptions()" style="flex:1;padding:5px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></select>
           <span style="color:var(--text-dim)">\u2192</span>
-          <select id="text-to-select" style="flex:1;padding:5px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></select>
+          <select id="text-to-select" aria-label="New word" style="flex:1;padding:5px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;"></select>
           <button class="btn btn-sm" onclick="addTextReplacement()">Set</button>
         </div>
         <div class="dim" style="font-size:11px;margin-top:4px;">Click a highlighted word to pre-select it.</div>
@@ -150,7 +150,7 @@ function openExchangeModal(permId, effect) {
         <div class="modal-section-title">Select target creature to exchange text with:</div>
         <div class="modal-perm-list">
           ${targets.map(p => `
-            <div class="modal-perm-item" onclick="applyDeadpoolTarget('${permId}', '${p.id}')">
+            <div class="modal-perm-item" role="button" tabindex="0" onclick="applyDeadpoolTarget('${permId}', '${p.id}')">
               ${p.imageUri ? `<img src="${p.imageUri}" alt="">` : ''}
               <div class="perm-info">
                 <div class="perm-name">${escapeHtml(permDisplayName(p))}</div>
@@ -169,12 +169,12 @@ function openExchangeModal(permId, effect) {
       closeFn: 'closeTextChangeModal',
       body: `
         <div class="modal-section-title">Creature A</div>
-        <select id="exchange-target-a" onchange="exchangeTargetChanged()" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
+        <select id="exchange-target-a" aria-label="Creature A" onchange="exchangeTargetChanged()" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
           <option value="">Select a creature</option>
           ${_permOptions(creatures, currentA)}
         </select>
         <div class="modal-section-title" style="margin-top:10px;">Creature B</div>
-        <select id="exchange-target-b" onchange="exchangeTargetChanged()" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
+        <select id="exchange-target-b" aria-label="Creature B" onchange="exchangeTargetChanged()" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
           <option value="">Select a creature</option>
           ${_permOptions(creatures, currentB)}
         </select>
@@ -241,7 +241,7 @@ function openExchangeControlModal(permId) {
     const currentB = effect.params.exchangeTargetB || '';
     const upToOne = !!(effect.params.exchangeTargeted && effect.params.exchangeTargeted.upToOneB);
     overlay.innerHTML = _modalShell({
-      title: '\u21c4 Exchange Control',
+      title: 'Exchange control',
       closeFn: 'closeExchangeControlModal',
       body: `
         <div class="modal-section-title">This permanent (fixed):</div>
@@ -254,7 +254,7 @@ function openExchangeControlModal(permId) {
         ${upToOne ? '<div class="dim" style="margin-bottom:8px;">Up to one target: with no target chosen, nothing is exchanged.</div>' : ''}
         <div class="modal-section-title">Exchange with${ctrlB ? ` (${ctrlWords[ctrlB]})` : ''}:</div>
         <input type="hidden" id="exchctrl-target-a" value="${escapeAttr(selfId)}">
-        <select id="exchctrl-target-b" onchange="exchCtrlTargetChanged('${permId}')" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
+        <select id="exchctrl-target-b" aria-label="Exchange with" onchange="exchCtrlTargetChanged('${permId}')" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
           <option value="">${upToOne ? 'No target' : 'Select a target'}</option>
           ${targets.map(c => optHtml(c.perm, currentB)).join('') || '<option disabled>No valid targets</option>'}
         </select>
@@ -277,7 +277,7 @@ function openExchangeControlModal(permId) {
       ? `<div class="dim" style="margin-bottom:8px;">Permanent B's ${statWords[bound.stat]} must be ${bound.less ? 'less' : 'greater'} than ${bound.orEqual ? 'or equal to ' : ''}permanent A's ${statWords[bound.refStat]}, as they were when the ${sourcePerm?.isSpell ? 'spell was cast' : 'ability was fired'}.</div>`
       : '';
     overlay.innerHTML = _modalShell({
-      title: '\u21c4 Exchange Control',
+      title: 'Exchange control',
       closeFn: 'closeExchangeControlModal',
       body: `
         ${effect.params.shareTypeRequired ? '<div class="dim" style="margin-bottom:8px;">Targets must share a card type.</div>' : ''}
@@ -285,12 +285,12 @@ function openExchangeControlModal(permId) {
         ${effect.params.differentPlayersRequired ? '<div class="dim" style="margin-bottom:8px;">Targets must be controlled by different players.</div>' : ''}
         ${boundNote}
         <div class="modal-section-title">Permanent A${ctrlA ? ` (${ctrlWords[ctrlA]})` : ''}</div>
-        <select id="exchctrl-target-a" onchange="exchCtrlTargetChanged('${permId}')" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
+        <select id="exchctrl-target-a" aria-label="Permanent A" onchange="exchCtrlTargetChanged('${permId}')" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
           <option value="">Select a permanent</option>
           ${listA.map(c => optHtml(c.perm, currentA)).join('') || '<option disabled>No valid targets</option>'}
         </select>
         <div class="modal-section-title" style="margin-top:10px;">Permanent B${ctrlB ? ` (${ctrlWords[ctrlB]})` : ''}</div>
-        <select id="exchctrl-target-b" onchange="exchCtrlTargetChanged('${permId}')" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
+        <select id="exchctrl-target-b" aria-label="Permanent B" onchange="exchCtrlTargetChanged('${permId}')" style="width:100%;padding:7px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
           <option value="">Select a permanent</option>
           ${listB.map(c => optHtml(c.perm, currentB)).join('') || '<option disabled>No valid targets</option>'}
         </select>
@@ -374,7 +374,7 @@ function openCreatureTypeModal(permId, effect) {
     body: `
       <div class="text-change-target">
         <div class="modal-section-title">Target Permanent</div>
-        <select id="text-target-select" onchange="creatureTypeTargetSelected()">
+        <select id="text-target-select" aria-label="Target permanent" onchange="creatureTypeTargetSelected()">
           <option value="">Select a target</option>
           ${_permOptions(otherPerms, currentTarget)}
         </select>
@@ -386,7 +386,7 @@ function openCreatureTypeModal(permId, effect) {
         <div class="modal-section-title">Change Creature Type</div>
         <div style="display:flex;gap:6px;align-items:center;">
           <div style="flex:1;position:relative;">
-            <input type="text" id="creature-type-from" placeholder="Type to search\u2026"
+            <input type="text" id="creature-type-from" aria-label="Type to change" placeholder="Type to search\u2026"
                    autocomplete="off" oninput="creatureTypeAutocomplete('creature-type-from', 'creature-type-from-dropdown')"
                    style="width:100%;padding:5px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
             <div id="creature-type-from-dropdown" class="creature-type-dropdown"></div>
@@ -394,9 +394,9 @@ function openCreatureTypeModal(permId, effect) {
           <span style="color:var(--text-dim)">\u2192</span>
           <div style="flex:1;position:relative;">
             ${toType
-              ? `<input type="text" id="creature-type-to" value="${toType}" readonly
+              ? `<input type="text" id="creature-type-to" aria-label="New type" value="${toType}" readonly
                        style="width:100%;padding:5px;background:var(--surface2);color:var(--text-dim);border:1px solid var(--border);border-radius:4px;">`
-              : `<input type="text" id="creature-type-to" placeholder="Type to search\u2026"
+              : `<input type="text" id="creature-type-to" aria-label="New type" placeholder="Type to search\u2026"
                        autocomplete="off" oninput="creatureTypeAutocomplete('creature-type-to', 'creature-type-to-dropdown')"
                        style="width:100%;padding:5px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:4px;">
                  <div id="creature-type-to-dropdown" class="creature-type-dropdown"></div>`}

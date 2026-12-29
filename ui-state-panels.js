@@ -246,7 +246,7 @@ function renderGameStatePanel() {
     + Battlefield.playerKeywords(Battlefield.activePlayerId).map(r => row(escapeHtml(r.keyword), `<span class="gs-label">${escapeHtml(r.by)}</span>`)).join('')
     + stat('Poison counters', 'poisonCounters')
     + stat('Experience counters', 'experienceCounters')
-    + row('Starting life', `<input type="number" class="gs-input" inputmode="numeric" value="${gs.startingLife}" min="0" onchange="_setStartingLife(this.value)">`)
+    + row('Starting life', `<input type="number" class="gs-input" aria-label="Starting life" inputmode="numeric" value="${gs.startingLife}" min="0" onchange="_setStartingLife(this.value)">`)
     // (For once-per-turn abilities, while any was fired.)
     + (Battlefield.triggerCounts.size > 0 ? row('Once-per-turn abilities', '<button class="gs-turn-toggle" onclick="resetTriggerCounts()">New turn</button>') : '')
     + [...new Set(Object.keys(PLAYER_COUNTER_STATS).map(stopText).filter(Boolean))].map(t => `<div class="counter-stop">${escapeHtml(t)}</div>`).join(''));

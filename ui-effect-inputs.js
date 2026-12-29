@@ -8,7 +8,7 @@ function _evalAndRender() {
 function _pickSelectRow(label, title, setter, permId, options) {
   return `<div class="cda-counter-row chosen-color-row" onclick="event.stopPropagation()">
     <span class="cda-label" title="${title}">${label}</span>
-    <select class="chosen-color-select" onchange="${setter}('${permId}', this.value)">
+    <select class="chosen-color-select" aria-label="${escapeAttr(title)}" onchange="${setter}('${permId}', this.value)">
       <option value="">Choose…</option>
       ${options}
     </select>

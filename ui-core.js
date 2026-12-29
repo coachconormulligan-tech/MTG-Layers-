@@ -104,6 +104,9 @@ function openShortcutsHelp() {
   if (document.getElementById(overlayId)) return;
   const rows = [
     ['/', 'Card search'],
+    ['Arrow keys', 'From card to card, once Tab has reached the board'],
+    ['Enter', 'Choose that card, or open its menu if it is chosen'],
+    ['Shift+F10', 'Open the menu of that card (or the menu key)'],
     ['c', 'Clear the board'],
     ['h', 'Show or hide fired abilities'],
     ['t', 'Tap or untap the selected card'],
@@ -1070,7 +1073,7 @@ function _showSplitFaceModal(card, done) {
     <div class="modal split-face-modal-box">
       <div class="modal-header">
         <h3>${card.layout === 'double_faced_token' ? 'Choose which token to add' : 'Choose which half to play'} — <em>${escapeHtml(card.name)}</em></h3>
-        <button class="modal-close" onclick="_closeSplitFaceModal()">${uiIcon('close')}</button>
+        <button class="modal-close" aria-label="Close" onclick="_closeSplitFaceModal()">${uiIcon('close')}</button>
       </div>
       <div class="modal-body split-face-body">${faceCards}</div>
     </div>
@@ -1182,7 +1185,7 @@ function _renderDualOptionsContent() {
     <div class="modal modal-dual-options">
       <div class="modal-header">
         <h3>${escapeHtml(title)}</h3>
-        <button class="modal-close" onclick="closeDualOptionsPopup()">${uiIcon('close')}</button>
+        <button class="modal-close" aria-label="Close" onclick="closeDualOptionsPopup()">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
         <div class="dual-opt-list">${optionsHtml}</div>

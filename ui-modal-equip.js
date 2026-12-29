@@ -79,7 +79,7 @@ function openImprintModal(permId) {
     body: `
       <div class="modal-section-title">Search for a card to imprint:</div>
       <div class="modal-search-bar">
-        <input type="text" id="imprint-search-input" placeholder="Search for a card…" autocomplete="off">
+        <input type="text" id="imprint-search-input" aria-label="Search for a card" placeholder="Search for a card…" autocomplete="off">
       </div>
       <div class="modal-search-results" id="imprint-search-results"></div>
       <div class="graveyard-divider"></div>
@@ -101,7 +101,7 @@ function _renderImprintSearchResults(cards) {
   if (!cards || !cards.length) { container.innerHTML = '<div class="search-empty">No results</div>'; return; }
   container.innerHTML = cards.slice(0, 20).map((card, i) => {
     const imgUrl = card.image_uris?.small || card.card_faces?.[0]?.image_uris?.small || '';
-    return `<div class="modal-perm-item" onclick="imprintAddCard(${i})">
+    return `<div class="modal-perm-item" role="button" tabindex="0" onclick="imprintAddCard(${i})">
       ${imgUrl ? `<img src="${imgUrl}" alt="" onerror="this.style.display='none'">` : ''}
       <div class="perm-info">
         <div class="perm-name">${escapeHtml(card.name)}</div>
@@ -193,7 +193,7 @@ function openLinkedCardModal(permId) {
     body: `
       <div class="modal-section-title">${slot.max === 1 ? 'Search for the card:' : 'Search for a card to add:'}</div>
       <div class="modal-search-bar">
-        <input type="text" id="linked-search-input" placeholder="Search for a card…" autocomplete="off">
+        <input type="text" id="linked-search-input" aria-label="Search for a card" placeholder="Search for a card…" autocomplete="off">
       </div>
       <div class="modal-search-results" id="linked-search-results"></div>
       <div class="graveyard-divider"></div>
@@ -216,7 +216,7 @@ function openLinkedCardModal(permId) {
 function _renderLinkedCardItem(card, attrs, trailing) {
   const imgUrl = card.image_uris?.small || card.card_faces?.[0]?.image_uris?.small || '';
   const pt = card.power !== undefined && card.toughness !== undefined ? ' — ' + card.power + '/' + card.toughness : '';
-  return `<div class="modal-perm-item" ${attrs}>
+  return `<div class="modal-perm-item" role="button" tabindex="0" ${attrs}>
     ${imgUrl ? `<img src="${imgUrl}" alt="" onerror="this.style.display='none'">` : ''}
     <div class="perm-info">
       <div class="perm-name">${escapeHtml(card.name || '')}</div>

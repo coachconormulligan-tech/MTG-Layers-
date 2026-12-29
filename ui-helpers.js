@@ -38,6 +38,11 @@ function _openDialog(overlayId, modalClass, html, overlayClass, close = () => _r
   return { modal, close };
 }
 
+/* What a list on a card's row is called: "Target, Giant Growth". */
+function _listName(what, permId) {
+  return `aria-label="${escapeAttr(`${what}, ${(Battlefield.getPermById(permId) || {}).name || ''}`)}"`;
+}
+
 /* An icon from the sprite at the top of index.html (#i-<name>), drawn in the text colour. */
 function uiIcon(name) {
   return `<svg class="ui-icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
@@ -214,7 +219,7 @@ function _modalShell({ title, closeFn, body, footer, bodyId, footerId }) {
   return `<div class="modal">
     <div class="modal-header">
       <h3>${title}</h3>
-      <button class="modal-close" onclick="${closeFn}()">${uiIcon('close')}</button>
+      <button class="modal-close" aria-label="Close" onclick="${closeFn}()">${uiIcon('close')}</button>
     </div>
     <div class="modal-body"${bodyIdAttr}>${body}</div>
     ${footerHtml}
@@ -237,7 +242,7 @@ function _renderPermItem(perm, finalStates, { onClick, selectedId, selectedClass
   }
   const sel = (idForClick != null ? idForClick : perm.id) === selectedId ? selectedClass : '';
   const img = perm.imageUri ? `<img src="${escapeAttr(perm.imageUri)}" alt="">` : '';
-  return `<div class="modal-perm-item ${sel}" onclick="${onClick}">${img}<div class="perm-info"><div class="perm-name">${escapeHtml(name)}</div><div class="perm-type">${typeLineHtml}</div></div></div>`;
+  return `<div class="modal-perm-item ${sel}" role="button" tabindex="0" onclick="${onClick}">${img}<div class="perm-info"><div class="perm-name">${escapeHtml(name)}</div><div class="perm-type">${typeLineHtml}</div></div></div>`;
 }
 
 /* Toggle a selected-class on a single .modal-perm-item within a modal scope. */
@@ -273,7 +278,7 @@ function confirmAction(message, onConfirm) {
   const { modal, close } = _openDialog('confirm-action-overlay', 'modal confirm-modal', `
     <div class="modal-header">
       <h3>Confirm</h3>
-      <button class="modal-close">${uiIcon('close')}</button>
+      <button class="modal-close" aria-label="Close">${uiIcon('close')}</button>
     </div>
     <div class="modal-body">
       <p class="confirm-message">${escapeHtml(message)}</p>

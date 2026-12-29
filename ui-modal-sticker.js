@@ -107,7 +107,7 @@ function _stkRender() {
   if (_stickerSheets) {
     const opts = ['<option value="">Choose a sticker sheet</option>']
       .concat(_stickerSheets.map(s => `<option value="${escapeAttr(s.name)}"${s.name === _stkSheet ? ' selected' : ''}>${escapeHtml(s.name)}</option>`)).join('');
-    sheetHtml = `<select class="sticker-sheet-select" onchange="_stkChooseSheet(this.value)">${opts}</select>`;
+    sheetHtml = `<select class="sticker-sheet-select" aria-label="Sticker sheet" onchange="_stkChooseSheet(this.value)">${opts}</select>`;
     const sheet = _stickerSheets.find(s => s.name === _stkSheet);
     if (sheet) {
       const groups = [['name', 'Name stickers'], ['ability', 'Ability stickers'], ['pt', 'Power and toughness stickers'], ['art', 'Art stickers']];
@@ -133,7 +133,7 @@ function _stkRender() {
       opts += `<option value="${k}"${_stkPendingName.where === k ? ' selected' : ''}>${escapeHtml(addNameStickerWord(name, _stkPendingName.text, k))}</option>`;
     }
     placeHtml = `<div class="modal-section-title" style="margin-top:12px">Where "${escapeHtml(_stkPendingName.text)}" goes</div>
-      <select class="sticker-sheet-select" onchange="_stkPendingName.where = parseInt(this.value, 10) || 0">${opts}</select>`;
+      <select class="sticker-sheet-select" aria-label="Where the word goes" onchange="_stkPendingName.where = parseInt(this.value, 10) || 0">${opts}</select>`;
   }
 
   drawInto(overlay, _modalShell({

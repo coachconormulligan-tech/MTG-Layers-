@@ -202,7 +202,7 @@ function renderSnapshotBoard(container, snap) {
       ? `<img src="${escapeAttr(p.imageUri)}" alt="${escapeAttr(p.name)}" class="bf-card-img">`
       : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`;
     return `<div class="bf-card bf-card-snapshot${tapped}${faceDown}${sideways}${spellish}${selected}"
-        data-snap-id="${escapeAttr(p.id)}"
+        data-snap-id="${escapeAttr(p.id)}" role="button" tabindex="0" aria-label="${escapeAttr(p.name)}"
         onclick="selectSnapshotCard('${escapeAttr(p.id)}')">
       ${img}
       ${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}

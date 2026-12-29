@@ -190,7 +190,7 @@ function _aaRenderText() {
     const cls = ['aa-ability'];
     cls.push(hasEff ? 'aa-ability-layered' : (b.kind ? 'aa-ability-nonlayer' : 'aa-ability-plain'));
     if (isSel) cls.push('aa-ability-selected');
-    const onclick = clickable ? ` onclick="_aaSelectAbility(${i})"` : '';
+    const onclick = clickable ? ` role="button" tabindex="0" aria-pressed="${isSel}" onclick="_aaSelectAbility(${i})"` : '';
     const inner = (hasEff && isSel) ? _aaRenderFragments(b) : escapeHtml(b.text);
     html += `<div class="${cls.join(' ')}"${onclick}>${inner}</div>`;
   });

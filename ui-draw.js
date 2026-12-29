@@ -152,7 +152,7 @@ let _glideNot = null;
 function drawCards(grid, html, place) {
   _drawPool = new Map([...grid.querySelectorAll('.bf-card[data-id]')].map(c => [c.dataset.id, c]));
   const turned = grid._place && grid._place !== place;
-  try { _drawCards(grid, html, place); } finally { _drawPool = null; }
+  try { keepCardFocus(grid, () => _drawCards(grid, html, place)); } finally { _drawPool = null; }
   if (turned) boardTurned();
 }
 
@@ -161,7 +161,7 @@ function _drawCards(grid, html, place) {
   grid._place = place;
   const not = _glideNot;
   _glideNot = null;
-  if (still) { drawInto(grid, html); return; }
+  if (still) { drawInto(grid, html, nameCards); return; }
   const cards = () => [...grid.children].filter(el => _drawKey(el));
   const from = new Map();
   for (const el of cards()) {
@@ -172,7 +172,7 @@ function _drawCards(grid, html, place) {
     el.querySelectorAll('[data-id]').forEach(c => from.set(c.dataset.id, spot));
     from.set(_drawKey(el), spot);
   }
-  drawInto(grid, html);
+  drawInto(grid, html, nameCards);
   const moves = cards().map(el => {
     const was = from.get(el) || from.get(_drawKey(el));
     return { el, was, dx: was ? was[0] - el.offsetLeft : 0, dy: was ? was[1] - el.offsetTop : 0 };

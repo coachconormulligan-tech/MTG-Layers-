@@ -18,7 +18,7 @@ function renderCopyTargetSelect(sourceId) {
     const currentVal = effect.params._copyTargetZoneRef
       || (currentCopyName && !effect.params._copyTargetPermId ? (zoneCards.find(zc => zc.name === currentCopyName)?.value || '') : '');
     const onBoard = effect.params.copyTargetBoardToo ? getCopyCandidates(sourceId) : { candidates: [] };
-    return `<select class="ts-target-select" onchange="setCopyTargetFromZone('${sourceId}', this.value)" onclick="event.stopPropagation()">
+    return `<select class="ts-target-select" ${_listName('What it copies', sourceId)} onchange="setCopyTargetFromZone('${sourceId}', this.value)" onclick="event.stopPropagation()">
       <option value="">Copy…</option>
       ${onBoard.candidates.map(c => `<option value="${c.id}" ${c.id === onBoard.currentTarget ? 'selected' : ''}>${escapeHtml(c.displayName)}</option>`).join('')}
       ${zoneCards.map(zc => `<option value="${escapeAttr(zc.value)}" ${zc.value === currentVal ? 'selected' : ''}>${escapeHtml(zc.name)}</option>`).join('')}
@@ -27,7 +27,7 @@ function renderCopyTargetSelect(sourceId) {
 
   // The battlefield list: getCopyCandidates (cards-targeting.js), which tests/audit.js reads too.
   const { candidates, currentTarget } = getCopyCandidates(sourceId);
-  return `<select class="ts-target-select" onchange="setCopyTargetFromBattlefield('${sourceId}', this.value)" onclick="event.stopPropagation()">
+  return `<select class="ts-target-select" ${_listName('What it copies', sourceId)} onchange="setCopyTargetFromBattlefield('${sourceId}', this.value)" onclick="event.stopPropagation()">
     <option value="">Copy\u2026</option>
     ${candidates.map(c => `<option value="${c.id}" ${c.id === currentTarget ? 'selected' : ''}>${escapeHtml(c.displayName)}</option>`).join('')}
   </select>`;
@@ -97,7 +97,7 @@ function renderTargetPickers(sourceId, picker) {
 function renderTargetSelect(sourceId) {
   const r = getTargetCandidates(sourceId, { kind: 'single' });
   if (r.blocked) return `<div class="ts-equip-blocked" style="color:#c44;font-size:0.85em;padding:2px 6px;">${r.blocked}</div>`;
-  return `<select class="ts-target-select" onchange="setEffectTarget('${sourceId}', this.value)" onclick="event.stopPropagation()">
+  return `<select class="ts-target-select" ${_listName(r.isAttached ? 'Attached to' : 'Target', sourceId)} onchange="setEffectTarget('${sourceId}', this.value)" onclick="event.stopPropagation()">
     <option value="">${r.isAttached ? 'Unattach' : r.isNonTargeting ? 'Choose\u2026' : 'Target\u2026'}</option>
     ${_candidateOptions(r)}
   </select>`;
@@ -114,7 +114,7 @@ function renderRefPermSelect(sourceId) {
   const current = (pick.live ? sourcePerm._chosenRefPermId : eff.params.refPermId) || '';
   const finalStates = Battlefield.getAllFinalStates();
   const options = getRefCandidates(sourceId);   // cards-targeting.js, read by tests/harness.js too
-  return `<select class="ts-target-select" onchange="setRefPerm('${sourceId}', this.value)" onclick="event.stopPropagation()">
+  return `<select class="ts-target-select" ${_listName('Card it goes by', sourceId)} onchange="setRefPerm('${sourceId}', this.value)" onclick="event.stopPropagation()">
     <option value="">${pick.isTarget ? 'Target\u2026' : 'Choose\u2026'}</option>
     ${options.map(t => `<option value="${t.id}" ${t.id === current ? 'selected' : ''}>${escapeHtml(_refPermDisplayName(t, finalStates))}</option>`).join('')}
   </select>`;
@@ -123,7 +123,7 @@ function renderRefPermSelect(sourceId) {
 function renderZoneCardSelect(sourceId) {
   const options = getZoneCardCandidates(sourceId), pick = (Battlefield.getPermById(sourceId) || {})._zoneCardPick;
   const chosen = pick && options.find(c => c.name === pick.name);
-  return `<select class="ts-target-select" onchange="setZoneCardPick('${sourceId}', this.value)" onclick="event.stopPropagation()">
+  return `<select class="ts-target-select" ${_listName('Target', sourceId)} onchange="setZoneCardPick('${sourceId}', this.value)" onclick="event.stopPropagation()">
     <option value="">Target\u2026</option>
     ${options.map(c => `<option value="${escapeAttr(c.value)}" ${c === chosen ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
   </select>`;
@@ -134,7 +134,7 @@ function renderPairSelect(permId) {
   const options = getPairCandidates(permId), perm = Battlefield.getPermById(permId);
   if (!options.length) return '';
   const states = Battlefield.getAllFinalStates();
-  return `<select class="ts-target-select" onchange="setPaired('${permId}', this.value)" onclick="event.stopPropagation()">
+  return `<select class="ts-target-select" ${_listName('Paired with', permId)} onchange="setPaired('${permId}', this.value)" onclick="event.stopPropagation()">
     <option value="">Paired with\u2026</option>
     ${options.map(t => `<option value="${t.id}" ${t.id === perm.pairedWith ? 'selected' : ''}>${perm.pairedWith === t.id ? 'Paired with ' : ''}${escapeHtml(_refPermDisplayName(t, states))}</option>`).join('')}
   </select>`;
@@ -146,7 +146,7 @@ function renderRingSelect(playerId, labelled) {
   const options = playerId ? getRingCandidates(playerId) : [];
   if (!options.length) return '';
   const states = Battlefield.getAllFinalStates();
-  return `<select class="ts-target-select" ${labelled ? 'data-no-pick' : ''} onchange="setRingBearer('${playerId}', this.value)" onclick="event.stopPropagation()">
+  return `<select class="ts-target-select" ${labelled ? 'data-no-pick' : ''} aria-label="Ring-bearer" onchange="setRingBearer('${playerId}', this.value)" onclick="event.stopPropagation()">
     <option value="">${labelled ? 'None' : 'Ring-bearer\u2026'}</option>
     ${options.map(t => `<option value="${t.id}" ${t.ringBearerOf === playerId ? 'selected' : ''}>${t.ringBearerOf === playerId && !labelled ? 'Ring-bearer: ' : ''}${escapeHtml(_refPermDisplayName(t, states))}</option>`).join('')}
   </select>`;
@@ -161,7 +161,7 @@ function renderChosenExileSelect(permId) {
   const current = perm._chosenExileId || '';
   const options = Battlefield.exile.filter(e =>
     e.exiledWithId === permId && !e.isFaceDown && e.card && (!need.requireCreature || _isCreatureCardInZone(e.card, 'exile')));
-  return `<select class="ts-target-select" onchange="setChosenExileCard('${permId}', this.value)" onclick="event.stopPropagation()">
+  return `<select class="ts-target-select" ${_listName('Chosen card', permId)} onchange="setChosenExileCard('${permId}', this.value)" onclick="event.stopPropagation()">
     <option value="">Choose card\u2026</option>
     ${options.map(e => `<option value="${e.id}" ${e.id === current ? 'selected' : ''}>${escapeHtml(e.card.name)}</option>`).join('')}
   </select>`;
@@ -182,7 +182,7 @@ function _playerPickSelect(sourceId, kind, prop, cls, setFn, label) {
   if (!sourcePerm) return '';
   const players = getPlayerCandidates(sourceId, kind);
   if (players.length === 0) return '';
-  return `<select class="ts-target-select ${cls}" onchange="${setFn}('${sourceId}', this.value)" onclick="event.stopPropagation()">
+  return `<select class="ts-target-select ${cls}" ${_listName('Player', sourceId)} onchange="${setFn}('${sourceId}', this.value)" onclick="event.stopPropagation()">
     <option value="">${label(sourcePerm)}</option>
     ${buildPlayerSelectOptions(players, sourcePerm[prop] || '')}
   </select>`;
@@ -218,7 +218,7 @@ function renderMultiTargetSelect(sourceId, maxTargets) {
   let html = '<div class="multi-target-group" onclick="event.stopPropagation()">';
   for (let i = 0; i < maxTargets; i++) {
     const r = getTargetCandidates(sourceId, { kind: 'multi', slotIndex: i });
-    html += `<select class="ts-target-select ts-target-multi" onchange="setMultiTarget('${sourceId}', ${i}, this.value)">
+    html += `<select class="ts-target-select ts-target-multi" ${_listName(`Target ${i + 1}`, sourceId)} onchange="setMultiTarget('${sourceId}', ${i}, this.value)">
       <option value="">${r.pickLabel || `${r.isNonTargeting ? 'Choose' : 'Target'} ${i + 1}`}\u2026</option>
       ${_candidateOptions(r)}
     </select>`;
@@ -246,7 +246,7 @@ function setSlottedTarget(sourceId, slot, targetId) {
 /* A target dropdown for one slot of a multi-sentence spell (each slot has its own targetId and restriction). */
 function renderSlottedTargetSelect(sourceId, slot, slots) {
   const r = getTargetCandidates(sourceId, { kind: 'slotted', slot });
-  return `<select class="ts-target-select" onchange="setSlottedTarget('${sourceId}', ${slot}, this.value)" onclick="event.stopPropagation()">
+  return `<select class="ts-target-select" ${_listName(`Target ${slot + 1}`, sourceId)} onchange="setSlottedTarget('${sourceId}', ${slot}, this.value)" onclick="event.stopPropagation()">
     <option value="">${r.pickLabel || (slots === 1 ? 'Target' : `Target ${slot + 1}`)}…</option>
     ${_candidateOptions(r)}
   </select>`;
@@ -268,7 +268,7 @@ function renderModalModeTargets(sourceId, activeModeIndices) {
       if (r.noEffect) break;
       const mt = modeTexts[modeIdx];
       const modeLabel = mt ? (mt.length > 40 ? mt.substring(0, 37) + '...' : mt) : `Mode ${modeIdx + 1}`;
-      html += `<select class="ts-target-select ts-target-multi" title="${escapeAttr(modeTexts[modeIdx] || '')}"
+      html += `<select class="ts-target-select ts-target-multi" ${_listName(`Target${n > 1 ? ' ' + (slot + 1) : ''} of mode ${modeIdx + 1}`, sourceId)} title="${escapeAttr(modeTexts[modeIdx] || '')}"
           onchange="setModalModeTarget('${escapeAttr(sourceId)}', ${modeIdx}, this.value${n > 1 ? ', ' + slot : ''})">
         <option value="">${r.isNonTargeting ? 'Choose' : 'Target'}${n > 1 ? ' ' + (slot + 1) : ''} (${escapeHtml(modeLabel)})\u2026</option>
         ${_candidateOptions(r)}
