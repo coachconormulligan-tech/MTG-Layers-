@@ -86,7 +86,7 @@ function _applyLayer(effects, allStates, allPermanents, tracedIds, appliedSource
         logReasons[key] =
           `A dependency loop (circular dependency) was detected among these effects: ${loopNames}.\n\n` +
           interactionDesc +
-          `Each effect's outcome depends on the other(s), so no order satisfies them all, and CR 613.8b applies the effects in the loop in timestamp order.` +
+          `Each effect's outcome depends on the other(s), so no order satisfies them all. CR 613.8b resolves this potential issue by having the effects apply in timestamp order.` +
           onlyNow();
       }
     }
