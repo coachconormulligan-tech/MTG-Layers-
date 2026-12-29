@@ -1,0 +1,56 @@
+{
+ "name": "Temple of the False God, Mox Opal, Dark Fortress — \"Activate only if …\" is judged where the board shows it",
+ "notes": "CR 602.5b. \"This land entered this turn\" is not kept, so nothing is said for Dark Fortress.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Temple of the False God",
+   "as": "t"
+  },
+  {
+   "add": "Mox Opal",
+   "as": "m"
+  },
+  {
+   "add": "Spire of Industry",
+   "as": "n",
+   "controller": "p2"
+  },
+  {
+   "add": "Dark Fortress",
+   "as": "d"
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Temple of the False God",
+   "act": "ability",
+   "says": "it can be activated only if you control five or more lands",
+   "what": 0
+  },
+  {
+   "against": "Mox Opal",
+   "act": "ability",
+   "says": "it can be activated only if you control three or more artifacts",
+   "what": 0
+  },
+  {
+   "against": "Spire of Industry",
+   "act": "ability",
+   "says": "it can be activated only if Player 2 controls an artifact",
+   "what": 1
+  },
+  {
+   "against": "Dark Fortress",
+   "act": "ability",
+   "says": "",
+   "what": 1
+  }
+ ]
+}

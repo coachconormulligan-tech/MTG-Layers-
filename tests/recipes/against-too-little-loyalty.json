@@ -1,0 +1,48 @@
+{
+ "name": "Liliana of the Veil — -6 with 3 loyalty; the count of the turn before is over",
+ "notes": "CR 606.3, 606.6.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Liliana of the Veil",
+   "as": "l"
+  },
+  {
+   "fire": "@l",
+   "activated": 0,
+   "as": "x"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p2"
+   ]
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "p1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Liliana of the Veil",
+   "act": "ability",
+   "says": "its cost can't be paid: it has only 3 loyalty",
+   "what": 2
+  },
+  {
+   "against": "Liliana of the Veil",
+   "act": "ability",
+   "says": "",
+   "what": 1
+  }
+ ]
+}

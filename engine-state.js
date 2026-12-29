@@ -74,6 +74,7 @@ function createBaseState(permanent) {
     // Stickers on it (CR 123): what "stickered", "with a name sticker on it" and the sticker
     // counts read. Their effects on its characteristics are engine-stickers.js's.
     stickers: (permanent.stickers || []).map(s => ({ kind: s.kind, text: s.text || '', power: s.power, toughness: s.toughness })),
+    traitBy: null, // what gives a rule kept as a trait, { "Can't attack": "Pacifism" } (Battlefield.againstRules)
     traits: [...(permanent.traits || []), ...(permanent.ringBearerOf ? ['Ring-bearer'] : [])], // special traits like "Has all card names"
     attackingPlayerId: permanent.attackingPlayerId || null, // the player an attacker was declared against
     blockingId: permanent.blockingId || null, // the attacker a blocker blocks (Battlefield.setBlockedAttacker)

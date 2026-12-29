@@ -192,6 +192,7 @@ function snapshotState(state) {
     counters: { ...(state.counters || {}) },
     stickers: state.stickers ? state.stickers.slice() : [],
     traits: [...(state.traits || [])],
+    traitBy: state.traitBy || null,
     suspectedMenace: state.suspectedMenace || false,
     attackingPlayerId: state.attackingPlayerId || null,
     blockingId: state.blockingId || null,

@@ -1,0 +1,43 @@
+{
+ "name": "Wall of Omens — attacking with defender is done, with the reason; Rolling Stones allows it",
+ "notes": "CR 702.3b. Pacifism names itself.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Wall of Omens",
+   "as": "w"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Pacifism",
+   "as": "p"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@p",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Wall of Omens",
+   "act": "attack",
+   "says": "it can't attack: it has defender"
+  },
+  {
+   "against": "Wall of Omens",
+   "act": "block",
+   "says": ""
+  },
+  {
+   "against": "Grizzly Bears",
+   "act": "block",
+   "says": "it can't block: Pacifism"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "name": "Llanowar Elves — a {T} ability of a tapped creature is fired, and that its cost can't be paid is said",
+ "notes": "CR 602.2b, 118.3.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Llanowar Elves",
+   "as": "a"
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@a"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Llanowar Elves",
+   "act": "ability",
+   "says": "its cost can't be paid: it is tapped already",
+   "what": 0
+  }
+ ]
+}

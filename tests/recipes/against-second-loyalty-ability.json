@@ -1,0 +1,24 @@
+{
+ "name": "Liliana of the Veil — a second loyalty ability in a turn, and one for more loyalty than she has",
+ "notes": "CR 606.3, 606.6.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Liliana of the Veil",
+   "as": "l"
+  },
+  {
+   "fire": "@l",
+   "activated": 0,
+   "as": "x"
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Liliana of the Veil",
+   "act": "ability",
+   "says": "only one of its loyalty abilities can be activated each turn",
+   "what": 1
+  }
+ ]
+}

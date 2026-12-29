@@ -866,8 +866,10 @@ function saidAgainst(against) {
 }
 
 function toggleAttacking(id) {
-  Battlefield.toggleAttacking(id);
+  const against = Battlefield.againstRules(id, 'attack');
+  if (Battlefield.toggleAttacking(id) === false) return;
   _bfCommit();
+  saidAgainst(against);
 }
 
 // Which player an attacking creature is attacking: every player but its controller.
@@ -905,8 +907,10 @@ function setAttackingPlayer(id, playerId) {
 }
 
 function toggleBlocking(id) {
-  Battlefield.toggleBlocking(id);
+  const against = Battlefield.againstRules(id, 'block');
+  if (Battlefield.toggleBlocking(id) === false) return;
   _bfCommit();
+  saidAgainst(against);
 }
 
 function flipCard(id) {

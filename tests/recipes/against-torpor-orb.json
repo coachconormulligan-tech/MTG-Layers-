@@ -1,0 +1,48 @@
+{
+ "name": "Torpor Orb, Hushbringer, Elesh Norn — a trigger they stop is fired, with the word on it",
+ "notes": "CR 603.6d, 614.12.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Wall of Omens",
+   "as": "w"
+  },
+  {
+   "add": "Zulaport Cutthroat",
+   "as": "z"
+  },
+  {
+   "add": "Mulldrifter",
+   "as": "m",
+   "controller": "p2"
+  },
+  {
+   "add": "Hushbringer",
+   "as": "h"
+  },
+  {
+   "add": "Elesh Norn, Mother of Machines",
+   "as": "e"
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Wall of Omens",
+   "act": "ability",
+   "says": "it doesn't trigger: Hushbringer",
+   "what": 1
+  },
+  {
+   "against": "Zulaport Cutthroat",
+   "act": "ability",
+   "says": "it doesn't trigger: Hushbringer",
+   "what": 0
+  }
+ ]
+}

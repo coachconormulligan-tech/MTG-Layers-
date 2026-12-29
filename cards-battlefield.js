@@ -243,7 +243,11 @@ const Battlefield = {
   activateCounts: new Map(),
 
   /* Reset trigger and activate counts (call when starting a new turn). */
-  resetTriggerCounts() { this.triggerCounts.clear(); this.activateCounts.clear(); },
+  resetTriggerCounts() {
+    this.triggerCounts.clear();
+    this.activateCounts.clear();
+    for (const p of this.permanents) if (p.abilitySourceId) p._earlierTurn = true;   // (not counted again when the board is opened)
+  },
 
   /* Get how many times a triggered ability has fired this turn. */
   getTriggerCount(permId, abilityIdx) {
@@ -449,7 +453,7 @@ const Battlefield = {
       const effectText = stripped.substring(colonIdx + 1).trim();
       if (!effectText) continue;
       let activateLimit = null;
-      const actLimitMatch = stripped.match(/activate(?:\s+this\s+ability)?\s+only\s+(\w+)(?: times)?\s+each\s+turn/i);
+      const actLimitMatch = stripped.match(/activate(?:\s+this\s+ability)?\s+(?:only|no\s+more\s+than)\s+(\w+)(?: times)?\s+each\s+turn/i) || stripped.match(/activate only [^."]*\band only (once|twice) each turn/i);
       if (actLimitMatch) activateLimit = _parseWordNumber(actLimitMatch[1]);
       // "Choose one —" with "• …" lines below it: each mode is fired on its own, as a modal trigger's is.
       if (modalHead) {
@@ -3055,9 +3059,9 @@ const Battlefield = {
   /* Whose turn it is (one player at most; null for nobody's): the gameState flag "Your Turn".
      Combat that no longer holds is dropped (syncCombat). */
   setTurnPlayer(playerId) {
-    // (With another turn, nothing has entered or been given counters this turn: setTurnMark.)
+    // (With another turn, nothing has entered or been given counters this turn, and no ability has been used: setTurnMark, getActivateCount.)
     const was = this.players.find(pl => pl.gameState && pl.gameState.isYourTurn);
-    if (was && was.id !== playerId) for (const p of this.permanents) delete p.turnMarks;
+    if (was && was.id !== playerId) { for (const p of this.permanents) delete p.turnMarks; this.resetTriggerCounts(); }
     for (const pl of this.players) if (pl.gameState) pl.gameState.isYourTurn = !!playerId && pl.id === playerId;
     this._invalidate();
     this.syncCombat();
@@ -5498,6 +5502,7 @@ const Battlefield = {
         phaseGroup: p._phaseGroup ? { sig: p._phaseGroup.sig, ids: p._phaseGroup.ids.slice() } : undefined,
         emblemRemoved: p._emblemRemoved || undefined,
         // The source a {T} / {Q} cost tapped or untapped (_payTapCost).
+        earlierTurn: p._earlierTurn || undefined,
         costTap: p._costTap ? { id: p._costTap.id, dir: p._costTap.dir } : undefined,
         returnedUnder: p._returnedUnder ? { ...p._returnedUnder } : undefined,
         // Or could not be untapped for it (_payTapCost).
@@ -6014,6 +6019,14 @@ const Battlefield = {
       // (One record, not a list, on a board saved before 2026-12-24.)
       const made = f.attach ? [].concat(f.attach).filter(r => tr(r.what) && tr(r.to)).map(r => ({ what: tr(r.what), to: tr(r.to), prev: tr(r.prev), ...(r.ts != null ? { ts: r.ts } : {}) })) : [];
       if (pseudo && made.length) pseudo._attach = made;
+    }
+    // (An ability fired on an earlier turn is no use of it this turn.)
+    for (const f of data.firedAbilities || []) {
+      const p = f.earlierTurn && idMap[f.id] && this.getPermById(idMap[f.id]);
+      if (!p) continue;
+      p._earlierTurn = true;
+      const counts = (p.isTriggeredAbility ? this.triggerCounts : this.activateCounts).get(p.abilitySourceId);
+      if (counts && counts.get(p.abilityIndex)) counts.set(p.abilityIndex, counts.get(p.abilityIndex) - 1);
     }
     for (const f of data.firedAbilities || []) {
       const pseudo = f.costTap && idMap[f.id] && this.getPermById(idMap[f.id]);

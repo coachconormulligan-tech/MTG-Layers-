@@ -1,0 +1,78 @@
+{
+ "name": "Arrest, Cursed Totem, Faith's Fetters — an ability that can't be activated is used all the same, and why it can't is said",
+ "notes": "CR 602.5, 605.1a. A mana ability may still be activated under Faith's Fetters.",
+ "live": true,
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Llanowar Elves",
+   "as": "a"
+  },
+  {
+   "add": "Arrest",
+   "as": "x",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@x",
+    "@a"
+   ]
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "s"
+  },
+  {
+   "add": "Faith's Fetters",
+   "as": "f",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@f",
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Llanowar Elves",
+   "act": "ability",
+   "says": "its activated abilities can't be activated: Arrest",
+   "what": 0
+  },
+  {
+   "against": "Llanowar Elves",
+   "act": "attack",
+   "says": "it can't attack: Arrest"
+  },
+  {
+   "against": "Llanowar Elves",
+   "act": "block",
+   "says": "it can't block: Arrest"
+  },
+  {
+   "against": "Sol Ring",
+   "act": "ability",
+   "says": "",
+   "what": 0
+  },
+  {
+   "against": "Grizzly Bears",
+   "act": "attack",
+   "says": ""
+  }
+ ]
+}

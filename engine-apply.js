@@ -575,7 +575,7 @@ function applyEffect(state, effect, context) {
           state.cantBeTargeted = [...(state.cantBeTargeted || []), { words: noTarget[1], you: (srcPerm && srcPerm.controller) || getEffectControllerId(effect, effect._allStates) }];
         }
         const trait = _resolveTraitText(ab, effect, state);
-        if (trait) _pushNew(state.traits, trait, changes, `Gained trait "${trait}"`);
+        if (trait && _pushNew(state.traits, trait, changes, `Gained trait "${trait}"`)) state.traitBy = { ...state.traitBy, [trait]: _effectCardName(effect, effect._allStates) };
         // A suspected creature has menace for as long as it is suspected (CR 701.60c).
         if (ab === 'Suspected' && state.types.includes('Creature') && !_hasAbility(state, 'Menace')) {
           if (_grantAbility(state, 'Menace', changes, 'Added ability "Menace" (suspected)', effect)) state.suspectedMenace = true;

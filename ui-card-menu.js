@@ -44,18 +44,22 @@ function buildCardMenuItems(permId) {
   const against = (act) => capitalizeFirst(Battlefield.againstRules(permId, act));
   items.push({ label: p.tapped ? 'Untap' : 'Tap', key: 'T', hint: against('untap'), run: () => toggleTapped(permId) });
   if (isCreature) {
-    // Only the player whose turn it is attacks; a creature blocks only when its controller is
-    // being attacked (Battlefield.toggleAttacking / toggleBlocking refuse the rest).
+    // Only the player whose turn it is attacks; a creature blocks only when its controller is being attacked. There is no such attacker or
+    // blocker otherwise, so the item is off, with the reason (Battlefield.toggleAttacking / toggleBlocking refuse it too).
     const combatStates = Battlefield.getAllFinalStates();
-    const cs = combatStates.get(permId);
-    if (traits.includes('Attacking') || _mayAttackState(cs)) items.push({ label: traits.includes('Attacking') ? 'Stop attacking' : 'Attack', key: 'A', run: () => toggleAttacking(permId) });
-    if (traits.includes('Blocking') || _mayBlockState(cs, combatStates)) items.push({ label: traits.includes('Blocking') ? 'Stop blocking' : 'Block', key: 'B', run: () => toggleBlocking(permId) });
+    const cs = combatStates.get(permId), attacks = traits.includes('Attacking'), blocks = traits.includes('Blocking');
+    items.push({ label: attacks ? 'Stop attacking' : 'Attack', key: 'A', hint: against('attack'),
+      off: attacks || _mayAttackState(cs) ? '' : 'Only the player whose turn it is attacks.', run: () => toggleAttacking(permId) });
+    if (Battlefield.players.length > 1 || blocks) {
+      items.push({ label: blocks ? 'Stop blocking' : 'Block', key: 'B', hint: against('block'),
+        off: blocks || _mayBlockState(cs, combatStates) ? '' : _combatCtrl(cs) === _turnPlayerId() ? 'Only a player who is attacked blocks.' : `Nothing attacks ${Battlefield.getPlayerName(_combatCtrl(cs))}.`, run: () => toggleBlocking(permId) });
+    }
   }
   // One or two abilities are fired from here; more have a list of their own. On a phone none is here: an ability is pressed itself, in the
   // card's details (Conor, 2026-12-27; _fireButtons, ui-inspector.js).
   const abilities = isPhoneLayout() ? [] : abilitiesToFire(permId);
   if (abilities.length > 2) items.push({ label: 'Abilities', hint: String(abilities.length), run: () => openAbilityPopup(permId) });
-  else items.push(...abilities.map(a => ({ label: a.verb, hint: _abilityHint(a, permId), wide: true, off: a.off, run: a.run })));
+  else items.push(...abilities.map(a => ({ label: a.verb, hint: _abilityHint(a, permId), against: capitalizeFirst(_firedAgainst(permId, a.ab, a.limit, a.count)), wide: true, off: a.off, run: a.run })));
   for (const c of Battlefield.entryChoicesOf(permId)) items.push({ label: c.label, toggle: c.on, run: () => { Battlefield.setEntryChoice(permId, c.key, !c.on); renderAll(); } });
   for (const m of Battlefield.turnMarksOf(permId)) items.push({ label: m.label, toggle: m.on, run: () => { Battlefield.setTurnMark(permId, m.key, !m.on); renderAll(); } });
   if (Battlefield.turnsOver(permId)) items.push({ label: Battlefield.turnsOver(permId) === 'copy' || (p.scryfallData || {}).layout === 'flip' ? 'Flip' : 'Transform', key: 'F', hint: against('transform'), off: p.isFaceDown ? 'It is face down.' : '', run: () => flipCard(permId) });
@@ -187,7 +191,9 @@ function _cardMenuClamp(menu, x, y) {
 function _menuItemHtml(it) {
   if (it.sep) return '<div class="card-menu-sep"></div>';
   if (it.html) return it.html;
-  const label = `<span class="card-menu-label">${escapeHtml(it.label)}${it.hint ? `<span class="card-menu-hint">${symbolsHtml(escapeHtml(it.hint))}</span>` : ''}</span>`;
+  // (Under its words what the rules say against it, or why it is off.)
+  const said = (text) => text ? `<span class="card-menu-hint">${symbolsHtml(escapeHtml(text))}</span>` : '';
+  const label = `<span class="card-menu-label">${escapeHtml(it.label)}${it.off && !it.wide ? said(it.off) : said(it.hint) + said(it.off || it.against)}</span>`;
   if (it.children) {
     return `<div class="card-menu-group">
         <button class="card-menu-item card-menu-parent" data-group="${escapeAttr(it.label)}" onclick="_cardMenuToggleGroup(this)" aria-expanded="false">${label}${uiIcon('chevron')}</button>

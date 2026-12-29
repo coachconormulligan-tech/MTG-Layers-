@@ -21,10 +21,10 @@ function _showPopupOverlay(id, close) {
   return overlay;
 }
 
-/* Why the rules would not have this ability used now ('' if they would): the permanent does not have it yet, or it was used as often as it can
-   be this turn. It is fired all the same (saidAgainst). */
-function _firedAgainst(sourceId, ab, limit, count) {
-  return Battlefield.againstRules(sourceId, 'ability', ab.index)
+/* Why the rules would not have this ability used now ('' if they would): the permanent does not have it yet, something stops it, or it was used as
+   often as it can be this turn. It is fired all the same (saidAgainst). `by`: the player who activates it, when asked. */
+function _firedAgainst(sourceId, ab, limit, count, by) {
+  return Battlefield.againstRules(sourceId, 'ability', ab.index, by)
     || (limit != null && count >= limit ? `this ability can be used only ${limit === 1 ? 'once' : limit === 2 ? 'twice' : limit + ' times'} each turn` : '');
 }
 
@@ -138,7 +138,6 @@ function fireActivatedAbility(permId, abilityIdx, by) {
   if (!fState) return;
   const a = Battlefield.extractActivatedAbilities(fState.abilities || []).find(ac => ac.index === abilityIdx);
   if (!a) return;
-  let against = _firedAgainst(permId, a, a.activateLimit, Battlefield.getActivateCount(permId, abilityIdx));
   // "Any player may activate this ability": who does is asked where it matters.
   _activatedBy = by || null;
   const who = getActivators(permId, a.fullText, finalStates);
@@ -146,22 +145,7 @@ function fireActivatedAbility(permId, abilityIdx, by) {
     openActivateOptionsPopup(permId, abilityIdx, { fullText: a.fullText, title: 'Who activates it?', options: Battlefield.players.map(pl => who.players.includes(pl) ? pl.name : null) }, '_chooseActivator');
     return;
   }
-  // Coven: "Activate only if you control N or more creatures with different powers".
-  const covenMatch = a.effectText.match(/activate\s+only\s+if\s+you\s+control\s+(\w+)\s+or\s+more\s+creatures\s+with\s+different\s+powers/i);
-  if (covenMatch) {
-    const threshold = _parseWordNumber(covenMatch[1]) || parseInt(covenMatch[1], 10) || 3;
-    const srcPerm = Battlefield.getPermById(permId);
-    const controller = srcPerm ? (srcPerm.controller || srcPerm.owner || Battlefield.activePlayerId) : Battlefield.activePlayerId;
-    const distinctPowers = new Set();
-    for (const [pid, st] of finalStates) {
-      const pp = Battlefield.getPermById(pid);
-      if (!pp || pp.isManualEffect) continue;
-      if ((pp.controller || pp.owner || Battlefield.activePlayerId) !== controller) continue;
-      if (!st.types || !st.types.includes('Creature')) continue;
-      if (st.power != null) distinctPowers.add(Number(st.power));
-    }
-    if (distinctPowers.size < threshold) against = against || `it can be activated only if you control ${covenMatch[1].toLowerCase()} or more creatures with different powers`;
-  }
+  const against = _firedAgainst(permId, a, a.activateLimit, Battlefield.getActivateCount(permId, abilityIdx), by);
   saidAgainst(against);
   // Monstrosity: the Monstrous trait, no pseudo-permanent (the +1/+1 counters stay the player's).
   if (a.isMonstrosity) {

@@ -1,0 +1,32 @@
+{
+ "name": "Grizzly Bears — untapped by hand with a stun counter on it",
+ "notes": "CR 122.1d.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@b",
+    "stun",
+    1
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Grizzly Bears",
+   "act": "untap",
+   "says": "a stun counter would be taken off it instead"
+  }
+ ]
+}
