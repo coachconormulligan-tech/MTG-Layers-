@@ -4698,7 +4698,7 @@ const Battlefield = {
     perm.manaCost = resolvedCard.mana_cost || '';
     // (As createPermanent reads it: a modal double-faced card's face has a mana cost of its own, a transforming card's back face none, so the
     // front face's mana value, CR 712.8e.)
-    perm.manaValue = _cmcFromManaCost(resolvedCard.mana_cost) || resolvedCard.cmc || card.cmc || 0;
+    perm.manaValue = _faceManaValue(card, resolvedCard);
     perm.oracleText = oracleText;
     perm.oracleCounterTypes = _extractOracleCounterTypes(resolvedCard.oracle_text || '', types.subtypes, types.types);
     perm.isManualEffect = types.types.includes('Instant') || types.types.includes('Sorcery');
@@ -4759,7 +4759,7 @@ const Battlefield = {
     perm.activeFaceIndex = newFaceIndex;
     // Each side of a double-faced token has its own art (split halves share one image).
     if (card.layout === 'double_faced_token') perm.imageUri = resolvedCard.image_uris?.small || resolvedCard.image_uris?.normal || perm.imageUri;
-    perm.manaValue = _cmcFromManaCost(resolvedCard.mana_cost) || resolvedCard.cmc || card.cmc || 0;
+    perm.manaValue = _faceManaValue(card, resolvedCard);
     // A non-spell face clears the isSpell flag addSpell() may have set (else an adventure perm switched to its creature face shows the Spell inspector).
     if (!perm.isManualEffect) perm.isSpell = false;
 

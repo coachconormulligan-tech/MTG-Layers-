@@ -77,6 +77,12 @@ function _cmcFromManaCost(manaCost) {
   return total;
 }
 
+/* A face's mana value on the battlefield. The back of a transforming card has its front's (CR 202.3b); a modal card is only the face that is
+   up, so its land side has 0. */
+function _faceManaValue(card, face) {
+  return _cmcFromManaCost(face.mana_cost) || (card.layout === 'modal_dfc' ? 0 : face.cmc || card.cmc || 0);
+}
+
 /* A flip card's two halves as cards (CR 710), the upright one first, or null for any other card. A copy has both: which one is used is the
    copy's own status, as a permanent is flipped or not (707.3, 110.5). */
 function _flipFacesOf(card) {
@@ -280,7 +286,7 @@ function createPermanent(card, timestamp, opts = {}) {
     printedToughness:  resolvedCard.toughness !== undefined ? parseInt(resolvedCard.toughness) || 0 : null,
     printedAbilities:  extractAbilities(oracleText),
     printedColors:     resolvedCard.colors || [],
-    manaValue:         _cmcFromManaCost(resolvedCard.mana_cost) || resolvedCard.cmc || card.cmc || 0,
+    manaValue:         _faceManaValue(card, resolvedCard),
     manaCost:          resolvedCard.mana_cost || '',
     oracleText:        oracleText,
     imageUri:          imageUri,

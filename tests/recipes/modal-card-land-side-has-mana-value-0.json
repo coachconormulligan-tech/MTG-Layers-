@@ -1,0 +1,47 @@
+{
+ "name": "Akoum Teeth, Treasure Cove — the land side of a modal card has mana value 0, the back of a transforming one its front's",
+ "notes": "CR 202.3b speaks of nonmodal double-faced cards. Under March of the Machines and Mycosynth Lattice Akoum Teeth was 6/6.",
+ "steps": [
+  {
+   "add": "Akoum Warrior",
+   "as": "a",
+   "opts": {
+    "faceIndex": 1
+   }
+  },
+  {
+   "add": "Treasure Map",
+   "as": "v"
+  },
+  {
+   "call": [
+    "transform",
+    "@v"
+   ]
+  },
+  {
+   "add": "March of the Machines",
+   "as": "m"
+  },
+  {
+   "add": "Mycosynth Lattice",
+   "as": "l"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Akoum Teeth",
+   "final": {
+    "power": 0,
+    "toughness": 0
+   }
+  },
+  {
+   "perm": "Treasure Cove",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  }
+ ]
+}
