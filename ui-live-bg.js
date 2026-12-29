@@ -398,11 +398,14 @@ function _lbEdge(d, W, H, side, guess, range, a, b, any) {
 /* Where each frame prints its boxes, as fractions of the image (measured on Scryfall's images):
    text = the text box, plate = the flat inside of the P/T box, cut = the corner of the text box the
    P/T box covers, type = the part of the type bar that holds the words (it stops before the set
-   symbol), name = the title bar up to its right end (the mana cost is found in it). The 1993 and 1997
+   symbol), name = the title bar up to its right end (the mana cost is found in it). levels = the P/T
+   boxes of a leveler's three bands (all 26 cards measured alike). The 1993 and 1997
    frames ('old') print the type line and P/T in white straight on the frame, in the same places. */
 const LB_FRAME = {
-  '2015': { text: [0.076, 0.631, 0.924, 0.922], plate: [0.791, 0.903, 0.930, 0.937], cut: [0.766, 0.889], type: [0.072, 0.569, 0.862, 0.611], name: [0.074, 0.053, 0.940, 0.097] },
-  '2003': { text: [0.084, 0.628, 0.910, 0.899], plate: [0.752, 0.900, 0.908, 0.935], cut: [0.726, 0.886], type: [0.086, 0.571, 0.861, 0.609], name: [0.082, 0.057, 0.930, 0.101] },      // (to row 413 of 680: a letter's tail ends there, the bar's line is at 415 or 416)
+  '2015': { text: [0.076, 0.631, 0.924, 0.922], plate: [0.791, 0.903, 0.930, 0.937], cut: [0.766, 0.889], type: [0.072, 0.569, 0.862, 0.611], name: [0.074, 0.053, 0.940, 0.097],
+            levels: [[0.816, 0.659, 0.904, 0.690], [0.816, 0.754, 0.904, 0.785], [0.816, 0.851, 0.904, 0.883]] },
+  '2003': { text: [0.084, 0.628, 0.910, 0.899], plate: [0.752, 0.900, 0.908, 0.935], cut: [0.726, 0.886], type: [0.086, 0.571, 0.861, 0.609], name: [0.082, 0.057, 0.930, 0.101],
+            levels: [[0.789, 0.657, 0.893, 0.690], [0.789, 0.747, 0.893, 0.779], [0.789, 0.836, 0.893, 0.868]] },      // (to row 413 of 680: a letter's tail ends there, the bar's line is at 415 or 416)
   // White words with a dark shadow, straight on the frame (light: 'both');
   // the type line stops before the set symbol, which may come in from the right.
   'old':  { text: [0.107, 0.600, 0.893, 0.884], plate: [0.803, 0.899, 0.934, 0.941], type: [0.082, 0.559, 0.877, 0.594], light: 'both', typeSeeds: 'r', name: [0.090, 0.046, 0.925, 0.087] },
@@ -685,6 +688,8 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
   // page stays as printed. A prepare card's P/T box is in the spell's page.
   if (fr && page === 'r') fr = { ...fr, text: [0.502, fr.text[1], fr.text[2], 0.917] };
   if (fr && page === 'l') fr = { ...fr, text: [fr.text[0], fr.text[1], 0.492, fr.text[3]], cut: null };
+  // A leveler (page 'v0' to 'v2'): its P/T box is the one of the band it is in.
+  if (fr && fr.levels && /^v\d$/.test(page)) fr = { ...fr, plate: fr.levels[+page[1]] || fr.levels[0], cut: null };
   const measured = LB_SIDE_FRAME[frame];
   const turned = !!measured && !measured.upright;
   if (!fr && !LB_BAR_FRAME[frame] && !measured && frame !== 'showsaga' && frame !== 'showtoken' && frame !== 'showbare') return null;

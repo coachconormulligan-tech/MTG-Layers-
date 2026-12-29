@@ -532,12 +532,14 @@ function _livePlateColor(p) {
   return '#ccd4d9';  // artifact and colourless
 }
 
-function _livePtHtml(p, fs) {
+// (rewritten: its text box is, and with it a leveler's boxes are empty.)
+function _livePtHtml(p, fs, rewritten) {
   if (!(fs.types || []).includes('Creature')) return '';
   const pw = fs.power, tg = fs.toughness;
   if (pw == null || tg == null) return '';
   // A printed "*" is kept as 0, so a characteristic-defining value always shows.
-  if (!p.isFaceDown && pw === p.printedPower && tg === p.printedToughness) return '';
+  const band = _levelBandOf(p, fs) || { power: p.printedPower, toughness: p.printedToughness };
+  if (!p.isFaceDown && pw === band.power && tg === band.toughness && !(band.at != null && rewritten)) return '';
   // Over a printed box the patch blends into it; where the image prints none a box is drawn.
   const kind = _liveKind(p);
   // (bare: a textless printing tried with its printed plate, see renderLivePatches)
@@ -579,11 +581,22 @@ function _liveOwnLines(p, printed) {
     if (first >= 0) printed.slice(first).forEach(a => band.add(a));
     const lvl = count('level');
     const at = (lev.brackets || []).find(b => b.min > 0 && lvl >= b.min && (b.max == null || lvl <= b.max));
-    for (const i of (at && at.abilityIndices) || []) if (printed[i]) gives.set(printed[i].toLowerCase(), printed[i]);
+    // ("Flying, trample" on one line of a band is two abilities.)
+    for (const i of (at && at.abilityIndices) || []) for (const a of _abilitiesOnLine(printed[i] || '')) gives.set(a.toLowerCase(), printed[i]);
   }
   // (Which of its sides a card has is a choice, not a change to its text: Frostcliff Siege.)
   if (p._sideData) printed.forEach((a, i) => { if (p._sideData.lines.has(i)) band.add(a); });
   return { gives, band };
+}
+
+/* A leveler's three bands each print a P/T box: which of them the card is in now (0: the top one, before its first LEVEL symbol) and what
+   that box prints. The symbols are abilities (CR 711.2), so without them, or as a copy of something else, it is the top one. */
+function _levelBandOf(p, fs) {
+  if (p.isFaceDown || (p.scryfallData || {}).layout !== 'leveler') return null;
+  const lev = p._levelerData, lvl = (p.counters && p.counters.level) || 0;
+  const at = !lev || fs.copySource || fs.allAbilitiesRemoved || fs.abilitiesRemovedBy305_7 ? 0
+    : Math.max(0, lev.brackets.findIndex(b => b.min > 0 && lvl >= b.min && (b.max == null || lvl <= b.max)));
+  return { at, power: at ? lev.brackets[at].power : p.printedPower, toughness: at ? lev.brackets[at].toughness : p.printedToughness };
 }
 
 // A Spacecraft prints its P/T box beside the station line it becomes a creature at, and a leveler one on each
@@ -640,7 +653,9 @@ function _liveTextBoxHtml(p, fs) {
   const namesItself = _liveNameChanged(p, fs) && printed.some(a => _replaceThisCard(a, name) !== a);
   // Unchanged: nothing but the print (and what its own station line or level band gives), and every printed
   // line there but a level band's, which the card has only at its level.
-  const asPrinted = (a) => printed.includes(a) || own.gives.has(String(a).toLowerCase());
+  // (A leveler's band gives nothing at another level: Flying from elsewhere is a gain, though a later band prints it.)
+  const bands = (p.scryfallData || {}).layout === 'leveler';
+  const asPrinted = (a) => own.gives.has(String(a).toLowerCase()) || (printed.includes(a) && !(bands && own.band.has(a)));
   if (kind !== 'room' && !namesItself && abilities.every(asPrinted) && printed.every(a => own.band.has(a) || abilities.includes(a))) return '';
   // Paragraphs as a card prints them: keywords share one, comma-separated; Equip and Reconfigure last.
   const last = (a) => /^(?:equip|reconfigure)\b/i.test(a) ? 1 : 0;
@@ -684,21 +699,24 @@ function _liveTextBoxHtml(p, fs) {
   // A planeswalker's loyalty costs, a Saga's chapters and a Class's levels are laid out by the frame, and a
   // token without text prints no box: the print stays, and what the card gained is written on a strip on the
   // art. (A Saga or Class that has lost a printed ability is rewritten.)
-  const framed = (kind === 'saga' || kind === 'class') && printed.every(a => abilities.includes(a));
+  // (So are a leveler's bands.)
+  const levels = bands && kind === 'line' && !namesItself && !fs.copySource && printed.every(a => own.band.has(a) || abilities.includes(a))
+    && [...own.gives].every(([k, line]) => (fs.abilities || []).some(a => a === line || a.toLowerCase() === k));
+  const framed = levels || ((kind === 'saga' || kind === 'class') && printed.every(a => abilities.includes(a)));
   // A frame whose boxes are not read from the image (full-art, borderless, showcase, face-down) keeps its
   // print too and gets the same strip: beside the art on a Saga, Class or Case, else across it.
   if (kind === 'pw' || kind === 'foot' || framed || (token && !column)) {
-    const gained = abilities.filter(a => !printed.includes(a));
+    const gained = abilities.filter(a => levels ? !asPrinted(a) : !printed.includes(a));
     if (!gained.length) return '';
     const paras = parasOf(gained);
     const chars = paras.reduce((n, pa) => n + pa.parts.reduce((m, x) => m + x.text.length + 2, 0), 0);
     const lay = (p.scryfallData || {}).layout;
     // (A Class with drawn boxes is a borderless one: its text is not in the right half, so the strip goes across.)
-    const place = kind !== 'foot' ? kind : p.isFaceDown ? 'foot' : lay === 'saga' ? 'saga' : 'foot';
+    const place = levels ? 'foot' : kind !== 'foot' ? kind : p.isFaceDown ? 'foot' : lay === 'saga' ? 'saga' : 'foot';
     const narrow = place === 'saga' || place === 'class';
     const fsize = Math.max(narrow ? 2.6 : 3, Math.min(4.2, (narrow ? 15 : 22) / Math.sqrt(chars)));
     // (Its place is only known once the image is read, where the image is read.)
-    return `<div class="bf-live-gain bf-live-gain-${place}${kind === 'foot' ? '' : ' bf-live-wait'}" style="font-size:${fsize.toFixed(1)}cqw;--plate:${_livePlateColor(p)}">${bodyOf(paras, false)}</div>`;
+    return `<div class="bf-live-gain bf-live-gain-${place}${kind === 'foot' || levels ? '' : ' bf-live-wait'}" style="font-size:${fsize.toFixed(1)}cqw;--plate:${_livePlateColor(p)}">${bodyOf(paras, false)}</div>`;
   }
   const paras = parasOf(abilities);
   // A battle's box is fitted once its image is read; the corner with the back face's P/T and the shield stays clear.
@@ -739,7 +757,10 @@ function renderLivePatches(p, fs) {
   const sc = p.scryfallData || {};
   const face = (sc.card_faces || [])[p.activeFaceIndex || 0] || sc;
   const ind = (face.color_indicator || sc.color_indicator || []).length ? 1 : 0;
-  const build = () => _liveNameHtml(p, fs) + _liveTypeLineHtml(p, fs) + _liveTextBoxHtml(p, fs) + _livePtHtml(p, fs);
+  const build = () => {
+    const text = _liveTextBoxHtml(p, fs);
+    return _liveNameHtml(p, fs) + _liveTypeLineHtml(p, fs) + text + _livePtHtml(p, fs, text.includes('bf-live-text'));
+  };
   // A showcase or borderless printing is built twice: as the usual frame (shown if ui-live-bg.js finds its
   // boxes in the usual places) and with drawn boxes (shown if it does not).
   const tried = _liveKind(p);
@@ -762,10 +783,10 @@ function renderLivePatches(p, fs) {
   // What ui-live-bg.js needs to read the card's own image: only for a frame whose boxes are in the usual places.
   const kind = _liveKind(p);
   const usual = kind !== 'foot' && p.imageUri;
-  const hasPt = p.printedPower != null;
+  const hasPt = p.printedPower != null, band = _levelBandOf(p, fs);
   const frame = (kind === 'pw' && sc.frame === '2003') ? 'pw03' : kind !== 'line' ? kind : _liveOldFrame(p) ? 'old' : ((p.scryfallData || {}).frame || '2015');
   const attrs = usual
-    ? ` data-src="${escapeAttr(p.imageUri.replace('/small/', '/normal/'))}" data-frame="${escapeAttr(frame)}" data-ind="${ind}" data-pt="${hasPt ? 1 : 0}" data-text="${(p.printedAbilities || []).length ? 1 : 0}" data-page="${kind === 'line' ? _livePage(p) : ''}"${kind === 'line' && _liveNameChanged(p, fs) ? ` data-cost="${_liveCostSymbols(p)}"` : ''}`
+    ? ` data-src="${escapeAttr(p.imageUri.replace('/small/', '/normal/'))}" data-frame="${escapeAttr(frame)}" data-ind="${ind}" data-pt="${hasPt ? 1 : 0}" data-text="${(p.printedAbilities || []).length ? 1 : 0}" data-page="${kind !== 'line' ? '' : band ? 'v' + band.at : _livePage(p)}"${kind === 'line' && _liveNameChanged(p, fs) ? ` data-cost="${_liveCostSymbols(p)}"` : ''}`
     : '';
   return `<div class="bf-live"${attrs}>${html}</div>`;
 }
