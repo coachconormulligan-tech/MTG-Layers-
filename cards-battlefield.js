@@ -1777,6 +1777,9 @@ const Battlefield = {
       e.targetId = null;
       if (Array.isArray(e.targetIds)) e.targetIds = [];
     }
+    // (The tracker of what was an attachment only as a copy has nothing more to say.)
+    const perm = this.getPermById(permId), subtypes = perm ? [...(perm.printedSubtypes || []), ...((perm._copied && perm._copied.card.subtypes) || [])] : [];
+    if (!subtypes.some(s => ATTACHING_SUBTYPES.includes(s))) this.effects = this.effects.filter(e => e.sourceId !== permId || !e._isEquipTargetEff);
     this.bestowTargets.delete(permId);
     const pseudo = this.permanents.find(p => p._isEquipEffect && p._equipSourceId === permId);
     if (pseudo) this.removePermanent(pseudo.id);

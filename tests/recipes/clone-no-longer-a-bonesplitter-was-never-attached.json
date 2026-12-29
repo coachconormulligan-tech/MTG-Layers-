@@ -1,0 +1,59 @@
+{
+ "name": "Clone as a copy of Bonesplitter on the bears, its pick taken back — attached to nothing, and nothing is left of it",
+ "notes": "With the pick undone it never was that card (no state-based action, no message), and no empty equip marker stays on it.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "add": "Clone",
+   "as": "c"
+  },
+  {
+   "copy": [
+    "@c",
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "setTarget",
+    "@c",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "setCopySource",
+    "@c",
+    null
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "traits": {
+     "$excludes": [
+      "Equipped"
+     ]
+    }
+   }
+  },
+  {
+   "stateBased": "Clone",
+   "are": [
+    "toughness"
+   ]
+  }
+ ]
+}

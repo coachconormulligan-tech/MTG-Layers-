@@ -1,0 +1,90 @@
+{
+ "name": "Colossus Hammer after it was a copy of Sol Ring — it fell off, and does not come back on",
+ "notes": "CR 704.5p.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Colossus Hammer",
+   "as": "h"
+  },
+  {
+   "add": "Sol Ring",
+   "as": "s"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@h",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "add": "Saheeli, Sublime Artificer",
+   "as": "z"
+  },
+  {
+   "fire": "@z",
+   "activated": 1,
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@h"
+   ]
+  },
+  {
+   "copy": [
+    "@m",
+    "@s"
+   ]
+  },
+  {
+   "call": [
+    "syncCopies"
+   ]
+  },
+  {
+   "call": [
+    "syncAttached"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@m"
+   ]
+  },
+  {
+   "call": [
+    "syncCopies"
+   ]
+  },
+  {
+   "call": [
+    "syncAttached"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2
+   }
+  },
+  {
+   "perm": "Colossus Hammer",
+   "final": {
+    "name": "Colossus Hammer"
+   }
+  }
+ ]
+}

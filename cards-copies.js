@@ -290,6 +290,24 @@ Object.assign(Battlefield, {
     this.effects = all;
   },
 
+  /* What a permanent is attached to as it becomes a copy or stops being one: it stays there, as a copy takes only copiable values
+     (CR 707.2). */
+  _hostOf(perm) {
+    if (this.getBestowTarget(perm.id)) return null;
+    const subtypes = perm._copied ? perm._copied.card.subtypes : perm.printedSubtypes || [];
+    const own = this.effects.filter(e => e.sourceId === perm.id && e.targetId);
+    return subtypes.some(s => ATTACHING_SUBTYPES.includes(s)) || own.some(_isAttachmentNote) ? this._attachedTargetOf(perm.id) : null;
+  },
+  /* Its effects as the card it is now, on what it was attached to. One that is no Aura, Equipment or Fortification now keeps only a tracker, by
+     which the state-based actions take it off (CR 704.5p); so it does not come back on when the copying ends. */
+  _keepHost(perm, host, subtypes) {
+    const attaches = subtypes.some(s => ATTACHING_SUBTYPES.includes(s));
+    for (const e of this.effects) {
+      if (e.sourceId === perm.id && e.scope === 'targeted' && !e.selfTarget && !e._isCounterEffect && !_isAboutCopying(e) && !_chaptersOfEffect(e)) e.targetId = attaches ? host : null;
+    }
+    if (host && !(attaches && subtypes.includes('Aura'))) this._ensureEquipTracker(perm.id).targetId = host;
+  },
+
   _becomeCopy(perm, copied, { restoring } = {}) {
     const was = perm._copied, key = _copiedKey(copied);
     const inputsOf = () => JSON.stringify([this._choiceValues(perm), perm.chosenColor || null, perm._chosenExileId || null, perm.controller || null, copied.by]);
@@ -298,6 +316,9 @@ Object.assign(Battlefield, {
     const own = this._ownEffectsBesideCopy(perm).filter(e => !((was || restoring) && _isAttachmentNote(e)));
     if (was && was.key === key && was.inputs === inputs && !own.length && (was.count === 0 || this.effects.some(e => e.sourceId === perm.id && e._fromCopy))) return false;
     const sameCard = !!was && was.key === key;
+    // (Another card chosen for one that enters as a copy: another permanent, attached to nothing yet.)
+    const host = restoring || sameCard || copied.entered && !(was && was.by !== copied.by) ? null : this._hostOf(perm);
+    const player = restoring || sameCard || copied.entered ? null : perm._enchantedPlayerId;
     const old = this.effects.filter(e => e.sourceId === perm.id && e._fromCopy);
     const rec = was || { printed: [], flags: {}, picks: {}, durations: this._durationRegistry.get(perm.id), notes: perm._durations, ts: perm.timestamp, made: {} };
     if (own.length || !was) {
@@ -343,6 +364,8 @@ Object.assign(Battlefield, {
     for (const k of Object.keys(view)) if (_isCopyFlag(k) && view[k] !== undefined) perm[k] = view[k];
     if (sameCard) _carryCopyPicks(old, effects);
     this.effects.push(...effects);
+    if (host) this._keepHost(perm, host, copied.subtypes || []);
+    if (player && perm._isEnchantPlayer) this.setEnchantedPlayer(perm.id, player);
     this._stampChapters(perm);
     Object.assign(rec, { inputs: inputsOf(), count: effects.length, conditions });
     this._invalidate();
@@ -355,7 +378,8 @@ Object.assign(Battlefield, {
   },
 
   _endCopy(perm) {
-    const rec = perm._copied;
+    // (One that entered as the copy, its pick taken back, never was that card, so it was attached to nothing.)
+    const rec = perm._copied, host = rec.entered ? null : this._hostOf(perm), player = perm._enchantedPlayerId;
     // (Turned over, or read again, while a copy: those effects are its own now, not the ones set aside.)
     const own = this._ownEffectsBesideCopy(perm).filter(e => !_isAttachmentNote(e));
     this.effects = this.effects.filter(e => e.sourceId !== perm.id || own.includes(e) || e._isCounterEffect || _isAboutCopying(e));
@@ -380,6 +404,9 @@ Object.assign(Battlefield, {
       delete perm._durations;
       if (rec.durations) this._durationRegistry.set(perm.id, rec.durations);
       if (rec.notes) perm._durations = rec.notes;
+      if ((perm.printedSubtypes || []).some(s => ATTACHING_SUBTYPES.includes(s))) this._keepHost(perm, host, perm.printedSubtypes);
+      else if (host) this._keepHost(perm, host, []);
+      if (perm._isEnchantPlayer && rec.flags._isEnchantPlayer) this.setEnchantedPlayer(perm.id, player || null);
     }
     delete perm._copied;
     this._invalidate();
