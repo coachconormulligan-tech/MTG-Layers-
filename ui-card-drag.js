@@ -3,7 +3,8 @@
    With a mouse a card is dragged; a finger holds it a moment first, as a quick one scrolls the page. On a phone a card held still
    opens its menu, and carried on from there it is dragged after all. Over the middle
    of a card it can attach to, mutate with, target or copy, it shows how it would lie there, and letting go does it.
-   Over the side of a card, or one it can do nothing to, it takes the timestamp before or after it. On a zone's tab it
+   Over one its lists leave out it does nothing, and letting go says why (whyNotOnto). Over the side of a card, or the middle where neither
+   has anything to do with the other, it takes the timestamp before or after it. On a zone's tab it
    goes to that zone, on a player's it targets the player; held there a moment, it opens it.
    Over the zone button the panel of zones opens (ui-zones.js).
    No rule is decided here: what a card may be put on is what its own lists offer (cards-targeting.js, the selects on
@@ -167,7 +168,8 @@ function _moveCardDrag() {
   if (card && card.dataset.id !== d.key) {
     const r = card.getBoundingClientRect(), across = (d.x - r.left) / r.width, low = d.y > r.top + r.height / 2;
     const cx = r.left + r.width / 2 - d.w / 2, top = r.top + r.height / 2 - card.offsetHeight / 2, h = card.offsetHeight;
-    const on = across > .18 && across < .82 ? _dropOnCard(d.key, card.dataset.id, low) : null;
+    const middle = across > .18 && across < .82, on = middle ? _dropOnCard(d.key, card.dataset.id, low) : null;
+    const why = middle && !on && !zoneRef(d.key) && !zoneRef(card.dataset.id) ? whyNotOnto(d.key, card.dataset.id) : null;
     if (on) {
       d.drop = on;
       text = on.label;
@@ -182,6 +184,8 @@ function _moveCardDrag() {
         if (on.lies === 'over') _placeGhost(cx, top - h * .06);
         else _placeGhost(cx, pile.getBoundingClientRect().bottom - over, `inset(${over}px 0 0 0)`);
       }
+    } else if (why) {
+      d.drop = { run: () => _showSBAToast(why) };
     } else if (!zoneRef(d.key) && !zoneRef(card.dataset.id) && _zoneView === 'battlefield') {
       const after = across > .5;
       card.classList.add(after ? 'bf-drop-after' : 'bf-drop-before');

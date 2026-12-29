@@ -1126,6 +1126,50 @@ function getEquipCandidates(permId, abilityIdx) {
   return out;
 }
 
+/* Why a card held over a permanent does nothing to it (ui-card-drag.js), as a sentence: what the board can't be is refused, and the reason
+   said (Conor, 2026-12-28: a creature that is an Equipment is attached to nothing). null for a card that attaches to nothing and has no target. */
+function whyNotOnto(srcId, tgtId) {
+  const src = Battlefield.getPermById(srcId), tgt = Battlefield.getPermById(tgtId);
+  if (!src || !tgt || !_isPermanent(tgt) || tgt.isSpell) return null;
+  const states = Battlefield.getAllFinalStates(), srcFs = states.get(srcId), fs = states.get(tgtId);
+  const name = _stateName(srcFs, src), on = _stateName(fs, tgt);
+  const you = src.controller || src.owner || 'player_0', subs = (srcFs && srcFs.subtypes) || [];
+  const equip = getEquipCandidates(srcId, null), isAura = subs.includes('Aura');
+  const copies = Battlefield.effects.some(e => e.sourceId === srcId && e.type === EFFECT_TYPE.COPY && !(e.params && (e.params.copyFromExiledCard || e.params.copiesAbilitySource || e.params.massCopy)));
+  const text = _textChangeEffect(srcId), kind = getTargetPickerKind(srcId, srcFs);
+  const picks = !!(kind && kind.kind !== 'none') || !!(text && !['color_global', 'exchange_text', 'volrath_text'].includes(text.params.changeType));
+  const asEquip = !!equip.ability || (!!equip.blocked && (subs.includes('Equipment') || subs.includes('Fortification')));
+  if (!asEquip && !isAura && !src.hasBestow && !src.hasMutate && !copies && !picks) return null;
+  if (asEquip && equip.blocked) return equip.blocked;
+  if (isAura && (srcFs.types || []).includes('Creature')) return `${name} is a creature now, and an Aura that is a creature can't be attached to anything. (Rules 303.4d and 704.5p)`;
+  if (Battlefield._attachedTargetOf(srcId) === tgtId) return `${name} is attached to ${on} already.`;
+  const targeted = Battlefield.effects.some(e => e.sourceId === srcId && (e.targetId === tgtId || (e.targetIds || []).includes(tgtId)));
+  if (targeted && !asEquip && !isAura) return `${on} is chosen for ${name} already.`;
+  // What it may never be put on whatever is on the board, then what stops it here.
+  const has = (tState, words) => { const fn = _equipTargetRestriction(words); return fn ? fn(_restrictionState(tState, fs, tgt), states, tgt.controller || tgt.owner || 'player_0') : true; };
+  const tState = _pickerState(fs, tgt), whose = you === Battlefield.activePlayerId ? 'you control' : `${Battlefield.getPlayerName(you)} controls`;
+  const a = (words) => (/^[aeiou]/i.test(words) ? 'an ' : 'a ') + words;
+  if (asEquip) {
+    if ((tgt.controller || tgt.owner || 'player_0') !== you || !has(tState, equip.targetWords)) return `${name} can be attached only to ${a(equip.targetWords)} ${whose}.`;
+  } else if (isAura) {
+    const enchant = _enchantOf(src, srcFs), line = ((srcFs && srcFs.abilities) || []).map(x => /^enchant (.+?)\.?$/i.exec(String(x).trim())).find(Boolean);
+    const fits = enchant && enchant.types(tState) && (!enchant.words || enchant.words(_restrictionState(tState, fs, tgt), states, you)) && (!enchant.otherAura || _hasOtherAuraAttached(tgtId, srcId, states));
+    if (line && !fits) return `${name} can enchant only ${_saidOfOther(/^(?:an?|another|one|two|your) /i.test(line[1]) ? line[1] : a(line[1]), you)}.`;
+  } else if (src.hasMutate && !isAura && !copies) {
+    if (!getMutateCandidates(srcId).some(p => p.id === tgtId)) return `${name} can mutate only onto a non-Human creature with the same owner.`;
+  } else if (src.hasBestow && !copies && !(fs && (fs.types || []).includes('Creature'))) return `${name} can be bestowed only on a creature.`;
+  const stop = _targetStop(tgt, fs, srcFs, src, you, null, asEquip ? 'activated' : undefined);
+  if (stop) return `${on} ${/^can't /.test(stop) ? stop : 'has ' + stop}.`;
+  const protection = _isProtectedFromSource(fs || tState, srcFs, src, tgt);
+  if (protection) return `${on} has protection from ${String(protection.raw || protection.value).replace(/ until .*$/i, '')}.`;
+  const kept = _attachStop(fs, srcFs, srcId, src.hasBestow && !isAura ? 'enchanted' : undefined);
+  if (kept) return `${on} can't be ${kept.how} because of ${kept.by}.`;
+  if (asEquip || isAura || src.hasBestow || src.hasMutate) return `${name} can't be attached to ${on}.`;
+  return copies ? `${name} can't copy ${on}.` : `${on} is no target for ${name}.`;
+}
+/* Words with "you" in them, said of a player who is not the one looking. */
+function _saidOfOther(words, playerId) { return playerId === Battlefield.activePlayerId ? words : _saidOfPlayer(words, Battlefield.getPlayerName(playerId)); }
+
 /* What a card may mutate with (the Mutate pop-up and dragging, ui-card-drag.js): a non-Human creature its controller controls
    (CR 702.140b), not one of its own stack. */
 function getMutateCandidates(permId) {
