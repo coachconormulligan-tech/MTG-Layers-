@@ -3099,10 +3099,11 @@ const Battlefield = {
 
   /* Whose turn it is (one player at most; null for nobody's): the gameState flag "Your Turn".
      Combat that no longer holds is dropped (syncCombat). */
+  turnPlayerId() { return (this.players.find(pl => pl.gameState && pl.gameState.isYourTurn) || {}).id || null; },
   setTurnPlayer(playerId) {
     // (With another turn, nothing has entered or been given counters this turn, and no ability has been used: setTurnMark, getActivateCount.)
-    const was = this.players.find(pl => pl.gameState && pl.gameState.isYourTurn);
-    if (was && was.id !== playerId) { for (const p of this.permanents) delete p.turnMarks; this.resetTriggerCounts(); }
+    const was = this.turnPlayerId();
+    if (was && was !== playerId) { for (const p of this.permanents) delete p.turnMarks; this.resetTriggerCounts(); }
     for (const pl of this.players) if (pl.gameState) pl.gameState.isYourTurn = !!playerId && pl.id === playerId;
     this._invalidate();
     this.syncCombat();

@@ -99,7 +99,8 @@ function createBaseState(permanent) {
     // after Layer 2, so reading it here would make CONTROL effects produce no delta.
     // (A card put onto the battlefield under another player's control starts there, CR 110.2a:
     // "Return enchanted creature card to the battlefield under your control" — Animate Dead.)
-    controller: permanent._enteredUnderControlOf || permanent.owner || 'player_0',
+    // (A plane or phenomenon is the planar controller's, whose turn it is: CR 311.5, 312.4.)
+    controller: (permanent.commandKind && Battlefield.commandPlayerOf(permanent)) || permanent._enteredUnderControlOf || permanent.owner || 'player_0',
     tapped: permanent.tapped || false,
     // A card in its mutate stack being a commander counts too.
     isCommander: !!Battlefield.isCommander(permanent.id) ||

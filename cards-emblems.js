@@ -28,6 +28,11 @@ function _putBackEmblems(text, original) {
 }
 
 Object.assign(Battlefield, {
+  /* Whose command zone it is shown in, and who controls it: a plane's or phenomenon's planar controller is the player whose turn it is (CR 311.5,
+     312.4), any other such card stays its owner's. */
+  commandPlayerOf(perm) {
+    return (/^(?:Plane|Phenomenon)$/.test(perm.commandKind) && this.turnPlayerId()) || perm.owner || 'player_0';
+  },
   /* The emblems the spells and fired abilities on the board give: [{ by, n, playerId, name, text }]. */
   _emblemsGiven() {
     const out = [];

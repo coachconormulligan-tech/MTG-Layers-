@@ -1,0 +1,48 @@
+{
+ "name": "Samut's Training Grounds on your turn, with a vanguard of Player 2 — each its own player's",
+ "notes": "Vanguards, schemes, conspiracies and emblems stay their owner's.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Samut's Training Grounds",
+   "as": "s"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r",
+   "controller": "p2"
+  },
+  {
+   "add": "Orim",
+   "as": "o",
+   "controller": "p2"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": [
+     "Haste"
+    ]
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "abilities": [
+     "Reach"
+    ]
+   }
+  }
+ ]
+}

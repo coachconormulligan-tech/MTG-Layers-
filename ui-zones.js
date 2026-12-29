@@ -45,7 +45,7 @@ function _zoneKeys(zone, playerId) {
   if (zone === 'graveyard') return (pl.graveyard || []).map((_, i) => `gy:${playerId}:${i}`).reverse();
   if (zone === 'exile') return Battlefield.exile.map(e => 'ex:' + e.id).reverse();
   if (zone === 'command') return [...(pl.commanders || []).map((_, i) => `cz:${playerId}:${i}`), ...(pl.emblems || []).map(e => e.permId),
-    ...Battlefield.permanents.filter(p => p.commandKind && p.owner === playerId).map(p => p.id)];
+    ...Battlefield.permanents.filter(p => p.commandKind && Battlefield.commandPlayerOf(p) === playerId).map(p => p.id)];
   if (zone === 'library') return pl.libraryTop ? ['lib:' + playerId] : [];
   return [];
 }
@@ -57,7 +57,7 @@ function placeOfCard(key) {
   if (ref) return { zone: ref.zone, playerId: ref.zone === 'exile' ? Battlefield.activePlayerId : ref.ownerId };
   const p = Battlefield.getPermById(key);
   if (!p || p.isGraveyardSource) return null;
-  if (p.isEmblem) return { zone: 'command', playerId: p.owner };
+  if (p.isEmblem) return { zone: 'command', playerId: Battlefield.commandPlayerOf(p) };
   return { zone: 'battlefield', playerId: Battlefield.getAllFinalStates().get(p.id)?.controller || p.owner || 'player_0' };
 }
 

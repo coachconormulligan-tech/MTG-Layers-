@@ -1,0 +1,47 @@
+{
+ "name": "Samut's Training Grounds on Player 2's turn — Player 2's creatures have haste, yours don't",
+ "notes": "CR 311.5: a face-up plane is controlled by the planar controller, normally the active player.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Samut's Training Grounds",
+   "as": "s"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "r",
+   "controller": "p2"
+  },
+  {
+   "call": [
+    "setTurnPlayer",
+    "player_1"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "abilities": []
+   }
+  },
+  {
+   "perm": "Runeclaw Bear",
+   "final": {
+    "abilities": [
+     "Haste"
+    ]
+   }
+  }
+ ]
+}
