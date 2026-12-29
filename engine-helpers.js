@@ -350,8 +350,11 @@ function _saidOfPlayer(text, name) {
   const adverb = new RegExp(`^((?:${_YOU_ADVERBS}) )([a-z]+)`), deed = new RegExp(`^(?:${_DEED})$`);
   // What the same player does next: "you draw a card and lose 1 life", "whenever you scry or surveil". Not past a word that brings in someone
   // else or a choice, nor over a comma in "whenever you …," / "if you …,", after which the card gives an order ("draw a card").
+  const ends = /[.;:"\n]|\u0000 (?=[A-Z])| (?:may|can|can't|would|if|unless|who|where|when|whenever|they)\b| you(?!r| control\b| own\b)| to (?=(?:DEED) )| that (?!(?:cards?|creature|permanent|token|player)(?:'s)?\b|much\b|many\b)|(?:,| and| or) (?:each|target|the chosen|that|an opponent|any player|players)\b| (?:each|target) (?:opponent|player)\b(?!'s)/;
+  const clauseEnds = /[,.;:"\n]| (?:may|can|can't|would|if|unless|that|who|where|to|they|each|target|the chosen|player|opponent)\b/;
+  const stops = new RegExp(ends.source.replace('DEED', _DEED));
   const further = (rest, clause) => {
-    const end = rest.search(clause ? /[,.;:"\n]| (?:may|can|can't|would|if|unless|that|who|where|to|they|each|target|the chosen|player|opponent)\b/ : /[.;:"\n]| (?:may|can|can't|would|if|unless|that|who|where|when|whenever|to|they|each|target|the chosen|player|opponent|you)\b/);
+    const end = rest.search(clause ? clauseEnds : stops);
     const own = end < 0 ? rest : rest.slice(0, end);
     return own.replace(new RegExp(`(${clause ? '' : ', (?:and |or |then )?|'} (?:and |or )(?:then )?| then )(${_DEED})(?= |$)( [a-z]+)?`, 'g'),
       (m, link, verb, after) => verb === 'exile' && !/^ (?:a|an|all|another|any|it|one|that|the|them|this|those|two|up|your)$/.test(after || '') ? m : link + _thirdPerson(verb) + (after || '')) + rest.slice(own.length);
@@ -378,10 +381,10 @@ function _saidOfPlayer(text, name) {
     if (pair && /^(?:own|control)$/.test(verb)) { out += pair[1] + _thirdPerson(pair[2]); at += pair[0].length; continue; }
     const list = clause && /^(?:, [a-z]+)+,? or [a-z]+(?=, )/.exec(tail);   // ("Whenever you waterbend, earthbend, firebend, or airbend, …")
     if (list) { out += list[0].replace(/(, (?:or )?| or )([a-z]+)/g, (m, link, v) => link + _thirdPerson(v)); at += list[0].length; continue; }
-    if (clause || /(?:^|[.,;:"\n—] ?|\b(?:and|then) )$/i.test(before)) {
-      // (Only as far as the next "you", which is read by itself.)
-      const stop = tail.search(/\byou/i), part = stop < 0 ? tail : tail.slice(0, stop), then = further(part, clause);
-      if (then !== part) { out += then; at += part.length; }
+    if (clause || /(?:^|[.,;:"\n—•|] ?|\b(?:and|then) )$/i.test(before)) {
+      // (Only as far as the next "you", which is read by itself; "your" and "you control" on the way are the same player's.)
+      const near = tail.search(clause ? /\byou(?!r)/i : /\byou(?!r| control\b| own\b)/i), part = near < 0 ? tail : tail.slice(0, near), then = further(part, clause);
+      if (then !== part) { out += then.replace(/\byourself\b/gi, 'themself').replace(/\byours?\b/gi, `${name}'s`).replace(/\byou (control|own)\b/gi, `${name} $1s`); at += part.length; }
     }
   }
   return out + text.slice(at);

@@ -151,7 +151,7 @@ function toggleOrderShowAll() {
     const layer = result.layers.find(l => String(l.id) === layerId);
     if (!layer) return;
     const body = section.querySelector('.insp-section-body');
-    if (body) drawInto(body, renderLayerBody(layer, isRulesMode, cardName, result.base), drawSymbols);
+    if (body) drawInto(body, renderLayerBody(layer, isRulesMode, cardName, result.base, Battlefield.inspectedId), drawSymbols);
   });
 }
 
@@ -388,7 +388,7 @@ function _layerSectionsHtml(result, isRulesMode) {
         <span class="layer-cr">${layer.cr}</span>
       </div>
       <div class="insp-section-body">
-        ${renderLayerBody(layer, isRulesMode, perm ? _stateName(result.base, perm) : result.base.name, result.base)}
+        ${renderLayerBody(layer, isRulesMode, perm ? _stateName(result.base, perm) : result.base.name, result.base, perm && perm.id)}
       </div>
     </div>`;
   };
@@ -469,7 +469,7 @@ function _layerTagHtml(hasChanges, applies, layers) {
   return `<span class="layer-tag changed" title="${escapeAttr(`${hasChanges ? 'Modified' : 'Applied'} by ${_layerSources(layers).join(', ')}`)}">${_effectCount(layers)}</span>`;
 }
 
-function renderLayerBody(layer, isRulesMode, cardName, baseState) {
+function renderLayerBody(layer, isRulesMode, cardName, baseState, permId) {
   if (!layer.active) {
     return `<div class="layer-note">${isRulesMode
       ? `Layer ${layer.id} (${layer.cr}) is not active in the current MVP build.`
@@ -553,7 +553,7 @@ function renderLayerBody(layer, isRulesMode, cardName, baseState) {
             ? ` <button class="dep-reason-btn" onclick="showDepReasonPopup(this)" data-reason="${escapeAttr((isRulesMode ? 'CR 113.11: ' : '') + "No effect or keyword counter can add an ability to something that can't have it, whichever came first. The other parts of the effect still apply." +
                 (/couldn't have/.test(c) ? " A spell or ability that resolved while it couldn't have the ability never adds it, even later." : ''))}" data-title="Why was this ability not added?" title="Why was this ability not added?">?</button>`
             : '';
-          return `<div class="layer-app-change">\u2192 ${escapeHtml(capitalizeFirst(_replaceYouControl(_replaceThisCard(c, cardName), entry.sourceId)))}${ruleBtn}</div>`;
+          return `<div class="layer-app-change">\u2192 ${escapeHtml(capitalizeFirst(_changeSaid(_replaceThisCard(c, cardName), entry.sourceId, permId)))}${ruleBtn}</div>`;
         }).join('') :
           again || (!isOther && changed.has(_effectKey(entry))) ? '' : `<div class="layer-app-change dim">\u2192 ${entry.nobody ? '(Applies to nothing)' : isOther ? '(Applied to other permanents)' : '(No change)'}</div>`}
       </div>`;
@@ -577,10 +577,10 @@ function renderLayerBody(layer, isRulesMode, cardName, baseState) {
 /* Rewrite text except a quote inside a quoted ability: in Urza's Saga's token with 'This token gets
    +1/+1 for each artifact you control.' the inner quote is the token's own, so "this token" and "you"
    are not the card's name or controller. An inner quote opens after a space or bracket and closes
-   before a space, punctuation or the outer quote, so "Urza's" is not one. */
-function _rewriteOutsideNestedQuotes(text, rewrite) {
+   before a space, punctuation or the outer quote, so "Urza's" is not one. `spares(before)`: true for a quote left as it is altogether. */
+function _rewriteOutsideNestedQuotes(text, rewrite, spares) {
   const kept = [];
-  const masked = text.replace(/"[^"]*"/g, outer => outer.replace(/(^|[\s(])'(.+?)'(?=[\s.,;:)"]|$)/g,
+  const masked = text.replace(/"[^"]*"/g, (outer, at) => spares && spares(text.slice(0, at)) ? '\u0000' + (kept.push(outer) - 1) + '\u0000' : outer.replace(/(^|[\s(])'(.+?)'(?=[\s.,;:)"]|$)/g,
     (m, pre) => { kept.push(m.slice(pre.length)); return pre + '\u0000' + (kept.length - 1) + '\u0000'; }));
   return rewrite(masked).replace(/\u0000(\d+)\u0000/g, (_, i) => kept[+i]);
 }
@@ -590,18 +590,44 @@ function _replaceThisCard(text, cardName) {
   return _rewriteOutsideNestedQuotes(text, t => t.replace(/\bthis (?:card|token)\b/gi, cardName));
 }
 
-function _replaceYouForPlayer(text, playerId) {
+/* Does a quoted ability go to something of the one the sentence speaks to? "You" in it is whoever controls the object that has it (CR 109.5):
+   the same player where that is this card (`own`: its name), what "you control", a token created or an emblem "you get"; anybody
+   for "All creatures have", "enchanted creature has", "target opponent gets an emblem with". `before`: the text up to the quote. */
+function _quoteIsYours(before, own) {
+  const names = own ? [own.split(' // ')[0], own.split(/,| the | of /)[0]].filter(n => n.length > 2).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) : [];
+  const self = new RegExp(`\\b(?:this [a-z]+${names.map(n => '|' + n).join('')})(?![a-z])`, 'i');
+  const said = before.replace(/"[^"]*"/g, '').split(/[.:\n\u2022\u2014|]/).pop();
+  // The last verb that has a subject of its own: "this creature gets +1/+1 and has" is this creature's.
+  const verbs = [...said.matchAll(/(^|, |\band |\bthen |\bexcept |\bmay have )([^,]*?)\b(?:perpetually )?(gains?|has|have|gets?|becomes?|is|are|it's|can't|enters?|creates?)\b/gi)];
+  for (const v of verbs.reverse()) {
+    const subject = v[2].trim().replace(/^(?:(?:and|then|except|instead)\b ?)+/i, '');
+    if (/^creates?$/i.test(v[3]) && !subject) return true;
+    if (!subject && !/^it's$/i.test(v[3])) continue;
+    if (/^it$/i.test(subject) || /^it's$/i.test(v[3])) return /(?:^|, |\bthen )create /i.test(said.trim()) || self.test(said) && !/\b(?:target|another|other|that)\b/i.test(said);
+    return /^you$|\byou control\b|\byour (?:hand|graveyard|library|commander)/i.test(subject) || new RegExp('^(?:until end of turn |as long as [^,]*)?' + self.source + '$', 'i').test(subject);
+  }
+  return false;
+}
+
+function _replaceYouForPlayer(text, playerId, own) {
   if (!text || !playerId) return text;
   const name = Battlefield.getPlayerName(playerId);
   if (!name) return text;
-  return _rewriteOutsideNestedQuotes(text, t => _saidOfPlayer(t, name));
+  return _rewriteOutsideNestedQuotes(text, t => _saidOfPlayer(t, name), before => !_quoteIsYours(before, own));
+}
+
+/* A line saying what an effect did to the card shown: the ability it gained or lost is its own, so "you" there is its controller. */
+function _changeSaid(change, sourceId, permId) {
+  if (!/^(?:(?:Added|Removed) ability "|"[^]*" not added: )/.test(change)) return _replaceYouControl(change, sourceId);
+  const fs = Battlefield.getAllFinalStates().get(permId), name = Battlefield.getPlayerName(fs && fs.controller);
+  return name ? _rewriteOutsideNestedQuotes(change, t => _saidOfPlayer(t, name)) : change;
 }
 
 function _replaceYouControl(text, sourceId) {
   if (!text || !sourceId) return text;
   const perm = Battlefield.getPermById(sourceId);
   const ctrl = perm ? (perm.controller || perm.owner || 'player_0') : null;
-  return _replaceYouForPlayer(text, ctrl);
+  return _replaceYouForPlayer(text, ctrl, perm && perm.name);
 }
 
 /* A sort comparator that puts the lines matching `re` (Equip and Reconfigure) last in the text box. */
