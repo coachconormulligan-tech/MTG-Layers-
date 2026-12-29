@@ -4,7 +4,7 @@
    Larger subsystems live in sibling files:
      engine-protection.js     — CR 702.16 protection parsing/matching
      engine-compute.js        — _computeForEachCount, _devotionTo
-     engine-bestow-mutate.js  — Layer-1 mutate, Layer-4 bestow, post-text-change re-parse
+     engine-bestow-mutate.js  — Layer-1 mutate, post-text-change re-parse
 */
 
 /* Return all exile entries that were exiled "with" the given source permanent (Imprint, etc.),

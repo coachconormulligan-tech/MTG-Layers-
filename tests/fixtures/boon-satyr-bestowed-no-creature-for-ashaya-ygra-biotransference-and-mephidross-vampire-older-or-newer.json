@@ -1,0 +1,1639 @@
+{
+ "name": "Boon Satyr bestowed — no creature for Ashaya, Ygra, Biotransference and Mephidross Vampire, older or newer",
+ "notes": "CR 702.103b, 613.8a: what applies to creatures depends on the bestow effect.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Ashaya, Soul of the Wild",
+    "as": "a"
+   },
+   {
+    "add": "Grizzly Bears",
+    "as": "b"
+   },
+   {
+    "add": "Boon Satyr",
+    "as": "s"
+   },
+   {
+    "call": [
+     "applyBestow",
+     "@s",
+     "@b"
+    ]
+   },
+   {
+    "add": "Biotransference",
+    "as": "t"
+   },
+   {
+    "add": "Mephidross Vampire",
+    "as": "v"
+   },
+   {
+    "add": "Ygra, Eater of All",
+    "as": "y"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "perm": "Boon Satyr",
+   "final": {
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [
+     "Aura"
+    ]
+   }
+  },
+  {
+   "said": "Boon Satyr",
+   "layer": "4",
+   "are": [
+    null
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature",
+      "Land",
+      "Artifact"
+     ]
+    },
+    "power": 6,
+    "toughness": 4
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "0a74b4e6-f6c9-4fef-a83c-a285a541e720",
+     "oracle_id": "162572f2-1757-42e9-bd97-e6bd9a762c0e",
+     "multiverse_ids": [
+      676043
+     ],
+     "mtgo_id": 130963,
+     "tcgplayer_id": 577808,
+     "cardmarket_id": 788832,
+     "name": "Ashaya, Soul of the Wild",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/0a74b4e6-f6c9-4fef-a83c-a285a541e720",
+     "scryfall_uri": "https://scryfall.com/card/dsc/170/ashaya-soul-of-the-wild?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:26:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.jpg?1783909609",
+      "normal": "https://cards.scryfall.io/normal/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.jpg?1783909609",
+      "large": "https://cards.scryfall.io/large/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.jpg?1783909609",
+      "png": "https://cards.scryfall.io/png/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.png?1783909609",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.jpg?1783909609",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.jpg?1783909609",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.webp?1783909609",
+      "grid": "https://cards.scryfall.io/grid/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.webp?1783909609",
+      "display": "https://cards.scryfall.io/display/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.webp?1783909609",
+      "art": "https://cards.scryfall.io/art/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.webp?1783909609",
+      "crop": "https://cards.scryfall.io/crop/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.webp?1783909609",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.jpg?1783909609"
+     },
+     "mana_cost": "{3}{G}{G}",
+     "cmc": 5,
+     "type_line": "Legendary Creature — Elemental",
+     "oracle_text": "Ashaya's power and toughness are each equal to the number of lands you control.\nNontoken creatures you control are Forest lands in addition to their other types. (They're still affected by summoning sickness.)",
+     "power": "*",
+     "toughness": "*",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "4c822528-83c3-42c7-8708-dd1d37166819",
+     "set": "dsc",
+     "set_name": "Duskmourn: House of Horror Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/4c822528-83c3-42c7-8708-dd1d37166819",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/0a74b4e6-f6c9-4fef-a83c-a285a541e720/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A162572f2-1757-42e9-bd97-e6bd9a762c0e&unique=prints",
+     "collector_number": "170",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Chase Stone",
+     "artist_ids": [
+      "2d753f61-5f5b-468e-97ea-8e0fdd347340"
+     ],
+     "illustration_id": "2b4588ac-af0a-4c2b-8697-45731e59e0b7",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 853,
+     "penny_rank": 6142,
+     "prices": {
+      "usd": "12.32",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "15.67",
+      "eur_foil": null,
+      "tix": "0.24"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=676043&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAshaya%252C%2BSoul%2Bof%2Bthe%2BWild",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAshaya%252C%2BSoul%2Bof%2Bthe%2BWild",
+      "edhrec": "https://edhrec.com/route/?cc=Ashaya%2C+Soul+of+the+Wild"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F577808%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=788832&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/130963?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "oracle_id": "14c8f55d-d177-4c25-a931-ebeb9e6062a0",
+     "multiverse_ids": [
+      129586
+     ],
+     "mtgo_id": 27400,
+     "mtgo_foil_id": 27401,
+     "tcgplayer_id": 15153,
+     "cardmarket_id": 16432,
+     "name": "Grizzly Bears",
+     "lang": "en",
+     "released_at": "2007-07-13",
+     "uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de",
+     "scryfall_uri": "https://scryfall.com/card/10e/268/grizzly-bears?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:43:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "normal": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "large": "https://cards.scryfall.io/large/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "png": "https://cards.scryfall.io/png/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.png?1783943001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "grid": "https://cards.scryfall.io/grid/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "display": "https://cards.scryfall.io/display/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "art": "https://cards.scryfall.io/art/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "crop": "https://cards.scryfall.io/crop/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.webp?1783943001",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/0/409f9b88-f03e-40b6-9883-68c14c37c0de.jpg?1783943001"
+     },
+     "mana_cost": "{1}{G}",
+     "cmc": 2,
+     "type_line": "Creature — Bear",
+     "oracle_text": "",
+     "power": "2",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set": "10e",
+     "set_name": "Tenth Edition",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a66a6124-0d81-488d-b080-91f5ba7fbad0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A10e&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/10e?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/409f9b88-f03e-40b6-9883-68c14c37c0de/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A14c8f55d-d177-4c25-a931-ebeb9e6062a0&unique=prints",
+     "collector_number": "268",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"We cannot forget that among all of Dominaria's wonders, a system of life exists, with prey and predators that will never fight wars nor vie for ancient power.\"\n—Jolrael, empress of beasts",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "D. J. Cleland-Hura",
+     "artist_ids": [
+      "87d21070-2432-4167-8aab-5968af1c14f3"
+     ],
+     "illustration_id": "066bfe81-0f53-43da-a074-b2ecc5dcda72",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8180,
+     "penny_rank": 11248,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": "5.76",
+      "usd_etched": null,
+      "eur": "0.19",
+      "eur_foil": "1.37",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=129586&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGrizzly%2BBears",
+      "edhrec": "https://edhrec.com/route/?cc=Grizzly+Bears"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F15153%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=16432&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27400?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "477a30f3-3cbe-42a5-9fae-fe5885a8cf25",
+     "oracle_id": "aedcd2fb-813a-4915-b7b9-ac7479863462",
+     "multiverse_ids": [
+      451087
+     ],
+     "tcgplayer_id": 171144,
+     "cardmarket_id": 362013,
+     "name": "Boon Satyr",
+     "lang": "en",
+     "released_at": "2018-08-10",
+     "uri": "https://api.scryfall.com/cards/477a30f3-3cbe-42a5-9fae-fe5885a8cf25",
+     "scryfall_uri": "https://scryfall.com/card/c18/132/boon-satyr?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T09:18:12Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/7/477a30f3-3cbe-42a5-9fae-fe5885a8cf25.jpg?1783934292",
+      "normal": "https://cards.scryfall.io/normal/front/4/7/477a30f3-3cbe-42a5-9fae-fe5885a8cf25.jpg?1783934292",
+      "large": "https://cards.scryfall.io/large/front/4/7/477a30f3-3cbe-42a5-9fae-fe5885a8cf25.jpg?1783934292",
+      "png": "https://cards.scryfall.io/png/front/4/7/477a30f3-3cbe-42a5-9fae-fe5885a8cf25.png?1783934292",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/7/477a30f3-3cbe-42a5-9fae-fe5885a8cf25.jpg?1783934292",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/7/477a30f3-3cbe-42a5-9fae-fe5885a8cf25.jpg?1783934292",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/7/477a30f3-3cbe-42a5-9fae-fe5885a8cf25.webp?1783934292",
+      "grid": "https://cards.scryfall.io/grid/front/4/7/477a30f3-3cbe-42a5-9fae-fe5885a8cf25.webp?1783934292",
+      "display": "https://cards.scryfall.io/display/front/4/7/477a30f3-3cbe-42a5-9fae-fe5885a8cf25.webp?1783934292",
+      "art": "https://cards.scryfall.io/art/front/4/7/477a30f3-3cbe-42a5-9fae-fe5885a8cf25.webp?1783934292",
+      "crop": "https://cards.scryfall.io/crop/front/4/7/477a30f3-3cbe-42a5-9fae-fe5885a8cf25.webp?1783934292",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/7/477a30f3-3cbe-42a5-9fae-fe5885a8cf25.jpg?1783934292"
+     },
+     "mana_cost": "{1}{G}{G}",
+     "cmc": 3,
+     "type_line": "Enchantment Creature — Satyr",
+     "oracle_text": "Flash\nBestow {3}{G}{G} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nEnchanted creature gets +4/+2.",
+     "power": "4",
+     "toughness": "2",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [
+      "Bestow",
+      "Flash"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "06ce6bc2-85cd-4cca-85b1-8c620d3e0902",
+     "set": "c18",
+     "set_name": "Commander 2018",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/06ce6bc2-85cd-4cca-85b1-8c620d3e0902",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ac18&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/c18?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/477a30f3-3cbe-42a5-9fae-fe5885a8cf25/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aaedcd2fb-813a-4915-b7b9-ac7479863462&unique=prints",
+     "collector_number": "132",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Wesley Burt",
+     "artist_ids": [
+      "b98c9d94-8bdb-49af-871d-7bac92274535"
+     ],
+     "illustration_id": "b3361a7a-c9cc-4750-ac39-d35471d2e737",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 17210,
+     "penny_rank": 4963,
+     "prices": {
+      "usd": "0.23",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.15",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=451087&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBoon%2BSatyr",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBoon%2BSatyr",
+      "edhrec": "https://edhrec.com/route/?cc=Boon+Satyr"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F171144%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=362013&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Boon+Satyr&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "75a787a3-5838-4121-bbaf-745d22c4b0bc",
+     "oracle_id": "5443557e-440f-4fdd-a29b-7740d7cec085",
+     "multiverse_ids": [
+      580852
+     ],
+     "mtgo_id": 108532,
+     "tcgplayer_id": 286273,
+     "cardmarket_id": 675342,
+     "name": "Biotransference",
+     "lang": "en",
+     "released_at": "2022-10-07",
+     "uri": "https://api.scryfall.com/cards/75a787a3-5838-4121-bbaf-745d22c4b0bc",
+     "scryfall_uri": "https://scryfall.com/card/40k/30/biotransference?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T05:35:30Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/5/75a787a3-5838-4121-bbaf-745d22c4b0bc.jpg?1783920930",
+      "normal": "https://cards.scryfall.io/normal/front/7/5/75a787a3-5838-4121-bbaf-745d22c4b0bc.jpg?1783920930",
+      "large": "https://cards.scryfall.io/large/front/7/5/75a787a3-5838-4121-bbaf-745d22c4b0bc.jpg?1783920930",
+      "png": "https://cards.scryfall.io/png/front/7/5/75a787a3-5838-4121-bbaf-745d22c4b0bc.png?1783920930",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/5/75a787a3-5838-4121-bbaf-745d22c4b0bc.jpg?1783920930",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/5/75a787a3-5838-4121-bbaf-745d22c4b0bc.jpg?1783920930",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/5/75a787a3-5838-4121-bbaf-745d22c4b0bc.webp?1783920930",
+      "grid": "https://cards.scryfall.io/grid/front/7/5/75a787a3-5838-4121-bbaf-745d22c4b0bc.webp?1783920930",
+      "display": "https://cards.scryfall.io/display/front/7/5/75a787a3-5838-4121-bbaf-745d22c4b0bc.webp?1783920930",
+      "art": "https://cards.scryfall.io/art/front/7/5/75a787a3-5838-4121-bbaf-745d22c4b0bc.webp?1783920930",
+      "crop": "https://cards.scryfall.io/crop/front/7/5/75a787a3-5838-4121-bbaf-745d22c4b0bc.webp?1783920930",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/5/75a787a3-5838-4121-bbaf-745d22c4b0bc.jpg?1783920930"
+     },
+     "mana_cost": "{2}{B}{B}",
+     "cmc": 4,
+     "type_line": "Enchantment",
+     "oracle_text": "Creatures you control are artifacts in addition to their other types. The same is true for creature spells you control and creature cards you own that aren't on the battlefield.\nWhenever you cast an artifact spell, you lose 1 life and create a 2/2 black Necron Warrior artifact creature token.",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "0b7f1064-04aa-4b32-adc5-f7733e056287",
+       "component": "token",
+       "name": "Necron Warrior",
+       "type_line": "Token Artifact Creature — Necron Warrior",
+       "uri": "https://api.scryfall.com/cards/0b7f1064-04aa-4b32-adc5-f7733e056287"
+      },
+      {
+       "object": "related_card",
+       "id": "1789c4ad-c258-469a-b875-f2d48976401d",
+       "component": "combo_piece",
+       "name": "Biotransference",
+       "type_line": "Enchantment",
+       "uri": "https://api.scryfall.com/cards/1789c4ad-c258-469a-b875-f2d48976401d"
+      }
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "f35f5dd8-5b95-4f52-bbe7-1c62909a8d08",
+     "set": "40k",
+     "set_name": "Warhammer 40,000 Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/f35f5dd8-5b95-4f52-bbe7-1c62909a8d08",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A40k&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/40k?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/75a787a3-5838-4121-bbaf-745d22c4b0bc/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5443557e-440f-4fdd-a29b-7740d7cec085&unique=prints",
+     "collector_number": "30",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Anthony Devine",
+     "artist_ids": [
+      "13a4bbe4-4e02-4403-8ecd-58f7744b994f"
+     ],
+     "illustration_id": "ac73d157-8b0f-49f7-bd67-241bfc616ee8",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "triangle",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "universesbeyond"
+     ],
+     "edhrec_rank": 4394,
+     "preview": {
+      "source": "GameSpot",
+      "source_uri": "https://www.gamespot.com/articles/warhammer-and-magic-the-gathering-crossover-check-out-this-biotransference-card/1100-6507525/",
+      "previewed_at": "2022-09-15"
+     },
+     "prices": {
+      "usd": "8.06",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "7.09",
+      "eur_foil": null,
+      "tix": "1.64"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=580852&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DBiotransference",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DBiotransference",
+      "edhrec": "https://edhrec.com/route/?cc=Biotransference"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F286273%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=675342&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/108532?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "754f202f-4f08-4c39-9219-1114d8508788",
+     "oracle_id": "a6763205-47c7-4d7f-be8c-2f69e8321048",
+     "multiverse_ids": [
+      50211
+     ],
+     "mtgo_id": 20626,
+     "mtgo_foil_id": 20627,
+     "tcgplayer_id": 11846,
+     "cardmarket_id": 549,
+     "name": "Mephidross Vampire",
+     "lang": "en",
+     "released_at": "2004-06-04",
+     "uri": "https://api.scryfall.com/cards/754f202f-4f08-4c39-9219-1114d8508788",
+     "scryfall_uri": "https://scryfall.com/card/5dn/53/mephidross-vampire?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:06:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/5/754f202f-4f08-4c39-9219-1114d8508788.jpg?1783944398",
+      "normal": "https://cards.scryfall.io/normal/front/7/5/754f202f-4f08-4c39-9219-1114d8508788.jpg?1783944398",
+      "large": "https://cards.scryfall.io/large/front/7/5/754f202f-4f08-4c39-9219-1114d8508788.jpg?1783944398",
+      "png": "https://cards.scryfall.io/png/front/7/5/754f202f-4f08-4c39-9219-1114d8508788.png?1783944398",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/5/754f202f-4f08-4c39-9219-1114d8508788.jpg?1783944398",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/5/754f202f-4f08-4c39-9219-1114d8508788.jpg?1783944398",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/5/754f202f-4f08-4c39-9219-1114d8508788.webp?1783944398",
+      "grid": "https://cards.scryfall.io/grid/front/7/5/754f202f-4f08-4c39-9219-1114d8508788.webp?1783944398",
+      "display": "https://cards.scryfall.io/display/front/7/5/754f202f-4f08-4c39-9219-1114d8508788.webp?1783944398",
+      "art": "https://cards.scryfall.io/art/front/7/5/754f202f-4f08-4c39-9219-1114d8508788.webp?1783944398",
+      "crop": "https://cards.scryfall.io/crop/front/7/5/754f202f-4f08-4c39-9219-1114d8508788.webp?1783944398",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/5/754f202f-4f08-4c39-9219-1114d8508788.jpg?1783944398"
+     },
+     "mana_cost": "{4}{B}{B}",
+     "cmc": 6,
+     "type_line": "Creature — Vampire",
+     "oracle_text": "Flying\nEach creature you control is a Vampire in addition to its other creature types and has \"Whenever this creature deals damage to a creature, put a +1/+1 counter on this creature.\"",
+     "power": "3",
+     "toughness": "4",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [
+      "Flying"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "e4bc1b87-5476-463c-8640-4c414ecf1763",
+     "set": "5dn",
+     "set_name": "Fifth Dawn",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/e4bc1b87-5476-463c-8640-4c414ecf1763",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A5dn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/5dn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/754f202f-4f08-4c39-9219-1114d8508788/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aa6763205-47c7-4d7f-be8c-2f69e8321048&unique=prints",
+     "collector_number": "53",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Matthew D. Wilson",
+     "artist_ids": [
+      "4fbafd13-0cf9-42a1-870d-7f8ea276f140"
+     ],
+     "illustration_id": "87a63d23-0ffd-4f44-b445-c7d63aa63c44",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 17639,
+     "penny_rank": 2850,
+     "prices": {
+      "usd": "2.63",
+      "usd_foil": "18.99",
+      "usd_etched": null,
+      "eur": "0.91",
+      "eur_foil": "7.20",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=50211&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMephidross%2BVampire",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMephidross%2BVampire",
+      "edhrec": "https://edhrec.com/route/?cc=Mephidross+Vampire"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F11846%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=549&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/20626?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "b9ac7673-eae8-4c4b-889e-5025213a6151",
+     "oracle_id": "62511d43-8eaf-405a-9c81-7bd593d3a01e",
+     "multiverse_ids": [
+      669155
+     ],
+     "mtgo_id": 129727,
+     "arena_id": 91777,
+     "tcgplayer_id": 558441,
+     "cardmarket_id": 777708,
+     "name": "Ygra, Eater of All",
+     "lang": "en",
+     "released_at": "2024-08-02",
+     "uri": "https://api.scryfall.com/cards/b9ac7673-eae8-4c4b-889e-5025213a6151",
+     "scryfall_uri": "https://scryfall.com/card/blb/241/ygra-eater-of-all?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:46:30Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/9/b9ac7673-eae8-4c4b-889e-5025213a6151.jpg?1783910790",
+      "normal": "https://cards.scryfall.io/normal/front/b/9/b9ac7673-eae8-4c4b-889e-5025213a6151.jpg?1783910790",
+      "large": "https://cards.scryfall.io/large/front/b/9/b9ac7673-eae8-4c4b-889e-5025213a6151.jpg?1783910790",
+      "png": "https://cards.scryfall.io/png/front/b/9/b9ac7673-eae8-4c4b-889e-5025213a6151.png?1783910790",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/9/b9ac7673-eae8-4c4b-889e-5025213a6151.jpg?1783910790",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/9/b9ac7673-eae8-4c4b-889e-5025213a6151.jpg?1783910790",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/9/b9ac7673-eae8-4c4b-889e-5025213a6151.webp?1783910790",
+      "grid": "https://cards.scryfall.io/grid/front/b/9/b9ac7673-eae8-4c4b-889e-5025213a6151.webp?1783910790",
+      "display": "https://cards.scryfall.io/display/front/b/9/b9ac7673-eae8-4c4b-889e-5025213a6151.webp?1783910790",
+      "art": "https://cards.scryfall.io/art/front/b/9/b9ac7673-eae8-4c4b-889e-5025213a6151.webp?1783910790",
+      "crop": "https://cards.scryfall.io/crop/front/b/9/b9ac7673-eae8-4c4b-889e-5025213a6151.webp?1783910790",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/9/b9ac7673-eae8-4c4b-889e-5025213a6151.jpg?1783910790"
+     },
+     "mana_cost": "{3}{B}{G}",
+     "cmc": 5,
+     "type_line": "Legendary Creature — Elemental Cat",
+     "oracle_text": "Ward—Sacrifice a Food.\nOther creatures are Food artifacts in addition to their other types and have \"{2}, {T}, Sacrifice this permanent: You gain 3 life.\"\nWhenever a Food is put into a graveyard from the battlefield, put two +1/+1 counters on Ygra.",
+     "power": "6",
+     "toughness": "6",
+     "colors": [
+      "B",
+      "G"
+     ],
+     "color_identity": [
+      "B",
+      "G"
+     ],
+     "keywords": [
+      "Ward"
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo",
+      "arena"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a2f58272-bba6-439d-871e-7a46686ac018",
+     "set": "blb",
+     "set_name": "Bloomburrow",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/a2f58272-bba6-439d-871e-7a46686ac018",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ablb&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/blb?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/b9ac7673-eae8-4c4b-889e-5025213a6151/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A62511d43-8eaf-405a-9c81-7bd593d3a01e&unique=prints",
+     "collector_number": "241",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Chris Rahn",
+     "artist_ids": [
+      "7742047e-0f80-4c0f-a530-d07460165e86"
+     ],
+     "illustration_id": "3377b83b-17d7-439b-a577-14c93eb7d548",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 2814,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "https://magic.wizards.com/en/products/bloomburrow/card-image-gallery",
+      "previewed_at": "2024-07-09"
+     },
+     "prices": {
+      "usd": "12.20",
+      "usd_foil": "13.17",
+      "usd_etched": null,
+      "eur": "8.71",
+      "eur_foil": "9.74",
+      "tix": "0.15"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=669155&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DYgra%252C%2BEater%2Bof%2BAll",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DYgra%252C%2BEater%2Bof%2BAll",
+      "edhrec": "https://edhrec.com/route/?cc=Ygra%2C+Eater+of+All"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F558441%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=777708&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/129727?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [
+   [
+    "perm_3",
+    "perm_2"
+   ]
+  ],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Ashaya, Soul of the Wild",
+    "final": {
+     "name": "Ashaya, Soul of the Wild",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature",
+      "Land",
+      "Artifact"
+     ],
+     "subtypes": [
+      "Elemental",
+      "Forest",
+      "Vampire",
+      "Food"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "This card's power and toughness are each equal to the number of lands you control.",
+      "Nontoken creatures you control are Forest lands in addition to their other types.",
+      "{T}: Add {G}.",
+      "Whenever this creature deals damage to a creature, put a +1/+1 counter on this creature.",
+      "{2}, {T}, Sacrifice this permanent: You gain 3 life."
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Ashaya, Soul of the Wild",
+      "Biotransference",
+      "Mephidross Vampire",
+      "Ygra, Eater of All"
+     ],
+     "6": [
+      "Mephidross Vampire",
+      "Ygra, Eater of All"
+     ],
+     "7a": [
+      "Ashaya, Soul of the Wild"
+     ]
+    }
+   },
+   {
+    "perm": "Grizzly Bears",
+    "final": {
+     "name": "Grizzly Bears",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature",
+      "Land",
+      "Artifact"
+     ],
+     "subtypes": [
+      "Bear",
+      "Forest",
+      "Vampire",
+      "Food"
+     ],
+     "power": 6,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "{T}: Add {G}.",
+      "Whenever this creature deals damage to a creature, put a +1/+1 counter on this creature.",
+      "{2}, {T}, Sacrifice this permanent: You gain 3 life."
+     ],
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Ashaya, Soul of the Wild",
+      "Biotransference",
+      "Mephidross Vampire",
+      "Ygra, Eater of All"
+     ],
+     "6": [
+      "Mephidross Vampire",
+      "Ygra, Eater of All"
+     ],
+     "7c": [
+      "Boon Satyr"
+     ]
+    }
+   },
+   {
+    "perm": "Boon Satyr",
+    "final": {
+     "name": "Boon Satyr",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": 4,
+     "toughness": 2,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "Flash",
+      "Bestow {3}{G}{G}",
+      "Enchanted creature gets +4/+2.",
+      "Enchant creature"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Boon Satyr"
+     ]
+    }
+   },
+   {
+    "perm": "Biotransference",
+    "final": {
+     "name": "Biotransference",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Creatures you control are artifacts in addition to their other types. The same is true for creature spells you control and creature cards you own that aren't on the battlefield.",
+      "Whenever you cast an artifact spell, you lose 1 life and create a 2/2 black Necron Warrior artifact creature token."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Mephidross Vampire",
+    "final": {
+     "name": "Mephidross Vampire",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature",
+      "Land",
+      "Artifact"
+     ],
+     "subtypes": [
+      "Vampire",
+      "Forest",
+      "Food"
+     ],
+     "power": 3,
+     "toughness": 4,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "Flying",
+      "Each creature you control is a Vampire in addition to its other creature types and has \"Whenever this creature deals damage to a creature, put a +1/+1 counter on this creature.\"",
+      "{T}: Add {G}.",
+      "Whenever this creature deals damage to a creature, put a +1/+1 counter on this creature.",
+      "{2}, {T}, Sacrifice this permanent: You gain 3 life."
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Ashaya, Soul of the Wild",
+      "Biotransference",
+      "Ygra, Eater of All"
+     ],
+     "6": [
+      "Mephidross Vampire",
+      "Ygra, Eater of All"
+     ]
+    }
+   },
+   {
+    "perm": "Ygra, Eater of All",
+    "final": {
+     "name": "Ygra, Eater of All",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature",
+      "Land",
+      "Artifact"
+     ],
+     "subtypes": [
+      "Elemental",
+      "Cat",
+      "Forest",
+      "Vampire"
+     ],
+     "power": 6,
+     "toughness": 6,
+     "colors": [
+      "B",
+      "G"
+     ],
+     "abilities": [
+      "Ward—Sacrifice a Food.",
+      "Other creatures are Food artifacts in addition to their other types and have \"{2}, {T}, Sacrifice this permanent: You gain 3 life.\"",
+      "Whenever a Food is put into a graveyard from the battlefield, put two +1/+1 counters on this card.",
+      "{T}: Add {G}.",
+      "Whenever this creature deals damage to a creature, put a +1/+1 counter on this creature."
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Ashaya, Soul of the Wild",
+      "Biotransference",
+      "Mephidross Vampire"
+     ],
+     "6": [
+      "Mephidross Vampire"
+     ]
+    }
+   }
+  ],
+  "order": {
+   "4": [
+    "Boon Satyr",
+    "Ashaya, Soul of the Wild",
+    "Biotransference",
+    "Mephidross Vampire",
+    "Ygra, Eater of All"
+   ],
+   "6": [
+    "Mephidross Vampire",
+    "Ygra, Eater of All"
+   ],
+   "7a": [
+    "Ashaya, Soul of the Wild"
+   ],
+   "7c": [
+    "Boon Satyr"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Ashaya, Soul of the Wild",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "global",
+    "params": {
+     "subtypes": [
+      "Forest"
+     ],
+     "supertypes": [],
+     "types": [
+      "Land"
+     ]
+    }
+   },
+   {
+    "source": "Ashaya, Soul of the Wild",
+    "layer": "7a",
+    "type": "cda_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "compute": null,
+     "forEachDesc": "lands you control",
+     "isExileCount": false,
+     "isGraveyardCount": false,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Boon Satyr",
+    "layer": "7c",
+    "type": "modify_pt",
+    "scope": "targeted",
+    "params": {
+     "power": 4,
+     "toughness": 2
+    }
+   },
+   {
+    "source": "Biotransference",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "global",
+    "params": {
+     "subtypes": [],
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ]
+    }
+   },
+   {
+    "source": "Mephidross Vampire",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "global",
+    "params": {
+     "subtypes": [
+      "Vampire"
+     ],
+     "supertypes": [],
+     "types": []
+    }
+   },
+   {
+    "source": "Mephidross Vampire",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Whenever this creature deals damage to a creature, put a +1/+1 counter on this creature."
+    }
+   },
+   {
+    "source": "Ygra, Eater of All",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "global",
+    "params": {
+     "subtypes": [
+      "Food"
+     ],
+     "supertypes": [],
+     "types": [
+      "Artifact"
+     ]
+    }
+   },
+   {
+    "source": "Ygra, Eater of All",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "{2}, {T}, Sacrifice this permanent: You gain 3 life."
+    }
+   }
+  ]
+ }
+}

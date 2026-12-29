@@ -231,7 +231,8 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
 
     // Equipment effects only apply to creatures, unless the source is also an Aura (Aura+Equipment
     // dual: the attachment may be valid as an Aura enchanting a non-creature).
-    if (effect.requiresCreatureTarget && !permState.types.includes('Creature')) {
+    // (Nor is it asked again of an ability that has begun on it: Luxior's planeswalker "isn't a planeswalker and is a creature".)
+    if (effect.requiresCreatureTarget && !permState.types.includes('Creature') && !(abilityGroupAffectedPerms && effect.abilityGroupId && abilityGroupAffectedPerms.get(effect.abilityGroupId)?.has(permId))) {
       const srcState = allStates.get(effect.sourceId);
       const srcSubs = srcState ? (srcState.subtypes || []) : [];
       const validAsAura = srcSubs.includes('Aura') && (!effect.auraRestriction || effect.auraRestriction(permState));
@@ -484,7 +485,8 @@ function _noteAbilitiesGone(state, effect) {
    Saga's text (CR 113.7a, 611.2a, 714.2; Urza's Saga keeps "{T}: Add {C}." under a Blood Moon that comes later). One that had lost them before it
    entered never had a chapter to resolve. */
 function _chapterResolved(effect, srcState) {
-  return !!(effect.asLongAsCondition && effect.asLongAsCondition._chapter) && srcState.abilitiesGoneSince > (effect.timestamp || 0);
+  // (What a resolved spell or ability made of it, bestowed or attached by reconfigure, is no text of its own.)
+  return !!effect._outlivesText || !!(effect.asLongAsCondition && effect.asLongAsCondition._chapter) && srcState.abilitiesGoneSince > (effect.timestamp || 0);
 }
 
 /* Is the source permanent of an effect still able to generate it?
@@ -725,6 +727,8 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
                                 EFFECT_TYPE.ADD_ABILITY, EFFECT_TYPE.REMOVE_ABILITIES,
                                 EFFECT_TYPE.KEYWORD_COUNTER];
       if (STATIC_ADDITIVE.includes(A.type)) continue;
+      // So does taking a card type away ("isn't a creature").
+      if (A.type === EFFECT_TYPE.REMOVE_TYPE && A.params && (A.params.types || []).length && !A.params.losesAllLandTypesOnly && !A.params.devotionCondition) continue;
 
       // SET_TYPE with fixed output (replaceSubtypeCategory, or a full SET_TYPE of explicit types: Darksteel
       // Mutation, Song of the Dryads) is deterministic: B matters only if it changes whether A applies
@@ -954,7 +958,7 @@ function detectDependenciesGlobal(effects, allStates, realPerms, appliedSourceId
   for (let i = 0; i < effects.length; i++) {
     if (effects[i].isSpellEffect) continue;
     for (let j = 0; j < effects.length; j++) {
-      if (i === j) continue;
+      if (i === j || (effects[i].abilityGroupId && effects[i].abilityGroupId === effects[j].abilityGroupId)) continue;   // (the parts of one effect come at once)
       if (doesBInfluenceA_global(effects[i], effects[j], allStates, realPerms, appliedSourceIds, reachOf(j), reachOf(i), () => boardWith(j), () => appliesNow(i))) {
         deps.push({ dependent: i, dependsOn: j });
       }

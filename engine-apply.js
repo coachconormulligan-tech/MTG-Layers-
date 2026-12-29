@@ -349,6 +349,11 @@ function applyEffect(state, effect, context) {
         const i = state.subtypes.indexOf(s);
         if (i >= 0) { state.subtypes.splice(i, 1); changes.push(`Removed subtype "${s}"`); }
       }
+      if (P.becomesAura) {
+        if (!state.types.includes('Enchantment')) { state.types.push('Enchantment'); changes.push('Added type "Enchantment"'); }
+        if (!state.subtypes.includes('Aura')) { state.subtypes.push('Aura'); changes.push('Added subtype "Aura"'); }
+        if (!state.abilities.some(a => /^enchant creature$/i.test(a))) { state.abilities.push('Enchant creature'); changes.push('Added ability "Enchant creature"'); }
+      }
       break;
 
     case EFFECT_TYPE.SET_TYPE: {

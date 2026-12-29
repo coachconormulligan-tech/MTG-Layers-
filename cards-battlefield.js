@@ -2144,7 +2144,9 @@ const Battlefield = {
     this._invalidate();
     const perm = this.getPermById(bestowPermId), was = this.getBestowTarget(bestowPermId);
     this.bestowTargets.set(bestowPermId, targetPermId);
-    if (perm) this._retimeAttachment(perm, was, this.getPermById(targetPermId), moved);
+    // (Bestowed by hand with something on it already, it is as if cast now: an Aura later than what is on it.)
+    if (perm && !was && !moved && !this._restoringBoard && this.effects.some(e => e.targetId === bestowPermId && e.sourceId !== bestowPermId && e.timestamp > perm.timestamp)) this._retime(perm);
+    else if (perm) this._retimeAttachment(perm, was, this.getPermById(targetPermId), moved);
   },
 
   /* Remove bestow enchantment (card reverts to creature). */

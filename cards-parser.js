@@ -4468,6 +4468,9 @@ function parseCardEffects(permanent, card, opts = {}) {
         { appliesTo: isntAppliesTo, scope: isntScope, selfTarget: isntSelfTarget, affectsSelf: isntSelf },
         `${isntFilter} isn't a ${isntWord}. ${isntApplies.desc}`);
       if (isntCond) eff.asLongAsCondition = isntCond;
+      // "Equipped permanent isn't a planeswalker and is a creature in addition to its other types" (Luxior): one effect, both at once.
+      const other = /^\s*and is an? /i.test(oracle.slice(isntMatch.index + isntMatch[0].length)) && effects.find(e => e.type === EFFECT_TYPE.ADD_TYPE && e.sourceId === eff.sourceId && e.abilityGroupId);
+      if (other) eff.abilityGroupId = other.abilityGroupId;
     }
   }
 

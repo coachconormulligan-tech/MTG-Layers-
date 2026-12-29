@@ -505,10 +505,30 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
       scope: 'targeted',
       selfTarget: true,
       timestamp: sourcePerm.timestamp,
+      desc: 'Attached by its reconfigure ability: it is no creature (rule 702.151b)',
       _isReconfigureEffect: true,
+      _outlivesText: true,
     });
   }
-
+  // A bestowed card is an Aura and no creature (CR 702.103b): an effect of its own in layer 4, on which those that look for creatures depend.
+  for (const [bestowPermId, targetPermId] of Battlefield.bestowTargets || []) {
+    const perm = permById.get(bestowPermId), target = permById.get(targetPermId);
+    if (!perm || !target || !allStates.get(bestowPermId)) continue;
+    workingEffects.push({
+      id: `${bestowPermId}_bestowed`,
+      sourceId: bestowPermId,
+      sourceName: perm.name,
+      type: EFFECT_TYPE.REMOVE_TYPE,
+      layer: '4',
+      params: { types: ['Creature'], becomesAura: true },
+      scope: 'targeted',
+      selfTarget: true,
+      timestamp: perm.timestamp,
+      desc: `Bestowed on ${target.name}: it is an Aura enchantment with enchant creature, and no creature (rule 702.103b)`,
+      _isBestowEffect: true,
+      _outlivesText: true,
+    });
+  }
 
   for (const eff of workingEffects) {
     if (!eff.targetId || eff.selfTarget) continue;
@@ -636,11 +656,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
         workingEffects = _settleCopies(allStates, workingEffects);
         _applyMutateLayer1(Battlefield, allStates, layerResults);
       }
-      // For Layer 4, apply bestow even if no other type effects exist
-      if (layerDef.id === '4') {
-        _applyBestowLayer4(Battlefield, allStates, layerResults);
-        _reStampAttachmentTraits(workingEffects, allStates);
-      }
+      if (layerDef.id === '4') _reStampAttachmentTraits(workingEffects, allStates);
       for (const layerResult of layerResults.values()) {
         if (!layerResult.applicationLog.length) {
           layerResult.orderLog.push('No effects exist in this layer.');
@@ -669,11 +685,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
       _applyMutateLayer1(Battlefield, allStates, layerResults);
     }
 
-    // BESTOW (CR 702.103): applied at end of Layer 4, after other type effects.
-    if (layerDef.id === '4') {
-      _applyBestowLayer4(Battlefield, allStates, layerResults);
-      _reStampAttachmentTraits(workingEffects, allStates);
-    }
+    if (layerDef.id === '4') _reStampAttachmentTraits(workingEffects, allStates);
 
     if (layerDef.id === '2') _writeControllersBack(allStates);
 

@@ -54,6 +54,7 @@ const _MEANT_BY = [
 const _POINTS_BACK = /^(?:it|its|it's|they|they're|those|that|these|he|she|him|her|the chosen|if you do|when you do|otherwise|if (?:it|that|you)\b|each of (?:them|those)|then|the same is true)\b|^(?:goad|tap|untap|suspect|detain) (?:it|them|those|that)\b|\b(?:gains?|loses?) that ability\b/i;
 
 function effectWords(effect, states) {
+  if (effect._outlivesText) return null;   // (Bestowed, or attached by reconfigure: a rule does it, not a sentence of the card.)
   const at = _wordsOf(effect, states);
   // (Its cost goes, but not that of an ability it gives itself: "Solved — {1}{B}, Sacrifice this Case: Search …".)
   const start = (t) => _stripAbilityWord(String(t || '')).replace(/\bthis \w+/gi, 'this').toLowerCase().slice(0, 25), given = String((effect.params || {}).ability || '');

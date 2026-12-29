@@ -1,60 +1,11 @@
 /* engine-bestow-mutate.js — special-mechanic layer hooks called from engine-layer.js.
 
    Public functions:
-     _applyBestowLayer4(Battlefield, allStates, layerResults)
      _applyMutateLayer1(Battlefield, allStates, layerResults)
    layerResults maps each traced permanent id to its trace of the layer.
      _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEffects) → effects[]
 
    Extracted from engine-helpers.js. */
-
-/* Apply bestow at end of Layer 4 (CR 702.103).
-   A bestow creature with an active bestow target loses Creature type and creature subtypes,
-   retains Enchantment, gains Aura subtype and "Enchant creature". */
-function _applyBestowLayer4(Battlefield, allStates, layerResults) {
-  if (!Battlefield.bestowTargets?.size) return;
-  for (const [bestowPermId, targetPermId] of Battlefield.bestowTargets) {
-    const st = allStates.get(bestowPermId);
-    if (!st) continue;
-    const targetPerm = Battlefield.permanents && Battlefield.getPermById(targetPermId);
-    if (!targetPerm) continue; // target gone — bestow reverts (skip)
-
-    const beforeTypes = [...st.types];
-    const beforeSubtypes = [...st.subtypes];
-    const beforeAbilities = [...st.abilities];
-
-    const creatureIdx = st.types.indexOf('Creature');
-    if (creatureIdx >= 0) st.types.splice(creatureIdx, 1);
-    if (!st.types.includes('Enchantment')) st.types.push('Enchantment');
-
-    // CR 702.103: loses all creature types
-    const creatureSubtypes = TypeCatalog.getSubtypeCategory('creature');
-    st.subtypes = st.subtypes.filter(s => !creatureSubtypes.has(s));
-    if (!st.subtypes.includes('Aura')) st.subtypes.push('Aura');
-    if (!st.abilities.some(a => /^enchant creature$/i.test(a))) st.abilities.push('Enchant creature');
-
-    const layerResult = layerResults.get(bestowPermId);
-    if (layerResult) {
-      const changes = [];
-      if (JSON.stringify(beforeTypes) !== JSON.stringify(st.types)) {
-        changes.push('Types: [' + beforeTypes.join(', ') + '] → [' + st.types.join(', ') + ']');
-      }
-      if (JSON.stringify(beforeSubtypes) !== JSON.stringify(st.subtypes)) {
-        changes.push('Subtypes: [' + beforeSubtypes.join(', ') + '] → [' + st.subtypes.join(', ') + ']');
-      }
-      const addedAbs = st.abilities.filter(a => !beforeAbilities.includes(a));
-      if (addedAbs.length) changes.push('Gained abilities: ' + addedAbs.join('; '));
-      changes.push('P/T cleared (no longer a creature).');
-      layerResult.applicationLog.push({
-        source: 'Bestow (enchanting ' + (targetPerm.name || targetPermId) + ')',
-        timestamp: Battlefield.getPermById(bestowPermId)?.timestamp || 0,
-        reason: 'CR 702.103b: While enchanting a creature via bestow, this card is an Aura enchantment, not a creature. It loses all creature subtypes and gains "Enchant creature".',
-        changes,
-      });
-    }
-  }
-}
-
 
 /* Apply mutate stacks within Layer 1 (after COPY effects), from both the "has effects" and
    "no effects" paths. CR 702.140: the top card's name/types/P/T/colors/mana cost are
@@ -294,7 +245,7 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEf
   // What a permanent has of no text: its counters, its stickers, what it is attached to.
   // (An attached Equipment with reconfigure is no creature: no words of its own that a changed word touches, but gone with a text box exchanged away.)
   const ofNoText = (e) => e._isCounterEffect || e._isStickerEffect || _isAttachmentNote(e) ||
-    (e._isReconfigureEffect && allStates.has(e.sourceId) && allStates.get(e.sourceId).textExchangedTo == null);
+    e._isBestowEffect || (e._isReconfigureEffect && allStates.has(e.sourceId) && allStates.get(e.sourceId).textExchangedTo == null);
   const readBefore = (id, copy) => allEffects.filter(e => e.sourceId === id && !!e._fromCopy === copy && !ofNoText(e));
   for (const id of [...modifiedSources]) {
     const st = allStates.get(id), perm = Battlefield.getPermById(id);

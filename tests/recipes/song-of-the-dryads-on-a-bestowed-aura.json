@@ -1,0 +1,46 @@
+{
+ "name": "Song of the Dryads on a bestowed Boon Satyr — a Forest land and no Aura, so it is attached no more",
+ "notes": "CR 305.7, 702.103b, 704.5m.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Boon Satyr",
+   "as": "s"
+  },
+  {
+   "call": [
+    "applyBestow",
+    "@s",
+    "@b"
+   ]
+  },
+  {
+   "add": "Song of the Dryads",
+   "as": "d"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@d",
+    "@s"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Boon Satyr",
+   "final": {
+    "types": [
+     "Land"
+    ],
+    "subtypes": [
+     "Forest"
+    ]
+   }
+  }
+ ]
+}

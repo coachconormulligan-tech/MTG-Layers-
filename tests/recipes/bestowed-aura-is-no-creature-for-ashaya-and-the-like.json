@@ -1,0 +1,71 @@
+{
+ "name": "Boon Satyr bestowed — no creature for Ashaya, Ygra, Biotransference and Mephidross Vampire, older or newer",
+ "notes": "CR 702.103b, 613.8a: what applies to creatures depends on the bestow effect.",
+ "steps": [
+  {
+   "add": "Ashaya, Soul of the Wild",
+   "as": "a"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Boon Satyr",
+   "as": "s"
+  },
+  {
+   "call": [
+    "applyBestow",
+    "@s",
+    "@b"
+   ]
+  },
+  {
+   "add": "Biotransference",
+   "as": "t"
+  },
+  {
+   "add": "Mephidross Vampire",
+   "as": "v"
+  },
+  {
+   "add": "Ygra, Eater of All",
+   "as": "y"
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Boon Satyr",
+   "final": {
+    "types": [
+     "Enchantment"
+    ],
+    "subtypes": [
+     "Aura"
+    ]
+   }
+  },
+  {
+   "said": "Boon Satyr",
+   "layer": "4",
+   "are": [
+    null
+   ]
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": {
+     "$includes": [
+      "Creature",
+      "Land",
+      "Artifact"
+     ]
+    },
+    "power": 6,
+    "toughness": 4
+   }
+  }
+ ]
+}
