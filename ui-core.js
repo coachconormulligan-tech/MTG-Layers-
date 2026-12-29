@@ -462,6 +462,20 @@ function _restoreFromData(data) {
   return ok;
 }
 
+/* A board from a file or a link in place of the one that is there (an Undo away). One that can't be read leaves the board as it was: false. */
+function _openBoardData(data) {
+  _keepBoardForUndo();
+  const back = _undoNow;
+  if (data && Array.isArray(data.perms) && _restoreFromData(data)) return true;
+  if (back) {
+    const cur = JSON.parse(back.json);
+    cur.inspectedId = back.sel;
+    _restoreFromData(cur);
+    try { _undoNow = _undoRead(); } catch (e) { /* as it was */ }   // (restoring renumbers the permanents: no change)
+  }
+  return false;
+}
+
 /* Download the current board as a JSON file. */
 function exportBoard() {
   const data = Battlefield.serialize();
@@ -494,11 +508,13 @@ function importBoard() {
       let data;
       try { data = JSON.parse(reader.result); }
       catch (e) {
-        _showSBAToast('That file is not valid board JSON.');
+        _showSBAToast('This file could not be read as a board, so the board stays as it was.');
         return;
       }
-      if (_restoreFromData(data)) { _zoneView = 'battlefield'; renderAll(); }
-      else _showSBAToast('Could not load this board file.');
+      const opened = _openBoardData(data);
+      if (opened) _zoneView = 'battlefield';
+      renderAll();
+      if (!opened) _showSBAToast('This file could not be read as a board, so the board stays as it was.');
     };
     reader.readAsText(file);
   };
@@ -602,10 +618,7 @@ async function openSharedBoard(payload, onLoad) {
   };
   const open = (data, missing) => {
     _urlRestoreInFlight = false; onLoad = false;
-    _keepBoardForUndo();
-    const back = _undoNow;
-    if (!_restoreFromData(data)) {
-      if (back) { const cur = JSON.parse(back.json); cur.inspectedId = back.sel; _restoreFromData(cur); }
+    if (!_openBoardData(data)) {
       renderAll();
       _showSBAToast('This link is damaged, so its board could not be opened.');
       return;

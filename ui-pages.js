@@ -32,11 +32,10 @@ async function buildScenario(file, btn) {
   if (!file) return;
   if (btn) { btn.disabled = true; btn.textContent = 'Building…'; }
   try {
-    _keepBoardForUndo();
     const res = await fetch('assets/Scenarios/' + encodeURIComponent(file), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    if (!_restoreFromData(data)) throw new Error('Board restore failed');
+    if (!_openBoardData(data)) throw new Error('Board restore failed');
     closeUtilityPage();              // leave the tutorial page so the built board is visible
     _zoneView = 'battlefield';
     showPhoneView('board');
