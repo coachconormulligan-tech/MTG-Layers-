@@ -3316,6 +3316,8 @@ const Battlefield = {
       const newEffects = parseCardEffects(perm, fakeCard);
       for (const k of Object.keys(cards)) if (cards[k] !== undefined) perm[k] = cards[k]; else delete perm[k];
       this.effects.push(...newEffects);
+      // No Equipment, Fortification or Aura any more, it is on nothing, and the row of the ability that attached it goes (a save put it back on).
+      if (!this._restoringBoard) this.unattach(id);
       // A face-down permanent keeps its counters (Grizzly Bears with a +1/+1 counter, turned face down, is a 3/3): removed with its effects, re-synced.
       this._syncCounterEffects(id);
     }

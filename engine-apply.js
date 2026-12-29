@@ -217,7 +217,7 @@ function _cardOfCopy(st) {
     cmc: st.manaValue || 0,
     mana_cost: st.manaCost || '',
     loyalty: st.copySource.loyalty,
-    form: _chosenFormOf(Battlefield.getPermById(st.permId)) || st.form,
+    form: _formAfter(_chosenFormOf(Battlefield.getPermById(st.permId)), st.form || st.formBefore),
     ...(st.room ? _roomCard(st.room) : {}),
     ...(st.flipFaces ? { flipFaces: st.flipFaces } : {}),
   };
@@ -778,9 +778,9 @@ function applyEffect(state, effect, context) {
         // The Equipment tracker (+0/+0) carries the boost only of Equipment gained at runtime
         // (Armed with Proof gives a Clue "Equipped creature gets +2/+0"), read off the source's
         // abilities. Parsed Equipment (Bonesplitter) has its own MODIFY_PT, which would count twice.
-        if (effect._isEquipTargetEff && effect._allStates && _equipTrackerReadsBoost(effect.sourceId)) {
-          const srcState = effect._allStates.get(effect.sourceId);
-          if (srcState && srcState.abilities) [modPow, modTou] = _equipTrackerBoost(srcState.abilities, srcState.manaValue);
+        if (effect._isEquipTargetEff && effect._allStates) {
+          const srcState = effect._allStates.get(effect.sourceId), lines = _equipTrackerLines(effect, srcState);
+          if (lines.length) [modPow, modTou] = _equipTrackerBoost(lines, srcState.manaValue);
         }
         // Imprint: the P/T (Phyrexian Ingester) or mana value (Idris, Soul of the TARDIS) of the
         // card most recently exiled with this source.
@@ -983,9 +983,10 @@ function applyEffect(state, effect, context) {
       state.sideData = null;
       state.chosenSide = null;
       // What the copied permanent became as it entered ("your choice of a 3/3 creature, a 2/2 creature with flying, or …", Primal Plasma). One
-      // that enters as the copy makes that choice itself (_settleCopies).
+      // that enters as the copy then makes that choice itself too (_settleCopies).
       state.form = null;
-      if (src.form && (src.form.cast || effect.sourceId !== state.permId)) _applyForm(state, src.form);
+      state.formBefore = src.form && !src.form.cast && effect.sourceId === state.permId ? src.form : null;
+      if (src.form && !state.formBefore) _applyForm(state, src.form);
       state.flipFaces = null;
       if (other) state.flipFaces = half ? [_cardOfCopy(other), _cardOfCopy(state)] : [_cardOfCopy(state), _cardOfCopy(other)];
       changes.push(`Copied "${src.name}" (was "${oldName}")`);

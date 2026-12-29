@@ -1,0 +1,77 @@
+{
+ "name": "Order of Succession, Inniaz, Juxtapose, Illusionary Terrain in the Analyze pop-up — each player, two players, and a choice not yet made",
+ "notes": "With no direction or land types chosen it said that nothing happens in a layer; where each player gains control of something it named one player.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 3"
+   ]
+  },
+  {
+   "add": "Order of Succession",
+   "spell": true
+  },
+  {
+   "add": "Inniaz, the Gale Force"
+  },
+  {
+   "add": "Juxtapose",
+   "spell": true
+  },
+  {
+   "add": "Illusionary Terrain"
+  }
+ ],
+ "asserts": [
+  {
+   "analyzed": "Order of Succession",
+   "are": [
+    [
+     "spell",
+     "2: Each player gains control of what the card gives them"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Inniaz, the Gale Force",
+   "are": [
+    [
+     null
+    ],
+    [
+     "activated",
+     "7c: Power/toughness modified by +1/+1"
+    ],
+    [
+     "triggered",
+     "2: Each player gains control of what the card gives them"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Juxtapose",
+   "are": [
+    [
+     "spell",
+     "2: Two players exchange control"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Illusionary Terrain",
+   "are": [
+    [
+     null
+    ],
+    [
+     null
+    ],
+    [
+     "static",
+     "4: Becomes the second chosen type (loses its other land types)"
+    ]
+   ]
+  }
+ ]
+}

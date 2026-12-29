@@ -516,12 +516,18 @@ function _modesInPopup(repeatable) {
   return on;
 }
 
+/* A mode as the card prints it: with its own name, and a capital. */
+function _modeSaid(text, perm) {
+  const source = perm.abilitySourceId && Battlefield.getPermById(perm.abilitySourceId);
+  return capitalizeFirst(_replaceThisCard(String(text || ''), source ? source.name : perm.abilitySourceId ? '' : perm.name));
+}
+
 function _updateModalModeContent() {
   const permId = _modalModePopupPermId;
   const perm = Battlefield.getPermById(permId);
   if (!perm) return;
   const limit = Battlefield.modalLimit(permId), repeatable = !!perm.modalRepeatable, isRadio = _picksOneMode(perm, limit);
-  const modeTexts = perm.modalModeTexts || [];
+  const modeTexts = (perm.modalModeTexts || []).map(t => _modeSaid(t, perm));
   const parsedModeIndices = new Set(
     Battlefield.effects.filter(e => e.sourceId === permId && e.modalModeIndex !== undefined).map(e => e.modalModeIndex));
   const taken = Battlefield.modesTaken(_modesInPopup(repeatable), limit), most = limit.budget || limit.max;
@@ -529,7 +535,7 @@ function _updateModalModeContent() {
 
   const rows = modeTexts.map((text, modeIdx) => {
     const isParsed = parsedModeIndices.has(modeIdx);
-    const said = (limit.budget ? `<span class="modal-popup-mode-cost">${symbolsHtml('{P}'.repeat(costOf(modeIdx)))}</span> ` : '') + escapeHtml(text)
+    const said = (limit.budget ? `<span class="modal-popup-mode-cost">${symbolsHtml('{P}'.repeat(costOf(modeIdx)))}</span> ` : '') + symbolsHtml(escapeHtml(text))
       + (!isParsed ? ' <span class="modal-popup-unparsed-tag">(no game effect)</span>' : '');
     const canAdd = taken + costOf(modeIdx) <= most;
 

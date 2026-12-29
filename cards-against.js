@@ -139,7 +139,8 @@ Object.assign(Battlefield, {
     if (put && types.includes('Creature') && perm.manaCost) return null;
     const costly = (lines) => (lines || []).some(a => /^(?:morph|megamorph|disguise)\b/i.test(String(a).trim()));
     if (!costly(perm._originalAbilities)) return { by: put ? 'it is no creature card with a mana cost' : 'it has no morph or disguise cost' };
-    if (!this.effects.some(e => e.type === EFFECT_TYPE.REMOVE_ABILITIES && e.sourceId !== perm.id)) return null;
+    // (Lost to a rule that removes abilities, or to a new basic land type: Zoetic Cavern under Blood Moon, CR 305.7.)
+    if (!this.effects.some(e => [EFFECT_TYPE.REMOVE_ABILITIES, EFFECT_TYPE.SET_TYPE].includes(e.type) && e.sourceId !== perm.id)) return null;
     return costly((this._stateFaceUp(perm) || {}).abilities) ? null : { by: 'face up it would have lost its morph or disguise cost' };
   },
   /* The state a face-down permanent would have face up on this board. */

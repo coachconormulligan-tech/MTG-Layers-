@@ -1,0 +1,32 @@
+{
+ "name": "Zoetic Cavern face down under Blood Moon — face up it would have no morph cost, and that is said",
+ "notes": "Ruling on Zoetic Cavern; CR 305.7, 708.7. Turned over by hand all the same.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Zoetic Cavern",
+   "as": "z"
+  },
+  {
+   "add": "Zoetic Cavern",
+   "as": "y"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@z",
+    "morph"
+   ]
+  },
+  {
+   "add": "Blood Moon"
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Zoetic Cavern A",
+   "act": "up",
+   "says": "it can't be turned face up: face up it would have lost its morph or disguise cost"
+  }
+ ]
+}

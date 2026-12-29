@@ -1,0 +1,74 @@
+{
+ "name": "Holy Strength as an Equipment too (Dan Lewis, Bludgeon Brawl under Mycosynth Lattice) — \"Equipped creature gets\" is the creature it enchants",
+ "notes": "Ruling on Bludgeon Brawl: any of its abilities that refer to enchanted or equipped creature refer to the creature it is attached to.",
+ "steps": [
+  {
+   "add": "Dan Lewis"
+  },
+  {
+   "add": "Mycosynth Lattice"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Holy Strength",
+   "as": "h"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@h",
+    "@b"
+   ]
+  },
+  {
+   "add": "Pacifism",
+   "as": "p"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@p",
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Holy Strength",
+   "final": {
+    "subtypes": {
+     "$includes": [
+      "Aura",
+      "Equipment"
+     ]
+    },
+    "abilities": {
+     "$includes": [
+      "Equipped creature gets +1/+0"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 4,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 4,
+    "toughness": 3
+   }
+  }
+ ]
+}

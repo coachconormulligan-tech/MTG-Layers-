@@ -1,0 +1,84 @@
+{
+ "name": "Bonesplitter and Darksteel Garrison turned face down while attached — on nothing, also once the board is saved",
+ "notes": "A face-down 2/2 creature is no Equipment (CR 708.2a, 301.5c). The row of its equip ability stayed, and a save equipped the creature again.",
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@b"
+   ]
+  },
+  {
+   "add": "Forest",
+   "as": "f"
+  },
+  {
+   "add": "Darksteel Garrison",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@g",
+    1,
+    "@f"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@s",
+    "morph"
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@g",
+    "manifest"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "traits": {
+     "$excludes": [
+      "Equipped"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Forest",
+   "final": {
+    "traits": {
+     "$excludes": [
+      "Equipped"
+     ]
+    }
+   }
+  },
+  {
+   "rows": [
+    "Grizzly Bears",
+    "Bonesplitter",
+    "Forest",
+    "Darksteel Garrison"
+   ]
+  }
+ ]
+}

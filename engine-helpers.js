@@ -836,6 +836,28 @@ function _statesShareName(a, b) {
 function _equipTrackerReadsBoost(sourceId) {
   return !Battlefield.effects.some(e => e.sourceId === sourceId && e.type === EFFECT_TYPE.MODIFY_PT && !e._isEquipTargetEff);
 }
+/* An Aura that is an Equipment too (Holy Strength under Mycosynth Lattice and Bludgeon Brawl, Dan Lewis) and has gained "Equipped creature gets
+   +1/+0": that is the creature it enchants, so it gets such a tracker as layer 7c begins. `_gainedOnly`: its own "Enchanted creature gets
+   +1/+2" is an effect already. */
+const _GAINED_EQUIP_RE = /^"?equipped creature gets /i;
+function _gainedEquipTrackers(effects, permanents, states) {
+  const out = [];
+  for (const p of permanents) {
+    const st = _isPermanent(p) && states.get(p.id), subs = (st && st.subtypes) || [];
+    if (!subs.includes('Aura') || !subs.includes('Equipment') || !(st.abilities || []).some(a => _GAINED_EQUIP_RE.test(a))) continue;
+    const own = effects.filter(e => e.sourceId === p.id), on = own.find(e => e.scope === 'targeted' && !e.selfTarget && e.targetId);
+    if (!on || own.some(e => e._isEquipTargetEff)) continue;
+    out.push({ id: `${p.id}_gained_equip`, layer: '7c', type: EFFECT_TYPE.MODIFY_PT, params: { power: 0, toughness: 0 }, scope: 'targeted', selfTarget: false,
+      _isEquipTargetEff: true, _gainedOnly: true, targetId: on.targetId, sourceId: p.id, sourceName: p.name, timestamp: on.timestamp,
+      desc: 'Equipped creature gets the bonus this Aura gained as an Equipment' });
+  }
+  return out;
+}
+/* The abilities a tracker reads its boost from. */
+function _equipTrackerLines(effect, srcState) {
+  const all = (srcState && srcState.abilities) || [];
+  return effect._gainedOnly ? all.filter(a => _GAINED_EQUIP_RE.test(a)) : _equipTrackerReadsBoost(effect.sourceId) ? all : [];
+}
 function _equipTrackerBoost(abilities, manaValue) {
   const out = [0, 0], value = (v) => v.includes('{mana value}') ? (v.startsWith('-') ? -1 : 1) * (manaValue || 0) : parseInt(v, 10);
   for (const ab of abilities) {

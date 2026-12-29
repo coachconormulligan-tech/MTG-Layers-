@@ -226,8 +226,7 @@ function _rolledLandTypesText(types) {
    For cards with {X} in their mana cost, xValue (the chosen X) is added to manaValue
    (which treats X as 0). For all other cards, equals manaValue. */
 function getSpentToCast(perm) {
-  const hasManaX = /\{[XYZ]\}/.test(perm.manaCost || '');
-  return (perm.manaValue || 0) + (hasManaX ? (perm.xValue ?? 0) : 0);
+  return (perm.manaValue || 0) + (String(perm.manaCost || '').match(/\{[XYZ]\}/g) || []).length * (perm.xValue ?? 0);
 }
 
 /* What to call a permanent with that final state: its name, or, when it has none (a Room with both doors locked), that of the card. */

@@ -34,7 +34,7 @@ function openSnapshotPopup(permId) {
 
   const overlay = _createModalOverlay('snapshot-modal-overlay', closeSnapshotPopup);
   overlay.innerHTML = _modalShell({
-    title: `Board Snapshot — ${escapeHtml(perm.name)}`,
+    title: `Board snapshot — ${escapeHtml(perm.name)}`,
     closeFn: 'closeSnapshotPopup',
     body: `
       <p class="snapshot-desc">
@@ -110,6 +110,7 @@ function renderSnapshotDetail() {
       ${ptHtml}
     </div>
   `;
+  drawSymbols(detail);
 }
 
 /* Read-only board renderer for a captured _firedAtSnapshot: like renderBattlefield but no handlers or SBA detection. */

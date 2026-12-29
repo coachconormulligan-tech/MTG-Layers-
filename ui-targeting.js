@@ -255,7 +255,7 @@ function renderSlottedTargetSelect(sourceId, slot, slots) {
 /* One labeled dropdown per active targeted mode of a modal spell (Twisted Reflection with Entwine). */
 function renderModalModeTargets(sourceId, activeModeIndices) {
   const sourcePerm = Battlefield.getPermById(sourceId);
-  const modeTexts = (sourcePerm && sourcePerm.modalModeTexts) || [];
+  const modeTexts = ((sourcePerm && sourcePerm.modalModeTexts) || []).map(t => _modeSaid(t, sourcePerm));
   let html = '<div class="multi-target-group" onclick="event.stopPropagation()">';
   const sourceFs = Battlefield.getAllFinalStates().get(sourceId);
   const modeMax = getTargetPickerKind(sourceId, sourceFs).modeMaxTargets || {};

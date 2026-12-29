@@ -1,0 +1,1340 @@
+{
+ "name": "Order of Succession, Inniaz, Juxtapose, Illusionary Terrain in the Analyze pop-up — each player, two players, and a choice not yet made",
+ "notes": "With no direction or land types chosen it said that nothing happens in a layer; where each player gains control of something it named one player.",
+ "recipe": {
+  "steps": [
+   {
+    "call": [
+     "addPlayer",
+     "Player 3"
+    ]
+   },
+   {
+    "add": "Order of Succession",
+    "spell": true
+   },
+   {
+    "add": "Inniaz, the Gale Force"
+   },
+   {
+    "add": "Juxtapose",
+    "spell": true
+   },
+   {
+    "add": "Illusionary Terrain"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "analyzed": "Order of Succession",
+   "are": [
+    [
+     "spell",
+     "2: Each player gains control of what the card gives them"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Inniaz, the Gale Force",
+   "are": [
+    [
+     null
+    ],
+    [
+     "activated",
+     "7c: Power/toughness modified by +1/+1"
+    ],
+    [
+     "triggered",
+     "2: Each player gains control of what the card gives them"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Juxtapose",
+   "are": [
+    [
+     "spell",
+     "2: Two players exchange control"
+    ]
+   ]
+  },
+  {
+   "analyzed": "Illusionary Terrain",
+   "are": [
+    [
+     null
+    ],
+    [
+     null
+    ],
+    [
+     "static",
+     "4: Becomes the second chosen type (loses its other land types)"
+    ]
+   ]
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "11f68867-a46c-447f-9061-2bc4dbdde206",
+     "oracle_id": "1b95970c-e7eb-41c4-a8d2-9889b64b3c63",
+     "multiverse_ids": [
+      376441
+     ],
+     "mtgo_id": 51384,
+     "mtgo_foil_id": 51385,
+     "tcgplayer_id": 71871,
+     "cardmarket_id": 264732,
+     "name": "Order of Succession",
+     "lang": "en",
+     "released_at": "2013-11-01",
+     "uri": "https://api.scryfall.com/cards/11f68867-a46c-447f-9061-2bc4dbdde206",
+     "scryfall_uri": "https://scryfall.com/card/c13/52/order-of-succession?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T10:48:01Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.jpg?1783939681",
+      "normal": "https://cards.scryfall.io/normal/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.jpg?1783939681",
+      "large": "https://cards.scryfall.io/large/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.jpg?1783939681",
+      "png": "https://cards.scryfall.io/png/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.png?1783939681",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.jpg?1783939681",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.jpg?1783939681",
+      "thumb": "https://cards.scryfall.io/thumb/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.webp?1783939681",
+      "grid": "https://cards.scryfall.io/grid/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.webp?1783939681",
+      "display": "https://cards.scryfall.io/display/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.webp?1783939681",
+      "art": "https://cards.scryfall.io/art/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.webp?1783939681",
+      "crop": "https://cards.scryfall.io/crop/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.webp?1783939681",
+      "jpeg": "https://cards.scryfall.io/normal/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.jpg?1783939681"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Sorcery",
+     "oracle_text": "Choose left or right. Starting with you and proceeding in the chosen direction, each player chooses a creature controlled by the next player in that direction. Each player gains control of the creature they chose.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "c62e6d4f-af8c-4f27-9bc8-361291890146",
+     "set": "c13",
+     "set_name": "Commander 2013",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/c62e6d4f-af8c-4f27-9bc8-361291890146",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ac13&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/c13?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/11f68867-a46c-447f-9061-2bc4dbdde206/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A1b95970c-e7eb-41c4-a8d2-9889b64b3c63&unique=prints",
+     "collector_number": "52",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"Long live . . . me.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Magali Villeneuve",
+     "artist_ids": [
+      "9e6a55ae-be4d-4c23-a2a5-135737ffd879"
+     ],
+     "illustration_id": "e33679f8-c9b6-403f-8745-1ea6f38c56af",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 17238,
+     "prices": {
+      "usd": "0.43",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.60",
+      "eur_foil": null,
+      "tix": "0.36"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=376441&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DOrder%2Bof%2BSuccession",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DOrder%2Bof%2BSuccession",
+      "edhrec": "https://edhrec.com/route/?cc=Order+of+Succession"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F71871%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=264732&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/51384?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     },
+     {
+      "id": "player_1",
+      "gameState": {}
+     }
+    ],
+    "firedAtSnapshot": {
+     "states": [],
+     "perms": [],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 3"
+      }
+     ]
+    }
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "b238485f-ef67-4295-892b-a10235368f74",
+     "oracle_id": "b06ebf74-4042-4c8f-a70b-98ba9e74e6ed",
+     "multiverse_ids": [
+      489179
+     ],
+     "mtgo_id": 81771,
+     "arena_id": 72115,
+     "tcgplayer_id": 216392,
+     "cardmarket_id": 474174,
+     "name": "Inniaz, the Gale Force",
+     "lang": "en",
+     "released_at": "2020-07-17",
+     "uri": "https://api.scryfall.com/cards/b238485f-ef67-4295-892b-a10235368f74",
+     "scryfall_uri": "https://scryfall.com/card/jmp/12/inniaz-the-gale-force?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:15:06Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/2/b238485f-ef67-4295-892b-a10235368f74.jpg?1783930506",
+      "normal": "https://cards.scryfall.io/normal/front/b/2/b238485f-ef67-4295-892b-a10235368f74.jpg?1783930506",
+      "large": "https://cards.scryfall.io/large/front/b/2/b238485f-ef67-4295-892b-a10235368f74.jpg?1783930506",
+      "png": "https://cards.scryfall.io/png/front/b/2/b238485f-ef67-4295-892b-a10235368f74.png?1783930506",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/2/b238485f-ef67-4295-892b-a10235368f74.jpg?1783930506",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/2/b238485f-ef67-4295-892b-a10235368f74.jpg?1783930506",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/2/b238485f-ef67-4295-892b-a10235368f74.webp?1783930506",
+      "grid": "https://cards.scryfall.io/grid/front/b/2/b238485f-ef67-4295-892b-a10235368f74.webp?1783930506",
+      "display": "https://cards.scryfall.io/display/front/b/2/b238485f-ef67-4295-892b-a10235368f74.webp?1783930506",
+      "art": "https://cards.scryfall.io/art/front/b/2/b238485f-ef67-4295-892b-a10235368f74.webp?1783930506",
+      "crop": "https://cards.scryfall.io/crop/front/b/2/b238485f-ef67-4295-892b-a10235368f74.webp?1783930506",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/2/b238485f-ef67-4295-892b-a10235368f74.jpg?1783930506"
+     },
+     "mana_cost": "{3}{U}{U}",
+     "cmc": 5,
+     "type_line": "Legendary Creature — Djinn",
+     "oracle_text": "Flying\n{2}{W/U}: Attacking creatures with flying get +1/+1 until end of turn. ({W/U} can be paid with either {W} or {U}.)\nWhenever three or more creatures you control with flying attack, each player gains control of a nonland permanent of your choice controlled by the player to their right.",
+     "power": "4",
+     "toughness": "4",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U",
+      "W"
+     ],
+     "keywords": [
+      "Flying"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "0f6ccf25-a627-4263-86df-5757137f1696",
+     "set": "jmp",
+     "set_name": "Jumpstart",
+     "set_type": "draft_innovation",
+     "set_uri": "https://api.scryfall.com/sets/0f6ccf25-a627-4263-86df-5757137f1696",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ajmp&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/jmp?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/b238485f-ef67-4295-892b-a10235368f74/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ab06ebf74-4042-4c8f-a70b-98ba9e74e6ed&unique=prints",
+     "collector_number": "12",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Livia Prima",
+     "artist_ids": [
+      "0f41e561-bc26-4d85-aab6-66c384e01b74"
+     ],
+     "illustration_id": "c3dd6598-e514-4ab8-a64e-bca8d3ae65cd",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 17297,
+     "preview": {
+      "source": "Blacker Lotus",
+      "source_uri": "https://www.youtube.com/watch?v=_PksQo4iGhg",
+      "previewed_at": "2020-06-19"
+     },
+     "prices": {
+      "usd": "0.33",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.24",
+      "eur_foil": null,
+      "tix": "0.18"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=489179&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DInniaz%252C%2Bthe%2BGale%2BForce",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DInniaz%252C%2Bthe%2BGale%2BForce",
+      "edhrec": "https://edhrec.com/route/?cc=Inniaz%2C+the+Gale+Force"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F216392%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=474174&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/81771?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "3b894a51-6d4e-4e0f-b42a-dbab594fb81d",
+     "oracle_id": "a52ccb40-e950-4cd0-93ab-50daa52b03f3",
+     "multiverse_ids": [
+      159772
+     ],
+     "mtgo_id": 27919,
+     "mtgo_foil_id": 27920,
+     "name": "Juxtapose",
+     "lang": "en",
+     "released_at": "2007-09-10",
+     "uri": "https://api.scryfall.com/cards/3b894a51-6d4e-4e0f-b42a-dbab594fb81d",
+     "scryfall_uri": "https://scryfall.com/card/me1/41/juxtapose?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:42:38Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/b/3b894a51-6d4e-4e0f-b42a-dbab594fb81d.jpg?1783942958",
+      "normal": "https://cards.scryfall.io/normal/front/3/b/3b894a51-6d4e-4e0f-b42a-dbab594fb81d.jpg?1783942958",
+      "large": "https://cards.scryfall.io/large/front/3/b/3b894a51-6d4e-4e0f-b42a-dbab594fb81d.jpg?1783942958",
+      "png": "https://cards.scryfall.io/png/front/3/b/3b894a51-6d4e-4e0f-b42a-dbab594fb81d.png?1783942958",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/b/3b894a51-6d4e-4e0f-b42a-dbab594fb81d.jpg?1783942958",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/b/3b894a51-6d4e-4e0f-b42a-dbab594fb81d.jpg?1783942958",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/b/3b894a51-6d4e-4e0f-b42a-dbab594fb81d.webp?1783942958",
+      "grid": "https://cards.scryfall.io/grid/front/3/b/3b894a51-6d4e-4e0f-b42a-dbab594fb81d.webp?1783942958",
+      "display": "https://cards.scryfall.io/display/front/3/b/3b894a51-6d4e-4e0f-b42a-dbab594fb81d.webp?1783942958",
+      "art": "https://cards.scryfall.io/art/front/3/b/3b894a51-6d4e-4e0f-b42a-dbab594fb81d.webp?1783942958",
+      "crop": "https://cards.scryfall.io/crop/front/3/b/3b894a51-6d4e-4e0f-b42a-dbab594fb81d.webp?1783942958",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/b/3b894a51-6d4e-4e0f-b42a-dbab594fb81d.jpg?1783942958"
+     },
+     "mana_cost": "{3}{U}",
+     "cmc": 4,
+     "type_line": "Sorcery",
+     "oracle_text": "You and target player exchange control of the creature you each control with the greatest mana value. Then exchange control of artifacts the same way. If two or more permanents a player controls are tied for greatest, their controller chooses one of them.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "407d388d-1abf-4c1d-b0c6-f56280898a1a",
+     "set": "me1",
+     "set_name": "Masters Edition",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/407d388d-1abf-4c1d-b0c6-f56280898a1a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Ame1&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/me1?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/3b894a51-6d4e-4e0f-b42a-dbab594fb81d/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Aa52ccb40-e950-4cd0-93ab-50daa52b03f3&unique=prints",
+     "collector_number": "41",
+     "digital": true,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Justin Hampton",
+     "artist_ids": [
+      "9af01712-e56b-4865-80d8-c77a69750077"
+     ],
+     "illustration_id": "eed850a0-89c0-437c-b207-266b119dc9fc",
+     "border_color": "black",
+     "frame": "1997",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 24700,
+     "penny_rank": 17535,
+     "prices": {
+      "usd": null,
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": null,
+      "eur_foil": null,
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=159772&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DJuxtapose",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DJuxtapose",
+      "edhrec": "https://edhrec.com/route/?cc=Juxtapose"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fmagic%2Fproduct%3FproductLineName%3Dmagic%26q%3DJuxtapose%26view%3Dgrid",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products/Search?referrer=scryfall&searchString=Juxtapose&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/27919?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": true,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     },
+     {
+      "id": "player_1",
+      "gameState": {}
+     }
+    ],
+    "firedAtSnapshot": {
+     "states": [
+      [
+       "perm_1",
+       {
+        "name": "Order of Succession",
+        "types": [
+         "Sorcery"
+        ],
+        "supertypes": [],
+        "subtypes": [],
+        "power": null,
+        "toughness": null,
+        "basePower": null,
+        "baseToughness": null,
+        "abilities": [
+         "Choose left or right. Starting with you and proceeding in the chosen direction, each player chooses a creature controlled by the next player in that direction. Each player gains control of the creature they chose."
+        ],
+        "colors": [
+         "U"
+        ],
+        "manaValue": 4,
+        "manaCost": "{3}{U}",
+        "isCreature": false,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": true,
+        "isZoneCard": false,
+        "oracleText": "Choose left or right. Starting with you and proceeding in the chosen direction, each player chooses a creature controlled by the next player in that direction. Each player gains control of the creature they chose.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "cantBeTargeted": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "flipFaces": null,
+        "isFlipped": false,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "traitBy": null,
+        "suspectedMenace": false,
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
+        "permId": "perm_1",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Choose left or right. Starting with you and proceeding in the chosen direction, each player chooses a creature controlled by the next player in that direction. Each player gains control of the creature they chose."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ],
+      [
+       "perm_2",
+       {
+        "name": "Inniaz, the Gale Force",
+        "types": [
+         "Creature"
+        ],
+        "supertypes": [
+         "Legendary"
+        ],
+        "subtypes": [
+         "Djinn"
+        ],
+        "power": 4,
+        "toughness": 4,
+        "basePower": 4,
+        "baseToughness": 4,
+        "abilities": [
+         "Flying",
+         "{2}{W/U}: Attacking creatures with flying get +1/+1 until end of turn.",
+         "Whenever three or more creatures you control with flying attack, each player gains control of a nonland permanent of your choice controlled by the player to their right."
+        ],
+        "colors": [
+         "U"
+        ],
+        "manaValue": 5,
+        "manaCost": "{3}{U}{U}",
+        "isCreature": true,
+        "isToken": false,
+        "isFaceDown": false,
+        "isTransformed": false,
+        "isEmblem": false,
+        "isSpell": false,
+        "isZoneCard": false,
+        "oracleText": "Flying\n{2}{W/U}: Attacking creatures with flying get +1/+1 until end of turn.\nWhenever three or more creatures you control with flying attack, each player gains control of a nonland permanent of your choice controlled by the player to their right.",
+        "hasChangeling": false,
+        "isAllCreatureTypes": false,
+        "isAllLandTypes": false,
+        "allNames": null,
+        "opponentsControlEffects": [],
+        "abilitiesRemovedBy305_7": false,
+        "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
+        "cantHave": null,
+        "cantHaveCounters": null,
+        "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "cantBeTargeted": null,
+        "oracleTextModified": false,
+        "copySource": null,
+        "copied": null,
+        "copiableText": null,
+        "room": null,
+        "roomLocked": null,
+        "flipFaces": null,
+        "isFlipped": false,
+        "cdaUserValue": null,
+        "counters": {},
+        "stickers": [],
+        "traits": [],
+        "traitBy": null,
+        "suspectedMenace": false,
+        "attackingPlayerId": null,
+        "blockingId": null,
+        "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
+        "permId": "perm_2",
+        "timesAttackedThisTurn": 0,
+        "allPrintedAbilities": [
+         "Flying",
+         "{2}{W/U}: Attacking creatures with flying get +1/+1 until end of turn.",
+         "Whenever three or more creatures you control with flying attack, each player gains control of a nonland permanent of your choice controlled by the player to their right."
+        ],
+        "cdaAbilities": [],
+        "conditionalAbilityIndices": null,
+        "conditionalAbilityConditions": null,
+        "sagaChapterThresholds": null,
+        "classLevelThresholds": null,
+        "classLevel": null,
+        "levelerData": null,
+        "spacecraftData": null,
+        "sideData": null,
+        "chosenSide": null,
+        "form": null,
+        "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
+        "owner": "player_0",
+        "controller": "player_0",
+        "tapped": false,
+        "isCommander": false
+       }
+      ]
+     ],
+     "perms": [
+      {
+       "id": "perm_1",
+       "name": "Order of Succession",
+       "imageUri": "https://cards.scryfall.io/small/front/1/1/11f68867-a46c-447f-9061-2bc4dbdde206.jpg?1783939681",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "isSpell": true,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Sorcery"
+       ],
+       "printedSupertypes": [],
+       "printedSubtypes": [],
+       "printedPower": null,
+       "printedToughness": null,
+       "timestamp": 1
+      },
+      {
+       "id": "perm_2",
+       "name": "Inniaz, the Gale Force",
+       "imageUri": "https://cards.scryfall.io/small/front/b/2/b238485f-ef67-4295-892b-a10235368f74.jpg?1783930506",
+       "owner": "player_0",
+       "controller": "player_0",
+       "isToken": false,
+       "isManualEffect": false,
+       "label": null,
+       "traits": [],
+       "counters": {},
+       "printedTypes": [
+        "Creature"
+       ],
+       "printedSupertypes": [
+        "Legendary"
+       ],
+       "printedSubtypes": [
+        "Djinn"
+       ],
+       "printedPower": 4,
+       "printedToughness": 4,
+       "timestamp": 2
+      }
+     ],
+     "mutateStacks": [],
+     "bestowTargets": {},
+     "activePlayerId": "player_0",
+     "players": [
+      {
+       "id": "player_0",
+       "name": "Player 1"
+      },
+      {
+       "id": "player_1",
+       "name": "Player 3"
+      }
+     ]
+    }
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "691f4a1b-4706-41aa-82da-ae920739f036",
+     "oracle_id": "17ae63fa-fd63-45e6-81c1-bf30851bf77c",
+     "multiverse_ids": [
+      2513
+     ],
+     "tcgplayer_id": 4737,
+     "cardmarket_id": 6289,
+     "name": "Illusionary Terrain",
+     "lang": "en",
+     "released_at": "1995-06-03",
+     "uri": "https://api.scryfall.com/cards/691f4a1b-4706-41aa-82da-ae920739f036",
+     "scryfall_uri": "https://scryfall.com/card/ice/77/illusionary-terrain?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T12:58:34Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/6/9/691f4a1b-4706-41aa-82da-ae920739f036.jpg?1783947514",
+      "normal": "https://cards.scryfall.io/normal/front/6/9/691f4a1b-4706-41aa-82da-ae920739f036.jpg?1783947514",
+      "large": "https://cards.scryfall.io/large/front/6/9/691f4a1b-4706-41aa-82da-ae920739f036.jpg?1783947514",
+      "png": "https://cards.scryfall.io/png/front/6/9/691f4a1b-4706-41aa-82da-ae920739f036.png?1783947514",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/6/9/691f4a1b-4706-41aa-82da-ae920739f036.jpg?1783947514",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/6/9/691f4a1b-4706-41aa-82da-ae920739f036.jpg?1783947514",
+      "thumb": "https://cards.scryfall.io/thumb/front/6/9/691f4a1b-4706-41aa-82da-ae920739f036.webp?1783947514",
+      "grid": "https://cards.scryfall.io/grid/front/6/9/691f4a1b-4706-41aa-82da-ae920739f036.webp?1783947514",
+      "display": "https://cards.scryfall.io/display/front/6/9/691f4a1b-4706-41aa-82da-ae920739f036.webp?1783947514",
+      "art": "https://cards.scryfall.io/art/front/6/9/691f4a1b-4706-41aa-82da-ae920739f036.webp?1783947514",
+      "crop": "https://cards.scryfall.io/crop/front/6/9/691f4a1b-4706-41aa-82da-ae920739f036.webp?1783947514",
+      "jpeg": "https://cards.scryfall.io/normal/front/6/9/691f4a1b-4706-41aa-82da-ae920739f036.jpg?1783947514"
+     },
+     "mana_cost": "{U}{U}",
+     "cmc": 2,
+     "type_line": "Enchantment",
+     "oracle_text": "Cumulative upkeep {2} (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\nAs this enchantment enters, choose two basic land types.\nBasic lands of the first chosen type are the second chosen type.",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Cumulative upkeep"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "b0e08eea-5c01-4406-a6e2-dcd09c5e5b67",
+     "set": "ice",
+     "set_name": "Ice Age",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/b0e08eea-5c01-4406-a6e2-dcd09c5e5b67",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aice&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/ice?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/691f4a1b-4706-41aa-82da-ae920739f036/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A17ae63fa-fd63-45e6-81c1-bf30851bf77c&unique=prints",
+     "collector_number": "77",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "\"The drawing of maps is fruitless in the west near the ice walls; the very earth is formless.\"\n—Disa the Restless, journal entry",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Rob Alexander",
+     "artist_ids": [
+      "35906871-6c78-4ab2-9ed1-e6792c8efb74"
+     ],
+     "illustration_id": "0bc4799d-abb4-43fa-99ff-10120e351efb",
+     "border_color": "black",
+     "frame": "1993",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 25951,
+     "prices": {
+      "usd": "0.27",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "0.24",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=2513&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DIllusionary%2BTerrain",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DIllusionary%2BTerrain",
+      "edhrec": "https://edhrec.com/route/?cc=Illusionary+Terrain"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F4737%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=6289&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Illusionary+Terrain&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   },
+   {
+    "id": "player_1",
+    "name": "Player 3",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": false,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 2,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Order of Succession",
+    "final": {
+     "name": "Order of Succession",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Sorcery"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Choose left or right. Starting with you and proceeding in the chosen direction, each player chooses a creature controlled by the next player in that direction. Each player gains control of the creature they chose."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Inniaz, the Gale Force",
+    "final": {
+     "name": "Inniaz, the Gale Force",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Djinn"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Flying",
+      "{2}{W/U}: Attacking creatures with flying get +1/+1 until end of turn.",
+      "Whenever three or more creatures you control with flying attack, each player gains control of a nonland permanent of your choice controlled by the player to their right."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Juxtapose",
+    "final": {
+     "name": "Juxtapose",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Sorcery"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "You and target player exchange control of the creature you each control with the greatest mana value. Then exchange control of artifacts the same way. If two or more permanents a player controls are tied for greatest, their controller chooses one of them."
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Illusionary Terrain",
+    "final": {
+     "name": "Illusionary Terrain",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Cumulative upkeep {2}",
+      "As this enchantment enters, choose two basic land types.",
+      "Basic lands of the first chosen type are the second chosen type."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "2": [
+    "Juxtapose",
+    "Juxtapose",
+    "Juxtapose",
+    "Juxtapose"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Juxtapose",
+    "layer": "2",
+    "type": "control",
+    "scope": "targeted",
+    "params": {
+     "trade": {
+      "kind": "Creature",
+      "side": "you",
+      "step": 0
+     }
+    }
+   },
+   {
+    "source": "Juxtapose",
+    "layer": "2",
+    "type": "control",
+    "scope": "targeted",
+    "params": {
+     "trade": {
+      "kind": "Creature",
+      "side": "them",
+      "step": 0
+     }
+    }
+   },
+   {
+    "source": "Juxtapose",
+    "layer": "2",
+    "type": "control",
+    "scope": "targeted",
+    "params": {
+     "trade": {
+      "kind": "Artifact",
+      "side": "you",
+      "step": 1
+     }
+    }
+   },
+   {
+    "source": "Juxtapose",
+    "layer": "2",
+    "type": "control",
+    "scope": "targeted",
+    "params": {
+     "trade": {
+      "kind": "Artifact",
+      "side": "them",
+      "step": 1
+     }
+    }
+   }
+  ]
+ }
+}

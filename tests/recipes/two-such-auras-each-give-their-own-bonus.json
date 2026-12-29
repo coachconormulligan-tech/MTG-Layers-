@@ -1,0 +1,74 @@
+{
+ "name": "Two Auras that are Equipment too (Bludgeon Brawl) — each gives its own mana value; one on nothing gives none",
+ "notes": "The granted ability is each Aura's own (CR 113.2c).",
+ "steps": [
+  {
+   "add": "Bludgeon Brawl"
+  },
+  {
+   "add": "Mycosynth Lattice"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Hill Giant",
+   "as": "g"
+  },
+  {
+   "add": "Holy Strength",
+   "as": "h"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@h",
+    "@b"
+   ]
+  },
+  {
+   "add": "Pacifism",
+   "as": "p"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@p",
+    "@b"
+   ]
+  },
+  {
+   "add": "Pacifism",
+   "as": "p2"
+  },
+  {
+   "add": "Bonesplitter",
+   "as": "s"
+  },
+  {
+   "call": [
+    "applyEquipAttachment",
+    "@s",
+    1,
+    "@g"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "power": 6,
+    "toughness": 4
+   }
+  },
+  {
+   "perm": "Hill Giant",
+   "final": {
+    "power": 5,
+    "toughness": 3
+   }
+  }
+ ]
+}

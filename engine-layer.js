@@ -644,6 +644,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     // Base power and toughness are what layers 7a and 7b leave ("with base power and toughness
     // 1/1" — Bess, Soul Nourisher); later sublayers modify P/T without changing them.
     if (layerDef.id === '7c') {
+      layerEffects.push(..._gainedEquipTrackers(workingEffects, allPermanents, allStates));
       for (const st of allStates.values()) {
         st.basePower = st.power;
         st.baseToughness = st.toughness;

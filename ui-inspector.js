@@ -256,7 +256,7 @@ function _inspectorHtml() {
     }
     if (!inspPerm.isTriggeredAbility && !inspPerm.isActivatedAbility) {
       html += `<div class="state-row"><span class="state-label">Type:</span> ${escapeHtml([...inspPerm.printedSupertypes, ...inspPerm.printedTypes].join(' '))}${inspPerm.printedSubtypes.length ? ' — ' + escapeHtml(inspPerm.printedSubtypes.join(' ')) : ''}</div>
-          <div class="state-row"><span class="state-label">Mana value:</span> ${_manaValueHtml(inspPerm)}</div>`;
+          <div class="state-row"><span class="state-label">Mana value:</span> ${_manaValueHtml({ ...inspPerm, manaValue: getSpentToCast(inspPerm) })}</div>`;
     }
     html += `<div class="state-row"><span class="state-label">Effect Text:</span></div>
           ${rooms.length ? rooms.join('')

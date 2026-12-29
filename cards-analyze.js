@@ -33,6 +33,8 @@ const _ANALYZED_X = 7919;
 /* What answers a choice nobody has made. */
 const _ANALYZED_CHOICES = [['needsChosenCreatureType', 'chosenCreatureType', 'setChosenCreatureType', 'Brushwagg'],
   ['needsChosenColor', 'chosenColor', 'setChosenColor', 'R'], ['needsChosenLandType', 'chosenLandType', 'setChosenLandType', 'Forest']];
+/* The same for a choice made of words of its own (_optionChoiceOf), where nothing at all happens before it is made: by its kind. */
+const _ANALYZED_OPTIONS = { direction: 'Left', landPair: 'Forest to Island' };
 
 /* Keywords that are activated abilities (CR 702.6a to 702.184a), as a line begins with them. */
 const _KEYWORD_ACTIVATED = /^(?:equip|cycling|\w+cycling|ninjutsu|transmute|forecast|aura swap|fortify|transfigure|reinforce|unearth|level up|scavenge|outlast|crew|embalm|eternalize|encore|boast|reconfigure|craft|saddle|exhaust|station|power-up)\b/i;
@@ -98,6 +100,10 @@ function _analyzeAlone(card) {
     if (row.hasXValue && row.xValue == null) Battlefield.setXValue(row.id, _ANALYZED_X);
     const asked = [];
     for (const [needs, key, set, stand] of _ANALYZED_CHOICES) if (row[needs] && !row[key]) { Battlefield[set](row.id, stand); asked.push(needs); }
+    const option = row.needsChosenOption && !row.chosenOption && row.optionChoice && _ANALYZED_OPTIONS[row.optionChoice.kind];
+    if (option) { Battlefield.setChosenOption(row.id, option); asked.push(row.optionChoice.kind); }
+    // (Inniaz: a row for each player.)
+    if (/\beach player gains control of\b.*\bto their right\b/i.test(row.abilityFullText || '')) asked.push('eachPlayer');
     return asked;
   };
   const askedOfCard = answer(card);
@@ -248,6 +254,7 @@ function _aaDescribeEffect(eff) {
   if (asked.includes('needsChosenColor')) out = out.replace(/\bred (creatures|permanents|spells|sources)\b/gi, '$1 of the chosen color').replace(/\bred\b/gi, 'the chosen color');
   if (asked.includes('needsChosenCreatureType')) out = out.replace(type('Brushwagg'), 'the chosen type');
   if (asked.includes('needsChosenLandType')) out = out.replace(type('Forest'), 'the chosen type').replace(/\bforestwalk\b/gi, 'landwalk of the chosen type');
+  if (asked.includes('landPair')) out = out.replace(type('Forest'), 'the first chosen type').replace(type('Island'), 'the second chosen type');
   return out;
 }
 function _aaDescribed(eff) {
@@ -324,6 +331,9 @@ function _aaDescribed(eff) {
     case EFFECT_TYPE.CONTROL:
       if (p.toOwner) return 'Control goes back to the owner';
       if (p.monarchControls) return 'The monarch has control';
+      // (Order of Succession, Inniaz; Scrambleverse; Aminatou: each player gets something, not one player everything.)
+      if (p.rotate || p.randomController || (eff._asked || []).includes('eachPlayer') || /^For /.test(eff._pickLabel || '')) return 'Each player gains control of what the card gives them';
+      if (p.mutualSwap || p.trade || p.exchangeControl || p.swapAmongTargets) return 'Two players exchange control';
       return p.newController && !eff._targetPlayerControl && !p.mutualSwap && !p.opponentGetsControl ? 'You gain control' : 'Control changes to another player';
     case EFFECT_TYPE.SET_NAME:
       return `Name becomes ${p.name || 'a new name'}`;

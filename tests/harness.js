@@ -584,6 +584,7 @@ function analyzedCards(asserts) {
 function record(out, asserts) {
   out.analyzed = analyzedCards(asserts);
   out.against = againstRules(asserts);
+  if ((asserts || []).some(a => a.manaValue)) out.manaValues = Battlefield.permanents.map(p => [p.name + (p.label ? ' ' + p.label : ''), (Battlefield.getAllFinalStates().get(p.id) || {}).manaValue]);
   out.actual = summarizeBoard();
   out.triggerConditions = triggerConditions();
   out.zoneCards = zoneCardStates();

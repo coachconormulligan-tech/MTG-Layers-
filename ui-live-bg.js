@@ -155,6 +155,11 @@ function _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, l
     faint += 2 * extra; clear += 4 * extra;
   }
   for (let k = 0; k < gaps.length; k++) if (gaps[k] > faint) dark[k] = gaps[k] > clear ? 2 : 1;
+  // ('white': a Room's type bar is marbled, light patches beside dark ones, and a light one the words run over was followed as frame, words and
+  // all: Walk-In Closet kept its "— Room". The words are far whiter than any marble.)
+  if (light === 'white') for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (_lbLum(d, ((y0 + y) * W + x0 + x) * 4) > 85) dark[y * w + x] = 0;
+  }
   // ('seam': a mutate card's box is darker down to the foot of its mutate line. The line where the shades meet runs from side to
   // side, so it was taken for frame with every letter that touches it: it is print, and nothing is followed along it.)
   const seam = new Uint8Array(h);
@@ -532,7 +537,7 @@ function _liveBgAnalyzeBar(d, W, H, frame, hasPt, hasText, found) {
    its place; half: the image is read turned around. */
 const LB_SIDE_FRAME = {
   // Every Room prints "Enchantment — Room": only that stretch of the (marbled) bar is cleaned
-  'room': { type: [0.094, 0.549, 0.36, 0.590], light: true, typeSeeds: 'r', texts: [[0.097, 0.705, 0.484, 0.949], [0.556, 0.705, 0.941, 0.949]] },
+  'room': { type: [0.094, 0.549, 0.36, 0.590], light: 'white', typeSeeds: 'none', texts: [[0.097, 0.705, 0.484, 0.949], [0.556, 0.705, 0.941, 0.949]] },
   // cut: the corner of the text box that holds the back face's power and toughness and the defense shield.
   'battle': { type: [0.118, 0.586, 0.86, 0.648], texts: [[0.122, 0.672, 0.929, 0.955]], cut: [0.865, 0.80] },
   // The promo tokens of 2001 to 2003 (mpr, pr2, p03): the lower part of the 1997 card frame. Type line

@@ -465,8 +465,14 @@ function _optionWords(choice) {
 function _chosenFormOf(perm) {
   return (perm && !perm.isFaceDown && perm.chosenForm && (perm.formChoices || []).find(f => f.words === perm.chosenForm)) || null;
 }
+/* A permanent that entered as a copy of one that had made this choice has that form too, and the one it chose itself after it (`also`: the
+   abilities of both, the size of the last; ruling on Corrupted Shapeshifter). */
+function _formAfter(own, before) {
+  return !own || !before || before.words === own.words ? before || own || null : { ...own, also: before };
+}
 function _applyForm(state, form) {
   if (!form) return;
+  if (form.also && form.also !== state.form) _applyForm(state, form.also);
   state.form = form;
   state.power = form.power;
   state.toughness = form.toughness;

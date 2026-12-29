@@ -1,0 +1,117 @@
+{
+ "name": "Clone of Corrupted Shapeshifter and of Primal Plasma — both forms' abilities, the size of the last",
+ "notes": "Ruling on Corrupted Shapeshifter: a creature that enters as a copy has the abilities of both choices and the power and toughness of the last one made.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Corrupted Shapeshifter",
+   "as": "c"
+  },
+  {
+   "call": [
+    "setChosenForm",
+    "@c",
+    "3/3 with flying"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "k"
+  },
+  {
+   "copy": [
+    "@k",
+    "@c"
+   ]
+  },
+  {
+   "call": [
+    "setChosenForm",
+    "@k",
+    "2/5 with vigilance"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "k2"
+  },
+  {
+   "copy": [
+    "@k2",
+    "@k"
+   ]
+  },
+  {
+   "call": [
+    "setChosenForm",
+    "@k2",
+    "0/12 with defender"
+   ]
+  },
+  {
+   "add": "Clone",
+   "as": "k3"
+  },
+  {
+   "copy": [
+    "@k3",
+    "@k2"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Corrupted Shapeshifter",
+   "final": {
+    "power": 3,
+    "toughness": 3,
+    "abilities": {
+     "$excludes": [
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Clone A",
+   "final": {
+    "power": 2,
+    "toughness": 5,
+    "abilities": {
+     "$includes": [
+      "Flying",
+      "Vigilance"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Clone B",
+   "final": {
+    "power": 0,
+    "toughness": 12,
+    "abilities": {
+     "$includes": [
+      "Flying",
+      "Vigilance",
+      "Defender"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Clone C",
+   "final": {
+    "power": 0,
+    "toughness": 12,
+    "abilities": {
+     "$includes": [
+      "Flying",
+      "Vigilance",
+      "Defender"
+     ]
+    }
+   }
+  }
+ ]
+}

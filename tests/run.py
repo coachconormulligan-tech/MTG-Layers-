@@ -37,7 +37,7 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         { "kind": "ref" }; soulbond's "Paired with" list: { "kind": "pair" }; the player picker of "target player / target
         opponent gains control of", of "creatures target opponent controls …" and of an "Enchant
         player / opponent" Aura, and the "As this enters, choose a player / an opponent" box:
-        { "kind": "players" }, by player name; the text-change pop-up's
+        { "kind": "players" }, by player name; what a card with mutate may go onto: { "kind": "mutate" }; the text-change pop-up's
         target list ("Change the text of target …": Sleight of Mind): { "kind": "text" };
         who may activate an ability any player or only opponents may, and whether the site asks:
         { "perm": "Oft-Nabbed Goat", "kind": "activators", "ability": 0, "ask": false } (a fire
@@ -74,6 +74,7 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
     { "asks": "Scotty, Miracle Worker", "are": ["It is a main phase"] }
         (what its row asks with Yes / No, in order, in the words its text has now)
     { "rows": ["Grizzly Bears"] }     (all there is in the timestamp list, by name in any order)
+    { "manaValue": "Exsanguinate", "is": 7 }                      (as it is now: X counts on the stack)
     { "analyzed": "Garruk's Uprising", "are": [["triggered"], ["static", "6: Gains trample"], ["triggered"]] }
         (what the Analyze pop-up says, a list for each line of the card: what kind of ability it is, and what it does in which layer)
     { "said": "Grizzly Bears", "layer": "6", "are": ["Equipped creature gets +1/+1 and has trample and lifelink."] }
@@ -438,7 +439,7 @@ def matches(spec, value):
     return spec == value
 
 
-def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None, ended_durations=None, choice_rows=None, attach_notes=None, state_based=None, analyzed=(), rows=(), against=()):
+def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None, ended_durations=None, choice_rows=None, attach_notes=None, state_based=None, analyzed=(), rows=(), against=(), mana_values=()):
     """List of failure messages for a fixture's hand-written asserts."""
     out = []
     for a in asserts or []:
@@ -500,6 +501,11 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             got = next((n['note'] for n in attach_notes or [] if n['perm'] == a['notAttached']), None)
             if got != a.get('says'):
                 out.append('assert on the not-attached note of %s: expected %s, got %s' % (a['notAttached'], short(a.get('says')), short(got)))
+            continue
+        if 'manaValue' in a:
+            got = dict(mana_values or []).get(a['manaValue'])
+            if got != a['is']:
+                out.append('assert on the mana value of %s: expected %s, got %s' % (a['manaValue'], a['is'], got))
             continue
         if 'against' in a:
             got = next((c['says'] for c in against or [] if (c['perm'], c['act'], c.get('what')) == (a['against'], a['act'], a.get('what'))), None)
@@ -595,7 +601,7 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
 def failures(asserts, r):
     """check_asserts on a fixture's result, and for a "live" recipe on the board as its steps leave it, never saved."""
     def of(r):
-        return check_asserts(asserts, r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'), r.get('stateBased'), r.get('analyzed'), r.get('rows'), r.get('against'))
+        return check_asserts(asserts, r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'), r.get('stateBased'), r.get('analyzed'), r.get('rows'), r.get('against'), r.get('manaValues'))
     return of(r) + ['live, before any save: ' + p for p in (of(r['live']) if r.get('live') else [])]
 
 

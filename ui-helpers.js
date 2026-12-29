@@ -132,6 +132,7 @@ function showDepReasonPopup(btn) {
   popup.innerHTML = `<div class="dep-reason-popup-title">${escapeHtml(title)}</div>
     <div class="dep-reason-popup-text">${escapeHtml(capitalizeFirst(reason))}</div>`;
   document.body.appendChild(popup);
+  sayAloud(title + ' ' + capitalizeFirst(reason));
 
   // Below the button, from its left edge; above it where the window ends sooner, and never outside the window (a phone's page does not scroll)
   const at = btn.getBoundingClientRect(), box = popup.getBoundingClientRect();

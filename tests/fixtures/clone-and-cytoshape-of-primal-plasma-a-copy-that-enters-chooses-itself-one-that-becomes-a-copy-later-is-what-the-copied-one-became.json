@@ -1,6 +1,6 @@
 {
  "name": "Clone and Cytoshape of Primal Plasma — a copy that enters chooses itself, one that becomes a copy later is what the copied one became",
- "notes": "CR 208.2b, 707.2.",
+ "notes": "CR 208.2b, 707.2; ruling on Corrupted Shapeshifter: the abilities of both choices, the power and toughness of the last.",
  "recipe": {
   "steps": [
    {
@@ -79,9 +79,7 @@
     "toughness": 6,
     "abilities": {
      "$includes": [
-      "Defender"
-     ],
-     "$excludes": [
+      "Defender",
       "Flying"
      ]
     }
@@ -293,8 +291,6 @@
     "modalTargets": {},
     "modalTargetIds": {},
     "copySource": null,
-    "targetTs": null,
-    "slotTs": {},
     "copyTargetPermId": null,
     "refPermId": null,
     "choices": null,
@@ -633,8 +629,6 @@
       "ability": "Flying"
      }
     },
-    "targetTs": null,
-    "slotTs": {},
     "copyTargetPermId": "perm_1",
     "refPermId": null,
     "choices": null,
@@ -822,8 +816,6 @@
     "modalTargets": {},
     "modalTargetIds": {},
     "copySource": null,
-    "targetTs": null,
-    "slotTs": {},
     "copyTargetPermId": null,
     "refPermId": null,
     "choices": null,
@@ -1012,8 +1004,6 @@
     "modalTargets": {},
     "modalTargetIds": {},
     "copySource": null,
-    "targetTs": null,
-    "slotTs": {},
     "copyTargetPermId": null,
     "refPermId": null,
     "choices": null,
@@ -1346,11 +1336,17 @@
       "ability": "Flying"
      }
     },
-    "targetTs": 6,
-    "slotTs": {},
     "copyTargetPermId": "perm_1",
     "refPermId": null,
     "choices": null,
+    "firedAtPlayers": [
+     {
+      "id": "player_0",
+      "gameState": {
+       "isYourTurn": true
+      }
+     }
+    ],
     "firedAtSnapshot": {
      "states": [
       [
@@ -1393,22 +1389,34 @@
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
         "cantHave": null,
         "cantHaveCounters": null,
         "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "cantBeTargeted": null,
         "oracleTextModified": false,
         "copySource": null,
         "copied": null,
         "copiableText": null,
         "room": null,
         "roomLocked": null,
+        "flipFaces": null,
+        "isFlipped": false,
         "cdaUserValue": null,
         "counters": {},
         "stickers": [],
         "traits": [],
+        "traitBy": null,
+        "suspectedMenace": false,
         "attackingPlayerId": null,
         "blockingId": null,
         "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
         "permId": "perm_1",
         "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [
@@ -1436,11 +1444,12 @@
          "ability": "Flying"
         },
         "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false,
-        "_protectionFrom": []
+        "isCommander": false
        }
       ],
       [
@@ -1461,6 +1470,7 @@
         "baseToughness": 6,
         "abilities": [
          "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+         "Flying",
          "Defender"
         ],
         "colors": [
@@ -1483,9 +1493,14 @@
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
         "cantHave": null,
         "cantHaveCounters": null,
         "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "cantBeTargeted": null,
         "oracleTextModified": true,
         "copySource": {
          "object": "card",
@@ -1656,17 +1671,25 @@
         "copiableText": "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
         "room": null,
         "roomLocked": null,
+        "flipFaces": null,
+        "isFlipped": false,
         "cdaUserValue": null,
         "counters": {},
         "stickers": [],
         "traits": [],
+        "traitBy": null,
+        "suspectedMenace": false,
         "attackingPlayerId": null,
         "blockingId": null,
         "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
         "permId": "perm_2",
         "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [
          "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+         "Flying",
          "Defender"
         ],
         "cdaAbilities": [],
@@ -1687,14 +1710,25 @@
           "Creature"
          ],
          "subtypes": [],
-         "ability": "Defender"
+         "ability": "Defender",
+         "also": {
+          "words": "2/2 with flying",
+          "power": 2,
+          "toughness": 2,
+          "types": [
+           "Creature"
+          ],
+          "subtypes": [],
+          "ability": "Flying"
+         }
         },
         "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false,
-        "_protectionFrom": []
+        "isCommander": false
        }
       ],
       [
@@ -1733,22 +1767,34 @@
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
         "cantHave": null,
         "cantHaveCounters": null,
         "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "cantBeTargeted": null,
         "oracleTextModified": false,
         "copySource": null,
         "copied": null,
         "copiableText": null,
         "room": null,
         "roomLocked": null,
+        "flipFaces": null,
+        "isFlipped": false,
         "cdaUserValue": null,
         "counters": {},
         "stickers": [],
         "traits": [],
+        "traitBy": null,
+        "suspectedMenace": false,
         "attackingPlayerId": null,
         "blockingId": null,
         "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
         "permId": "perm_3",
         "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
@@ -1764,11 +1810,12 @@
         "chosenSide": null,
         "form": null,
         "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false,
-        "_protectionFrom": []
+        "isCommander": false
        }
       ],
       [
@@ -1807,22 +1854,34 @@
         "opponentsControlEffects": [],
         "abilitiesRemovedBy305_7": false,
         "allAbilitiesRemoved": false,
+        "abilitiesGoneSince": null,
         "cantHave": null,
         "cantHaveCounters": null,
         "cantUntap": null,
+        "cantTurn": null,
+        "cantBeAttached": null,
+        "targetableDespite": null,
+        "cantBeTargeted": null,
         "oracleTextModified": false,
         "copySource": null,
         "copied": null,
         "copiableText": null,
         "room": null,
         "roomLocked": null,
+        "flipFaces": null,
+        "isFlipped": false,
         "cdaUserValue": null,
         "counters": {},
         "stickers": [],
         "traits": [],
+        "traitBy": null,
+        "suspectedMenace": false,
         "attackingPlayerId": null,
         "blockingId": null,
         "pairedWith": null,
+        "changedQuestions": null,
+        "ringBearerOf": null,
+        "turnMarks": null,
         "permId": "perm_4",
         "timesAttackedThisTurn": 0,
         "allPrintedAbilities": [],
@@ -1838,11 +1897,12 @@
         "chosenSide": null,
         "form": null,
         "protectedFromPlayers": null,
+        "protectionGrants": null,
+        "plainText": null,
         "owner": "player_0",
         "controller": "player_0",
         "tapped": false,
-        "isCommander": false,
-        "_protectionFrom": []
+        "isCommander": false
        }
       ]
      ],
@@ -1966,7 +2026,8 @@
      "hasCityBlessing": false,
      "hasEnduringStory": false,
      "hasMaxSpeed": false,
-     "hasCompletedDungeon": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
      "poisonCounters": 0,
      "experienceCounters": 0,
      "customCounters": {}
@@ -2032,6 +2093,7 @@
      ],
      "abilities": [
       "As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, or a 1/6 creature with defender.",
+      "Flying",
       "Defender"
      ],
      "oracleTextModified": true

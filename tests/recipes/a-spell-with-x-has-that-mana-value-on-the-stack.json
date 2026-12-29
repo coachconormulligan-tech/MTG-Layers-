@@ -1,0 +1,55 @@
+{
+ "name": "Change of Plans with X = 2, Exsanguinate with X = 5 — X counts in a spell's mana value, not in a permanent's",
+ "notes": "CR 202.3e.",
+ "steps": [
+  {
+   "add": "Change of Plans",
+   "spell": true,
+   "as": "c"
+  },
+  {
+   "call": [
+    "setXValue",
+    "@c",
+    2
+   ]
+  },
+  {
+   "add": "Exsanguinate",
+   "spell": true,
+   "as": "e"
+  },
+  {
+   "call": [
+    "setXValue",
+    "@e",
+    5
+   ]
+  },
+  {
+   "add": "Walking Ballista",
+   "as": "w"
+  },
+  {
+   "call": [
+    "setXValue",
+    "@w",
+    3
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "manaValue": "Change of Plans",
+   "is": 4
+  },
+  {
+   "manaValue": "Exsanguinate",
+   "is": 7
+  },
+  {
+   "manaValue": "Walking Ballista",
+   "is": 0
+  }
+ ]
+}

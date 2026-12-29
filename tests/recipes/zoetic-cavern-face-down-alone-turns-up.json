@@ -1,0 +1,28 @@
+{
+ "name": "Zoetic Cavern face down with nothing against it — nothing is said",
+ "notes": "CR 708.7.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Zoetic Cavern",
+   "as": "z"
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@z",
+    "morph"
+   ]
+  },
+  {
+   "add": "Goblin King"
+  }
+ ],
+ "asserts": [
+  {
+   "against": "Zoetic Cavern",
+   "act": "up",
+   "says": ""
+  }
+ ]
+}

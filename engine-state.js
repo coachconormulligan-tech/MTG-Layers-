@@ -36,7 +36,7 @@ function createBaseState(permanent) {
     abilities:  abilities,
     colors:     room ? room.colors : [...(permanent.printedColors || [])],
     // (A face-down permanent has no mana cost: CR 708.2a.)
-    manaValue:  permanent.isFaceDown ? 0 : room ? room.manaValue : permanent.manaValue || 0,
+    manaValue:  permanent.isFaceDown ? 0 : room ? room.manaValue : permanent.isSpell ? getSpentToCast(permanent) : permanent.manaValue || 0,   // (X counts on the stack, CR 202.3e)
     manaCost:   permanent.isFaceDown ? '' : room ? room.manaCost : permanent.manaCost || '',
     isCreature: permanent.printedTypes.includes('Creature'),
     isToken:    permanent.isToken || false,
