@@ -7,13 +7,6 @@
      engine-bestow-mutate.js  — Layer-1 mutate, Layer-4 bestow, post-text-change re-parse
 */
 
-/* True if `st` is currently in "Aura-but-not-Creature" form — i.e. an aura attached as an
-   enchantment, not bestowed-as-creature or otherwise type-shifted. Used for SBA 704.5p
-   dependency reasoning (aura unattaches when it becomes a creature). */
-function _isAuraNotCreature(st) {
-  return !!(st && (st.subtypes || []).includes('Aura') && !st.types.includes('Creature'));
-}
-
 /* Return all exile entries that were exiled "with" the given source permanent (Imprint, etc.),
    sorted ascending by timestamp — so .at(-1) gives the most recently imprinted card
    (Duplicant's "last creature card exiled with it"). Face-down entries are excluded. */

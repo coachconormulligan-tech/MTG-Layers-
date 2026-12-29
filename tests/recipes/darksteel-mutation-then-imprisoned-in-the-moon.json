@@ -1,0 +1,54 @@
+{
+ "name": "Darksteel Mutation, then Imprisoned in the Moon — the newer Aura makes it a land and the creature Aura falls off",
+ "notes": "CR 613.7, 704.5m and the ruling for Imprisoned in the Moon. That an attachment becomes illegal is no dependency (613.8a).",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Darksteel Mutation",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@a",
+    "@b"
+   ]
+  },
+  {
+   "add": "Imprisoned in the Moon",
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Land"
+    ],
+    "subtypes": []
+   }
+  },
+  {
+   "stateBased": "Darksteel Mutation",
+   "are": [
+    "falls off"
+   ]
+  },
+  {
+   "stateBased": "Imprisoned in the Moon",
+   "are": []
+  }
+ ]
+}

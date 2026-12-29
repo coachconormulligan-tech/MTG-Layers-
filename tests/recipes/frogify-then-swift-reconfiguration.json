@@ -1,0 +1,49 @@
+{
+ "name": "Frogify, then Swift Reconfiguration — a Vehicle artifact and no creature",
+ "notes": "CR 613.7, 704.5m.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Frogify",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@a",
+    "@b"
+   ]
+  },
+  {
+   "add": "Swift Reconfiguration",
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Artifact"
+    ]
+   }
+  },
+  {
+   "stateBased": "Frogify",
+   "are": [
+    "falls off"
+   ]
+  }
+ ]
+}

@@ -802,45 +802,8 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
     }
   }
 
-  // Aura attachment restriction: if B changes whether A's target still satisfies the Aura's "Enchant
-  // creature" restriction, the attachment becomes illegal (SBA) and A stops applying, so B influences A.
-  if (A.auraRestriction && A.scope === 'targeted' && !A.selfTarget && A.targetId) {
-    const targetBase = allStates.get(A.targetId);
-    if (targetBase) {
-      const targetWithout = snapshotState(targetBase);
-      let targetWith;
-      if (isGlobalB && statesWithB) {
-        targetWith = statesWithB.get(A.targetId) || snapshotState(targetBase);
-      } else {
-        targetWith = snapshotState(targetBase);
-        const targetPerm = _findRealPerm(realPerms, A.targetId);
-        if (_wouldApply(B, targetWith, targetPerm, A.targetId, allStates)) {
-          applyEffect(targetWith, B);
-        }
-      }
-      if (A.auraRestriction(targetWithout) !== A.auraRestriction(targetWith)) return true;
-    }
-  }
-
-  // Aura-becomes-creature: if A is from an Aura that is not yet a creature and B would make that source
-  // a creature, the Aura unattaches via SBA 704.5p and A's effects stop applying.
-  if (A.scope === 'targeted' && !A.selfTarget && A.targetId && A.sourceId) {
-    const srcState = allStates.get(A.sourceId);
-    if (_isAuraNotCreature(srcState)) {
-      let srcWith;
-      if (isGlobalB && statesWithB) {
-        srcWith = statesWithB.get(A.sourceId) || snapshotState(srcState);
-      } else {
-        srcWith = snapshotState(srcState);
-        const srcPerm = _findRealPerm(realPerms, A.sourceId);
-        if (_wouldApply(B, srcWith, srcPerm, A.sourceId, allStates)) {
-          applyEffect(srcWith, B);
-        }
-      }
-      if (srcWith.types.includes('Creature')) return true;
-    }
-  }
-
+  // (That B leaves an Aura on what it can't enchant, or makes a creature of an Aura, is no dependency: it changes nothing of what the
+  // Aura's effect applies to or does. The Aura falls off afterwards, as a state-based action.)
   return false;
 }
 
@@ -940,38 +903,6 @@ function getDependencyReason(A, B, allStates, realPerms) {
       }
       if (!_chapterResolved(A, srcWith) && srcWith.allAbilitiesRemoved && !srcWithout.allAbilitiesRemoved) {
         return `${bPhrase} removes all abilities from ${srcName}, including the one that generates ${aPhrase}.${since(`whether ${aPhrase} exists`)}`;
-      }
-    }
-  }
-
-  // Aura attachment restriction changed
-  if (A.auraRestriction && A.scope === 'targeted' && !A.selfTarget && A.targetId) {
-    const targetBase = allStates.get(A.targetId);
-    if (targetBase) {
-      const targetWithout = snapshotState(targetBase);
-      const targetWith = snapshotState(targetBase);
-      const targetPerm = _findRealPerm(realPerms, A.targetId);
-      if (_wouldApply(B, targetWith, targetPerm, A.targetId, allStates)) applyEffect(targetWith, B);
-      const validWithout = A.auraRestriction(targetWithout);
-      const validWith = A.auraRestriction(targetWith);
-      if (validWithout !== validWith) {
-        const targetName = (targetPerm ? targetPerm.name : null) || 'its enchanted permanent';
-        return validWith
-          ? `${bPhrase} makes ${targetName} a legal target for the enchant restriction of ${aPhrase}.${since(`whether ${aPhrase} can remain legally attached`)}`
-          : `${bPhrase} causes ${targetName} to no longer satisfy the enchant restriction of ${aPhrase}, making the attachment illegal.${since(`whether ${aPhrase} can remain legally attached`)}`;
-      }
-    }
-  }
-
-  // Aura-becomes-creature
-  if (A.scope === 'targeted' && !A.selfTarget && A.targetId && A.sourceId) {
-    const srcState = allStates.get(A.sourceId);
-    if (_isAuraNotCreature(srcState)) {
-      const srcWith = snapshotState(srcState);
-      const srcPerm = _findRealPerm(realPerms, A.sourceId);
-      if (_wouldApply(B, srcWith, srcPerm, A.sourceId, allStates)) applyEffect(srcWith, B);
-      if (srcWith.types.includes('Creature')) {
-        return `${bPhrase} causes the ${aName} Aura to become a creature, which will cause it to unattach as a state-based action.${since(`what ${aPhrase} applies to`)}`;
       }
     }
   }

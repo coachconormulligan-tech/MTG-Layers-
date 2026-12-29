@@ -1,0 +1,52 @@
+{
+ "name": "Kenrith's Transformation, then Song of the Dryads — a Forest, and the Transformation falls off",
+ "notes": "CR 613.7, 305.7, 704.5m.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Grizzly Bears",
+   "as": "b"
+  },
+  {
+   "add": "Kenrith's Transformation",
+   "as": "a"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@a",
+    "@b"
+   ]
+  },
+  {
+   "add": "Song of the Dryads",
+   "as": "m"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@m",
+    "@b"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Grizzly Bears",
+   "final": {
+    "types": [
+     "Land"
+    ],
+    "subtypes": [
+     "Forest"
+    ]
+   }
+  },
+  {
+   "stateBased": "Kenrith's Transformation",
+   "are": [
+    "falls off"
+   ]
+  }
+ ]
+}
