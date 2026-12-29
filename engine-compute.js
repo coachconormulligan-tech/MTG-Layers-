@@ -134,9 +134,13 @@ function _withoutBuriedMutateCards(allStates) {
   if (!allStates) return allStates;
   const buried = _buriedMutateIds();
   if (![...buried].some(id => allStates.has(id))) return allStates;
-  const out = new Map();
+  const out = new _StackTopsView();
   for (const [id, st] of allStates) if (!buried.has(id)) out.set(id, st);
   return out;
+}
+/* (A condition of a card under the top one finds the permanent it is part of by its own id: "LEVEL 3-7", "7+ |", "as long as this creature …".) */
+class _StackTopsView extends Map {
+  get(id) { return super.has(id) ? super.get(id) : super.get(_mutateTopId(id)); }
 }
 
 /* Is this state counted as a permanent on the battlefield? Not an emblem or a zone card

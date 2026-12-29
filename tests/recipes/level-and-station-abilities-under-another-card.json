@@ -1,0 +1,75 @@
+{
+ "name": "Hexdrinker and The Seriema under other cards — their level and station symbols count",
+ "notes": "CR 702.140e, 711.2a, 722.2b.",
+ "steps": [
+  {
+   "add": "Hexdrinker",
+   "as": "h"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@h",
+    "level",
+    3
+   ]
+  },
+  {
+   "add": "Gemrazer",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@g",
+    "@h",
+    "top"
+   ]
+  },
+  {
+   "add": "The Seriema",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "charge",
+    7
+   ]
+  },
+  {
+   "add": "Dreamtail Heron",
+   "as": "d"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@d",
+    "@s",
+    "top"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Gemrazer",
+   "final": {
+    "power": 4,
+    "toughness": 4,
+    "abilities": {
+     "$includes": [
+      "Protection from instants"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Dreamtail Heron",
+   "final": {
+    "power": 5,
+    "toughness": 5
+   }
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "name": "Gemrazer mutated over a Runeclaw Bear paired with Silverblade Paladin and enchanted by a bestowed Boon Satyr",
+ "notes": "CR 731.2c.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Runeclaw Bear",
+   "as": "b"
+  },
+  {
+   "add": "Silverblade Paladin",
+   "as": "w"
+  },
+  {
+   "call": [
+    "setPaired",
+    "@w",
+    "@b"
+   ]
+  },
+  {
+   "add": "Boon Satyr",
+   "as": "s"
+  },
+  {
+   "call": [
+    "applyBestow",
+    "@s",
+    "@b"
+   ]
+  },
+  {
+   "add": "Gemrazer",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@g",
+    "@b",
+    "top"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Gemrazer",
+   "final": {
+    "power": 8,
+    "toughness": 6,
+    "abilities": {
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  },
+  {
+   "perm": "Silverblade Paladin",
+   "final": {
+    "abilities": {
+     "$includes": [
+      "Double strike"
+     ]
+    }
+   }
+  }
+ ]
+}

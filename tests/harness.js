@@ -303,6 +303,10 @@ function targetCandidateLists() {
       out.push({ perm: label, kind: 'players', candidates: getPlayerCandidates(p.id, playerKind).map(pl => pl.name).sort() });
     }
   }
+  // What a card with mutate may mutate onto (getMutateCandidates): "kind": "mutate".
+  for (const p of Battlefield.permanents) {
+    if (p.hasMutate && _isPermanent(p)) out.push({ perm: p.name + (p.label ? ' ' + p.label : ''), kind: 'mutate', candidates: getMutateCandidates(p.id).map(c => c.perm.name + (c.perm.label ? ' ' + c.perm.label : '')).sort() });
+  }
   // The Equip / Reconfigure / Fortify pop-up's list for each such ability of a permanent
   // (getEquipCandidates): "kind": "equip", "equip" k = its k-th such ability (0-based, in text
   // order: Robe of the Archmagi's "Equip Shaman, Warlock, or Wizard {1}" is 1). A blocked list

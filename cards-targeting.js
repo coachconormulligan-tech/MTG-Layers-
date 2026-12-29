@@ -1177,14 +1177,14 @@ function getMutateCandidates(permId) {
   if (!perm) return [];
   const own = Battlefield.getStack(permId) || [];
   const finalStates = Battlefield.getAllFinalStates();
-  const you = perm.controller || perm.owner || 'player_0';
+  const you = perm.controller || perm.owner || 'player_0', owner = perm.owner || 'player_0';
   return Battlefield.permanents.filter(p => {
     if (p.isManualEffect || p.id === permId || own.includes(p.id)) return false;
     const fs = finalStates.get(p.id);
     const types = fs ? fs.types : p.printedTypes;
     const subtypes = fs ? fs.subtypes : (p.printedSubtypes || []);
-    const controller = (fs && fs.controller) ? fs.controller : (p.controller || p.owner || 'player_0');
-    return types.includes('Creature') && !subtypes.includes('Human') && controller === you && !_targetStop(p, fs, finalStates.get(permId), perm, you, null, 'spell');
+    // ("With the same owner as this spell", whoever controls it: CR 702.140a.)
+    return types.includes('Creature') && !subtypes.includes('Human') && (p.owner || 'player_0') === owner && !_targetStop(p, fs, finalStates.get(permId), perm, you, null, 'spell');
   }).map(p => ({ id: p.id, perm: p }));
 }
 

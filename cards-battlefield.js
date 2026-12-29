@@ -2091,7 +2091,7 @@ const Battlefield = {
   applyMutate(mutaterId, targetId, position) {
     this._invalidate();
     this._removeFromStack(mutaterId);
-    const targetLoc = this._findInStack(targetId);
+    const targetLoc = this._findInStack(targetId), wasTop = targetLoc ? this.mutateStacks[targetLoc.stackIdx][0] : targetId;
     if (targetLoc) {
       const stack = this.mutateStacks[targetLoc.stackIdx];
       if (position === 'top') stack.unshift(mutaterId);
@@ -2099,6 +2099,7 @@ const Battlefield = {
     } else {
       this.mutateStacks.push(position === 'top' ? [mutaterId, targetId] : [targetId, mutaterId]);
     }
+    if (position === 'top') this._passOn(wasTop, mutaterId);
     // Redirect external targeted effects (aura/equipment/etc.) pointing at a non-top member to the top card, so the target dropdown stays
     // valid and Enchanted/Equipped is kept on the top card. TEXT_CHANGE effects are excluded: per CR they keep targeting the original
     // permanent (the engine applies them to the whole stack via oracleText).
@@ -2120,12 +2121,47 @@ const Battlefield = {
     }
   },
 
+  /* The site knows a merged permanent by its top card, and it is the same permanent with another card on top (CR 731.2c), or with the top one
+     taken off: what is attached to it, was chosen of it or happened to it goes from the one card to the other. */
+  _passOn(fromId, toId) {
+    const from = this.getPermById(fromId), to = this.getPermById(toId);
+    if (!from || !to || this._restoringBoard) return;
+    const leaves = this.getStack(fromId) && this.getStack(fromId)[0] === fromId;
+    const other = (id) => id === fromId ? toId : id;
+    for (const e of this.effects) {
+      if (e.scope === 'targeted' && !e.selfTarget && (leaves || e.type !== EFFECT_TYPE.TEXT_CHANGE)) e.targetId = other(e.targetId);
+      if (e.targetIds) e.targetIds = e.targetIds.map(other);
+      for (const k of ['exchangeTargetA', 'exchangeTargetB', 'exchangeTargetId', 'refPermId']) if (e.params && e.params[k]) e.params[k] = other(e.params[k]);
+    }
+    for (const [id, on] of this.bestowTargets) this.bestowTargets.set(id, other(on));
+    for (const p of this.permanents) for (const k of ['pairedWith', 'blockingId', 'phasedOutWith', '_equipTargetId', '_attachHost', '_chosenRefPermId']) if (p[k]) p[k] = other(p[k]);
+    // Its status and what it became: tapped, attacking, renowned, a Ring-bearer, paired.
+    for (const k of ['tapped', 'attackingPlayerId', 'blockingId', 'ringBearerOf', 'pairedWith', 'turnMarks']) {
+      if (from[k] === undefined) delete to[k]; else to[k] = from[k];
+      delete from[k];
+    }
+    to.traits = from.traits || [];
+    from.traits = [];
+    // It was there when a spell or ability that affects a group resolved (CR 611.2c), if it was then under the other card.
+    if (!leaves) to._arrived = _cameAt(from);
+    else if (from._arrived != null) from._arrived = null;
+    const boards = this.permanents.flatMap(p => [p._firedAtStates, p._castStates, ...(p._chapters || []).map(r => r.states)]);
+    for (const e of this.effects) boards.push(e._firedAtStates);
+    for (const states of new Set(boards)) {
+      if (!(states instanceof Map) || !states.has(fromId)) continue;
+      const was = states.get(fromId), own = states.get(toId);
+      if (!leaves || !own) states.set(toId, was);
+      if (leaves && own && own.name === was.name && _permEffectiveBaseName(from) !== was.name) states.delete(fromId);
+    }
+  },
+
   /* Remove permId from whatever stack it's in. Cleans up empty/single-element stacks. */
   _removeFromStack(permId) {
     for (let i = this.mutateStacks.length - 1; i >= 0; i--) {
       const stack = this.mutateStacks[i];
       const pos = stack.indexOf(permId);
       if (pos !== -1) {
+        if (pos === 0 && stack.length > 1) this._passOn(permId, stack[1]);
         stack.splice(pos, 1);
         if (stack.length <= 1) this.mutateStacks.splice(i, 1);
         return;
@@ -2865,6 +2901,7 @@ const Battlefield = {
           owner: removingPerm.owner || 'player_0', controller: removingPerm.controller || removingPerm.owner || 'player_0', name: p.name };
       }
     }
+    this._removeFromStack(id);
     this.permanents = this.permanents.filter(p => p.id !== id);
     this.effects = this.effects.filter(e => e.sourceId !== id);
     // What let a fired ability attach its source (Harold and Bob returned as an Aura, a Licid) goes with the last such ability.
@@ -2877,7 +2914,6 @@ const Battlefield = {
     for (const e of this.effects) if (e.targetId === id) e.targetId = null;
     for (const e of this.effects) if (e._attachMany) e.targetIds = e.targetIds.filter(t => t !== id);
     for (const p of this.permanents) if (p.pairedWith === id) delete p.pairedWith;
-    this._removeFromStack(id);
     // Clean up bestow: remove if this was a bestow creature or a bestow target
     this.bestowTargets.delete(id);
     for (const [bestowId, targetId] of this.bestowTargets) if (targetId === id) this.bestowTargets.delete(bestowId);
@@ -3273,7 +3309,11 @@ const Battlefield = {
       }
       this.effects = this.effects.filter(e => e.sourceId !== id);
       const fakeCard = { name: perm.name, oracle_text: perm.oracleText, type_line: 'Creature', colors: [], cmc: 0 };
+      // (Nor has it levels, chapters or station symbols: The Seriema kept its "7+ | Flying", CR 708.2a.)
+      const cards = {};
+      for (const k of ['_classLevelThresholds', '_levelerData', '_spacecraftData', '_sideData', '_sagaChapterThresholds']) { cards[k] = perm[k]; perm[k] = undefined; }
       const newEffects = parseCardEffects(perm, fakeCard);
+      for (const k of Object.keys(cards)) if (cards[k] !== undefined) perm[k] = cards[k]; else delete perm[k];
       this.effects.push(...newEffects);
       // A face-down permanent keeps its counters (Grizzly Bears with a +1/+1 counter, turned face down, is a 3/3): removed with its effects, re-synced.
       this._syncCounterEffects(id);
@@ -4105,7 +4145,8 @@ const Battlefield = {
       if (e.sourceId === effectSourceId && e.type === EFFECT_TYPE.TEXT_CHANGE && e.params.changeType === changeType) Object.assign(e.params, params);
     }
   },
-  setExchangeTargets(effectSourceId, targetA, targetB) {
+  /* texts: those of the two as they were exchanged, from a saved board. */
+  setExchangeTargets(effectSourceId, targetA, targetB, texts) {
     // Temporarily clear targets/snapshots so getAllFinalStates() evaluates WITHOUT the exchange effect (first-time and re-targeting alike).
     this._setTextChangeParams(effectSourceId, 'exchange_text', {
       exchangeTargetA: null, exchangeTargetB: null,
@@ -4116,8 +4157,7 @@ const Battlefield = {
     const finalStates = this.getAllFinalStates();
     const stA = finalStates.get(targetA);
     const stB = finalStates.get(targetB);
-    const snapshotTextA = stA ? stA.oracleText : '';
-    const snapshotTextB = stB ? stB.oracleText : '';
+    const [snapshotTextA, snapshotTextB] = texts && texts.every(t => typeof t === 'string') ? texts : [stA ? stA.oracleText : '', stB ? stB.oracleText : ''];
     this._setTextChangeParams(effectSourceId, 'exchange_text', {
       exchangeTargetA: targetA, exchangeTargetB: targetB,
       snapshotTextA, snapshotTextB,
@@ -4125,7 +4165,7 @@ const Battlefield = {
       snapshotAbilitiesB: snapshotTextB.split('\n').map(l => l.trim()).filter(Boolean),
     });
   },
-  setDeadpoolTarget(effectSourceId, targetId) {
+  setDeadpoolTarget(effectSourceId, targetId, texts) {
     // Temporarily clear target/snapshots so getAllFinalStates() evaluates without exchange.
     this._setTextChangeParams(effectSourceId, 'exchange_text', {
       exchangeTargetId: null,
@@ -4136,8 +4176,7 @@ const Battlefield = {
     const finalStates = this.getAllFinalStates();
     const stSource = finalStates.get(effectSourceId);
     const stTarget = finalStates.get(targetId);
-    const snapshotTextA = stSource ? stSource.oracleText : '';
-    const snapshotTextB = stTarget ? stTarget.oracleText : '';
+    const [snapshotTextA, snapshotTextB] = texts && texts.every(t => typeof t === 'string') ? texts : [stSource ? stSource.oracleText : '', stTarget ? stTarget.oracleText : ''];
     this._setTextChangeParams(effectSourceId, 'exchange_text', {
       exchangeTargetId: targetId,
       snapshotTextA, snapshotTextB,
@@ -5309,8 +5348,8 @@ const Battlefield = {
         const p = e.params || {};
         if (e.type === EFFECT_TYPE.TEXT_CHANGE) {
           if (p.changeType === 'exchange_text') {
-            if (p.exchangeTargetA && p.exchangeTargetB) c.exchangeText = { a: p.exchangeTargetA, b: p.exchangeTargetB };
-            if (p.exchangeTargetId) c.deadpool = p.exchangeTargetId;
+            if (p.exchangeTargetA && p.exchangeTargetB) c.exchangeText = { a: p.exchangeTargetA, b: p.exchangeTargetB, texts: [p.snapshotTextA, p.snapshotTextB] };
+            if (p.exchangeTargetId) Object.assign(c, { deadpool: p.exchangeTargetId, texts: [p.snapshotTextA, p.snapshotTextB] });
           } else if (p.changeType === 'color_global') {
             if (p.chosenColor) c.swirlColor = p.chosenColor;
           } else if (p.changeType === 'volrath_text') {
@@ -5954,8 +5993,8 @@ const Battlefield = {
       if (!nsId || !c) return;
       if (c.zoneCard) this.getPermById(nsId)._zoneCardPick = { ...c.zoneCard };
       const tr = (id) => id ? (idMap[id] || null) : null;
-      if (c.exchangeText) { const a = tr(c.exchangeText.a), b = tr(c.exchangeText.b); if (a && b) this.setExchangeTargets(nsId, a, b); }
-      if (c.deadpool) { const t = tr(c.deadpool); if (t) this.setDeadpoolTarget(nsId, t); }
+      if (c.exchangeText) { const a = tr(c.exchangeText.a), b = tr(c.exchangeText.b); if (a && b) this.setExchangeTargets(nsId, a, b, c.exchangeText.texts); }
+      if (c.deadpool) { const t = tr(c.deadpool); if (t) this.setDeadpoolTarget(nsId, t, c.texts); }
       if (c.exchangeControl) { const a = tr(c.exchangeControl.a), b = tr(c.exchangeControl.b); if (a && b) this.setExchangeControlTargets(nsId, a, b); }
       if (c.attachedIds) {
         const ids = c.attachedIds.map(tr).filter(Boolean);

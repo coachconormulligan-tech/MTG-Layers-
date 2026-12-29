@@ -1,0 +1,55 @@
+{
+ "name": "Gemrazer mutated over a tapped, attacking, renowned Runeclaw Bear — tapped, attacking and renowned",
+ "notes": "CR 731.2c.",
+ "live": true,
+ "steps": [
+  {
+   "add": "Runeclaw Bear",
+   "as": "b"
+  },
+  {
+   "call": [
+    "toggleTapped",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "toggleAttacking",
+    "@b"
+   ]
+  },
+  {
+   "call": [
+    "becomeRenowned",
+    "@b"
+   ]
+  },
+  {
+   "add": "Gemrazer",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@g",
+    "@b",
+    "top"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Gemrazer",
+   "final": {
+    "traits": {
+     "$includes": [
+      "Tapped",
+      "Attacking",
+      "Renowned"
+     ]
+    }
+   }
+  }
+ ]
+}

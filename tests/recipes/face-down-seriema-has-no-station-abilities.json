@@ -1,0 +1,35 @@
+{
+ "name": "The Seriema with 7 charge counters turned face down — a 2/2 with no abilities",
+ "notes": "CR 708.2a.",
+ "steps": [
+  {
+   "add": "The Seriema",
+   "as": "s"
+  },
+  {
+   "call": [
+    "addCounter",
+    "@s",
+    "charge",
+    7
+   ]
+  },
+  {
+   "call": [
+    "setFaceDown",
+    "@s",
+    "manifest"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "The Seriema",
+   "final": {
+    "power": 2,
+    "toughness": 2,
+    "abilities": []
+   }
+  }
+ ]
+}

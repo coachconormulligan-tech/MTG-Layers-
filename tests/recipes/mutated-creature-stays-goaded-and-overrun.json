@@ -1,0 +1,51 @@
+{
+ "name": "Gemrazer mutated over a goaded Runeclaw Bear that was in an Overrun — goaded and +3/+3 still",
+ "notes": "CR 731.2c: a merged permanent is the same object, and effects that affected it go on.",
+ "steps": [
+  {
+   "call": [
+    "addPlayer",
+    "Player 2"
+   ]
+  },
+  {
+   "add": "Runeclaw Bear",
+   "as": "b"
+  },
+  {
+   "add": "Disrupt Decorum",
+   "as": "d",
+   "spell": true,
+   "controller": "p2"
+  },
+  {
+   "add": "Overrun",
+   "as": "o",
+   "spell": true
+  },
+  {
+   "add": "Gemrazer",
+   "as": "g"
+  },
+  {
+   "call": [
+    "applyMutate",
+    "@g",
+    "@b",
+    "top"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Gemrazer",
+   "final": {
+    "power": 7,
+    "toughness": 7,
+    "traits": [
+     "Goaded by Player 2"
+    ]
+   }
+  }
+ ]
+}
