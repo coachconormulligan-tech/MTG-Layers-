@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Writes the counters' tokens into this folder: `python3 SVGs/_generate_icons.py`, then raise ICON_VER in ui-battlefield.js.
-A new one is a line S['name'] = ... below; its name also goes in COUNTER_ICON_SET (printed at the end).
+"""Writes the counters' tokens into this folder: `python3 SVGs/_generate_icons.py` (about 40 seconds; names after it write only
+those), then raise ICON_VER in ui-battlefield.js. Needs numpy and Pillow. A new one is a line S['name'] = ... below; the lists
+in ui-battlefield.js (COUNTER_ICON_SET, _TOKEN_GLYPHS) are written by this too.
 
-The counters' symbols in the look of Magic's own: one bold white shape on a dark token, cut by dark lines wide enough
-to be seen at 21 pixels (4 units or more). A counter with a symbol of its own on a punchcard, a card or in Arena has that
-one (flying, stun, finality, shield, poison, lore, loyalty, defense, energy ...), drawn here by hand; any other has something
-from the cards that use it. Everything stays within 40 units of the middle (50, 50)."""
-import math, os
+The symbols in the look of Magic's own: one bold white shape on a dark token, cut by dark lines wide enough to be seen at 24
+pixels (4 units or more), with finer ones (D) for a big token. A counter with a symbol of its own on a punchcard, a card or in
+Arena has that one (flying, stun, finality, shield, poison, lore, loyalty, defense, energy ...), drawn here by hand; any other
+has something from the cards that use it. Everything stays within 40 units of the middle (50, 50). _ink.py draws them with a
+pen: sweeping edges and tapered strokes, ruled ones for what is built (BUILT)."""
+import math, os, re, sys
+from multiprocessing import Pool
+import numpy as np
+sys.dont_write_bytecode = True
+from _ink import ink
 
 W, K = '#fff', '#111115'          # the symbol, and what is cut out of it (the token's own ground)
 
@@ -39,7 +45,9 @@ def swirl(turns, q0, q1, w0, w1, a0=0, x=50, y=50, c=W):
     return pts(out + inn[::-1], c)
 
 # ---- shapes used by a few that belong together
-SWORD = pts([(0, -36), (6, -27), (6, 10), (-6, 10), (-6, -27)]) + r(-15, 10, 30, 6, q=2) + r(-3.5, 16, 7, 12) + o(0, 31, 5)
+SWORD = (f('M0 -38 C4 -33 6.5 -28 6.5 -22 L5.5 9 H-5.5 L-6.5 -22 C-6.5 -28 -4 -33 0 -38 Z') + f('M-18 6 C-10 10 10 10 18 6 C20 10 18 16 14 17 C6 14 -6 14 -14 17 C-18 16 -20 10 -18 6 Z')
+    + r(-3.6, 14, 7.2, 14) + o(0, 31, 5.2) + ks('M0 -27 V5', 2.4))
+WOOD = (f('M-6 -34 C-5 -39 5 -39 6 -34 V10 H-6 Z') + f('M-17 9 H17 V17 H-17 Z') + f('M-4.5 16 H4.5 V38 H-4.5 Z') + ks('M-1.5 -30 C1 -20 -3 -12 0 -4 M2.5 -14 C1 -6 4 0 2 6 M0 22 V34', 2))
 CRESCENT = f('M42 11 A39.5 39.5 0 1 1 15 68 A33 33 0 1 0 42 11 Z')
 ARROW = pts([(0, -36), (11, -18), (4, -20), (4, 22), (10, 28), (10, 38), (0, 30), (-10, 38), (-10, 28), (-4, 22), (-4, -20), (-11, -18)])
 def flame(x=0, y=0, z=1): return t(f('M50 90 C32 90 20 78 20 62 C20 48 30 42 32 28 C40 32 43 38 42 46 C48 38 52 26 46 10 C62 18 66 32 66 42 C69 40 71 36 71 32 C78 42 81 52 80 62 C79 78 68 90 50 90 Z'), x, y, z)
@@ -76,7 +84,7 @@ S['vigilance'] = f('M16 11 H84 V21 H78 V68 L50 91 L22 68 V21 H16 Z') + k('M27 47
 S['defender'] = f('M24 12 H36 V21 H44 V12 H56 V21 H64 V12 H76 V36 L68 43 V74 L77 81 V89 H23 V81 L32 74 V43 L24 36 Z') + ks('M31 41 H69') + k('M44 74 V60 a6 6 0 0 1 12 0 V74 Z')
 S['shield'] = o(50, 50, 39) + ring(29, 9, K) + around(o(50, 21, 2.7), 16) + ring(16.5, 4.5, K) + o(50, 50, 7, K) + o(50, 50, 3)
 S['decayed'] = f('M36 92 L38 66 C30 58 26 46 28 30 L34 16 L38 30 L38 44 L42 44 L44 12 L52 8 L52 24 L52 42 L56 42 L62 16 L69 12 L68 30 L64 48 L68 50 L77 38 L83 40 C80 54 72 64 62 70 L64 80 L58 78 L60 92 L52 84 L46 92 Z') + ks('M42 60 L52 58 M46 70 L54 72', 4)
-S['exalted'] = both(f('M50 92 L43 50 L24 30 L14 10 L34 18 L46 32 Z')) + f('M50 8 L58 24 L50 38 L42 24 Z') + both(ks('M26 22 L44 42', 4))
+S['exalted'] = both(f('M52 60 L43 50 L24 30 L14 10 L34 18 L52 36 Z')) + f('M50 95 C46 80 44 62 43 42 H57 C56 62 54 80 50 95 Z') + ks('M50 4 L61 24 L50 42 L39 24 Z', 5) + f('M50 7 L58 24 L50 39 L42 24 Z') + both(ks('M25 21 L43 43', 3.6)) + ks('M50 50 V80', 2.6)
 S['ward'] = o(50, 50, 39) + around(ks('M22 18 A27 27 0 0 0 78 18', 5), 5) + star(50, 50, 9, 4, 5, 90, K)
 S['flash'] = star(50, 50, 42, 7, 4) + star(50, 50, 22, 9, 4, -45)
 S['suspect'] = f('M30 34 C32 18 38 9 45 12 C49 15 54 15 58 12 C64 9 69 18 71 32 C80 31 88 28 93 23 C89 40 74 47 50 47 C28 47 13 43 7 32 C14 36 22 36 30 34 Z') + f('M22 50 H78 C79 66 68 80 50 82 C32 80 21 66 22 50 Z') + both(k('M29 56 L46 65 C40 72 31 69 29 56 Z')) + both(f('M14 62 C16 78 26 87 40 92 H12 Z'))
@@ -144,7 +152,7 @@ S['collection'] = f('M50 4 L88 34 V92 H12 V34 Z') + k('M20 40 H80 V60 H20 Z M20 
 S['component'] = f('M36 26 C24 38 14 52 16 70 C18 86 32 92 50 92 C68 92 82 86 84 70 C86 52 76 38 64 26 Z') + f('M32 8 C40 14 44 14 50 10 C56 14 60 14 68 8 L64 22 H36 Z') + ks('M32 25 H68', 5) + star(50, 60, 19, 7.5, 5, -90, K)
 S['contested'] = turn(r(47, 6, 6, 88, q=2) + f('M53 10 H88 L78 26 L88 42 H53 Z'), 32) + f('M0 0') + turn(ks('M50 4 V92', 13) + r(47, 6, 6, 88, q=2) + f('M47 10 H12 L22 26 L12 42 H47 Z'), -32)
 S['corruption'] = f('M50 24 L62 40 L90 14 L82 60 V78 a4 4 0 0 1 -8 0 V68 H66 V86 a4.5 4.5 0 0 1 -9 0 V68 H48 V76 a4 4 0 0 1 -8 0 V68 H34 V90 a4 4 0 0 1 -8 0 V66 H18 L10 14 L38 40 Z') + both(k('M26 50 L44 58 C38 64 28 60 26 50 Z'))
-S['crank'] = t(GEAR, 4, 26, .66) + o(37, 59, 8, K) + ks('M37 59 L68 24 H92', 15) + s('M37 59 L68 24 H80', 8) + r(76, 14, 18, 20, q=4) + o(37, 59, 7)
+S['crank'] = t(GEAR, 4, 26, .66) + o(37, 59, 13, K) + ks('M37 59 L68 24 H92', 15) + s('M37 59 L68 24 H80', 8) + r(76, 14, 18, 20, q=4) + o(37, 59, 8.5) + o(37, 59, 3.2, K) + ks('M82 18 V30 M88 18 V30', 2.4)
 S['credit'] = r(10, 10, 9, 82, q=3) + r(81, 10, 9, 82, q=3) + ''.join(r(14, y, 72, 4) for y in (22, 40, 58, 76)) + ''.join(el(x, y, 5.6, 8, K) + el(x, y, 4.6, 7.4) for y, xs in ((24, (28, 38, 72)), (42, (28, 62, 72)), (60, (28, 38, 48, 72)), (78, (28, 62, 72))) for x in xs)
 S['croak'] = f('M24 40 C16 34 16 18 28 14 C38 12 44 18 45 26 H55 C56 18 62 12 72 14 C84 18 84 34 76 40 C88 48 94 58 90 68 C84 82 68 88 50 88 C32 88 16 82 10 68 C6 58 12 48 24 40 Z') + both(o(30, 27, 7, K) + el(30, 27, 6, 2.4)) + ks('M20 62 C32 74 68 74 80 62', 5) + both(o(45, 50, 2, K))
 S['crystal'] = f('M50 4 L70 26 V68 L50 96 L30 68 V26 Z') + f('M24 40 V72 L36 90 L10 76 V52 Z') + f('M76 40 V72 L64 90 L90 76 V52 Z') + ks('M50 6 V94 M30 27 L50 36 L70 27', 4)
@@ -210,7 +218,7 @@ S['intel'] = f('M10 20 H40 L47 28 H90 V84 H10 Z') + k('M20 56 Q50 32 80 56 Q50 8
 S['intervention'] = f('M22 34 C14 34 8 28 10 20 C12 13 20 11 25 14 C30 4 46 4 50 13 C56 4 72 5 75 14 C82 11 90 14 90 22 C90 30 84 34 78 34 Z') + f('M42 40 H58 L66 92 H34 Z') + both(f('M33 40 H38 L28 88 L14 84 Z') + f('M24 40 H28 L10 72 L4 62 Z'))
 S['invitation'] = f('M8 24 H92 V80 H8 Z') + ks('M9 26 L50 58 L91 26 M9 79 L38 50 M91 79 L62 50', 4) + o(50, 57, 15, K) + o(50, 57, 12) + t(f(HEART, K), 43, 50.5, .14)
 S['isolation'] = s('M20 82 V44 C20 22 32 11 50 11 C68 11 80 22 80 44 V82', 6) + o(50, 9, 5) + r(10, 82, 80, 10, q=3) + f('M50 32 a9 9 0 0 1 9 9 C59 46 57 49 55 51 C63 54 66 60 66 68 V78 H34 V68 C34 60 37 54 45 51 C43 49 41 46 41 41 a9 9 0 0 1 9 -9 Z') + s('M30 40 C31 31 35 25 41 21', 3.5)
-S['javelin'] = turn(f('M50 2 L59 24 L53 32 V98 H47 V32 L41 24 Z') + ks('M44 46 H56 M44 52 H56 M44 58 H56', 3) + f('M53 36 C64 40 66 48 62 58 C60 50 58 46 53 44 Z'), 45)
+S['javelin'] = turn(f('M50 0 L61 24 L54 34 V98 H46 V34 L39 24 Z') + ks('M42 47 H58 M42 53 H58 M42 59 H58', 3) + f('M54 36 C66 40 69 50 64 62 C61 53 59 49 54 46 Z'), 45)
 S['judgment'] = f('M46 8 H54 V84 H46 Z') + r(28, 84, 44, 8, q=2) + s('M14 24 C30 14 70 14 86 24', 6) + both(s('M18 24 L7 56 M18 24 L30 56', 3) + f('M3 56 H34 C33 68 26 72 18.5 72 C11 72 4 68 3 56 Z')) + o(50, 9, 6)
 S['keyword'] = turn(e('M50 4 C64 4 72 14 72 25 C72 35 65 42 56 45 V74 H70 V82 H63 V88 H70 V95 H44 V45 C35 42 28 35 28 25 C28 14 36 4 50 4 Z M50 13 L58 25 L50 37 L42 25 Z'), 40)
 S['kick'] = f('M30 6 C44 4 54 8 58 14 C54 30 56 42 62 50 L88 60 C94 64 94 74 88 76 L30 76 C26 64 32 34 30 6 Z') + ks('M30 66 H90', 4) + ks('M34 24 H54 M34 36 H54', 3.6) + star(80, 80, 0.1, 0.1, 4) + ''.join(turn(pts([(47, 90), (53, 90), (50, 78)]), a, 50, 60) for a in ()) + s('M16 84 L8 92 M34 84 L30 95 M54 84 V96 M74 84 L78 95 M90 82 L97 90', 5)
@@ -289,7 +297,7 @@ S['task'] = f('M4 94 L96 52 V94 Z') + o(64, 38, 23) + ks('M54 28 C58 23 67 22 73
 S['theft'] = f('M30 4 H66 V20 C78 24 84 34 82 48 L78 66 C76 71 69 70 69 64 L70 50 L66 48 L62 68 C60 74 53 72 53 67 L55 48 L50 47 L45 66 C43 72 36 70 36 64 L39 45 L34 43 L27 56 C24 61 17 58 18 52 L22 36 C24 28 28 24 34 20 V20 H30 Z') + ks('M34 13 H64', 3.8) + o(52, 81, 17, K) + coin(52, 81, 14)
 S['tide'] = f('M4 78 C18 76 22 66 24 50 C28 24 48 8 70 12 C86 16 94 28 92 42 C88 32 78 28 70 32 C78 34 80 44 74 50 C70 40 60 38 54 44 C46 54 54 72 74 74 C82 75 90 74 96 72 V90 H4 Z') + ks('M36 50 C36 34 48 22 64 22', 4.4) + ks('M10 84 Q24 76 38 84 T66 84 T94 82', 4)
 S['tower'] = f('M50 4 L66 26 H34 Z') + r(36, 28, 28, 20) + f('M30 50 H70 V72 H30 Z M24 74 H76 V95 H24 Z') + ks('M50 32 V42 M42 56 V66 M58 56 V66', 5) + k('M43 95 V86 a7 7 0 0 1 14 0 V95 Z') + r(48.5, 0, 3, 8) + both(f('M30 50 V44 H36 V50 Z M24 74 V67 H30 V74 Z'))
-S['training-swords'] = turn(f('M46 6 H54 V68 H46 Z') + r(38, 66, 24, 6, q=3) + r(46, 72, 8, 22, q=3), 38) + turn(ks('M50 4 V92', 16) + f('M46 6 H54 V68 H46 Z') + r(38, 66, 24, 6, q=3) + r(46, 72, 8, 22, q=3), -38) + o(50, 14, 6)
+S['training-swords'] = turn(t(WOOD, 50, 52, 1.12), 38) + turn(ks('M50 6 V92', 18), -38) + turn(t(WOOD, 50, 52, 1.12), -38)
 S['trap'] = el(50, 64, 44, 25) + el(50, 62, 33, 16, K) + ''.join(pts([(x - 6, y), (x + 6, y), (x, y - h)]) for x, y, h in ((26, 52, 20), (42, 47, 24), (58, 47, 24), (74, 52, 20))) + ''.join(pts([(x - 8, y + 2), (x + 8, y + 2), (x, y - h)], K) + pts([(x - 6, y + 2), (x + 6, y + 2), (x, y - h + 6)]) for x, y, h in ((18, 72, 34), (39, 80, 38), (61, 80, 38), (82, 72, 34))) + s('M8 86 a6 4 0 1 0 .1 0 M50 92 H50.1', 0.1)
 S['treasure'] = f('M22 34 H78 C78 56 68 66 55 68 V80 L70 86 V94 H30 V86 L45 80 V68 C32 66 22 56 22 34 Z') + ks('M27 43 H73', 3.8) + both(s('M24 38 C10 36 8 54 28 56', 5)) + o(36, 25, 8) + o(62, 25, 8.5) + f('M42 12 H56 L62 19 L49 31 L36 19 Z') + ks('M36 19 H62', 3) + o(50, 54, 5, K)
 S['unity'] = ring(17, 7, W, 50, 34) + ring(17, 12, K, 34, 62) + ring(17, 7, W, 34, 62) + ring(17, 12, K, 66, 62) + ring(17, 7, W, 66, 62) + s('M35.3 25.5 A17 17 0 0 0 39 47', 12, K, 'butt') + s('M33.8 29 A17 17 0 0 0 44 49.9', 7, W, 'butt')
@@ -319,24 +327,230 @@ S['peace'] = turn(pts([(43, 4), (57, 4), (57, 40), (52, 34), (48, 42), (43, 36)]
 S['plan'] = f('M12 14 H88 V86 H12 Z') + r(6, 8, 9, 84, q=3) + r(85, 8, 9, 84, q=3) + ks('M28 72 C30 54 44 62 48 48 C51 38 58 38 64 38', 5) + ks('M24 28 L36 40 M36 28 L24 40', 5.5) + pts([(62, 28), (78, 38), (62, 48)], K) + o(28, 73, 5.5, K) + ks('M58 72 H76 M64 62 H76', 4)
 S['promotion'] = both(f('M50 10 L86 34 V50 L50 26 Z') + f('M50 36 L86 60 V76 L50 52 Z')) + star(50, 78, 17, 7, 5)
 S['recording'] = o(50, 50, 39) + ring(31, 3, K) + ring(23, 3, K) + o(50, 50, 13, K) + o(50, 50, 9) + o(50, 50, 3, K) + wedge(14, 40, -62, -48, K) + wedge(14, 40, 118, 132, K)
-S['refine'] = f('M50 4 L62 34 L94 38 L70 58 L78 92 L50 74 L22 92 L30 58 L6 38 L38 34 Z') + ks('M50 8 V72 M50 50 L90 39 M50 50 L10 39 M50 50 L76 88 M50 50 L24 88', 3.8)
+S['refine'] = f('M50 4 L62 34 L94 38 L70 58 L78 92 L50 74 L22 92 L30 58 L6 38 L38 34 Z') + ks('M50 17 V72 M50 50 L80 41 M50 50 L20 41 M50 50 L70 79 M50 50 L30 79', 3.8)
 S['sin'] = f('M50 30 C38 20 14 22 12 48 C10 72 30 94 42 92 C47 91 53 91 58 92 C68 94 82 80 86 64 C76 66 68 60 70 50 C64 46 66 36 74 34 C66 26 58 24 50 30 Z') + s('M50 28 C50 20 53 13 58 8', 5) + f('M46 22 C34 22 28 16 26 6 C38 6 46 12 46 22 Z') + ks('M24 48 C25 40 30 36 36 35', 5)
 S['skewer'] = turn(s('M50 4 V96', 4.5) + pts([(45, 10), (55, 10), (50, 0)]) + ''.join(ks('M50 0', .1) + g for g in (r(33, 18, 34, 16, q=6), r(30, 38, 40, 18, q=4), r(34, 60, 32, 15, q=7))) + ks('M40 22 V30 M50 22 V30 M60 22 V30 M38 42 L46 52 M50 42 L58 52 M42 64 L46 71 M54 64 L58 71', 3.4) + ring(5, 3.5, W, 50, 90), 40)
 
-# ======== the token: the dark octagon of the punchcards. Loyalty, defense, lore, level and +N/+N counters have their number in
+# ======== the finer lines, drawn over the symbols: they show on a big token and only darken a small one a little
+def d(p, w=2.4): return ks(p, w)
+D = {}
+D['flying'] = d('M33 80 C40 58 50 36 62 16')
+D['first-strike'] = d('M58 17 C72 23 81 37 80 52')
+D['double-strike'] = d('M58 17 C72 23 81 37 80 52')
+D['deathtouch'] = d('M45.5 41 C46.5 38 50 38 51 41 M38 72 C44 66 52 68 57 75 M70 69 C72 68 74 69 75 71')
+D['haste'] = d('M57 21 C64 17 72 18 77 21 M56 31 C63 28 70 28 76 31 M53 67 C62 67 70 62 75 55 M85 84 L82 78 M77 84 L74 78')
+D['hexproof-green'] = d('M50 62 V75 M38 38 C40 43 45 43 47 39 M54 48 C57 52 62 50 62 45 M50 30 C53 27 57 28 58 31')
+D['indestructible'] = d('M54 43 V68')
+D['lifelink'] = d('M12 44 C17 60 34 68 50 83 C66 68 83 60 88 44') + d('M32 24 C31 17 35 13 40 13')
+D['menace'] = d('M50 27 V46') + both(d('M22 17 L33 34 M12 47 L24 50 M31 69 L38 73'))
+D['trample'] = d('M41 28 C46 31 54 31 59 28 M38 62 C45 67 55 67 62 62')
+D['vigilance'] = d('M22 27 H78 M50 72 V82 M41 71 L43 77 M59 71 L57 77')
+D['defender'] = d('M28 31 H40 M50 31 H62 M36 50 H42 M58 50 H64 M36 63 H40 M60 63 H64 M29 83 H42 M54 83 H70', 2.2)
+D['decayed'] = d('M33 26 V40 M47.5 18 V38 M61 24 L59 40 M76 44 L70 54 M36 56 C42 52 50 51 56 53')
+D['suspect'] = d('M41 17 C47 23 55 23 61 17') + d('M31 33 C42 38 60 38 71 32', 3.4)
+D['finality'] = d('M40 34 L43 40 L39 45') + d('M60 14 C62 22 60 27 58 32')
+D['oil'] = d('M29 66 C28 57 33 50 39 43', 3)
+D['energy'] = d('M36 25 L43 33 M64 25 L58 30 M16 21 L28 35 M84 21 L73 35 M22 70 L32 64 M78 70 L69 63')
+D['acorn'] = turn(d('M19 32 C36 27 64 27 81 32 M27 37 C28 29 32 23 38 19 M42 38 C42 30 45 23 49 18 M58 38 C58 30 55 23 52 18 M73 37 C72 29 68 23 62 19', 2.2), 30)
+D['verse'] = d('M18 13 H32 M68 13 H82 M44 80 C48 83 52 83 56 80')
+D['vortex'] = around(d('M56 41 C58 31 66 27 75 33'), 3)
+D['void'] = d('M73 15 C67 26 70 34 76 42 M42 21 C42 32 36 36 31 45 M86 30 C90 42 88 52 83 60 M18 42 C18 48 15 52 12 57')
+D['slime'] = d('M20 38 C22 31 28 29 33 21 M22 74 C22 67 29 63 27 55 M72 20 C74 24 73 28 70 31')
+D['flame'] = d('M51 20 C52 33 44 42 40 52 M73 44 C75 54 73 64 68 71 M26 58 C26 68 29 74 34 79')
+D['doom'] = d('M37 13 L25 33 L36 86 H42 M63 13 L73 27', 2.2)
+D['pin'] = d('M22 38 V46 M28 38 V46 M72 38 V46 M78 37 V45 M34 80 L42 83 M58 83 L66 80')
+D['brick'] = d('M28 45 L38 41 M50 37 L58 34 M58 48 L66 45 M14 59 L22 62 M24 71 L32 74 M54 72 L64 67 M76 57 L85 52', 2.2)
+D['unlock'] = d('M45 51 C56 55 72 55 83 51 M46 60 C46 70 50 78 56 83')
+D['discovery'] = turn(d('M51 38 V62 M64 38 V62 M28 42 V58 M40 42 V58'), -38)
+D['training'] = d('M50 48 V60 M50 70 V89 M43 34 H57 M14 46 L26 42 M18 50 V70')
+D['age'] = d('M58 66 V84 M42 70 V82 M50 60 V72')
+D['arrowhead'] = d('M43 32 L46 36 M57 32 L54 36 M37 47 L42 50 M63 47 L58 50 M44 64 L47 68 M56 64 L53 68')
+D['awakening'] = d('M50 13 V31') + both(d('M34 38 C28 32 24 26 21 20 M17 49 C13 46 10 43 7 39'))
+D['bait'] = d('M52 34 L50 42 M61 34 L62 43 M71 34 L74 41')
+D['blessing'] = d('M30 57 C38 63 62 63 70 57 M36 88 H64')
+D['blight'] = d('M50 34 L59 24 M50 56 L38 46 M50 74 L62 71')
+D['book'] = both(d('M14 70 C26 67 40 69 47 76', 2))
+D['bounty'] = d('M29 80 H58 M26 22 L34 21 M66 19 L74 18')
+D['brain'] = both(d('M19 41 C23 43 28 43 30 40 M44 45 C40 47 40 53 44 55 M29 79 C31 74 36 74 38 79 M43 18 C45 22 45 26 42 28', 2.6))
+D['bribery'] = d('M64 84 L84 69 M14 68 C22 62 30 62 37 68')
+D['cage'] = d('M50 18 V36 M35 21 C31 26 29 31 28 37 M65 21 C69 26 71 31 72 37', 2.8) + d('M18 85 H82')
+D['carrion'] = d('M42 48 C46 52 51 54 57 54 M38 28 C42 22 50 21 56 22 M60 80 L72 87')
+D['cell'] = d('M50 9 V16 M33 12 L37 19 M67 12 L63 19 M21 25 L28 30 M79 25 L72 30 M17 44 H24 M76 44 H83 M17 60 H24 M76 60 H83 M17 76 H24 M76 76 H83 M34 86 V91 M66 86 V91', 2.4)
+D['coin'] = around(d('M50 12 V16.4', 2.2), 24)
+D['gold'] = around(d('M50 12 V16.4', 2.2), 24)
+D['collection'] = d('M50 10 L18 35 M50 10 L82 35')
+D['component'] = d('M40 30 C38 36 34 41 29 46 M60 30 C62 36 66 41 71 46 M50 30 V37 M40 14 L42 20 M60 14 L58 20')
+D['conqueror'] = both(o(23, 64, 2.2, K) + o(27, 76, 2, K) + d('M38 9 C30 14 25 21 23 30'))
+D['contested'] = turn(d('M61 14 C65 21 61 30 65 37 M72 14 C76 21 72 30 76 37'), 32) + turn(d('M39 14 C35 21 39 30 35 37 M28 14 C24 21 28 30 24 37'), -32)
+D['corpse'] = d('M50 16 V74', 2.2)
+D['corruption'] = both(d('M16 24 L26 40')) + d('M50 32 L45 44 L50 52 L55 44 Z')
+D['croak'] = o(74, 50, 2.4, K) + o(82, 57, 1.9, K) + o(26, 50, 2.4, K) + o(18, 57, 1.9, K) + d('M36 80 C44 83 56 83 64 80')
+D['crystal'] = both(d('M23 47 L13 55 M23 72 L13 75 M41 40 L37 66'))
+D['currency'] = ''.join(ring(13.6, 2, K, x, y) for x, y in ((50, 26), (29, 62), (71, 62)))
+D['death'] = d('M36 68 H64 M41 75 H59 M31 40 C31 27 37 17 47 15', 2.6)
+D['descent'] = d('M14 38 H28 M20 24 H33 M14 56 H40 M36 44 H49 M22 72 H46 M52 62 H65 M70 78 H86', 2.2)
+D['divinity'] = d('M15 20 C36 25 64 25 85 20 M27 55 L25 87 M73 55 L75 87 M24 34 H30 M70 34 H76 M17 44.5 H83')
+D['dream'] = d('M25 38 C19 56 28 74 44 81') + o(32, 58, 3, K) + o(42, 70, 2.2, K)
+D['elixir'] = d('M26 52 C29 47 34 43 39 41', 3) + d('M45 21 V34')
+D['enlightened'] = d('M50 30 V66') + both(d('M27 42 C28 54 32 64 39 71 M12 57 C17 68 26 75 36 79'))
+D['eon'] = d('M18 81 H57 M43 53 H51 M64 72 L74 84 M60 60 L64 66')
+D['eruption'] = d('M31 62 L21 85 M44 78 L40 89 M70 66 L78 84 M62 76 L65 89 M50 12 V36')
+D['exposure'] = d('M50 13 V28') + both(d('M24 55 L31 60 M27 22 C31 17 35 14 40 13'))
+D['feather'] = d('M41 54 L39 40 M51 44 L50 28 M63 32 L64 17 M46 49 L58 51 M56 40 L70 40 M34 62 L44 64', 2.2)
+D['feeding'] = d('M20 31 C40 41 60 41 80 31', 3) + both(d('M34 52 V66'))
+D['fetch'] = turn(d('M14 40 C18 35 24 37 25 43 M14 60 C18 65 24 63 25 57 M86 40 C82 35 76 37 75 43 M86 60 C82 65 76 63 75 57 M42 44 H58'), -38)
+D['fire'] = k('M50 62 C43 62 40 55 43 47 C46 51 49 49 48 42 C56 47 60 60 50 62 Z') + d('M28 77 L38 80 M62 86 L72 89 M30 89 L38 87 M64 80 L74 77')
+D['foreshadow'] = d('M24 36 C26 27 32 20 40 17', 3) + d('M36 88 H64')
+D['fungus'] = d('M22 51 L25 45 M32 53 L34 47 M43 53 V48 M57 53 V48 M67 53 L65 47 M78 51 L75 45 M44 80 L42 88 M56 80 L58 88 M18 34 C22 25 29 18 38 15', 2.2)
+D['fury'] = both(d('M15 20 L31 28 M20 52 C22 61 27 69 32 74 M34 34 L44 39')) + d('M43 27 L50 34 L57 27')
+D['fuse'] = d('M58 78 C64 74 68 68 69 60')
+D['gem'] = d('M20 28 L30 40 M80 28 L70 40')
+D['ghostform'] = d('M34 60 C33 69 36 77 40 82 M65 58 C65 67 66 73 69 78 M33 26 C35 18 41 13 48 12')
+D['glyph'] = d('M20 34 L28 30 M22 68 L30 74 M74 18 L70 28 M80 78 L72 80 M24 50 L30 52')
+D['growth'] = d('M22 38 L30 37 M30 24 L31 34 M76 48 L74 42 M78 30 L76 38 M50 62 C50 72 51 80 51 90')
+D['hack'] = ring(24, 2.4, K) + around(o(50, 15, 2, K), 8)
+D['hatching'] = d('M30 66 L35 72 L31 79 M66 62 L63 69 L68 74 M42 16 C36 20 32 25 30 31')
+D['hatchling'] = d('M30 68 L35 74 L31 81 M66 66 L63 73 M44 20 V27 M56 20 V27 M50 19 V28')
+D['healing'] = d('M42 14 H58 M42 86 H58 M14 42 V58 M86 42 V58 M44 20 H56 M44 80 H56 M20 44 V56 M80 44 V56', 2.2)
+D['hoofprint'] = both(d('M40 20 C29 32 25 46 27 61 M38 74 C34 75 30 74 27 71'))
+D['hope'] = d('M34 58 C36 49 43 45 51 45 M16 73.5 H40 M58 73.5 H84')
+D['hourglass'] = d('M24 11.5 H76 M24 88.5 H76') + both(d('M32 22 C32 34 38 41 43 46 M43 54 C38 59 32 66 32 78', 2))
+D['hunger'] = d('M20 27 C35 13 65 13 80 27 M22 73 C36 87 64 87 78 73')
+D['incarnation'] = d('M17 53 H41 M59 53 H83 M50 63 V88')
+D['influence'] = d('M20 34 C23 24 30 17 39 14', 3) + d('M34 89 H66')
+D['intel'] = d('M48 34 H85 M16 78 H40 M16 27 H34')
+D['intervention'] = d('M25 23 C26 18 32 17 35 22 M49 22 C51 14 60 13 63 20 M75 26 C76 21 81 21 83 25 M50 46 V86')
+D['invitation'] = d('M20 28 L48 48 M80 28 L52 48', 1.8)
+D['isolation'] = d('M18 87 H82')
+D['javelin'] = turn(d('M50 9 V28 M50 64 V92', 2.2), 45)
+D['judgment'] = d('M50 26 V80 M34 88 H66') + both(d('M8 61 H29'))
+D['keyword'] = turn(d('M50 50 V88'), 40)
+D['kick'] = d('M36 44 L50 49 M36 52 L52 56 M36 60 L46 61 M78 63 L74 58')
+D['knickknack'] = d('M36 19 C40 11 60 11 64 19') + both(d('M22 58 C21 66 23 74 28 80'))
+D['knowledge'] = d('M22 30 C26 21 32 17 40 15 M78 52 C74 58 68 62 60 64')
+D['landmark'] = d('M45 66 H55 M50 8 V16 M34 78 H46 M54 78 H66 M26 89 H44 M56 89 H74')
+D['loot'] = d('M35 38 C31 44 27 50 23 57 M46 38 V46 M55 40 C58 46 61 52 62 58 M34 18 L36 25 M50 18 L48 25')
+D['luck'] = both('') + around(d('M50 22 V32'), 4)
+D['lure'] = d('M70 36 C76 38 80 41 84 46')
+D['magnet'] = d('M19 48 C19 74 38 84 54 83 M20 16 H32 M68 16 H80')
+D['manifestation'] = d('M50 14 V22 M16 80 H84')
+D['mannequin'] = d('M50 7 V23 M42 14 H58', 2)
+D['mask'] = both(d('M12 33 C20 28 30 29 37 34 M13 52 C16 59 24 62 33 60 M39 12 L42 21')) + d('M50 38 V52')
+D['memory'] = d('M66 15 C75 21 79 32 77 43 M30 22 C34 17 40 14 47 14 M28 62 L34 63 M44 84 H70')
+D['midway'] = d('M22 62 V88 M78 62 V88 M42 40 L38 50 M58 40 L62 50')
+D['mine'] = turn(d('M14 33 C24 23 32 20 39 20 M86 33 C76 23 68 20 61 20 M50 40 V90', 2.2), 38) + turn(d('M43 21 H57', 2), 38)
+D['mire'] = d('M63 74 C65 58 73 46 82 38')
+D['music'] = turn(d('M34 62 C31 68 31 78 35 84 M66 62 C69 68 69 78 65 84'), 38)
+D['necrodermis'] = both(d('M26 57 L35 62 M20 34 L30 32')) + d('M44 38 H56')
+D['nest'] = o(27, 33, 2, K) + o(35, 28, 1.6, K) + o(47, 24, 1.9, K) + o(55, 31, 1.7, K) + o(71, 30, 2, K) + o(65, 36, 1.6, K) + d('M22 64 C40 78 58 72 72 60 M30 82 C48 88 66 84 80 70', 2.2)
+D['night'] = d('M35 32 C31 44 33 56 40 61') + o(46, 50, 2.6, K) + d('M22 74 H50 M44 85 H78', 2)
+D['omen'] = ''.join(d('M68 32 L{:.1f} {:.1f}'.format(*at(68, 32, 23, -72 + 72 * i))) for i in range(5))
+D['ore'] = d('M50 20 L56 30 M20 50 L30 54 M52 78 L62 80 M80 42 L84 50', 2.2)
+D['pain'] = d('M20 34 C19 25 25 19 33 19', 3)
+D['palliation'] = d('M20 65 C26 76 38 80 50 80 M42 88 H58') + turn(d('M50 12 V34'), 30, 50, 44)
+D['petrification'] = both(d('M22 32 L42 35')) + d('M30 60 L36 64 M40 82 L46 86 M50 12 V24')
+D['phylactery'] = d('M30 46 C25 53 24 62 27 70 M40 89 C46 92 54 92 60 89')
+D['point'] = both(d('M22 31 C16 29 12 27 7 25 M20 39 C16 40 13 39 10 38 M19 47 L14 47')) + d('M32 88 H68')
+D['polyp'] = o(47, 74, 2, K) + o(54, 66, 1.8, K) + o(50, 83, 1.8, K) + o(36, 44, 1.8, K) + o(66, 46, 1.6, K) + o(50, 38, 1.8, K) + o(36, 32, 1.6, K) + o(66, 32, 1.6, K) + o(50, 22, 1.6, K)
+D['possession'] = d('M19 74 C24 82 30 85 37 87 M40 90 H60 M50 46 V54')
+D['pressure'] = d('M30 32 C27 42 27 58 30 68 M70 32 C73 42 73 58 70 68 M38 14 H62 M38 85 H62')
+D['pupa'] = d('M50 24 V30 M44 84 L50 90 L56 84')
+D['rally'] = d('M18 79 C44 78 62 67 74 50')
+D['rejection'] = d('M29 15 H71 M50 58 V86')
+D['reprieve'] = d('M42 35 C44 25 48 18 53 12 M49 36 C49 29 51 24 53 20 M30 63 L23 76 M38 65 L32 70')
+D['revival'] = both(d('M11 22 C15 33 24 42 35 46 M12 37 C18 45 26 49 35 52 M36 80 C35 86 33 89 31 91'))
+D['ribbon'] = both(d('M40 68 L30 86'))
+D['scream'] = both(d('M29 54 C31 59 34 63 36 68')) + d('M50 46 V54')
+D['shadow'] = both(d('M34 28 C31 34 30 40 31 46 M39 70 C36 78 35 85 35 91'))
+D['shell'] = d('M26 24 C40 14 60 14 74 24 M20 48 C24 40 30 36 34 34 M80 48 C76 40 70 36 66 34 M42 89 H58', 2.2)
+D['silver'] = d('M18 71 V79 M28 76 V84 M40 79 V87 M52 80 V88 M64 79 V86 M76 76 V83', 2)
+D['sin'] = d('M31 9 C36 13 41 17 45 21 M30 82 C36 87 42 87 48 86')
+D['slumber'] = d('M50 74 C46 58 34 50 31 38 M56 12 C64 14 69 22 68 30')
+D['soot'] = d('M45 27 C46 21 53 21 55 26 M64 22 C66 16 72 17 73 22 M52 14 C54 11 58 11 60 13')
+D['soul'] = d('M52 20 C54 33 49 41 43 47 M66 34 C73 43 76 53 75 62')
+D['spooky'] = d('M50 28 V44 M34 28 C25 34 21 41 20 48 M66 28 C75 34 79 41 80 48 M16 74 C19 80 24 84 30 86 M84 74 C81 80 76 84 70 86')
+D['stash'] = d('M34 66 H66 M34 77 H66 M16 66 H24 M16 77 H24 M76 66 H84 M76 77 H84 M36 24 H64 M36 32 H42 M58 32 H64', 2.2)
+D['story'] = both(d('M17 77 C25 75 34 76 43 81 M17 84 C25 82 34 83 43 88', 2.2)) + d('M34 14 C46 10 60 14 62 24')
+D['study'] = d('M34 87 H80 M36 27 H74', 2.2) + d('M22 16 V74', 1.8)
+D['supply'] = d('M40 76 C46 80 54 80 60 76 M42 12 H58 M30 40 C32 35 37 31 42 29')
+D['takeover'] = d('M31 55 H69 M50 18 V34 M32 86 H76')
+D['task'] = d('M20 92 L36 84 M46 92 L72 78 M74 92 L90 80 M46 30 C48 24 52 20 58 19')
+D['theft'] = d('M40 24 C36 28 32 32 30 38 M28 44 L32 46 M42 50 L46 52 M57 52 L62 53 M72 52 L77 52')
+D['tide'] = d('M46 62 C50 71 60 78 72 80 M30 66 C32 48 42 32 58 29 M80 22 C85 25 88 30 89 35')
+D['tower'] = d('M50 10 V22 M44 18 L40 24 M56 18 L60 24 M30 60 H38 M62 66 H70 M46 70 H54 M27 84 H38 M62 84 H73 M62 92 H72', 2.2)
+D['trap'] = d('M14 80 C24 87 36 88 46 88')
+D['treasure'] = d('M28 50 C30 57 36 62 42 63 M36 90 H64')
+D['valor'] = d('M50 78 V84', 2)
+D['vitality'] = d('M18 40 C16 27 21 18 32 17 M50 82 L44 76')
+D['volatile'] = d('M42 44 L28 68 M58 44 L62 50 M40 12 H60')
+D['voyage'] = d('M32 78 H74 M28 20 H38 M50 20 H58 M66 20 H73 M29 46 H40 M50 46 H56 M68 46 H74', 2.2)
+D['winch'] = around(d('M50 9 V15'), 8).replace('50 50', '50 26')
+D['wish'] = d('M36 64 C42 72 56 74 66 68 M78 57 C83 55 87 51 90 46')
+D['bore'] = d('M35 40 L66 44 M40 56 L60 61 M45 74 L54 77')
+D['chorus'] = d('M46 26 L79 17 M27 77 C29 74 33 73 37 74 M64 66 C66 63 70 62 74 63')
+D['contract'] = turn(d('M22 72 H46'), -6)
+D['dread'] = both(d('M15 13 C24 24 30 34 33 45 M27 72 L34 78')) + d('M50 48 V68')
+D['husk'] = d('M50 16 C54 24 54 32 51 40 M27 50 C25 60 28 70 34 77 M73 50 C75 60 72 70 66 77')
+D['ingredient'] = d('M20 62 C22 74 32 82 44 84 M16 44 H84')
+D['invasion'] = d('M34 30 C36 22 42 17 49 17 M50 64 V68 M46 88 H54')
+D['plan'] = d('M20 82 H80 M20 18 H80 M70 48 H80', 2.2)
+D['promotion'] = d('M19 41 L50 19 L81 41 M19 67 L50 45 L81 67')
+
+# What is built has ruled edges; everything else sweeps in between its points.
+BUILT = set('''book brick cage cell coin collection contract crank credit crystal cube currency death defender descent discovery doom duty elixir
+    eon exposure fade fate film gem glyph hack hour hourglass ingenuity intel invasion invitation isolation judgment keyword knowledge landmark
+    level lore refine magnet mannequin matrix necrodermis net ore page pause petrification plan promotion recording rev rust scroll silver skewer sleight
+    soot stash storage study ticket time tower velocity wage winch wreck'''.split())
+def draw(name): return ink(S[name] + D.get(name, ''), 0 if name in BUILT else 1)
+
+# ---- the numbers in the tokens that have one, in the same hand: each (its width, its shape), 100 high
+GLYPHS = {
+    '0': (60, 'M30 2 C49 2 58 24 58 50 C58 76 49 98 30 98 C11 98 2 76 2 50 C2 24 11 2 30 2 Z M30 17 C23 17 20 32 20 50 C20 68 23 83 30 83 C37 83 40 68 40 50 C40 32 37 17 30 17 Z'),
+    '1': (50, 'M22 2 H37 V83 L48 91 V98 H6 V91 L18 83 V27 L5 33 L2 24 Z'),
+    '2': (60, 'M5 28 C6 11 17 2 31 2 C46 2 56 12 56 27 C56 44 43 58 26 80 H44 L58 69 L54 98 H3 V86 C22 64 38 46 38 29 C38 21 35 17 30 17 C24 17 21 21 19 33 Z'),
+    '3': (59, 'M5 24 C8 9 18 2 31 2 C45 2 54 11 54 24 C54 35 48 43 40 47 C50 50 57 58 57 70 C57 87 45 98 28 98 C17 98 7 94 2 85 L10 71 C15 79 20 83 27 83 C34 83 39 78 39 69 C39 60 33 55 19 55 V41 C31 41 36 36 36 27 C36 20 33 17 28 17 C22 17 18 21 15 32 Z'),
+    '4': (62, 'M33 2 H48 V62 H61 L57 77 H48 V98 H30 V77 H2 V64 Z M30 62 V33 L16 62 Z'),
+    '5': (59, 'M9 2 H54 L49 18 H24 L23 36 C26 35 28 35 31 35 C47 35 57 47 57 64 C57 85 45 98 26 98 C16 98 7 95 2 87 L9 73 C14 80 19 83 25 83 C34 83 39 77 39 66 C39 55 34 49 25 49 C20 49 15 51 8 54 Z'),
+    '6': (60, 'M50 3 L53 16 C35 20 25 28 22 42 C26 38 31 36 36 36 C50 36 58 48 58 65 C58 85 47 98 30 98 C12 98 2 82 2 58 C2 28 20 6 50 3 Z M31 50 C24 50 21 54 21 62 C21 76 24 84 31 84 C37 84 40 78 40 67 C40 56 37 50 31 50 Z'),
+    '7': (59, 'M4 2 H58 V14 C44 40 36 66 34 98 H14 C17 68 26 42 40 19 H19 L7 33 L2 30 Z'),
+    '8': (60, 'M30 2 C45 2 54 11 54 25 C54 35 49 42 41 47 C52 53 58 60 58 71 C58 88 47 98 30 98 C13 98 2 88 2 72 C2 61 8 53 18 48 C10 43 6 35 6 26 C6 11 16 2 30 2 Z M30 15 C25 15 22 19 22 25 C22 33 26 37 33 41 C37 36 38 31 38 26 C38 19 35 15 30 15 Z M26 54 C21 58 19 64 19 70 C19 79 23 84 30 84 C37 84 40 79 40 73 C40 64 35 59 26 54 Z'),
+    '9': (60, 'M10 97 L7 84 C25 80 35 72 38 58 C34 62 29 64 24 64 C10 64 2 52 2 35 C2 15 13 2 30 2 C48 2 58 18 58 42 C58 72 40 94 10 97 Z M29 50 C36 50 39 46 39 38 C39 24 36 16 29 16 C23 16 20 22 20 33 C20 44 23 50 29 50 Z'),
+    '+': (52, 'M16 22 H36 L33 43 L52 40 V60 L33 57 L36 78 H16 L19 57 L0 60 V40 L19 43 Z'),
+    '\u2212': (46, 'M0 40 L23 43 L46 40 V60 L23 57 L0 60 Z'),
+    'I': (36, 'M2 2 H34 V10 L27 16 V84 L34 90 V98 H2 V90 L9 84 V16 L2 10 Z'),
+    'V': (70, 'M0 2 H31 V9 L25 14 L39 63 L51 14 L44 9 V2 H70 V9 L63 14 L42 98 H30 L7 14 L0 9 Z'),
+    'X': (70, 'M0 2 H32 V9 L27 13 L37 34 L48 13 L42 9 V2 H68 V9 L61 14 L44 47 L63 86 L70 91 V98 H38 V91 L43 87 L33 64 L22 87 L28 91 V98 H0 V91 L7 86 L26 50 L7 14 L0 9 Z'),
+}
+def glyph(c):
+    # (drawn at .9 so that nothing meets the edge of the sheet, and written back at its size)
+    w, p = GLYPHS[c]; path = ink(t(e(p), 5, 5, .9), .6, shade=False)
+    return w, re.sub(r'-?\d+(\.\d+)?', lambda m: f'{(float(m.group(0)) - 5) / .9:.0f}', path)
+
+# ---- the dark octagon of the punchcards round it. Loyalty, defense, lore, level and +N/+N counters have their number in
 # them on the site (_numberedToken, ui-battlefield.js); here they are as they would be without one.
-def token(symbol):
+def token(path):
+    p = np.array([[float(v) for v in m] for m in re.findall(r'(-?[\d.]+) (-?[\d.]+)', path)]) - 50
+    far = max((p @ [math.cos(math.radians(22.5 + 45 * i)), math.sin(math.radians(22.5 + 45 * i))]).max() for i in range(8))
+    z = .77 * min(1, 49 / far); at0 = 50 - 50 * z                                     # (nothing comes near the rim)
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">'
             + f'<polygon points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in OCT)}" fill="{K}" stroke="{W}" stroke-width="3"/>'
-            + f'<g transform="translate(11.5 11.5) scale(.77)">{symbol}</g></svg>\n')
+            + f'<path transform="translate({at0:.2f} {at0:.2f}) scale({z:.3f})" fill="{W}" d="{path}"/></svg>\n')
 
 if __name__ == '__main__':
     OUT = os.path.dirname(os.path.abspath(__file__))
-    for name, symbol in S.items():
-        with open(os.path.join(OUT, name + '.svg'), 'w', encoding='utf-8') as out: out.write(token(symbol))
-    names = sorted(S)
+    names = sorted(S); only = [n for n in sys.argv[1:] if n in S]                     # (names given: only those)
+    with Pool() as pool:
+        for name, path in zip(only or names, pool.map(draw, only or names, chunksize=2)):
+            with open(os.path.join(OUT, name + '.svg'), 'w', encoding='utf-8') as out: out.write(token(path))
+        glyphs = dict(zip(GLYPHS, pool.map(glyph, GLYPHS)))
     with open(os.path.join(OUT, '_index.html'), 'w', encoding='utf-8') as out:
         out.write('<!doctype html><meta charset="utf-8"><title>Counters</title><style>body{margin:24px;background:#2a3326;color:#eee;font:11px system-ui,sans-serif}'
-                  'div{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px}figure{margin:0;text-align:center}img{width:76px}img+img{width:21px}</style>'
+                  'div{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px}figure{margin:0;text-align:center}img{width:76px}img+img{width:24px}</style>'
                   f'<h1>{len(names)} counters</h1><div>' + ''.join(f'<figure><img src="{n}.svg" alt=""><img src="{n}.svg" alt=""><figcaption>{n}</figcaption></figure>' for n in names) + '</div>\n')
-    print('const COUNTER_ICON_SET = new Set([' + ','.join(f'"{n}"' for n in names) + ']);')
+    js = os.path.join(OUT, '..', 'ui-battlefield.js')                                 # the two lists the site has of them
+    with open(js, encoding='utf-8') as src: text = src.read()
+    for const, value in (('COUNTER_ICON_SET', 'new Set([' + ','.join(f'"{n}"' for n in names) + '])'),
+                         ('_TOKEN_GLYPHS', '{' + ', '.join(f"'{c}': [{w}, '{p}']" for c, (w, p) in glyphs.items()) + '}')):
+        text, found = re.subn(rf'^const {const} = .*;$', lambda m: f'const {const} = {value};', text, flags=re.M)
+        if found != 1: sys.exit(f'{const} not found in ui-battlefield.js')
+    with open(js, 'w', encoding='utf-8') as out: out.write(text)
