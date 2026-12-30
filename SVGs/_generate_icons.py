@@ -1,1793 +1,342 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v2 counter icons: monochrome 'MTG medallion' style, richer detail + two-tone depth."""
-import math, os, re
-OUT = os.path.dirname(os.path.abspath(__file__))
-os.makedirs(OUT, exist_ok=True)
-
-# ---- tokens --------------------------------------------------------------
-FL  = 'fill="currentColor"'
-# PURE BLACK & WHITE ONLY — no gray. The old gray depth tones (SH/SH2) are retired:
-# they map to nothing so any leftover use simply leaves the black body showing.
-# `wrap()` also strips every opacity attribute, so partial-opacity = gray is impossible.
-SH  = 'fill="none"'                              # retired gray tone (was depth facet)
-SH2 = 'fill="none"'                              # retired gray tone (was faint facet)
-ST  = 'fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"'
-STm = 'fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"'
-STt = 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'
-STh = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"'
-GL  = 'fill="#fff"'                              # white glint
-CUT = 'fill="#fff"'                              # white interior cut
-# White detail STROKES — carve form into a solid black body (corners, seams, text,
-# facets). Black-on-black detail reads as nothing; white lines make the shape legible.
-LW  = 'fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"'
-LWt = 'fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
-LWg = 'fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"'
-
-# ---- geometry helpers ----------------------------------------------------
-def P(seq): return " ".join(f"{x:.2f},{y:.2f}" for x, y in seq)
-def rad(a): return math.radians(a)
-def onc(cx, cy, r, a): return (cx + r*math.cos(rad(a)), cy + r*math.sin(rad(a)))
-
-def star_pts(cx, cy, R, r, n=5, rot=-90):
-    o = []
-    for i in range(2*n):
-        a = rad(rot + i*180.0/n); rr = R if i % 2 == 0 else r
-        o.append((cx+rr*math.cos(a), cy+rr*math.sin(a)))
-    return o
-def star(cx, cy, R, r, n=5, rot=-90, attr=FL):
-    return f'<polygon points="{P(star_pts(cx,cy,R,r,n,rot))}" {attr}/>'
-def poly_pts(cx, cy, R, n, rot=-90):
-    return [(cx+R*math.cos(rad(rot+i*360.0/n)), cy+R*math.sin(rad(rot+i*360.0/n))) for i in range(n)]
-def circ_d(cx, cy, r):
-    return f"M{cx-r:.1f} {cy:.1f} a{r:.1f} {r:.1f} 0 1 0 {2*r:.1f} 0 a{r:.1f} {r:.1f} 0 1 0 {-2*r:.1f} 0 Z"
-def hook_claw(attach, dir_deg, r=10, sweep=140, curl=1, w0=4.6, w1=0.7, n=14):
-    """A tapered, curved raptor talon: attached at `attach`, extending in direction
-    `dir_deg` (screen angle, 0=straight up, clockwise positive), then hooking through
-    `sweep` degrees around a pivot placed `r` ahead of the attach point — this is what
-    makes it curl back on itself like a real claw instead of a straight taper. `curl`
-    flips which way it hooks (+1/-1). Width tapers from w0 (at the attach) to w1 (tip)."""
-    ax, ay = attach
-    dirx, diry = math.sin(rad(dir_deg)), -math.cos(rad(dir_deg))
-    px, py = ax + r*dirx, ay + r*diry
-    a_start = dir_deg + 90
-    a_end = a_start + curl*sweep
-    outer, inner = [], []
-    for i in range(n+1):
-        t = i/n
-        a = a_start + (a_end-a_start)*t
-        w = w0 + (w1-w0)*t
-        outer.append(onc(px, py, r + w/2, a))
-        inner.append(onc(px, py, r - w/2, a))
-    d = f'M{outer[0][0]:.1f} {outer[0][1]:.1f} '
-    d += ' '.join(f'L{x:.1f} {y:.1f}' for x, y in outer[1:])
-    d += ' ' + ' '.join(f'L{x:.1f} {y:.1f}' for x, y in reversed(inner))
-    return d + ' Z'
-
-def wedge(cx, cy, r0, r1, a0, a1):
-    a0r, a1r = rad(a0), rad(a1)
-    x0o, y0o = cx+r1*math.cos(a0r), cy+r1*math.sin(a0r)
-    x1o, y1o = cx+r1*math.cos(a1r), cy+r1*math.sin(a1r)
-    x1i, y1i = cx+r0*math.cos(a1r), cy+r0*math.sin(a1r)
-    x0i, y0i = cx+r0*math.cos(a0r), cy+r0*math.sin(a0r)
-    lg = 1 if (a1-a0) > 180 else 0
-    return (f'M{x0o:.1f} {y0o:.1f} A{r1} {r1} 0 {lg} 1 {x1o:.1f} {y1o:.1f} '
-            f'L{x1i:.1f} {y1i:.1f} A{r0} {r0} 0 {lg} 0 {x0i:.1f} {y0i:.1f} Z')
-
-# ---- shared shape builders (with depth) ----------------------------------
-def coin(cx, cy, r, emblem='star'):
-    # black disc with a white rim groove + white emblem cut into it (reads on parchment)
-    s = (f'<circle cx="{cx}" cy="{cy}" r="{r}" {FL}/>'
-         f'<circle cx="{cx}" cy="{cy}" r="{r-3:.1f}" fill="none" stroke="#fff" stroke-width="1.4"/>')
-    if emblem == 'star':
-        s += star(cx, cy, r*0.5, r*0.2, 5, -90, CUT)
-    elif emblem == 'shine':
-        s += (star(cx, cy, r*0.44, r*0.16, 4, -90, CUT)
-              + f'<path d="M{cx-r*0.40:.1f} {cy-r*0.14:.1f} q{r*0.30:.1f} -{r*0.24:.1f} {r*0.62:.1f} 0" '
-              f'fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>')
-    elif emblem == 'coin':
-        s += (f'<text x="{cx}" y="{cy+r*0.36:.1f}" font-family="Georgia,serif" font-size="{r*1.05:.1f}" '
-              f'font-weight="bold" text-anchor="middle" {CUT}>¢</text>')
-    return s
-
-def bolt(scale=1.0, tx=0.0, ty=0.0, sparks=True):
-    main = 'M57 16 L30 57 L45 57 L39 84 L71 43 L55 43 L63 16 Z'
-    bev = 'M57 16 L30 57 L40 57 L63 16 Z'
-    s = (f'<g transform="translate({tx} {ty}) scale({scale})">'
-         f'<path d="{main}" {FL}/><path d="{bev}" {SH}/></g>')
-    if sparks:
-        s += f'<circle cx="25" cy="33" r="2.2" {FL}/><circle cx="75" cy="67" r="2.2" {FL}/>'
-    return s
-
-def flame_layers():
-    # black outer flame + a bright inner flame (white) → the classic two-tone fire read
-    return (f'<path d="M50 15 C61 33 73 41 73 59 a23 23 0 0 1 -46 0 C27 46 37 41 43 29 '
-            f'C46 42 51 44 54 40 C58 34 55 25 50 15 Z" {FL}/>'
-            f'<path d="M50 39 C55 48 61 51 61 60 a11 11 0 0 1 -22 0 C39 53 44 50 47 44 '
-            f'C48 51 51 51 52 48 C54 45 52 42 50 39 Z" fill="#fff" opacity="0.9"/>'
-            f'<ellipse cx="50" cy="61" rx="5" ry="3" fill="#fff" opacity="0.55"/>')
-
-def droplet(cx, cy, w, h):
-    top = cy - h/2
-    return (f'<path d="M{cx} {top:.1f} C{cx} {top:.1f} {cx-w/2:.1f} {cy+h*0.18:.1f} {cx-w/2:.1f} {cy+h*0.3:.1f} '
-            f'a{w/2:.1f} {w/2:.1f} 0 0 0 {w:.1f} 0 C{cx+w/2:.1f} {cy+h*0.18:.1f} {cx} {top:.1f} {cx} {top:.1f} Z" {FL}/>'
-            f'<path d="M{cx-w*0.18:.1f} {cy:.1f} q-{w*0.12:.1f} {h*0.16:.1f} 0 {h*0.3:.1f}" '
-            f'fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>'
-            f'<ellipse cx="{cx+w*0.16:.1f}" cy="{cy+h*0.18:.1f}" rx="{w*0.12:.1f}" ry="{h*0.16:.1f}" {SH}/>')
-
-def skull(cx=50, cy=49, s=1.0, teeth=True, detail=True):
-    def t(x, y): return (cx+(x-50)*s, cy+(y-50)*s)
-    o = (f"M{t(50,24)[0]:.1f} {t(50,24)[1]:.1f} "
-         f"C{t(33,24)[0]:.1f} {t(33,24)[1]:.1f} {t(24,35)[0]:.1f} {t(24,35)[1]:.1f} {t(24,49)[0]:.1f} {t(24,49)[1]:.1f} "
-         f"C{t(24,59)[0]:.1f} {t(24,59)[1]:.1f} {t(31,65)[0]:.1f} {t(31,65)[1]:.1f} {t(35,68)[0]:.1f} {t(35,68)[1]:.1f} "
-         f"L{t(35,76)[0]:.1f} {t(35,76)[1]:.1f} L{t(42,76)[0]:.1f} {t(42,76)[1]:.1f} L{t(42,70)[0]:.1f} {t(42,70)[1]:.1f} "
-         f"L{t(46,76)[0]:.1f} {t(46,76)[1]:.1f} L{t(54,76)[0]:.1f} {t(54,76)[1]:.1f} L{t(58,70)[0]:.1f} {t(58,70)[1]:.1f} "
-         f"L{t(58,76)[0]:.1f} {t(58,76)[1]:.1f} L{t(65,76)[0]:.1f} {t(65,76)[1]:.1f} L{t(65,68)[0]:.1f} {t(65,68)[1]:.1f} "
-         f"C{t(69,65)[0]:.1f} {t(69,65)[1]:.1f} {t(76,59)[0]:.1f} {t(76,59)[1]:.1f} {t(76,49)[0]:.1f} {t(76,49)[1]:.1f} "
-         f"C{t(76,35)[0]:.1f} {t(76,35)[1]:.1f} {t(67,24)[0]:.1f} {t(67,24)[1]:.1f} {t(50,24)[0]:.1f} {t(50,24)[1]:.1f} Z")
-    el = circ_d(*t(40, 48), 7*s); er = circ_d(*t(60, 48), 7*s)
-    nose = f"M{t(50,55)[0]:.1f} {t(50,55)[1]:.1f} L{t(45,64)[0]:.1f} {t(45,64)[1]:.1f} L{t(55,64)[0]:.1f} {t(55,64)[1]:.1f} Z"
-    holes = el + er + nose
-    if teeth:
-        holes += (f"M{t(42,70)[0]:.1f} {t(42,70)[1]:.1f} L{t(42,76)[0]:.1f} {t(42,76)[1]:.1f} "
-                  f"M{t(50,70)[0]:.1f} {t(50,70)[1]:.1f} L{t(50,76)[0]:.1f} {t(50,76)[1]:.1f}")
-    out = f'<path fill-rule="evenodd" d="{o} {el} {er} {nose}" {FL}/>'
-    if detail:
-        out += (f'<line x1="{t(42,70)[0]:.1f}" y1="{t(42,70)[1]:.1f}" x2="{t(42,76)[0]:.1f}" y2="{t(42,76)[1]:.1f}" {STh} opacity="0.5"/>'
-                f'<line x1="{t(50,70)[0]:.1f}" y1="{t(50,70)[1]:.1f}" x2="{t(50,76)[0]:.1f}" y2="{t(50,76)[1]:.1f}" {STh} opacity="0.5"/>'
-                f'<line x1="{t(58,70)[0]:.1f}" y1="{t(58,70)[1]:.1f}" x2="{t(58,76)[0]:.1f}" y2="{t(58,76)[1]:.1f}" {STh} opacity="0.5"/>'
-                f'<path d="M{t(44,30)[0]:.1f} {t(44,30)[1]:.1f} L{t(40,26)[0]:.1f} {t(40,26)[1]:.1f} L{t(43,24)[0]:.1f} {t(43,24)[1]:.1f}" {STh}/>')
-    return out
-
-def gem_facets(cx=50, cy=51, w=40, h=58):
-    L = cx-w/2; R = cx+w/2; T = cy-h/2; B = cy+h/2; my = T+h*0.28; M = my+8
-    # solid black gem + white facet seams (table apex, girdle, crown + pavilion facets)
-    body = f'<polygon points="{cx},{T:.1f} {R:.1f},{my:.1f} {cx+6},{B:.1f} {cx-6},{B:.1f} {L:.1f},{my:.1f}" {FL}/>'
-    seams = (f'<path d="M{cx} {T:.1f} L{cx} {B:.1f}" {LWt}/>'
-             f'<path d="M{L:.1f} {my:.1f} L{cx} {M:.1f} L{R:.1f} {my:.1f}" {LWt}/>'
-             f'<path d="M{cx-6} {B:.1f} L{cx} {M:.1f} L{cx+6} {B:.1f}" {LWt}/>'
-             f'<path d="M{L:.1f} {my:.1f} H{R:.1f}" {LWt}/>')
-    return body + seams
-
-def cog(teeth=8):
-    s = "".join(f'<g transform="rotate({i*360/teeth:.1f} 50 50)"><path d="M45 14 L55 14 L53.5 27 L46.5 27 Z" {FL}/></g>' for i in range(teeth))
-    return (s + f'<circle cx="50" cy="50" r="23" {FL}/>'
-            f'<circle cx="50" cy="50" r="16" {SH}/>'
-            f'<circle cx="50" cy="50" r="8" {FL}/>'
-            f'<circle cx="50" cy="50" r="3.6" {SH2}/>')
-
-def heart(cx, cy, w, glint=True):
-    d = (f"M{cx} {cy+0.34*w:.1f} C{cx-0.52*w:.1f} {cy-0.02*w:.1f} {cx-0.52*w:.1f} {cy-0.46*w:.1f} {cx} {cy-0.16*w:.1f} "
-         f"C{cx+0.52*w:.1f} {cy-0.46*w:.1f} {cx+0.52*w:.1f} {cy-0.02*w:.1f} {cx} {cy+0.34*w:.1f} Z")
-    d2 = (f"M{cx} {cy+0.30*w:.1f} C{cx-0.40*w:.1f} {cy-0.02*w:.1f} {cx-0.40*w:.1f} {cy-0.36*w:.1f} {cx} {cy-0.12*w:.1f} "
-          f"C{cx+0.40*w:.1f} {cy-0.36*w:.1f} {cx+0.40*w:.1f} {cy-0.02*w:.1f} {cx} {cy+0.30*w:.1f} Z")
-    s = f'<path d="{d}" {FL}/><path d="{d2}" {SH2}/>'
-    if glint:
-        s += f'<path d="M{cx-0.28*w:.1f} {cy-0.30*w:.1f} q-{0.10*w:.1f} {0.16*w:.1f} 0 {0.30*w:.1f}" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>'
-    return s
-
-def heart_d(cx, cy, w):
-    return (f"M{cx} {cy+0.34*w:.1f} C{cx-0.52*w:.1f} {cy-0.02*w:.1f} {cx-0.52*w:.1f} {cy-0.46*w:.1f} {cx} {cy-0.16*w:.1f} "
-            f"C{cx+0.52*w:.1f} {cy-0.46*w:.1f} {cx+0.52*w:.1f} {cy-0.02*w:.1f} {cx} {cy+0.34*w:.1f} Z")
-
-def shield_d(cx=50, top=24, w=44, h=56):
-    half = w/2
-    return (f"M{cx} {top} L{cx+half} {top+8} V{top+h*0.5} "
-            f"C{cx+half} {top+h*0.82} {cx+half*0.55} {top+h} {cx} {top+h} "
-            f"C{cx-half*0.55} {top+h} {cx-half} {top+h*0.82} {cx-half} {top+h*0.5} V{top+8} Z")
-
-def shield_solid(boss=True):
-    s = f'<path d="{shield_d()}" {FL}/><path d="{shield_d(50,30,30,42)}" {SH}/>'
-    if boss:
-        s += f'<circle cx="50" cy="50" r="5" {FL}/>'
-        s += (f'<circle cx="33" cy="34" r="1.8" {SH2}/><circle cx="67" cy="34" r="1.8" {SH2}/>')
-    return s
-
-def shield_line(inner=''):
-    return f'<path d="{shield_d()}" {ST}/><path d="{shield_d(50,30,30,42)}" {STh} opacity="0.5"/>' + inner
-
-def sword(ang=0):
-    g = (f'<polygon points="50,20 54,30 54,57 46,57 46,30" {FL}/>'
-         f'<polygon points="50,20 52,29 50,57 50,57" {SH}/>'
-         f'<line x1="50" y1="30" x2="50" y2="55" {STh} opacity="0.45"/>'
-         f'<rect x="38" y="57" width="24" height="5" rx="1.5" {FL}/>'
-         f'<rect x="46.5" y="62" width="7" height="13" rx="2" {FL}/>'
-         f'<path d="M46.5 65 h7 M46.5 69 h7" {STh} opacity="0.5"/>'
-         f'<circle cx="50" cy="78" r="3.6" {FL}/>')
-    return f'<g transform="rotate({ang} 50 50)">{g}</g>' if ang else g
-
-def scroll(lines=3):
-    s = (f'<path d="M30 28 a6 6 0 0 1 12 0 V72 a6 6 0 0 0 12 0" {STm}/>'
-         f'<path d="M42 28 H64 a6 6 0 0 1 6 6 V72 a6 6 0 0 1 -6 6 H42" {STm}/>'
-         f'<path d="M42 28 H64 a6 6 0 0 1 6 6 V74 H46 a6 6 0 0 0 -4 -6 Z" {SH2}/>')
-    for i in range(lines):
-        s += f'<line x1="48" y1="{42+i*10}" x2="{62 if i<lines-1 else 58}" y2="{42+i*10}" {STh}/>'
-    return s
-
-def snowflake():
-    out = '<g ' + STm + '>'
-    for i in range(6):
-        a = i*60
-        tx, ty = onc(50, 50, 27, a)
-        out += f'<line x1="50" y1="50" x2="{tx:.1f}" y2="{ty:.1f}"/>'
-        for frac in (0.55, 0.82):
-            bx, by = onc(50, 50, 27*frac, a)
-            blen = 8*(1-frac)+5
-            for da in (40, -40):
-                ex, ey = onc(bx, by, blen, a+da)
-                out += f'<line x1="{bx:.1f}" y1="{by:.1f}" x2="{ex:.1f}" y2="{ey:.1f}"/>'
-    out += '</g>'
-    out += f'<circle cx="50" cy="50" r="3.5" {FL}/>' + star(50, 50, 6, 2.4, 6, -90, SH2)
-    return out
-
-# =========================================================================
-I = {}
-
-# ---------------- UNCHANGED-CONCEPT (now enriched) -----------------------
-I["acorn"] = (f'<rect x="47.5" y="20" width="5" height="9" rx="2.5" {FL}/>'
-              f'<path d="M28 38 C28 32 38 28 50 28 C62 28 72 32 72 38 C72 43 68 45 63 45 H37 C32 45 28 43 28 38 Z" {FL}/>'
-              f'<path d="M35 46 C35 63 42 79 50 82 C58 79 65 63 65 46 Z" {FL}/>'
-              # white cap cross-hatch + cap rim + nut seam → reads as an acorn
-              f'<path d="M40 34 h20 M37 39 h26 M35 46 H65" {LWt}/>'
-              f'<path d="M50 50 V78" {LWt}/>')
-
-# a bow-and-arrow projectile: shaft + barbed head + fletching, drawn horizontally then
-# rotated so it flies up-right. Black body, white feather barbs.
-I["arrow"] = ('<g transform="rotate(-45 50 50)">'
-              # shaft
-              f'<line x1="20" y1="50" x2="66" y2="50" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>'
-              # barbed arrowhead at the tip
-              f'<polygon points="84,50 65,40 70,50 65,60" {FL}/>'
-              # two symmetric fletching vanes (clean parallelograms) at the nock end
-              f'<polygon points="22,50 40,50 34,41 16,41" {FL}/>'
-              f'<polygon points="22,50 40,50 34,59 16,59" {FL}/>'
-              # evenly-spaced white feather barbs, parallel to the vane edge
-              f'<path d="M26 50 L20 41 M31 50 L25 41 M36 50 L30 41" {LWt}/>'
-              f'<path d="M26 50 L20 59 M31 50 L25 59 M36 50 L30 59" {LWt}/>'
-              '</g>')
-
-I["arrowhead"] = (f'<polygon points="50,22 72,76 50,62 28,76" {FL}/>'
-                  f'<polygon points="50,22 50,62 28,76" {SH}/>'
-                  f'<polyline points="50,22 50,62" {STh} opacity="0.4"/>')
-
-I["blood"] = (  # a blood drop with a splash crown of satellite droplets
-              f'<path d="M50 22 C50 22 33 47 33 60 a17 17 0 0 0 34 0 C67 47 50 22 50 22 Z" {FL}/>'
-              f'<path d="M42 52 q-4 6 0 14" {LWt}/>'
-              f'<circle cx="30" cy="74" r="2.6" {FL}/><circle cx="70" cy="72" r="2.2" {FL}/><circle cx="50" cy="82" r="2.4" {FL}/>')
-
-I["book"] = (  # an open book: two black pages meeting at a spine
-             f'<path d="M50 32 C40 28 30 28 22 30 L22 66 C30 64 40 66 50 70 '
-             f'C60 66 70 64 78 66 L78 30 C70 28 60 28 50 32 Z" {FL}/>'
-             # white spine crease + ruled text lines so it reads as a book, not a block
-             f'<path d="M50 32 V70" {LW}/>'
-             f'<g {LWt}>'
-             f'<line x1="28" y1="40" x2="44" y2="39"/><line x1="28" y1="47" x2="44" y2="46"/><line x1="28" y1="54" x2="40" y2="53"/>'
-             f'<line x1="56" y1="39" x2="72" y2="40"/><line x1="56" y1="46" x2="72" y2="47"/><line x1="60" y1="53" x2="72" y2="54"/>'
-             f'</g>')
-
-I["coin"] = (  # a minted coin: milled edge + inner ring + laurel wreath + central star
-             f'<circle cx="50" cy="50" r="26" {FL}/>'
-             + "".join(f'<line x1="{onc(50,50,23,a)[0]:.1f}" y1="{onc(50,50,23,a)[1]:.1f}" '
-                       f'x2="{onc(50,50,26,a)[0]:.1f}" y2="{onc(50,50,26,a)[1]:.1f}" {LWt}/>' for a in range(0, 360, 18))
-             + f'<circle cx="50" cy="50" r="19" fill="none" stroke="#fff" stroke-width="1.6"/>'
-             f'<path d="M39 64 C31 57 31 45 39 39 M61 64 C69 57 69 45 61 39" {LWt}/>'   # laurel
-             + f'<text x="50" y="58" font-family="Georgia,serif" font-size="22" font-weight="bold" text-anchor="middle" {GL}>$</text>')
-
-I["crystal"] = (f'<polygon points="50,20 64,40 56,82 44,82 36,40" {FL}/>'
-                # white facet edges so the gem reads as cut, not a flat shard
-                f'<path d="M36 40 H64 M50 20 V82 M36 40 L50 49 L64 40" {LWt}/>'
-                + star(61, 31, 4.5, 1.8, 4, -90, 'fill="#fff"'))
-
-I["egg"] = (f'<path d="M50 22 C36 22 30 43 30 56 a20 24 0 0 0 40 0 C70 43 64 22 50 22 Z" {FL}/>'
-            f'<path d="M50 22 C36 22 30 43 30 56 a20 24 0 0 0 20 24 Z" {SH2}/>'
-            f'<ellipse cx="42" cy="40" rx="5" ry="8" {GL}/>')
-
-I["feather"] = (f'<path d="M73 24 C46 28 33 44 32 76 C58 70 72 50 73 24 Z" {FL}/>'
-                # white central rachis + barbs → reads as a feather
-                f'<path d="M73 24 L34 74" {LW}/>'
-                f'<path d="M66 36 L50 41 M61 48 L46 53 M56 59 L43 64" {LWt}/>')
-
-I["flame"] = flame_layers()
-
-I["flood"] = ('<g ' + ST + '>'
-              '<path d="M24 40 q8 -9 16.5 0 t16.5 0 t16.5 0"/>'
-              '<path d="M24 55 q8 -9 16.5 0 t16.5 0 t16.5 0"/>'
-              '<path d="M24 70 q8 -9 16.5 0 t16.5 0 t16.5 0"/></g>'
-              + f'<g {STh} opacity="0.4"><path d="M24 47 q8 -9 16.5 0 t16.5 0 t16.5 0"/>'
-              f'<path d="M24 62 q8 -9 16.5 0 t16.5 0 t16.5 0"/></g>'
-              + f'<circle cx="40" cy="33" r="2" {FL}/><circle cx="64" cy="30" r="1.6" {FL}/>')
-
-# a deep-cut RUBY: rounded cushion-cut stone with a broad octagonal table,
-# radiating crown facets, and a bright sparkle (distinct from the pointed `gem`/`crystal`)
-I["gem"] = (f'<path d="M50 22 C66 22 78 33 78 49 C78 65 66 78 50 78 C34 78 22 65 22 49 C22 33 34 22 50 22 Z" {FL}/>'
-            f'<g {LWt}>'
-            f'<polygon points="42,38 58,38 66,49 58,60 42,60 34,49"/>'      # table
-            f'<path d="M42 38 L34 30 M58 38 L66 30 M34 49 L24 49 M66 49 L76 49 '
-            f'M42 60 L36 70 M58 60 L64 70 M50 60 V72"/>'                     # crown facets
-            f'</g>'
-            + star(63, 32, 4.5, 1.7, 4, -90, GL))
-
-# stacked GOLD BARS (ingots) in a small pyramid + a shine particle
-I["gold"] = (f'<polygon points="22,72 46,72 44,62 24,62" {FL}/>'          # bottom-left bar
-             f'<polygon points="54,72 78,72 76,62 56,62" {FL}/>'          # bottom-right bar
-             f'<polygon points="38,58 62,58 60,48 40,48" {FL}/>'          # top bar front
-             f'<polygon points="40,48 60,48 64,44 44,44" {FL}/>'          # top bar 3D face
-             f'<g {LWt}><path d="M24 62 H44 M56 62 H76 M40 48 H60"/>'     # top edges
-             f'<path d="M40 48 L44 44 H64"/></g>'                          # top-bar bevel
-             + star(52, 53, 4.6, 1.6, 4, -90, GL)                          # shine particle
-             + f'<circle cx="33" cy="66" r="1.5" {GL}/>')
-
-I["hourglass"] = (f'<g {STm}><line x1="32" y1="24" x2="68" y2="24"/><line x1="32" y1="76" x2="68" y2="76"/>'
-                  f'<path d="M37 24 C37 40 50 46 50 50 C50 54 37 60 37 76"/>'
-                  f'<path d="M63 24 C63 40 50 46 50 50 C50 54 63 60 63 76"/></g>'
-                  f'<path d="M43 30 H57 L50 43 Z" {FL}/>'
-                  f'<path d="M50 57 L44 70 H56 Z" {SH}/>'
-                  f'<line x1="50" y1="50" x2="50" y2="62" {STh} opacity="0.6"/>')
-
-I["ice"] = snowflake()   # user prefers the snowflake read
-
-I["javelin"] = (f'<g transform="rotate(0 50 50)"><line x1="26" y1="74" x2="60" y2="40" {ST}/>'
-                f'<polygon points="56,30 74,26 64,44" {FL}/>'
-                f'<polygon points="56,30 74,26 65,35" {SH}/>'
-                f'<line x1="34" y1="58" x2="44" y2="68" {STh} opacity="0.5"/></g>')
-
-I["lore"] = (f'<path d="M50 33 C43 27 33 26 25 30 V72 C34 68 43 69 50 76 Z" {FL}/>'
-             f'<path d="M50 33 C57 27 67 26 75 30 V72 C66 68 57 69 50 76 Z" {FL}/>'
-             f'<path d="M50 33 V76" {STt}/>'
-             f'<path d="M25 30 C34 27 43 29 50 35 C57 29 66 27 75 30" {STh} opacity="0.55"/>'
-             f'<g {STh} opacity="0.55"><path d="M32 42 q8 -2 14 2"/><path d="M32 52 q8 -2 14 2"/>'
-             f'<path d="M54 44 q7 -4 15 -2"/><path d="M54 54 q7 -4 15 -2"/></g>'
-             f'<circle cx="50" cy="55" r="5" {SH2}/>' + star(50, 55, 4, 1.6, 4, -90, CUT))
-
-I["ore"] = (f'<polygon points="32,42 48,28 70,36 75,58 58,76 33,72 24,52" {FL}/>'
-            f'<polygon points="32,42 48,28 70,36 50,50" {SH2}/>'
-            f'<polygon points="50,50 75,58 58,76 33,72 24,52" {SH}/>'
-            f'<polygon points="44,52 48,47 52,52 48,57" {GL}/>'
-            f'<polygon points="58,44 61,40 64,44 61,48" {GL}/>'
-            f'<polygon points="53,63 56,59 59,63 56,67" {GL}/>')
-
-I["page"] = (  # a plain sheet of paper — NO folded corner — with ruled lines
-             f'<rect x="33" y="22" width="34" height="56" rx="2.5" {FL}/>'
-             f'<g {LWt}><line x1="40" y1="34" x2="60" y2="34"/><line x1="40" y1="42" x2="60" y2="42"/>'
-             f'<line x1="40" y1="50" x2="60" y2="50"/><line x1="40" y1="58" x2="60" y2="58"/>'
-             f'<line x1="40" y1="66" x2="54" y2="66"/></g>')
-
-I["petal"] = (f'<path d="M52 19 C72 33 70 59 47 82 C34 65 29 43 52 19 Z" {FL}/>'
-              # white midrib + side veins → reads as a leaf/petal
-              f'<path d="M51 25 C48 42 45 60 47 78" {LWt}/>'
-              f'<path d="M48 50 C42 47 38 42 35 37 M49 60 C56 54 61 49 64 43" {LWt}/>')
-
-I["pin"] = (f'<line x1="50" y1="54" x2="50" y2="82" {ST}/>'
-            f'<path d="M37 28 H63 L57 54 H43 Z" {FL}/>'
-            f'<path d="M37 28 H50 L50 54 H43 Z" {SH}/>'
-            f'<rect x="33" y="25" width="34" height="5" rx="2.5" {FL}/>')
-
-I["quest"] = (f'<line x1="33" y1="20" x2="33" y2="82" {ST}/>'
-              f'<path d="M33 24 H70 L60 36 L70 48 H33 Z" {FL}/>'
-              f'<path d="M33 24 H50 L50 48 H33 Z" {SH2}/>'
-              + star(46, 36, 5, 2, 5, -90, GL))
-
-I["shield"] = (  # a heraldic crest shield: per-pale divide, fess line, chevron, rivets
-             f'<path d="M50 22 L74 30 V50 C74 68 62 78 50 80 C38 78 26 68 26 50 V30 Z" {FL}/>'
-             f'<g {LWt}><path d="M50 22 V80"/><path d="M26 44 H74"/></g>'
-             f'<path d="M37 31 L50 41 L63 31" {LW}/>'                                    # chevron
-             f'<g fill="#fff"><circle cx="33" cy="33" r="1.6"/><circle cx="67" cy="33" r="1.6"/></g>')
-
-I["shell"] = (f'<path d="M50 73 C26 73 21 43 50 30 C79 43 74 73 50 73 Z" {FL}/>'
-              # white radiating ribs → reads as a scallop shell
-              f'<g {LWt}><line x1="50" y1="33" x2="50" y2="71"/>'
-              f'<line x1="40" y1="35" x2="36" y2="68"/><line x1="60" y1="35" x2="64" y2="68"/>'
-              f'<line x1="33" y1="42" x2="30" y2="64"/><line x1="67" y1="42" x2="70" y2="64"/></g>'
-              f'<path d="M43 32 q7 -8 14 0" {LW}/>')
-
-I["skull"] = skull()
-
-I["spore"] = (f'<circle cx="50" cy="52" r="15" {FL}/>'
-              # white burst (center + radiating spokes) inside the pod
-              f'<circle cx="50" cy="52" r="4.5" {CUT}/>'
-              + "".join(f'<line x1="{onc(50,52,7,a)[0]:.1f}" y1="{onc(50,52,7,a)[1]:.1f}" x2="{onc(50,52,13,a)[0]:.1f}" y2="{onc(50,52,13,a)[1]:.1f}" {LWt}/>' for a in range(0, 360, 45))
-              # black satellite spores drifting off
-              + "".join(f'<circle cx="{onc(50,52,23,a)[0]:.1f}" cy="{onc(50,52,23,a)[1]:.1f}" r="3.2" {FL}/>' for a in range(22, 360, 45)))
-
-def _page_petal(angle_deg, length, width, base=(50, 65)):
-    # a soft, round-tipped page fanning up from the spine at `angle_deg` off vertical —
-    # a uniform-width curved stroke (rounded caps) reads as a bent paper page, not a
-    # pointed leaf. A thin dark crease line rides on top to suggest the page's fold.
-    # Wide angles (near 90) go nearly flat, as if the outer pages have fallen open and
-    # are resting on the cover, rather than fanning up at the same angle as the rest.
-    a = math.radians(angle_deg)
-    dirx, diry = math.sin(a), -math.cos(a)
-    perpx, perpy = math.cos(a), math.sin(a)
-    tip = (base[0] + dirx*length, base[1] + diry*length)
-    bow = 4 * math.sin(a) * math.cos(a)  # peaks at mid-angles, ~0 for the flat outer pages
-    ctrl = (base[0] + dirx*length*0.5 + perpx*bow, base[1] + diry*length*0.5 + perpy*bow)
-    d = f'M{base[0]:.1f} {base[1]:.1f} Q{ctrl[0]:.1f} {ctrl[1]:.1f} {tip[0]:.1f} {tip[1]:.1f}'
-    return (f'<path d="{d}" fill="none" stroke="currentColor" stroke-width="{width}" stroke-linecap="round"/>'
-            f'<path d="{d}" {LWt}/>')
-
-I["story"] = (  # traced from the reference: a spray of pages fanning up like petals from
-                # a spine hinge, the outer two lying flat as if resting on the cover
-                "".join(_page_petal(ang, 30, 5.5) for ang in (-80, -47, -15, 15, 47, 80))
-                # back cover: a flat capsule, not a curved boat/oval
-                + f'<rect x="17" y="65" width="66" height="10" rx="5" {FL}/>'
-                # seam where the pages meet the cover
-                + f'<line x1="19" y1="65" x2="81" y2="65" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'
-                # spine hinge — a small ring where the pages are bound to the cover
-                + f'<circle cx="50" cy="70" r="4.2" fill="none" stroke="#fff" stroke-width="2.2"/>')
-
-I["treasure"] = (  # a bulging drawstring TREASURE BAG with a sparkle
-                 f'<path d="M30 50 C23 62 25 79 50 81 C75 79 77 62 70 50 C66 41 58 41 50 41 C42 41 34 41 30 50 Z" {FL}/>'
-                 f'<path d="M41 43 C40 37 43 33 50 33 C57 33 60 37 59 43 Z" {FL}/>'      # gathered neck
-                 f'<path d="M37 45 q13 -7 26 0" {LW}/>'                                   # drawstring band
-                 f'<path d="M41 43 q-4 3 -8 2 M59 43 q4 3 8 2" {LWt}/>'                   # string ends
-                 f'<g {LWt}><path d="M45 40 V34 M50 39 V33 M55 40 V34"/></g>'            # cinch pleats
-                 + star(50, 62, 7, 2.6, 4, -90, GL)                                       # treasure shine
-                 + f'<circle cx="42" cy="69" r="2" {GL}/><circle cx="60" cy="67" r="1.6" {GL}/>')
-
-I["wish"] = (star(50, 49, 27, 11, 5, -90, FL) + star(50, 49, 16, 6, 5, -90, SH2)
-             + f'<circle cx="70" cy="30" r="2.6" {FL}/><circle cx="31" cy="34" r="2" {FL}/>'
-             f'<circle cx="72" cy="52" r="1.6" {FL}/>')
-
-# ---------------- REDESIGNS (enriched) -----------------------------------
-I["crank"] = (  # a hand-crank handle on an axle, with a turning arc
-              f'<path d="M42 58 L42 40 L62 40" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
-              f'<circle cx="42" cy="58" r="6" {FL}/><circle cx="42" cy="58" r="2.4" {CUT}/>'
-              f'<circle cx="64" cy="40" r="6" {FL}/><circle cx="64" cy="40" r="2.4" {CUT}/>'
-              f'<path d="M30 42 a18 18 0 0 1 9 -15" {STt}/><polygon points="26,40 30,44 33,38" {FL}/>')
-
-I["eruption"] = (f'<polygon points="22,78 39,43 61,43 78,78" {FL}/>'
-                 f'<polygon points="22,78 39,43 50,62" {SH}/>'
-                 f'<path d="M40 43 q10 8 20 0 L58 51 q-8 5 -16 0 Z" {SH2}/>'
-                 f'<polygon points="50,12 57,29 75,24 64,39 78,52 59,51 55,70 48,53 30,60 40,44 24,31 43,33" {FL}/>'
-                 f'<polygon points="50,22 55,34 67,31 60,41 68,49 56,48 53,60 48,49 36,54 43,43 34,35 46,37" {CUT}/>'
-                 f'<circle cx="28" cy="24" r="2.8" {FL}/><circle cx="72" cy="18" r="3.2" {FL}/><circle cx="79" cy="36" r="2.2" {SH}/>'
-                 f'<line x1="34" y1="78" x2="66" y2="78" {ST}/>')
-
-I["blaze"] = (f'<path d="M28 72 C18 56 31 47 32 34 C38 48 45 49 43 36 C42 27 48 21 54 14 '
-              f'C51 34 66 36 70 52 C80 58 78 74 66 82 H34 C32 79 30 76 28 72 Z" {FL}/>'
-              f'<path d="M50 36 C59 49 66 53 66 64 a16 16 0 0 1 -32 0 C34 55 42 53 45 44 '
-              f'C47 55 53 54 55 48 C57 43 54 39 50 36 Z" fill="#fff" opacity="0.9"/>'
-              f'<path d="M38 72 C38 61 43 59 46 50 C47 60 53 60 54 52 C61 59 61 72 50 78 C44 77 40 75 38 72 Z" {FL}/>')
-
-I["ember"] = (f'<path d="M36 60 a14 14 0 1 0 28 0 C60 49 55 49 50 42 C45 49 40 49 36 60 Z" {FL}/>'
-              f'<path d="M44 62 a8 8 0 1 0 12 0 C53 55 51 55 50 51 C48 55 46 55 44 62 Z" {SH2}/>'
-              f'<g {STt} opacity="0.7"><line x1="50" y1="34" x2="50" y2="24"/>'
-              f'<line x1="68" y1="42" x2="74" y2="34"/><line x1="32" y1="42" x2="26" y2="34"/></g>'
-              f'<circle cx="50" cy="60" r="3" {GL}/>')
-
-I["fury"] = (f'<circle cx="50" cy="50" r="27" {FL}/>'
-             # deep furrowed brows meeting low over the nose — cut dark into the white head
-             f'<path d="M28 36 L45 47" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'
-             f'<path d="M72 36 L55 47" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'
-             f'<line x1="49" y1="45" x2="51" y2="53" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>'
-             # glaring narrowed eyes tucked under the brows
-             f'<ellipse cx="40" cy="55" rx="4.6" ry="2.1" transform="rotate(16 40 55)" {CUT}/>'
-             f'<ellipse cx="60" cy="55" rx="4.6" ry="2.1" transform="rotate(-16 60 55)" {CUT}/>'
-             # snarling open mouth baring fangs
-             f'<path d="M36 68 q14 -10 28 0 q-14 6 -28 0 Z" {CUT}/>'
-             f'<polygon points="39,68 43,74 47,68" {FL}/><polygon points="53,68 57,74 61,68" {FL}/>')
-
-I["burden"] = (f'<path d="M40 35 a10 10 0 0 1 20 0" {ST}/>'
-               f'<path d="M33 37 H67 L73 75 H27 Z" {FL}/>'
-               f'<path d="M33 37 H50 L50 75 H27 Z" {SH2}/>'
-               f'<text x="50" y="66" font-family="Georgia,serif" font-size="22" font-weight="bold" '
-               f'text-anchor="middle" {CUT}>!</text>')
-
-I["brick"] = (f'<rect x="23" y="33" width="54" height="34" rx="3" {FL}/>'
-              # white mortar courses → reads as brickwork
-              f'<g {LW}><line x1="24" y1="50" x2="76" y2="50"/>'
-              f'<line x1="50" y1="34" x2="50" y2="50"/>'
-              f'<line x1="37" y1="50" x2="37" y2="66"/><line x1="63" y1="50" x2="63" y2="66"/></g>')
-
-BRAIN = (f'<path d="M50 26 C42 22 31 27 31 38 C24 40 24 51 30 54 C27 62 34 70 43 67 '
-         f'C45 74 55 74 57 67 C66 70 73 62 70 54 C76 51 76 40 69 38 C69 27 58 22 50 26 Z" {FL}/>'
-         # white central fissure + gyri folds → reads as a brain, not a lump
-         f'<g {LWt}><path d="M50 28 V68"/><path d="M40 38 q8 4 0 9 q-8 4 0 9"/>'
-         f'<path d="M60 40 q-8 4 0 9 q8 5 0 9"/></g>')
-I["brain"] = BRAIN
-
-I["cage"] = (f'<path d="M30 30 H70 L66 70 H34 Z" {SH2}/>'
-             f'<path d="M30 30 H70 L66 70 H34 Z" {STm}/>'
-             f'<g {STt}><line x1="42" y1="30" x2="40" y2="70"/><line x1="50" y1="30" x2="50" y2="70"/>'
-             f'<line x1="58" y1="30" x2="60" y2="70"/></g>'
-             f'<path d="M40 30 q10 -10 20 0" {STm}/><circle cx="50" cy="21" r="3.6" {FL}/>'
-             f'<ellipse cx="50" cy="58" rx="4" ry="5" {FL}/>')
-
-I["charge"] = (  # a battery charging, lightning bolt in the window
-              f'<rect x="30" y="30" width="40" height="44" rx="4" {FL}/>'
-              f'<rect x="42" y="23" width="16" height="8" rx="2" {FL}/>'
-              f'<rect x="35" y="35" width="30" height="34" rx="2" {CUT}/>'
-              f'<polygon points="53,38 42,55 50,55 47,66 60,47 52,47" {FL}/>')
-
-I["corruption"] = (f'<path d="M30 44 q4 -12 20 -12 q16 0 20 12 q8 2 6 12 q8 8 0 16 q-6 6 -14 2 '
-                   f'q-4 6 -12 4 q-8 4 -14 -4 q-10 -2 -8 -14 q-6 -8 2 -16 Z" {FL}/>'
-                   f'<path d="M30 44 q4 -12 20 -12 q4 22 -6 30 q-8 4 -14 -4 q-10 -2 -8 -14 q-6 -8 2 -16 Z" {SH2}/>'
-                   f'<circle cx="42" cy="50" r="3" {CUT}/><circle cx="58" cy="54" r="2.5" {CUT}/>'
-                   f'<path d="M40 78 q2 7 0 11 M52 78 q2 8 0 12 M62 74 q3 7 1 12" {STt} opacity="0.8"/>')
-
-I["corpse"] = (skull(50, 28, 0.42, teeth=False, detail=False)
-               +
-               f'<line x1="50" y1="40" x2="50" y2="67" {STm}/>'
-               f'<path d="M35 45 H65 M38 53 H62 M41 61 H59" {STh} opacity="0.65"/>'
-               f'<line x1="50" y1="47" x2="34" y2="63" {STm}/><line x1="50" y1="47" x2="66" y2="63" {STm}/>'
-               f'<line x1="50" y1="67" x2="39" y2="82" {STm}/><line x1="50" y1="67" x2="61" y2="82" {STm}/>'
-               f'<circle cx="34" cy="63" r="3" {FL}/><circle cx="66" cy="63" r="3" {FL}/>'
-               f'<circle cx="39" cy="82" r="3" {FL}/><circle cx="61" cy="82" r="3" {FL}/>')
-
-I["cube"] = (f'<polygon points="50,22 74,36 74,64 50,78 26,64 26,36" {FL}/>'
-             # all faces black; white internal edges define the corner where they meet (3D read)
-             f'<polyline points="26,36 50,50 74,36" {LW}/>'
-             f'<line x1="50" y1="50" x2="50" y2="78" {LW}/>')
-
-I["discovery"] = (f'<circle cx="44" cy="44" r="18" {SH2}/>'
-                  f'<circle cx="44" cy="44" r="18" fill="none" stroke="currentColor" stroke-width="5.5"/>'
-                  f'<circle cx="44" cy="44" r="10" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.5"/>'
-                  f'<path d="M38 39 a8 8 0 0 1 6 -4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.8"/>'
-                  f'<line x1="57" y1="57" x2="76" y2="76" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>')
-
-I["dream"] = (  # a daydream thought-cloud with a star and trailing bubbles (moon now belongs to `night`)
-              f'<path d="M32 58 C24 58 22 48 28 44 C26 34 40 30 46 36 C52 28 66 32 66 42 C74 42 76 54 68 57 C60 62 40 62 32 58 Z" {FL}/>'
-              + star(47, 47, 7, 2.8, 5, -90, CUT)
-              + f'<circle cx="61" cy="66" r="3.5" {FL}/><circle cx="67" cy="73" r="2.2" {FL}/>')
-
-I["echo"] = (f'<circle cx="36" cy="50" r="5" {FL}/>'
-             f'<g fill="none" stroke="currentColor" stroke-linecap="round">'
-             f'<path d="M48 38 a16 16 0 0 1 0 24" stroke-width="5"/>'
-             f'<path d="M58 30 a28 28 0 0 1 0 40" stroke-width="4" opacity="0.7"/>'
-             f'<path d="M68 22 a40 40 0 0 1 0 56" stroke-width="3" opacity="0.45"/></g>')
-
-I["energy"] = (f'<circle cx="50" cy="50" r="27" {SH2}/>'
-               f'<circle cx="50" cy="50" r="27" fill="none" stroke="currentColor" stroke-width="3"/>'
-               + bolt(0.66, 17, 17, sparks=False))
-
-I["everything"] = (star(50, 50, 31, 8, 4, -90, FL) + star(50, 50, 22, 6, 4, -45, SH)
-                   + star(50, 50, 11, 4, 4, -90, FL))
-
-I["experience"] = (star(50, 36, 15, 6.5, 5, -90, FL) + star(50, 36, 9, 3.5, 5, -90, SH2)
-                   + f'<circle cx="50" cy="36" r="15" fill="none" stroke="currentColor" stroke-width="2.6" opacity="0.5"/>'
-                   f'<polygon points="42,49 58,49 62,76 50,67 38,76" {FL}/>'
-                   f'<polygon points="50,49 58,49 62,76 50,67" {SH}/>')
-
-I["eyeball"] = (f'<path d="M18 50 Q50 24 82 50 Q50 76 18 50 Z" {FL}/>'
-                f'<path d="M18 50 Q50 24 82 50 Q50 62 18 50 Z" {SH2}/>'
-                f'<circle cx="50" cy="50" r="15" {CUT}/><circle cx="50" cy="50" r="9" {SH}/><circle cx="50" cy="50" r="4.4" {FL}/>'
-                f'<circle cx="55" cy="45" r="2.8" {GL}/>'
-                f'<path d="M26 47 q8 -2 14 3 M74 47 q-8 -2 -14 3 M32 56 q9 2 14 -2 M68 56 q-9 2 -14 -2" {STh} opacity="0.45"/>'
-                f'<path d="M22 45 Q18 40 15 37 M78 45 Q82 40 85 37 M50 35 V29" {STh} opacity="0.55"/>')
-
-I["eyestalk"] = (f'<path d="M50 82 C42 70 42 58 50 50" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/>'
-                 f'<path d="M50 82 C46 70 46 58 50 50" stroke="currentColor" stroke-width="2" fill="none" opacity="0.4"/>'
-                 f'<path d="M28 38 Q50 20 72 38 Q50 56 28 38 Z" {FL}/>'
-                 f'<path d="M28 38 Q50 20 72 38 Q50 47 28 38 Z" {SH2}/>'
-                 f'<circle cx="50" cy="38" r="7" {CUT}/><circle cx="50" cy="38" r="4" {FL}/>'
-                 f'<circle cx="52" cy="36" r="1.5" {GL}/>')
-
-I["fade"] = (  # a standing figure silhouette dissolving into trailing particles
-             f'<circle cx="40" cy="34" r="8" {FL}/>'
-             f'<path d="M27 78 V60 C27 47 32 40 40 40 C48 40 53 47 53 60 V78 Z" {FL}/>'
-             f'<circle cx="46" cy="32" r="2.2" {CUT}/><circle cx="51" cy="52" r="2.6" {CUT}/>'  # dissolving bites
-             f'<circle cx="60" cy="42" r="4.4" {FL}/><circle cx="67" cy="38" r="3.4" {FL}/>'
-             f'<circle cx="73" cy="35" r="2.5" {FL}/><circle cx="78" cy="33" r="1.7" {FL}/>'
-             f'<circle cx="82" cy="32" r="1.0" {FL}/>')
-
-I["fate"] = (f'<g {STt}><path d="M20 26 C44 40 56 46 68 50"/><path d="M20 74 C44 60 56 54 68 50"/></g>'
-             f'<circle cx="72" cy="40" r="7" fill="none" stroke="currentColor" stroke-width="3.2"/>'
-             f'<circle cx="72" cy="60" r="7" fill="none" stroke="currentColor" stroke-width="3.2"/>'
-             f'<line x1="69" y1="45" x2="54" y2="60" {STt}/><line x1="69" y1="55" x2="54" y2="40" {STt}/>'
-             f'<circle cx="72" cy="40" r="2.6" {SH2}/><circle cx="72" cy="60" r="2.6" {SH2}/>')
-
-I["feeding"] = (f'<path d="M22 40 Q50 24 78 40 L66 45 Q50 36 34 45 Z" {FL}/>'
-                f'<path d="M22 60 Q50 76 78 60 L66 55 Q50 64 34 55 Z" {FL}/>'
-                f'<path d="M22 40 Q50 24 78 40 L66 45 Q50 36 34 45 Z" {SH2}/>'
-                f'<polygon points="38,45 42,53 46,45" {CUT}/><polygon points="54,45 58,53 62,45" {CUT}/>'
-                f'<polygon points="46,55 50,47 54,55" {CUT}/><polygon points="34,55 38,49 42,55" {CUT}/>'
-                f'<polygon points="58,55 62,49 66,55" {CUT}/>')
-
-I["fellowship"] = (f'<path d="M22 49 C30 39 38 36 44 42 L51 49 L45 56 L37 49 C33 46 29 48 25 55 Z" {FL}/>'
-                   f'<path d="M78 49 C70 39 62 36 56 42 L49 49 L55 56 L63 49 C67 46 71 48 75 55 Z" {FL}/>'
-                   f'<path d="M38 50 L47 59 C50 62 54 62 57 59 L64 52" {STm}/>'
-                   f'<path d="M42 54 L49 61 M50 49 L58 57 M31 57 L39 67 M69 57 L61 67" {STh} opacity="0.65"/>'
-                   f'<circle cx="50" cy="50" r="3.2" {GL}/>')
-
-I["fetch"] = (  # a FRISBEE (flying disc) tilted in flight, with motion streaks
-              f'<g transform="rotate(-16 55 47)">'
-              f'<ellipse cx="55" cy="47" rx="27" ry="11" {FL}/>'
-              f'<line x1="29" y1="47" x2="81" y2="47" {LW}/>'                # rim/dome seam
-              f'<ellipse cx="55" cy="44" rx="16" ry="5.4" fill="none" stroke="#fff" stroke-width="1.8"/>'
-              f'<ellipse cx="55" cy="44" rx="7" ry="2.4" fill="none" stroke="#fff" stroke-width="1.8"/>'
-              f'</g>'
-              f'<g {STm}><path d="M14 62 H30"/><path d="M12 70 H28"/><path d="M20 77 H34"/></g>'
-              f'<circle cx="20" cy="55" r="1.8" {FL}/>')
-
-I["filibuster"] = (  # a long unfurling speech scroll with a curled bottom + lots of text
-                   f'<path d="M32 26 H62 a4 4 0 0 1 4 4 V72 a6 6 0 0 1 -12 0 V68 H30 a4 4 0 0 1 -4 -4 V30 a4 4 0 0 0 8 0 Z" {FL}/>'
-                   f'<g {LWt}>' + "".join(f'<line x1="34" y1="{y}" x2="58" y2="{y}"/>' for y in (34, 40, 46, 52, 58, 64)) + '</g>')
-
-I["finality"] = (f'<path d="M30 80 V44 a20 20 0 0 1 40 0 V80 Z" {FL}/>'
-                 f'<path d="M30 80 V44 a20 20 0 0 1 20 -20 V80 Z" {SH2}/>'
-                 f'<g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"><line x1="50" y1="48" x2="50" y2="66"/><line x1="42" y1="56" x2="58" y2="56"/></g>'
-                 f'<line x1="25" y1="80" x2="75" y2="80" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>'
-                 f'<ellipse cx="50" cy="80" rx="25" ry="3" {SH2}/>')
-
-I["fungus"] = (f'<path d="M22 52 C22 33 37 25 50 25 C63 25 78 33 78 52 C78 56 74 56 69 56 H31 C26 56 22 56 22 52 Z" {FL}/>'
-               f'<path d="M22 52 C22 33 37 25 50 25 C50 40 40 52 31 56 H31 C26 56 22 56 22 52 Z" {SH2}/>'
-               f'<path d="M41 56 C41 70 39 76 37 80 H63 C61 76 59 70 59 56 Z" {FL}/>'
-               f'<path d="M41 56 C41 70 39 76 37 80 H50 V56 Z" {SH2}/>'
-               f'<circle cx="40" cy="41" r="3.5" {CUT}/><circle cx="58" cy="39" r="4" {CUT}/><circle cx="50" cy="47" r="2.6" {CUT}/>')
-
-I["ghostform"] = (f'<path d="M30 75 V48 a20 20 0 0 1 40 0 V75 L62 69 L54 75 L46 69 L38 75 Z" {FL}/>'
-                  f'<path d="M30 75 V48 a20 20 0 0 1 20 -20 V75 L46 69 L38 75 Z" {SH2}/>'
-                  f'<circle cx="42" cy="46" r="3.6" {CUT}/><circle cx="58" cy="46" r="3.6" {CUT}/>'
-                  f'<circle cx="42" cy="46" r="1.6" {FL}/><circle cx="58" cy="46" r="1.6" {FL}/>')
-
-I["glyph"] = (f'<circle cx="50" cy="50" r="27" {SH2}/>'
-              f'<g {ST}><polyline points="38,24 38,76"/><polyline points="38,30 60,30"/>'
-              f'<polyline points="60,30 60,50 40,50"/><line x1="50" y1="62" x2="64" y2="76"/></g>'
-              f'<circle cx="62" cy="40" r="2.8" {FL}/>')
-
-I["growth"] = (f'<path d="M50 82 V40" {ST}/>'
-               f'<path d="M50 54 C40 54 29 48 27 35 C42 33 50 42 50 54 Z" {FL}/>'
-               f'<path d="M50 46 C60 46 71 40 73 27 C58 25 50 34 50 46 Z" {FL}/>'
-               # white midrib veins in each leaf
-               f'<path d="M49 53 C44 49 37 44 31 39 M51 45 C56 41 63 36 69 31" {LWt}/>')
-
-I["harmony"] = (f'<circle cx="50" cy="50" r="27" fill="none" stroke="currentColor" stroke-width="3.5"/>'
-                f'<path d="M50 23 a13.5 13.5 0 0 1 0 27 a13.5 13.5 0 0 0 0 27 A27 27 0 0 1 50 23 Z" {FL}/>'
-                f'<circle cx="50" cy="36.5" r="4" {CUT}/><circle cx="50" cy="63.5" r="4" {FL}/>')
-
-I["hatching"] = (f'<g {STm}>'
-                 f'<path d="M31 56 Q31 80 50 80 Q69 80 69 56 L63 62 L57 54 L51 62 L45 54 L39 62 L33 56 Z"/>'
-                 f'<path d="M35 48 Q35 30 50 28 Q65 30 65 48 L59 42 L53 50 L47 42 L41 50 Z"/></g>'
-                 f'<path d="M31 56 Q31 80 50 80 V56 Z" {SH2}/>'
-                 f'<path d="M44 25 L40 18 M51 23 L51 16 M58 26 L63 20" {STt} opacity="0.8"/>')
-
-I["healing"] = (f'<path d="M42 24 H58 V42 H76 V58 H58 V76 H42 V58 H24 V42 H42 Z" {FL}/>'
-                f'<path d="M42 24 H58 V42 H76 V58 H58 V76 H50 V24 Z" {SH2}/>'
-                f'<circle cx="50" cy="50" r="4" {GL}/>')
-
-I["hit"] = (star(50, 50, 31, 11, 8, -90, FL) + star(50, 50, 18, 6, 8, -90, SH)
-            + f'<circle cx="50" cy="50" r="5" {GL}/>')
-
-I["hunger"] = (f'<path d="M25 36 Q50 28 75 36 Q70 72 50 80 Q30 72 25 36 Z" {FL}/>'
-               f'<path d="M25 36 Q50 28 75 36 Q72 50 50 54 Q28 50 25 36 Z" {SH2}/>'
-               f'<polygon points="33,40 37,51 41,40" {CUT}/><polygon points="45,42 50,54 55,42" {CUT}/>'
-               f'<polygon points="59,40 63,51 67,40" {CUT}/>'
-               f'<polygon points="40,64 44,55 48,64" {CUT}/><polygon points="52,64 56,55 60,64" {CUT}/>')
-
-I["immunity"] = (  # a protective ward bubble with a health plus + radiant sparks
-                 f'<circle cx="50" cy="50" r="24" {FL}/>'
-                 f'<circle cx="50" cy="50" r="24" fill="none" stroke="#fff" stroke-width="2"/>'
-                 f'<path d="M40 38 q-8 6 -8 18" {LWt}/>'
-                 f'<path d="M50 40 V60 M40 50 H60" {LW}/>'
-                 + "".join(f'<line x1="{onc(50,50,27,a)[0]:.1f}" y1="{onc(50,50,27,a)[1]:.1f}" '
-                           f'x2="{onc(50,50,32,a)[0]:.1f}" y2="{onc(50,50,32,a)[1]:.1f}" {STt}/>' for a in range(0, 360, 45)))
-
-I["incarnation"] = (f'<path d="M50 22 C40 22 33 30 33 42 C33 50 37 54 37 62 C29 66 27 80 27 80 '
-                    f'C40 75 46 77 50 82 C54 77 60 75 73 80 C73 80 71 66 63 62 C63 54 67 50 67 42 '
-                    f'C67 30 60 22 50 22 Z" {FL}/>'
-                    f'<path d="M50 22 C40 22 33 30 33 42 C33 50 37 54 37 62 C29 66 27 80 27 80 '
-                    f'C40 75 46 77 50 82 Z" {SH2}/>'
-                    f'<circle cx="44" cy="42" r="3" {CUT}/><circle cx="56" cy="42" r="3" {CUT}/>'
-                    f'<path d="M44 52 q6 4 12 0" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>')
-
-I["incubation"] = (f'<ellipse cx="50" cy="44" rx="14" ry="18" {FL}/>'
-                   f'<ellipse cx="50" cy="44" rx="14" ry="18" {SH2}/>'
-                   f'<ellipse cx="45" cy="36" rx="4" ry="6" {GL}/>'
-                   f'<g {STt}><path d="M22 64 Q36 54 50 64 Q64 54 78 64"/><path d="M24 64 Q50 80 76 64"/></g>'
-                   f'<g {STh} opacity="0.6"><path d="M30 60 L26 67 M42 62 L38 69 M58 62 L62 69 M70 60 L74 67"/></g>')
-
-I["infection"] = (f'<circle cx="50" cy="50" r="15" {FL}/><circle cx="50" cy="50" r="15" {SH2}/>'
-                  f'<circle cx="44" cy="47" r="3" {CUT}/><circle cx="55" cy="53" r="3.5" {CUT}/>'
-                  + "".join(f'<line x1="{onc(50,50,15,a)[0]:.1f}" y1="{onc(50,50,15,a)[1]:.1f}" x2="{onc(50,50,25,a)[0]:.1f}" y2="{onc(50,50,25,a)[1]:.1f}" {STt}/>'
-                            f'<circle cx="{onc(50,50,28,a)[0]:.1f}" cy="{onc(50,50,28,a)[1]:.1f}" r="2.6" {FL}/>'
-                            for a in range(0, 360, 45)))
-
-I["influence"] = (f'<line x1="24" y1="26" x2="76" y2="26" {ST}/>'
-                  f'<g {STt}><line x1="36" y1="26" x2="42" y2="44"/><line x1="64" y1="26" x2="58" y2="44"/>'
-                  f'<line x1="50" y1="26" x2="50" y2="40"/></g>'
-                  f'<circle cx="50" cy="48" r="7" {FL}/><circle cx="50" cy="48" r="7" {SH2}/>'
-                  f'<path d="M40 50 L36 72 M60 50 L64 72 M50 56 L50 76" {STt} opacity="0.8"/>')
-
-I["invitation"] = (  # a CLOSED, wax-sealed envelope (flap folded down to a center seal)
-                   f'<rect x="23" y="31" width="54" height="38" rx="3.5" {FL}/>'
-                   f'<path d="M23 34 L50 54 L77 34" {LW}/>'          # folded flap edges meeting at center
-                   f'<circle cx="50" cy="55" r="6" {GL}/>'           # wax seal
-                   f'<path d="M47 53 l3 3 l3 -3 M47 57 h6" {STt}/>')  # monogram on the seal
-
-I["isolation"] = (  # a lone figure hunched in the corner of a box/room
-                  f'<rect x="24" y="24" width="52" height="52" rx="2.5" fill="none" stroke="currentColor" stroke-width="3.5"/>'
-                  f'<circle cx="40" cy="55" r="6.5" {FL}/>'                              # bowed head
-                  f'<path d="M30 73 C30 63 34 59 41 60 C49 61 53 67 53 73 Z" {FL}/>'      # curled body/knees
-                  f'<path d="M33 66 q8 -3 15 2" {LWt}/>')                                 # arms hugging knees
-
-I["judgment"] = (f'<line x1="50" y1="24" x2="50" y2="72" {STm}/><line x1="28" y1="33" x2="72" y2="33" {STm}/>'
-                 f'<circle cx="50" cy="24" r="4" {FL}/>'
-                 f'<path d="M28 33 L20 53 a11 6 0 0 0 16 0 Z" {FL}/><path d="M28 33 L20 53 a11 6 0 0 0 16 0 Z" {SH2}/>'
-                 f'<path d="M72 33 L64 53 a11 6 0 0 0 16 0 Z" {FL}/><path d="M72 33 L64 53 a11 6 0 0 0 16 0 Z" {SH2}/>'
-                 f'<g {STt}><line x1="50" y1="33" x2="28" y2="33"/><line x1="50" y1="33" x2="72" y2="33"/>'
-                 f'<line x1="40" y1="74" x2="60" y2="74"/></g>')
-
-I["knowledge"] = (f'<path d="M50 44 C44 38 33 38 27 40 V70 C33 68 44 68 50 72 C56 68 67 68 73 70 V40 C67 38 56 38 50 44 Z" {FL}/>'
-                  # white spine + ruled page lines → reads as an open book
-                  f'<path d="M50 44 V72" {LW}/>'
-                  f'<g {LWt}>'
-                  f'<line x1="32" y1="48" x2="46" y2="49"/><line x1="32" y1="56" x2="46" y2="57"/><line x1="32" y1="64" x2="44" y2="64"/>'
-                  f'<line x1="54" y1="49" x2="68" y2="48"/><line x1="54" y1="57" x2="68" y2="56"/><line x1="56" y1="64" x2="68" y2="64"/>'
-                  f'</g>'
-                  # radiant rays sit on the parchment, so they stay dark
-                  f'<g {STt}><line x1="50" y1="34" x2="50" y2="23"/><line x1="38" y1="36" x2="31" y2="27"/>'
-                  f'<line x1="62" y1="36" x2="69" y2="27"/></g>'
-                  + star(50, 31, 4.5, 1.8, 4, -90, FL))
-
-I["level"] = (f'<polygon points="26,74 26,62 42,62 42,50 58,50 58,38 74,38 74,26 74,74" {FL}/>'
-              # white tread/riser edges → reads as ascending steps
-              f'<polyline points="26,62 42,62 42,50 58,50 58,38 74,38 74,26" {LW}/>')
-
-I["luck"] = (  # a FOUR-LEAF CLOVER: four heart leaves meeting at center, veined, with a stem
-             "".join(f'<path d="{heart_d(50,42.5,22)}" transform="rotate({a} 50 50)" {FL}/>' for a in (0, 90, 180, 270))
-             + "".join(f'<path d="M50 50 V29" transform="rotate({a} 50 50)" {LWt}/>' for a in (0, 90, 180, 270))
-             + f'<path d="M50 50 C53 64 56 73 62 81" {STm}/>')
-
-I["lure"] = (f'<line x1="48" y1="22" x2="48" y2="58" {STm}/>'
-             f'<path d="M48 58 a12 12 0 1 0 24 0 V52" {STm}/>'
-             f'<circle cx="48" cy="22" r="5" fill="none" stroke="currentColor" stroke-width="3.4"/>'
-             f'<polygon points="72,40 67,52 77,52" {FL}/>'
-             f'<circle cx="60" cy="70" r="2.4" {SH}/>')
-
-I["manifestation"] = (f'<path d="M50 24 C40 24 32 32 32 46 V66 L40 60 L48 66 L50 64 L52 66 L60 60 L68 66 V46 C68 32 60 24 50 24 Z" {FL}/>'
-                      f'<path d="M50 24 C40 24 32 32 32 46 V66 L40 60 L48 66 L50 64 Z" {SH2}/>'
-                      f'<circle cx="43" cy="44" r="3" {CUT}/><circle cx="57" cy="44" r="3" {CUT}/>'
-                      f'<path d="M30 80 q8 -6 16 0 M54 80 q8 -6 16 0" {STt} opacity="0.7"/>')
-
-I["matrix"] = (f'<rect x="26" y="26" width="48" height="48" rx="3" {FL}/>'
-               # white grid lines + lit nodes → reads as a grid/matrix
-               f'<g {LWt}>' + "".join(f'<line x1="{x}" y1="28" x2="{x}" y2="72"/>' for x in (42, 58))
-               + "".join(f'<line x1="28" y1="{y}" x2="72" y2="{y}"/>' for y in (42, 58)) + '</g>'
-               f'<circle cx="42" cy="42" r="2.8" {CUT}/><circle cx="58" cy="58" r="2.8" {CUT}/>')
-
-I["memory"] = (f'<g transform="translate(46 52) scale(0.74) translate(-50 -50)">{BRAIN}</g>'
-               + bolt(0.40, 56, 26, sparks=False))
-
-I["mine"] = (f'<g transform="rotate(18 50 50)"><rect x="47" y="26" width="6" height="50" rx="3" {FL}/>'
-             f'<rect x="47" y="26" width="3" height="50" {SH2}/>'
-             f'<path d="M24 36 Q50 22 76 36 Q66 42 50 40 Q34 42 24 36 Z" {FL}/>'
-             f'<path d="M24 36 Q50 22 76 36 Q63 39 50 40 Q37 39 24 36 Z" {SH2}/></g>')
-
-I["mining"] = ("".join(
-    f'<g transform="rotate({r} 50 50)"><rect x="47.5" y="20" width="5" height="40" rx="2.5" {FL}/>'
-    f'<path d="M30 30 Q50 19 70 30 Q62 36 50 35 Q38 36 30 30 Z" {FL}/>'
-    f'<path d="M30 30 Q50 19 70 30 Q60 33 50 35 Z" {SH2}/></g>' for r in (45, -45))
-    + f'<polygon points="38,72 50,60 62,72 56,80 44,80" {FL}/>'
-    f'<polygon points="38,72 50,60 50,80 44,80" {SH2}/>')
-
-I["mire"] = (f'<path d="M22 58 q6 -8 14 -4 q4 -8 14 -6 q8 -4 14 4 q10 -2 12 8 q4 10 -8 14 '
-             f'q-20 4 -38 0 q-12 -4 -8 -16 Z" {FL}/>'
-             f'<path d="M22 58 q6 -8 14 -4 q4 -8 14 -6 q4 16 -4 26 q-20 4 -38 0 q-12 -4 -8 -16 Z" {SH2}/>'
-             f'<path d="M40 50 q3 -6 8 -4 M58 52 q4 -5 8 -2" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.8"/>'
-             f'<circle cx="36" cy="68" r="2.4" {CUT}/><circle cx="60" cy="66" r="2" {CUT}/>'
-             f'<circle cx="48" cy="72" r="1.6" {CUT}/>')
-
-I["music"] = (f'<path d="M33 29 C31 45 34 61 50 73 C66 61 69 45 67 29" {STm}/>'
-              f'<path d="M33 29 H67" {STm}/>'
-              f'<path d="M43 33 V65 M50 33 V72 M57 33 V65" {STh} opacity="0.65"/>'
-              f'<path d="M39 48 q11 -8 22 0" {STh} opacity="0.55"/>'
-              f'<circle cx="33" cy="29" r="4" {FL}/><circle cx="67" cy="29" r="4" {FL}/>'
-              f'<ellipse cx="50" cy="74" rx="8" ry="4" {FL}/>')
-
-I["muster"] = (f'<line x1="32" y1="20" x2="32" y2="82" {ST}/>'
-               f'<path d="M32 26 H72 V52 H32 Z" {FL}/>'
-               f'<path d="M32 26 H72 L32 52 Z" {SH2}/>'
-               + star(52, 39, 8, 3.4, 5, -90, CUT))
-
-I["net"] = (f'<path d="M27 25 H73 L79 75 H21 Z" {SH2}/>'
-            f'<path d="M27 25 H73 L79 75 H21 Z" {STm}/>'
-            f'<g {STt}>'
-            f'<path d="M36 25 L31 75 M50 25 V75 M64 25 L69 75"/>'
-            f'<path d="M24 38 H76 M23 51 H77 M22 64 H78"/>'
-            f'<path d="M27 25 L79 75 M73 25 L21 75"/></g>'
-            f'<circle cx="50" cy="51" r="3" {FL}/><circle cx="36" cy="38" r="2" {FL}/><circle cx="64" cy="64" r="2" {FL}/>')
-
-I["nest"] = (f'<path d="M24 56 Q50 40 76 56 Q72 76 50 78 Q28 76 24 56 Z" {FL}/>'
-             f'<path d="M24 56 Q50 40 76 56 Q72 66 50 68 Q28 66 24 56 Z" {SH2}/>'
-             f'<g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.55">'
-             f'<path d="M28 60 Q50 50 72 60"/><path d="M30 66 Q50 58 70 66"/></g>'
-             f'<ellipse cx="42" cy="52" rx="6" ry="5" {CUT}/><ellipse cx="56" cy="50" rx="6" ry="5" {CUT}/>'
-             f'<ellipse cx="42" cy="52" rx="6" ry="5" {STh}/><ellipse cx="56" cy="50" rx="6" ry="5" {STh}/>')
-
-I["omen"] = (star(63, 35, 15, 6, 5, -90, FL) + star(63, 35, 9, 3.4, 5, -90, SH2)
-             + f'<g {STt} opacity="0.85"><path d="M52 46 L26 70"/><path d="M58 50 L34 72"/><path d="M48 42 L24 62"/></g>')
-
-I["pain"] = (f'<path d="{heart_d(50,52,48)}" {FL}/>'
-             f'<polygon points="50,26 43,46 57,52 47,76 53,52 41,46 56,26" {CUT}/>'
-             f'<polyline points="50,26 43,46 57,52 47,76" fill="none" stroke="currentColor" stroke-width="2" opacity="0.4"/>')
-
-I["paralyzation"] = (f'<g {STm}><circle cx="50" cy="34" r="7"/><line x1="50" y1="41" x2="50" y2="62"/>'
-                     f'<line x1="50" y1="48" x2="36" y2="42"/><line x1="50" y1="48" x2="64" y2="42"/>'
-                     f'<line x1="50" y1="62" x2="40" y2="78"/><line x1="50" y1="62" x2="60" y2="78"/></g>'
-                     + bolt(0.34, 60, 8, sparks=False) + bolt(0.34, 8, 8, sparks=False))
-
-I["pause"] = (f'<rect x="33" y="27" width="13" height="46" rx="3" {FL}/>'
-              f'<rect x="54" y="27" width="13" height="46" rx="3" {FL}/>'
-              f'<rect x="33" y="27" width="5" height="46" rx="2" {SH2}/>'
-              f'<rect x="54" y="27" width="5" height="46" rx="2" {SH2}/>')
-
-I["petrification"] = (f'<path d="M32 28 H68 L73 50 L64 80 H36 L27 50 Z" {FL}/>'
-                      f'<path d="M32 28 H68 L73 50 L50 56 L27 50 Z" {SH2}/>'
-                      f'<g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"><line x1="44" y1="48" x2="40" y2="48"/>'
-                      f'<line x1="60" y1="48" x2="56" y2="48"/><line x1="42" y1="66" x2="58" y2="66"/></g>'
-                      f'<g {STh} opacity="0.5"><line x1="32" y1="40" x2="40" y2="38"/><line x1="68" y1="40" x2="60" y2="38"/></g>')
-
-I["phylactery"] = (f'<circle cx="50" cy="25" r="6" fill="none" stroke="currentColor" stroke-width="4"/>'
-                   f'<line x1="50" y1="31" x2="50" y2="40" stroke="currentColor" stroke-width="3.6"/>'
-                   f'<path d="M50 40 L71 56 L50 82 L29 56 Z" {FL}/>'
-                   f'<path d="M50 40 L71 56 L50 82 Z" {SH2}/>'
-                   f'<circle cx="50" cy="58" r="7" {SH}/>' + star(50, 58, 4.5, 1.8, 4, -90, GL))
-
-I["phyresis"] = (f'<line x1="50" y1="18" x2="50" y2="84" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>'
-                 f'<ellipse cx="50" cy="44" rx="15" ry="13" fill="none" stroke="currentColor" stroke-width="5.5"/>'
-                 f'<ellipse cx="50" cy="44" rx="15" ry="13" {SH2}/>'
-                 f'<path d="M36 64 q-8 6 -4 16 M64 64 q8 6 4 16" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>')
-
-I["plague"] = (f'<circle cx="44" cy="44" r="11" {FL}/><circle cx="62" cy="50" r="9" {FL}/><circle cx="50" cy="62" r="8" {FL}/>'
-               f'<circle cx="44" cy="44" r="11" {SH2}/>'
-               f'<circle cx="44" cy="44" r="3.5" {CUT}/><circle cx="62" cy="50" r="3" {CUT}/><circle cx="50" cy="62" r="2.6" {CUT}/>'
-               f'<circle cx="30" cy="34" r="2.6" {FL}/><circle cx="70" cy="34" r="2.2" {FL}/><circle cx="72" cy="66" r="2.4" {FL}/>')
-
-I["plot"] = (f'<path d="M26 29 H74 V74 H26 Z" {FL}/>'
-             f'<path d="M26 29 H74 V74 H26 Z" {SH2}/>'
-             f'<path d="M26 29 H74 V74 H26 Z" {STt}/>'
-             f'<g {STh} opacity="0.45"><line x1="38" y1="29" x2="38" y2="74"/><line x1="50" y1="29" x2="50" y2="74"/>'
-             f'<line x1="62" y1="29" x2="62" y2="74"/><line x1="26" y1="43" x2="74" y2="43"/><line x1="26" y1="58" x2="74" y2="58"/></g>'
-             f'<path d="M34 64 C42 46 51 58 57 39 C61 28 68 34 69 35" {STm}/>'
-             f'<circle cx="34" cy="64" r="3.5" {CUT}/><circle cx="57" cy="39" r="3" {CUT}/><polygon points="69,28 75,39 63,39" {CUT}/>')
-
-I["point"] = (f'<circle cx="50" cy="50" r="22" fill="none" stroke="currentColor" stroke-width="4.5"/>'
-              f'<circle cx="50" cy="50" r="13" fill="none" stroke="currentColor" stroke-width="2" opacity="0.5"/>'
-              f'<circle cx="50" cy="50" r="4" {FL}/>'
-              f'<g stroke="currentColor" stroke-width="4.5" stroke-linecap="round">'
-              f'<line x1="50" y1="20" x2="50" y2="33"/><line x1="50" y1="67" x2="50" y2="80"/>'
-              f'<line x1="20" y1="50" x2="33" y2="50"/><line x1="67" y1="50" x2="80" y2="50"/></g>')
-
-I["polyp"] = (f'<path d="M50 82 V40" {STm}/>'
-              f'<g {STt}><path d="M50 56 C40 56 30 50 30 38 C42 38 50 46 50 56"/>'
-              f'<path d="M50 50 C60 50 70 44 70 32 C58 32 50 40 50 50"/>'
-              f'<path d="M50 42 C44 42 38 38 38 28"/><path d="M50 42 C56 42 62 38 62 28"/></g>'
-              f'<circle cx="50" cy="34" r="3.4" {FL}/><circle cx="38" cy="27" r="2.6" {FL}/>'
-              f'<circle cx="62" cy="27" r="2.6" {FL}/><circle cx="30" cy="37" r="2.6" {FL}/><circle cx="70" cy="31" r="2.6" {FL}/>')
-
-I["pressure"] = (f'<rect x="26" y="23" width="48" height="11" rx="2" {FL}/>'
-                 f'<rect x="26" y="23" width="48" height="4" {SH2}/>'
-                 f'<rect x="32" y="58" width="36" height="11" rx="2" {FL}/>'
-                 f'<line x1="50" y1="34" x2="50" y2="46" {STm}/>'
-                 f'<g stroke="currentColor" stroke-width="4" stroke-linecap="round"><line x1="40" y1="40" x2="40" y2="48"/><line x1="60" y1="40" x2="60" y2="48"/></g>'
-                 f'<polygon points="44,46 56,46 50,55" {FL}/>'
-                 f'<line x1="32" y1="74" x2="68" y2="74" {ST}/>')
-
-I["pupa"] = (f'<path d="M50 20 C38 20 33 33 33 50 C33 69 42 80 50 80 C58 80 67 69 67 50 C67 33 62 20 50 20 Z" {FL}/>'
-             f'<path d="M50 20 C38 20 33 33 33 50 C33 69 42 80 50 80 Z" {SH2}/>'
-             f'<g stroke="#fff" stroke-width="2.8" stroke-linecap="round" opacity="0.8">'
-             f'<line x1="40" y1="30" x2="60" y2="38"/><line x1="60" y1="30" x2="40" y2="38"/>'
-             f'<line x1="40" y1="46" x2="60" y2="54"/><line x1="60" y1="46" x2="40" y2="54"/>'
-             f'<line x1="42" y1="62" x2="58" y2="68"/><line x1="58" y1="62" x2="42" y2="68"/></g>')
-
-I["rad"] = ("".join(f'<path d="{wedge(50,50,9,30,c-50,c+50)}" {FL}/>' for c in (-90, 30, 150))
-            + f'<circle cx="50" cy="50" r="6" {FL}/>'
-            + "".join(f'<path d="{wedge(50,50,9,30,c-50,c-10)}" {SH2}/>' for c in (-90, 30, 150)))
-
-I["revival"] = (f'<path d="M50 82 C50 82 28 64 28 43 C28 29 39 21 50 26 C61 21 72 29 72 43 '
-                f'C72 56 61 60 56 56 C58 64 52 71 50 82 Z" {FL}/>'
-                f'<path d="M50 82 C50 82 28 64 28 43 C28 29 39 21 50 26 C50 40 50 70 50 82 Z" {SH2}/>'
-                f'<path d="M50 72 C48 60 44 56 44 45 M50 72 C52 60 56 56 56 45" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.8"/>')
-
-I["ribbon"] = (f'<path d="M30 22 H70 V64 L50 52 L30 64 Z" {FL}/>'
-               f'<path d="M30 22 H50 V58 L30 64 Z" {SH2}/>'
-               f'<polygon points="30,64 38,64 30,78" {FL}/><polygon points="70,64 62,64 70,78" {FL}/>'
-               f'<circle cx="50" cy="40" r="6.5" {CUT}/>' + star(50, 40, 4, 1.6, 5, -90, FL))
-
-I["rust"] = (cog() + f'<polyline points="50,30 45,44 53,50 47,60 50,70" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>'
-             f'<circle cx="38" cy="40" r="2" {CUT}/><circle cx="62" cy="58" r="1.8" {CUT}/><circle cx="58" cy="36" r="1.6" {CUT}/>')
-
-I["shred"] = (f'<path d="M32 22 H68 V72 L62 66 L56 74 L50 66 L44 74 L38 66 L32 74 Z" {FL}/>'
-              f'<path d="M32 22 H50 V70 L44 74 L38 66 L32 74 Z" {SH2}/>'
-              f'<g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"><line x1="40" y1="34" x2="60" y2="34"/>'
-              f'<line x1="40" y1="44" x2="60" y2="44"/><line x1="40" y1="54" x2="56" y2="54"/></g>')
-
-I["silver"] = (  # a stack of two silver pieces (coins) seen at an angle, with shine
-               f'<ellipse cx="50" cy="59" rx="22" ry="9" {FL}/>'
-               f'<rect x="28" y="49" width="44" height="10" {FL}/>'
-               f'<ellipse cx="50" cy="49" rx="22" ry="9" {FL}/>'
-               f'<ellipse cx="50" cy="49" rx="22" ry="9" fill="none" stroke="#fff" stroke-width="1.6"/>'
-               f'<ellipse cx="50" cy="49" rx="12" ry="4.6" fill="none" stroke="#fff" stroke-width="1.4"/>'
-               + star(50, 49, 4.5, 1.8, 4, -90, GL)
-               + f'<circle cx="35" cy="47" r="1.8" {GL}/>')
-
-I["sleep"] = (f'<circle cx="50" cy="50" r="27" {SH2}/>'
-              f'<circle cx="50" cy="50" r="27" fill="none" stroke="currentColor" stroke-width="3"/>'
-              f'<g {STm}><path d="M35 46 q5 5 10 0"/><path d="M53 46 q5 5 10 0"/><path d="M40 64 q10 -6 20 0"/></g>'
-              f'<text x="69" y="33" font-family="Georgia,serif" font-size="17" font-weight="bold" text-anchor="middle" {FL}>Z</text>')
-
-I["slime"] = (f'<path d="M28 36 q22 -10 44 0 V52 q0 18 -22 26 q-22 -8 -22 -26 Z" {FL}/>'
-              f'<path d="M28 36 q22 -10 44 0 V52 q0 18 -22 26 V36 Z" {SH2}/>'
-              f'<path d="M34 60 q2 8 0 14 M50 64 q2 9 0 16 M64 58 q3 8 1 14" {STt} opacity="0.8"/>'
-              f'<circle cx="42" cy="46" r="3" {CUT}/><circle cx="58" cy="46" r="3" {CUT}/>'
-              f'<circle cx="42" cy="46" r="1.3" {FL}/><circle cx="58" cy="46" r="1.3" {FL}/>')
-
-I["soot"] = (f'<path d="M34 60 a14 14 0 0 1 2 -27 a13 13 0 0 1 24 -4 a13 13 0 0 1 8 31 Z" {FL}/>'
-             # white billow curls inside the cloud + black wisps falling below
-             f'<path d="M37 52 a6 6 0 0 1 11 -3 M52 48 a7 7 0 0 1 12 4" {LWt}/>'
-             f'<path d="M40 68 q3 6 0 11 M52 68 q3 7 0 12 M62 64 q3 6 0 11" {STt}/>')
-
-I["soul"] = (f'<circle cx="50" cy="47" r="22" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.45"/>'
-             f'<circle cx="50" cy="47" r="16" {FL}/><circle cx="50" cy="47" r="16" {SH2}/>'
-             f'<circle cx="45" cy="42" r="4.5" {GL}/>'
-             f'<path d="M50 63 C50 72 57 74 57 82" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>')
-
-I["spite"] = (f'<path d="{heart_d(50,54,44)}" {FL}/><path d="{heart_d(50,54,44)}" {SH2}/>'
-              f'<g transform="rotate(35 50 50)"><polygon points="62,16 66,40 58,40" {FL}/>'
-              f'<rect x="55" y="40" width="14" height="4" {FL}/><rect x="60.5" y="44" width="3" height="13" {FL}/></g>'
-              f'<polyline points="50,30 45,48 55,56 49,70" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.8"/>')
-
-I["stash"] = (f'<rect x="26" y="40" width="48" height="34" rx="3" {FL}/>'
-              f'<path d="M26 42 V35 a5 5 0 0 1 5 -5 H69 a5 5 0 0 1 5 5 V42 Z" {FL}/>'
-              # white lid seam, corner straps, lock plate → reads as a treasure chest
-              f'<line x1="26" y1="42" x2="74" y2="42" {LW}/>'
-              f'<g {LWt}><line x1="35" y1="42" x2="35" y2="74"/><line x1="65" y1="42" x2="65" y2="74"/></g>'
-              f'<rect x="45" y="48" width="10" height="13" rx="2" {CUT}/>'
-              f'<rect x="49" y="53" width="2" height="5" rx="1" {FL}/>')
-
-I["storage"] = (f'<rect x="26" y="30" width="48" height="44" rx="3" {FL}/>'
-                # white shelf seams + cross-brace → reads as a stacked crate
-                f'<g {LW}><line x1="27" y1="44" x2="73" y2="44"/><line x1="27" y1="60" x2="73" y2="60"/></g>'
-                f'<g {LWt}><line x1="29" y1="46" x2="71" y2="58"/><line x1="71" y1="46" x2="29" y2="58"/></g>')
-
-I["study"] = (f'<g {STm}><circle cx="34" cy="56" r="13"/><circle cx="66" cy="56" r="13"/>'
-              f'<line x1="47" y1="52" x2="53" y2="52"/>'
-              f'<line x1="22" y1="50" x2="18" y2="36"/><line x1="78" y1="50" x2="82" y2="36"/></g>'
-              f'<circle cx="34" cy="56" r="13" {SH2}/><circle cx="66" cy="56" r="13" {SH2}/>'
-              f'<path d="M28 50 a8 8 0 0 1 6 -4 M60 50 a8 8 0 0 1 6 -4" stroke="#fff" stroke-width="2" fill="none" opacity="0.7"/>')
-
-I["stun"] = (f'<g {STm}><path d="M34 64 q16 -14 32 0"/></g>'
-             f'<path d="M30 56 q20 -22 40 0" {STt} opacity="0.5"/>'
-             + star(33, 40, 7.5, 3, 5, -90, FL) + star(50, 31, 8.5, 3.4, 5, -90, FL) + star(67, 40, 7.5, 3, 5, -90, FL)
-             + f'<circle cx="42" cy="50" r="1.8" {FL}/><circle cx="58" cy="50" r="1.8" {FL}/>')
-
-I["supply"] = (f'<rect x="28" y="44" width="44" height="30" rx="3" {FL}/>'
-               f'<rect x="28" y="44" width="44" height="30" rx="3" {SH2}/>'
-               f'<rect x="28" y="44" width="44" height="30" rx="3" {STt}/>'
-               f'<line x1="28" y1="56" x2="72" y2="56" {STt}/>'
-               f'<g stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none">'
-               f'<line x1="50" y1="20" x2="50" y2="38"/><polyline points="42,30 50,40 58,30"/></g>')
-
-I["suspect"] = (f'<circle cx="44" cy="44" r="18" {SH2}/>'
-                f'<circle cx="44" cy="44" r="18" fill="none" stroke="currentColor" stroke-width="5"/>'
-                f'<line x1="57" y1="57" x2="76" y2="76" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>'
-                f'<circle cx="39" cy="42" r="2.4" {FL}/><circle cx="49" cy="42" r="2.4" {FL}/>'
-                f'<path d="M38 50 q6 5 12 0" {STh}/>')
-
-I["takeover"] = (f'<line x1="34" y1="18" x2="34" y2="78" {ST}/>'
-                 f'<path d="M34 24 H68 L60 33 L68 42 H34 Z" {FL}/>'
-                 f'<path d="M34 24 H50 V42 H34 Z" {SH2}/>'
-                 f'<path d="M20 78 Q34 72 50 76 Q66 80 80 76" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" fill="none"/>'
-                 f'<ellipse cx="50" cy="80" rx="30" ry="3" {SH2}/>')
-
-I["task"] = (  # a clipboard with a BULLETED checklist
-             f'<rect x="28" y="26" width="44" height="52" rx="4" {FL}/>'
-             f'<rect x="42" y="20" width="16" height="10" rx="2.5" {FL}/>'       # clip
-             f'<rect x="45" y="22" width="10" height="4.5" rx="2" {CUT}/>'        # clip hole
-             f'<g fill="#fff"><circle cx="38" cy="40" r="2.4"/><circle cx="38" cy="52" r="2.4"/>'
-             f'<circle cx="38" cy="64" r="2.4"/></g>'                             # bullets
-             f'<g {LW}><line x1="45" y1="40" x2="62" y2="40"/><line x1="45" y1="52" x2="62" y2="52"/>'
-             f'<line x1="45" y1="64" x2="58" y2="64"/></g>')                      # list items
-
-I["theft"] = (f'<circle cx="58" cy="32" r="9" fill="none" stroke="currentColor" stroke-width="4"/>'
-              f'<text x="58" y="37" font-family="Georgia,serif" font-size="11" font-weight="bold" text-anchor="middle" {FL}>$</text>'
-              f'<path d="M24 80 V58 a4 4 0 0 1 8 0 V48 a4 4 0 0 1 8 0 V50 a4 4 0 0 1 8 0 V54 a4 4 0 0 1 8 0 V64 '
-              f'C56 76 48 82 38 82 Z" {FL}/>'
-              f'<path d="M24 80 V58 a4 4 0 0 1 8 0 V82 Z" {SH2}/>')
-
-I["tide"] = (  # waves rolling onto a SHORE: water + foamy waterline + wet-sand ripples + sun
-             f'<circle cx="64" cy="31" r="6" {FL}/>'                                 # low sun
-             f'<g {STm}><path d="M22 40 q7 -6 14 0 t14 0 t14 0"/>'
-             f'<path d="M24 49 q7 -6 14 0 t14 0 t12 0"/></g>'                        # open water
-             f'<path d="M20 61 C32 55 40 65 52 61 C62 58 70 65 80 61" {LWg}/>'       # foamy shoreline
-             f'<g {STt}><path d="M26 71 C36 68 44 74 54 71 C62 69 70 73 76 71"/>'
-             f'<path d="M30 79 C40 76 48 81 58 78"/></g>')                           # wet-sand ripples
-
-I["time"] = (f'<circle cx="50" cy="50" r="27" {SH2}/>'
-             f'<circle cx="50" cy="50" r="27" fill="none" stroke="currentColor" stroke-width="5"/>'
-             f'<g stroke="currentColor" stroke-width="5" stroke-linecap="round"><line x1="50" y1="50" x2="50" y2="31"/>'
-             f'<line x1="50" y1="50" x2="64" y2="56"/></g>'
-             f'<circle cx="50" cy="50" r="3.2" {FL}/>'
-             + "".join(f'<line x1="{onc(50,50,24,a)[0]:.1f}" y1="{onc(50,50,24,a)[1]:.1f}" x2="{onc(50,50,27,a)[0]:.1f}" y2="{onc(50,50,27,a)[1]:.1f}" {STh} opacity="0.5"/>' for a in range(0, 360, 30)))
-
-I["tower"] = (f'<path d="M34 78 V40 H66 V78 Z" {FL}/>'
-              f'<path d="M34 78 V40 H50 V78 Z" {SH2}/>'
-              f'<path d="M30 40 V30 H38 V36 H46 V30 H54 V36 H62 V30 H70 V40 Z" {FL}/>'
-              f'<rect x="44" y="58" width="12" height="20" {SH}/>'
-              f'<circle cx="50" cy="48" r="3.5" {CUT}/>'
-              f'<g {STh} opacity="0.5"><line x1="34" y1="52" x2="66" y2="52"/></g>')
-
-I["training"] = (f'<g stroke="currentColor" stroke-linecap="round">'
-                 f'<line x1="22" y1="50" x2="78" y2="50" stroke-width="6"/>'
-                 f'<line x1="28" y1="37" x2="28" y2="63" stroke-width="12"/>'
-                 f'<line x1="72" y1="37" x2="72" y2="63" stroke-width="12"/>'
-                 f'<line x1="20" y1="43" x2="20" y2="57" stroke-width="7"/>'
-                 f'<line x1="80" y1="43" x2="80" y2="57" stroke-width="7"/></g>'
-                 f'<circle cx="50" cy="50" r="3" {GL}/>')
-
-# a detailed upright blade centered at x=50 (shared by the "strike" family only)
-_bsw = (f'<polygon points="50,22 54,31 52,58 48,58 46,31" {FL}/>'
-        f'<path d="M50 27 V56" {LWt}/>'
-        f'<rect x="40" y="58" width="20" height="4.5" rx="2" {FL}/>'
-        f'<rect x="46.5" y="62.5" width="7" height="12" rx="2" {FL}/>'
-        f'<path d="M47.5 66 h5 M47.5 70 h5" {LWt}/>'
-        f'<circle cx="50" cy="77" r="3" {FL}/>')
-I["training-swords"] = (f'<g transform="rotate(28 50 52)">{_bsw}</g>'   # crossed practice blades
-                        f'<g transform="rotate(-28 50 52)">{_bsw}</g>')
-
-def _trap_teeth(r_out, r_in):
-    s = ""
-    for i in range(12):
-        a = i*30
-        x1, y1 = onc(50, 50, r_out, a-11); x2, y2 = onc(50, 50, r_out, a+11); xa, ya = onc(50, 50, r_in, a)
-        s += f'<polygon points="{x1:.1f},{y1:.1f} {x2:.1f},{y2:.1f} {xa:.1f},{ya:.1f}" {FL}/>'
-    return s
-I["trap"] = (f'<circle cx="50" cy="50" r="27" fill="none" stroke="currentColor" stroke-width="4.5"/>'
-             f'<circle cx="50" cy="50" r="27" {SH2}/>' + _trap_teeth(26.5, 13)
-             + f'<circle cx="50" cy="50" r="4" {FL}/>'
-             f'<circle cx="24" cy="50" r="4" {FL}/><circle cx="76" cy="50" r="4" {FL}/>')
-
-I["velocity"] = (f'<g stroke="currentColor" stroke-linecap="round" fill="none">'
-                 f'<path d="M24 38 H64" stroke-width="6"/><path d="M18 52 H56" stroke-width="6"/><path d="M28 66 H60" stroke-width="6"/>'
-                 f'<polyline points="58,30 72,38 58,46" stroke-width="5" stroke-linejoin="round"/></g>'
-                 f'<path d="M24 38 H48 M18 52 H40" stroke="currentColor" stroke-width="2" opacity="0.4" stroke-linecap="round"/>')
-
-I["verse"] = (f'<g stroke="currentColor" stroke-width="3" stroke-linecap="round">'
-              + "".join(f'<line x1="24" y1="{y}" x2="76" y2="{y}"/>' for y in (34, 42, 50, 58, 66)) + '</g>'
-              f'<ellipse cx="56" cy="62" rx="7" ry="5.5" transform="rotate(-20 56 62)" {FL}/>'
-              f'<rect x="61" y="32" width="4" height="32" rx="2" {FL}/>'
-              f'<path d="M61 32 q10 2 8 12 q-2 -6 -8 -6 Z" {FL}/>')
-
-I["vitality"] = (f'<path d="{heart_d(50,53,46)}" {FL}/><path d="{heart_d(50,53,46)}" {SH2}/>'
-                 f'<path d="M50 68 V44" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.85"/>'
-                 f'<path d="M50 52 C44 52 38 48 37 40 C45 39 50 44 50 52 Z" {CUT}/>'
-                 f'<path d="M50 48 C56 48 62 44 63 36 C55 35 50 40 50 48 Z" {CUT}/>')
-
-I["void"] = (f'<circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="2" opacity="0.3"/>'
-             f'<circle cx="50" cy="50" r="26" {FL}/>'
-             f'<path d="M50 26 A24 24 0 0 1 74 50" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.5"/>'
-             f'<circle cx="50" cy="50" r="9" {SH2}/>'
-             f'<path d="M30 38 A40 40 0 0 1 72 28 M70 72 A40 40 0 0 1 28 64" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.35"/>')
-
-I["vortex"] = (  # a churning maelstrom: three spiral arms + inner swirls + eye + flung debris
-               f'<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="5">'
-               + "".join(f'<path transform="rotate({a} 50 50)" d="M50 22 C66 24 76 38 72 52 C69 62 60 66 52 62"/>' for a in (0, 120, 240))
-               + '</g>'
-               f'<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3">'
-               + "".join(f'<path transform="rotate({a} 50 50)" d="M50 38 C58 39 62 46 58 52"/>' for a in (60, 180, 300))
-               + '</g>'
-               f'<circle cx="50" cy="50" r="4.5" {FL}/>'
-               f'<circle cx="50" cy="17" r="2.4" {FL}/><circle cx="81" cy="56" r="2" {FL}/>'
-               f'<circle cx="23" cy="58" r="1.8" {FL}/>')
-
-I["vow"] = (f'<circle cx="50" cy="57" r="18" fill="none" stroke="currentColor" stroke-width="6.5"/>'
-            f'<circle cx="50" cy="57" r="14.5" {LWt}/>'  # white inner rim of the band
-            f'<polygon points="50,16 61,31 50,40 39,31" {FL}/>'
-            f'<path d="M39 31 H61 M50 16 V40" {LWt}/>'  # white diamond facets
-            + f'<circle cx="45" cy="27" r="1.8" {CUT}/>')
-
-I["wage"] = (f'<g>'
-             f'<ellipse cx="50" cy="68" rx="20" ry="6" {FL}/>'
-             f'<path d="M30 68 V58 a20 6 0 0 0 40 0 V68" {FL}/><path d="M30 58 a20 6 0 0 0 40 0 V68 H30 Z" {SH2}/>'
-             f'<path d="M30 58 V48 a20 6 0 0 0 40 0 V58" {FL}/><path d="M30 48 a20 6 0 0 0 40 0 V58 H30 Z" {SH2}/>'
-             f'<path d="M30 48 V38 a20 6 0 0 1 40 0 V48" {FL}/>'
-             f'<ellipse cx="50" cy="38" rx="20" ry="6" {SH}/></g>'
-             + star(50, 38, 5, 2, 5, -90, GL))
-
-I["winch"] = (f'<rect x="27" y="29" width="32" height="23" rx="3" {FL}/>'
-              f'<rect x="27" y="29" width="32" height="23" rx="3" {SH2}/>'
-              f'<circle cx="43" cy="40" r="6" {CUT}/><circle cx="43" cy="40" r="2.4" {FL}/>'
-              f'<rect x="59" y="34" width="10" height="4" rx="2" {FL}/>'
-              f'<line x1="50" y1="52" x2="50" y2="60" {STm}/>'
-              f'<path d="M50 60 a8 8 0 1 0 8 8" {STm}/><polygon points="56,64 62,68 56,72" {FL}/>')
-
-I["wind"] = (f'<g {ST}><path d="M24 38 H58 a7 7 0 1 0 -7 -7"/>'
-             f'<path d="M24 52 H68 a7 7 0 1 1 -7 7"/>'
-             f'<path d="M24 66 H50 a6 6 0 1 1 -6 6"/></g>'
-             f'<g {STh} opacity="0.4"><path d="M24 45 H50"/><path d="M24 59 H56"/></g>')
-
-# ---------------- KEYWORD COUNTERS ---------------------------------------
-_angel_wing = (  # one big stylized angel wing right of center: 3 feather rows, scalloped tips
-               f'<path d="M50 33 C61 26 74 24 87 25 '
-               f'C79 31 81 33 71 36 C78 40 68 43 60 44 '
-               f'C69 48 58 50 52 51 C60 55 53 58 50 58 Z" {FL}/>'
-               f'<g {LWt}><path d="M52 53 C62 49 73 46 82 41"/>'
-               f'<path d="M54 48 C64 44 75 39 85 33"/>'
-               f'<path d="M56 43 C66 38 77 33 87 27"/></g>')
-I["flying"] = (_angel_wing
-               + f'<g transform="translate(100,0) scale(-1,1)">{_angel_wing}</g>')
-
-I["first-strike"] = _bsw + f'<path d="M62 30 q6 4 6 12" {STt}/>'                          # one blade + speed swoosh
-I["double-strike"] = (f'<g transform="translate(-10,0)">{_bsw}</g>'                        # two parallel blades
-                      f'<g transform="translate(10,0)">{_bsw}</g>')
-
-I["vigilance"] = (f'<path d="M31 75 V35 H69 V75 Z" {FL}/>'
-                  f'<path d="M31 75 V35 H50 V75 Z" {SH2}/>'
-                  f'<path d="M27 35 V25 H37 V31 H46 V25 H54 V31 H63 V25 H73 V35 Z" {FL}/>'
-                  f'<path d="M43 75 V58 a7 7 0 0 1 14 0 V75 Z" {SH}/>'
-                  f'<path d="M50 42 L58 50 L50 58 L42 50 Z" {CUT}/><circle cx="50" cy="50" r="3" {FL}/>'
-                  f'<path d="M22 42 L34 48 M78 42 L66 48 M50 18 V27" {STh} opacity="0.65"/>')
-
-I["reach"] = (  # a literal bird's foot/talon reaching straight up to the sky — leg, 3 fanned toes w/ joints, back toe, hooked claws
-              f'<path d="M43 82 C41 74 42 68 45 62 L55 62 C58 68 59 74 57 82 Z" {FL}/>'                # leg / shank
-              f'<path d="M44 70 C44 73 56 73 56 70" {LWt}/><path d="M45 78 C45 81 55 81 55 78" {LWt}/>'  # scale bands on the leg
-              # back toe (hallux) — short, tucked close behind the ankle
-              f'<path d="M45 65 C41 67 38 70 37 74 L40 76 C43 72 46 69 48 66 Z" {FL}/>'
-              f'<path d="{hook_claw((38.5,75), 229, r=4, sweep=100, curl=1, w0=3.4, w1=0.7)}" {FL}/>'      # hallux claw (hooked)
-              # left forward toe
-              f'<path d="M46 61 C41 53 37 44 34 34 L37 33 C41 42 45 51 49 60 Z" {FL}/>'
-              f'<path d="M44.5 51 C43.5 53.5 40 53.5 39 51" {LWt}/><path d="M40.5 42 C39.5 44.5 36.5 44.5 35.5 42" {LWt}/>'
-              f'<path d="{hook_claw((35.5,33.5), -32, r=10, sweep=140, curl=1, w0=4, w1=0.7)}" {FL}/>'    # left claw (hooked)
-              # center forward toe (tallest, straight up)
-              f'<path d="M47 61 C46 51 46 40 48 29 L52 29 C54 40 54 51 53 61 Z" {FL}/>'
-              f'<path d="M46.5 51 C46.5 53.5 53.5 53.5 53.5 51" {LWt}/><path d="M47 41 C47 43.5 53 43.5 53 41" {LWt}/>'
-              f'<path d="{hook_claw((50,29), 0, r=10, sweep=140, curl=1, w0=4.6, w1=0.7)}" {FL}/>'        # center claw (hooked)
-              # right forward toe (mirror of left)
-              f'<path d="M54 61 C59 53 63 44 66 34 L63 33 C59 42 55 51 51 60 Z" {FL}/>'
-              f'<path d="M55.5 51 C56.5 53.5 60 53.5 61 51" {LWt}/><path d="M59.5 42 C60.5 44.5 63.5 44.5 64.5 42" {LWt}/>'
-              f'<path d="{hook_claw((64.5,33.5), 32, r=10, sweep=140, curl=-1, w0=4, w1=0.7)}" {FL}/>')   # right claw (hooked)
-
-I["menace"] = (  # a snarling horned demon face — far more intimidating
-               f'<path d="M24 32 L33 39 C38 28 62 28 67 39 L76 32 '
-               f'C73 45 75 51 70 60 C64 72 56 78 50 80 C44 78 36 72 30 60 C25 51 27 45 24 32 Z" {FL}/>'
-               f'<polygon points="36,48 48,52 36,57" {CUT}/>'                          # angry left eye
-               f'<polygon points="64,48 52,52 64,57" {CUT}/>'                          # angry right eye
-               f'<circle cx="41" cy="52.5" r="1.8" {FL}/><circle cx="59" cy="52.5" r="1.8" {FL}/>'  # pupils
-               f'<path d="M34 45 L48 49 M66 45 L52 49" {LW}/>'                         # furrowed brow
-               f'<path d="M38 64 L44 64 L46 70 L50 64 L54 70 L56 64 L62 64 '
-               f'L58 73 L50 77 L42 73 Z" {CUT}/>')                                     # bared fangs
-
-I["lifelink"] = (  # a heart crossed by an EKG heartbeat pulse — life linked
-                 f'<path d="{heart_d(50,55,44)}" {FL}/>'
-                 f'<path d="M28 53 H40 L44 44 L50 62 L55 49 L58 53 H72" '
-                 f'fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>')
-I["death"] = (f'<path d="M32 78 V47 a18 18 0 0 1 36 0 V78 Z" {FL}/>'
-              f'<path d="M32 78 V47 a18 18 0 0 1 18 -18 V78 Z" {SH2}/>'
-              f'<path d="M42 50 H58 M50 40 V65" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0.8"/>'
-              f'<line x1="26" y1="80" x2="74" y2="80" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>'
-              f'<path d="M29 30 C37 18 55 17 67 26" {STt}/>')
-I["deathtouch"] = (  # a clawed beast paw with venom dripping off the talons
-                   f'<path d="M28 32 C34 22 66 22 72 32 C66 38 58 36 50 36 C42 36 34 38 28 32 Z" {FL}/>'   # knuckle pad
-                   f'<path d="M31 30 C28 45 31 56 37 66 C42 56 44 44 43 29 C39 34 35 34 31 30 Z" {FL}/>'   # talon L
-                   f'<path d="M44 28 C42 46 46 60 50 71 C54 60 58 46 56 28 C52 33 48 33 44 28 Z" {FL}/>'   # talon C
-                   f'<path d="M57 29 C56 44 58 56 63 66 C69 56 72 45 69 30 C65 34 61 34 57 29 Z" {FL}/>'   # talon R
-                   f'<g {LWt}><path d="M36 34 C34 46 36 55 39 62"/><path d="M50 33 C49 47 50 58 51 67"/>'
-                   f'<path d="M64 34 C66 46 64 55 61 62"/><path d="M34 31 C42 35 58 35 66 31"/></g>'        # edge highlights
-                   f'<path d="M37 66 q-1 7 1 10 M50 71 q0 5 0 9 M63 66 q1 6 -1 9" {STt}/>'                  # venom strands
-                   f'<path d="M38 77 C38 77 35 81 35 83 a3 3 0 0 0 6 0 C41 81 38 77 38 77 Z" {FL}/>'        # drip
-                   f'<path d="M50 80 C50 80 47.5 83.5 47.5 85 a2.6 2.6 0 0 0 5.2 0 C52.7 83.5 50 80 50 80 Z" {FL}/>'
-                   f'<path d="M62 76 C62 76 59.5 79.5 59.5 81 a2.6 2.6 0 0 0 5.2 0 C64.7 79.5 62 76 62 76 Z" {FL}/>'
-                   f'<circle cx="37" cy="81" r="0.9" {GL}/><circle cx="49" cy="83.5" r="0.8" {GL}/>')
-I["indestructible"] = (  # a heavy iron anvil — unbreakable
-                       f'<path d="M26 40 H58 C58 46 64 48 72 46 C68 52 60 54 58 52 V56 H64 V62 H36 V56 H42 V44 H26 Z" {FL}/>'
-                       f'<path d="M40 62 H60 L64 72 H36 Z" {FL}/>'
-                       f'<path d="M29 42 H54" {LWt}/>')
-
-def hexproof(pip=None, letter=None):
-    # black-and-white only: a black mana pip with a white W/U/B/R/G letter keeps the
-    # five colors distinguishable without using color.
-    base = f'<path d="{shield_d()}" {ST}/>'
-    if letter:
-        return (base + f'<circle cx="50" cy="50" r="14" {FL}/>'
-                f'<text x="50" y="56.5" font-family="Georgia,serif" font-size="17" font-weight="bold" '
-                f'text-anchor="middle" fill="#fff">{letter}</text>')
-    return base
-I["hexproof"] = (f'<path d="{shield_d()}" {ST}/><path d="{shield_d(50,30,30,42)}" {STh} opacity="0.4"/>'
-                 f'<polygon points="{P(poly_pts(50,50,12,3,-90))}" {STt}/>'
-                 f'<polygon points="{P(poly_pts(50,50,12,3,90))}" {STt}/>'
-                 f'<circle cx="50" cy="50" r="3" {FL}/>')
-I["hexproof-white"] = hexproof("#f5f0d8", "W")
-I["hexproof-blue"] = hexproof("#3a7fd0", "U")
-I["hexproof-black"] = hexproof("#444444", "B")
-I["hexproof-red"] = hexproof("#d04a3a", "R")
-I["hexproof-green"] = hexproof("#3aa05a", "G")
-
-I["trample"] = (f'<path d="M34 26 C30 26 28 32 30 40 L34 60 C36 72 44 80 50 80 C56 80 64 72 66 60 '
-                f'L70 40 C72 32 70 26 66 26 C64 32 60 34 58 30 C56 36 52 36 50 30 C48 36 44 36 42 30 '
-                f'C40 34 36 32 34 26 Z" {FL}/>'
-                f'<path d="M34 26 C30 26 28 32 30 40 L34 60 C36 72 44 80 50 80 V30 C48 36 44 36 42 30 C40 34 36 32 34 26 Z" {SH2}/>'
-                f'<path d="M50 44 V72 M40 48 L40 64 M60 48 L60 64" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity="0.8"/>')
-
-I["haste"] = (  # a detailed winged speed-boot: laced shaft, sole, heel + a small wing & streaks
-              f'<path d="M36 24 H52 C54 24 55 25 55 28 V47 H70 C76 47 81 52 81 60 V63 '
-              f'C81 66 79 68 75 68 H35 C32 68 30 66 30 63 V28 C30 25 32 24 36 24 Z" {FL}/>'
-              f'<path d="M30 63 H81" {LW}/>'                                   # sole
-              f'<path d="M30 30 H55" {LWt}/>'                                  # cuff fold
-              f'<g {LWt}><path d="M37 34 L52 38 M37 40 L52 44 M37 46 L52 50"/></g>'   # laces
-              f'<g fill="#fff"><circle cx="38" cy="34" r="1.3"/><circle cx="38" cy="40" r="1.3"/>'
-              f'<circle cx="38" cy="46" r="1.3"/></g>'                          # eyelets
-              f'<path d="M70 63 H81 L78 68 H72 Z" {CUT}/>'                      # toe sole highlight
-              f'<path d="M32 48 C22 47 15 51 12 60 C19 57 19 57 24 60 C25 54 28 50 33 52 Z" {FL}/>'  # heel wing
-              f'<g {LWt}><path d="M30 52 C24 52 19 54 16 58"/><path d="M30 56 C26 56 22 57 19 60"/></g>'
-              f'<g {STm}><path d="M14 35 H28"/><path d="M16 43 H26"/></g>')     # motion streaks
-I["flash"] = (  # a radiant burst of light — eight tapering rays from a bright core
-              "".join(f'<polygon points="50,50 {onc(50,50,30,a-4)[0]:.1f},{onc(50,50,30,a-4)[1]:.1f} '
-                      f'{onc(50,50,30,a+4)[0]:.1f},{onc(50,50,30,a+4)[1]:.1f}" {FL}/>' for a in range(0, 360, 45))
-              + f'<circle cx="50" cy="50" r="7" {FL}/><circle cx="50" cy="50" r="3.6" {GL}/>')
-I["ward"] = (f'<path d="{shield_d()}" {ST}/><path d="{shield_d(50,30,30,42)}" {STh} opacity="0.4"/>'
-             + star(50, 49, 13, 4.5, 4, -90, FL) + f'<circle cx="50" cy="49" r="3" {GL}/>')
-
-I["shadow"] = (f'<path d="M50 24 C40 24 33 32 33 44 C28 47 28 56 33 58 V78 H67 V58 '
-               f'C72 56 72 47 67 44 C67 32 60 24 50 24 Z" {FL}/>'
-               f'<path d="M50 24 C40 24 33 32 33 44 C28 47 28 56 33 58 V78 H50 Z" {SH2}/>'
-               f'<path d="M42 44 a8 8 0 0 1 16 0 Z" {CUT}/>')
-
-I["exalted"] = (f'<circle cx="50" cy="50" r="13" {FL}/><circle cx="50" cy="50" r="13" {SH2}/>'
-                + '<g stroke="currentColor" stroke-width="5" stroke-linecap="round">'
-                + "".join(f'<line x1="{onc(50,50,19,a)[0]:.1f}" y1="{onc(50,50,19,a)[1]:.1f}" x2="{onc(50,50,30,a)[0]:.1f}" y2="{onc(50,50,30,a)[1]:.1f}"/>' for a in range(0, 360, 45))
-                + '</g>'
-                + '<g stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.5">'
-                + "".join(f'<line x1="{onc(50,50,20,a)[0]:.1f}" y1="{onc(50,50,20,a)[1]:.1f}" x2="{onc(50,50,27,a)[0]:.1f}" y2="{onc(50,50,27,a)[1]:.1f}"/>' for a in range(22, 360, 45))
-                + '</g>'
-                + f'<circle cx="46" cy="46" r="3" {GL}/>')
-
-I["decayed"] = (skull(50, 44, 0.82)
-                + f'<path d="M34 64 q3 8 0 14 M50 66 q3 9 0 16 M66 64 q3 8 0 14" {STt} opacity="0.8"/>')
-
-I["defender"] = (f'<path d="M26 42 H31 V35 H39 V42 H46 V35 H54 V42 H61 V35 H69 V42 H74 V74 H26 Z" {FL}/>'
-                 f'<path d="M26 42 H31 V35 H39 V42 H46 V35 H50 V74 H26 Z" {SH2}/>'
-                 f'<g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"><line x1="26" y1="56" x2="74" y2="56"/>'
-                 f'<line x1="40" y1="42" x2="40" y2="56"/><line x1="60" y1="42" x2="60" y2="56"/>'
-                 f'<line x1="33" y1="56" x2="33" y2="74"/><line x1="50" y1="56" x2="50" y2="74"/><line x1="67" y1="56" x2="67" y2="74"/></g>')
-
-# ---------------- WIKI COMPLETENESS COUNTERS -----------------------------
-def sun(cx=50, cy=50, r=13):
-    return (star(cx, cy, r+14, r+5, 12, -90, FL)
-            + f'<circle cx="{cx}" cy="{cy}" r="{r}" {CUT}/>'
-            + f'<circle cx="{cx}" cy="{cy}" r="{r-5}" {FL}/>')
-
-def key_shape():
-    return (f'<circle cx="36" cy="48" r="10" fill="none" stroke="currentColor" stroke-width="5"/>'
-            f'<line x1="46" y1="48" x2="76" y2="48" {ST}/>'
-            f'<path d="M63 48 V58 M72 48 V55" {STt}/>')
-
-def lock_shape(opened=False):
-    shackle = f'<path d="M38 41 V34 a12 12 0 0 1 24 0 V41" {STm}/>'
-    if opened:
-        shackle = f'<path d="M39 41 V34 a12 12 0 0 1 21 -8" {STm}/>'
-    return (shackle + f'<rect x="31" y="41" width="38" height="32" rx="4" {FL}/>'
-            f'<rect x="31" y="41" width="38" height="32" rx="4" {SH2}/>'
-            f'<circle cx="50" cy="55" r="4" {CUT}/><line x1="50" y1="59" x2="50" y2="66" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>')
-
-def vial(cx=50, cy=50, fill_drop=True):
-    return (f'<path d="M43 24 H57 M46 24 V39 L34 68 a9 9 0 0 0 8 13 H58 a9 9 0 0 0 8 -13 L54 39 V24" {STm}/>'
-            f'<path d="M40 66 H60 L64 75 H36 Z" {FL}/>'
-            f'<path d="M40 66 H50 V75 H36 Z" {SH2}/>'
-            + (f'<circle cx="{cx}" cy="{cy+18}" r="3" {CUT}/>' if fill_drop else ''))
-
-def ticket_shape():
-    return (f'<path d="M25 36 H75 V46 a5 5 0 0 0 0 10 V66 H25 V56 a5 5 0 0 0 0 -10 Z" {FL}/>'
-            f'<path d="M25 36 H50 V66 H25 V56 a5 5 0 0 0 0 -10 Z" {SH2}/>'
-            f'<path d="M50 40 V62" {STh} opacity="0.7"/>'
-            + star(63, 51, 6, 2.4, 5, -90, CUT))
-
-I["aegis"] = (  # a tower shield bearing a radiant sun emblem
-              f'<path d="M30 24 H70 V52 C70 69 60 78 50 81 C40 78 30 69 30 52 Z" {FL}/>'
-              f'<path d="M30 32 H70" {LWt}/>'
-              f'<circle cx="50" cy="49" r="7" {CUT}/>'
-              + "".join(f'<line x1="{onc(50,49,9,a)[0]:.1f}" y1="{onc(50,49,9,a)[1]:.1f}" '
-                        f'x2="{onc(50,49,13,a)[0]:.1f}" y2="{onc(50,49,13,a)[1]:.1f}" {LWt}/>' for a in range(0, 360, 45)))
-I["age"] = (  # a candle burned low with wax drips — cumulative wear/upkeep mounting each turn
-            f'<path d="M50 20 C55 27 58 30 58 36 a8 8 0 0 1 -16 0 C42 31 46 30 48 25 C49 31 52 31 50 27 Z" {FL}/>'
-            f'<line x1="50" y1="38" x2="50" y2="45" {STt}/>'
-            f'<path d="M38 46 C42 44 46 45 50 45 C54 45 58 44 62 46 V73 C62 76 60 77 56 77 H44 C40 77 38 76 38 73 Z" {FL}/>'
-            f'<ellipse cx="50" cy="79" rx="20" ry="4.5" {FL}/>'
-            f'<path d="M38 58 q-3 7 -1 14 a3 3 0 0 0 4 0 q1 -8 -3 -14 Z" {FL}/>'   # wax drip
-            f'<path d="M41 48 q9 4 18 0" {LWt}/>'
-            f'<g {LWt}><path d="M45 53 V73"/><path d="M55 53 V73"/></g>')
-I["aim"] = (  # a drawn bow firing an arrow into a bullseye target (aiming)
-            f'<path d="M24 24 C40 34 40 56 24 66" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>'
-            f'<path d="M24 24 L17 45 L24 66" {STt}/>'
-            f'<line x1="17" y1="45" x2="49" y2="45" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
-            f'<polygon points="17,45 24,42 24,48" {FL}/>'
-            f'<polygon points="55,45 47,41 49,45 47,49" {FL}/>'
-            f'<circle cx="66" cy="45" r="14" fill="none" stroke="currentColor" stroke-width="3.5"/>'
-            f'<circle cx="66" cy="45" r="6.5" fill="none" stroke="currentColor" stroke-width="2.5"/>'
-            f'<circle cx="66" cy="45" r="2.4" {FL}/>'
-            f'<g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="66" y1="27" x2="66" y2="33"/>'
-            f'<line x1="66" y1="57" x2="66" y2="63"/><line x1="82" y1="45" x2="86" y2="45"/></g>')
-I["awakening"] = sun(50, 48, 12)
-I["bait"] = (  # a fishhook with a wriggling worm threaded on it (the `lure` hook + bait)
-             f'<line x1="48" y1="22" x2="48" y2="56" {STm}/>'
-             f'<path d="M48 56 a12 12 0 1 0 24 0 V50" {STm}/>'
-             f'<circle cx="48" cy="22" r="5" fill="none" stroke="currentColor" stroke-width="3.4"/>'
-             f'<polygon points="72,40 67,50 77,50" {FL}/>'
-             f'<path d="M36 70 q7 -9 14 -4 q8 5 16 -3" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>'
-             f'<g {LWt}><path d="M44 66 v3 M52 66 v3 M60 65 v3"/></g>'
-             f'<circle cx="67" cy="62" r="1.6" {CUT}/>')
-I["blessing"] = (  # a winged heart with a sparkle above — a blessing
-                 f'<path d="{heart_d(50,57,32)}" {FL}/>'
-                 f'<path d="M33 49 C23 45 17 49 17 57 C23 54 25 55 29 57 C29 52 31 50 35 52 Z" {FL}/>'
-                 f'<path d="M67 49 C77 45 83 49 83 57 C77 54 75 55 71 57 C71 52 69 50 65 52 Z" {FL}/>'
-                 f'<g {LWt}><path d="M30 53 C26 52 22 53 19 56"/><path d="M70 53 C74 52 78 53 81 56"/></g>'
-                 + star(50, 31, 5, 2, 4, -90, FL))
-I["blight"] = (f'<path d="M52 20 C70 36 67 62 48 80 C35 63 31 42 52 20 Z" {FL}/>'
-               f'<path d="M34 36 L65 67 M62 36 L37 62" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>')
-I["bloodline"] = (  # a blood drop branching down into descendant drops (a lineage)
-                  f'<path d="M50 18 C50 18 42 30 42 36 a8 8 0 0 0 16 0 C58 30 50 18 50 18 Z" {FL}/>'
-                  f'<path d="M50 44 V52 M50 52 C50 52 36 56 36 63 M50 52 C50 52 64 56 64 63" {STm}/>'
-                  f'<path d="M36 59 C36 59 31 67 31 70 a5 5 0 0 0 10 0 C41 67 36 59 36 59 Z" {FL}/>'
-                  f'<path d="M64 59 C64 59 59 67 59 70 a5 5 0 0 0 10 0 C69 67 64 59 64 59 Z" {FL}/>')
-I["bloodstain"] = (  # an irregular splatter stain with flung droplets
-                   f'<path d="M38 32 C50 26 58 34 60 40 C70 38 75 48 68 54 C75 61 70 71 60 70 '
-                   f'C58 78 46 79 42 70 C32 73 25 62 32 56 C23 50 28 38 38 32 Z" {FL}/>'
-                   f'<ellipse cx="46" cy="44" rx="3.5" ry="5.5" fill="none" stroke="#fff" stroke-width="1.6"/>'
-                   f'<circle cx="74" cy="31" r="3" {FL}/><circle cx="27" cy="74" r="2.4" {FL}/>'
-                   f'<circle cx="79" cy="62" r="2" {FL}/><circle cx="34" cy="25" r="1.8" {FL}/>')
-I["bounty"] = (  # a "WANTED" reward poster with a star and a tack
-               f'<path d="M28 26 L72 24 L74 76 L26 74 Z" {FL}/>'
-               f'<g {LWt}><line x1="34" y1="34" x2="66" y2="33"/>'
-               f'<line x1="36" y1="64" x2="64" y2="64"/><line x1="40" y1="70" x2="60" y2="70"/></g>'
-               + star(50, 49, 11, 4.5, 5, -90, GL)
-               + f'<circle cx="50" cy="22" r="2.6" {FL}/>')
-I["bribery"] = (  # a cupped palm receiving coins from above (a payoff) — distinct from `theft`
-                f'<path d="M26 56 C30 54 34 56 40 60 H58 C64 60 64 68 58 68 H40 C32 68 26 64 26 56 Z" {FL}/>'
-                f'<g {LWt}><path d="M44 62 V68 M50 62 V68 M56 62 V68"/></g>'
-                f'<circle cx="44" cy="40" r="6" {FL}/><circle cx="44" cy="40" r="3.6" {CUT}/>'
-                f'<circle cx="58" cy="46" r="5" {FL}/><circle cx="58" cy="46" r="3" {CUT}/>'
-                f'<text x="44" y="43.5" font-family="Georgia,serif" font-size="8" font-weight="bold" text-anchor="middle" {FL}>$</text>')
-I["carrion"] = (  # a picked-clean ribcage carcass with a couple of flies
-                f'<path d="M50 22 V76" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'
-                + "".join(f'<circle cx="50" cy="{y}" r="2.6" {FL}/>' for y in (28, 40, 52, 64))
-                + f'<g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">'
-                + "".join(f'<path d="M50 {y} q-18 2 -16 18"/><path d="M50 {y} q18 2 16 18"/>' for y in (32, 44, 56))
-                + '</g>'
-                f'<circle cx="26" cy="30" r="2" {FL}/><circle cx="75" cy="34" r="1.8" {FL}/>')
-I["cell"] = (  # a JAIL cell: vertical bars behind top & bottom rails
-             f'<g {FL}>' + "".join(f'<rect x="{x}" y="24" width="5" height="52" rx="2"/>' for x in (28, 40, 52, 64)) + '</g>'
-             f'<rect x="24" y="30" width="52" height="5" rx="2.5" {FL}/>'
-             f'<rect x="24" y="65" width="52" height="5" rx="2.5" {FL}/>')
-I["collection"] = (  # a 2x2 display case of varied collected items — distinct from the `stash` chest
-                   f'<rect x="28" y="28" width="44" height="44" rx="3" {FL}/>'
-                   f'<g fill="#fff"><rect x="33" y="33" width="14" height="14" rx="1.5"/><rect x="53" y="33" width="14" height="14" rx="1.5"/>'
-                   f'<rect x="33" y="53" width="14" height="14" rx="1.5"/><rect x="53" y="53" width="14" height="14" rx="1.5"/></g>'
-                   + star(40, 40, 5, 2, 5, -90, FL)
-                   + f'<circle cx="60" cy="40" r="5" {FL}/>'
-                   + f'<polygon points="40,55 45,64 35,64" {FL}/>'
-                   + f'<path d="{heart_d(60,61,11)}" {FL}/>')
-I["component"] = (  # a microchip / IC with pins and a die
-                  f'<rect x="34" y="34" width="32" height="32" rx="2" {FL}/>'
-                  f'<rect x="40" y="40" width="20" height="20" rx="1.5" {CUT}/>'
-                  f'<circle cx="50" cy="50" r="3.5" {FL}/>'
-                  f'<g fill="#fff">'
-                  + "".join(f'<rect x="{x}" y="28" width="3" height="6"/><rect x="{x}" y="66" width="3" height="6"/>' for x in (38, 48.5, 59))
-                  + "".join(f'<rect x="28" y="{y}" width="6" height="3"/><rect x="66" y="{y}" width="6" height="3"/>' for y in (38, 48.5, 59))
-                  + '</g>')
-I["contested"] = (f'<path d="M36 22 V78 M64 22 V78" {STm}/><path d="M36 26 H63 L55 36 L63 46 H36 Z" {FL}/>'
-                  f'<path d="M64 54 H37 L45 64 L37 74 H64 Z" {FL}/>')
-I["credit"] = (  # a chip credit card with EMV chip + embossed number rows
-               f'<rect x="22" y="34" width="56" height="34" rx="4" {FL}/>'
-               f'<rect x="28" y="43" width="12" height="9" rx="1.5" {CUT}/>'              # chip
-               f'<path d="M31 43 V52 M37 43 V52 M28 47.5 H40" {STt}/>'                    # chip contacts
-               f'<g fill="#fff"><rect x="28" y="58" width="20" height="3" rx="1.5"/>'
-               f'<rect x="52" y="58" width="14" height="3" rx="1.5"/></g>'                # number groups
-               f'<line x1="48" y1="47" x2="70" y2="47" {LWt}/>')                          # embossed line
-I["croak"] = (f'<path d="M28 55 C28 35 72 35 72 55 C72 70 62 78 50 78 C38 78 28 70 28 55 Z" {FL}/>'
-              f'<circle cx="39" cy="39" r="8" {FL}/><circle cx="61" cy="39" r="8" {FL}/>'
-              f'<circle cx="39" cy="39" r="3" {CUT}/><circle cx="61" cy="39" r="3" {CUT}/><path d="M39 60 q11 8 22 0" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>')
-I["currency"] = (  # a paper banknote with a portrait window + corner marks
-                 f'<rect x="22" y="34" width="56" height="32" rx="2.5" {FL}/>'
-                 f'<rect x="26" y="38" width="48" height="24" rx="1.5" fill="none" stroke="#fff" stroke-width="1.6"/>'
-                 f'<ellipse cx="50" cy="50" rx="8.5" ry="10.5" {CUT}/>'
-                 f'<circle cx="50" cy="47" r="3" {FL}/><path d="M44 58 q6 -6 12 0" {STt}/>'
-                 f'<g fill="#fff"><circle cx="31" cy="43" r="2"/><circle cx="69" cy="57" r="2"/></g>')
-I["defense"] = (  # a round buckler shield with a central boss + ring of rivets
-                f'<circle cx="50" cy="50" r="27" {FL}/>'
-                f'<circle cx="50" cy="50" r="27" fill="none" stroke="#fff" stroke-width="1.8"/>'
-                f'<circle cx="50" cy="50" r="18" fill="none" stroke="#fff" stroke-width="1.6"/>'
-                f'<circle cx="50" cy="50" r="6" {CUT}/>'
-                + "".join(f'<circle cx="{onc(50,50,22.5,a)[0]:.1f}" cy="{onc(50,50,22.5,a)[1]:.1f}" r="1.8" fill="#fff"/>' for a in range(0, 360, 45)))
-I["delay"] = (  # a snail (slowness / postponement) — distinct from any clock/hourglass
-              f'<circle cx="56" cy="50" r="16" {FL}/>'
-              f'<path d="M56 50 a6 6 0 1 0 6 -6" fill="none" stroke="#fff" stroke-width="2.4"/>'
-              f'<path d="M40 66 C28 66 24 58 30 54 L42 52 C46 60 44 66 40 66 Z" {FL}/>'
-              f'<circle cx="27" cy="58" r="5.5" {FL}/>'
-              f'<path d="M24 54 V45 M31 54 V46" {STt}/>'
-              f'<circle cx="24" cy="44" r="1.7" {FL}/><circle cx="31" cy="45" r="1.7" {FL}/>')
-I["depletion"] = (f'<rect x="26" y="38" width="42" height="24" rx="3" {STm}/><rect x="68" y="45" width="6" height="10" rx="2" {FL}/>'
-                  f'<line x1="34" y1="69" x2="66" y2="31" {STm}/>')
-I["descent"] = (f'<line x1="50" y1="22" x2="50" y2="72" {ST}/><polyline points="34,56 50,74 66,56" {ST}/>'
-                f'<path d="M30 28 q20 8 40 0" {STh} opacity="0.45"/>')
-I["despair"] = (  # a broken heart, split by a jagged crack
-                f'<path d="{heart_d(50,54,44)}" {FL}/>'
-                f'<path d="M50 32 L44 45 L54 53 L46 63 L52 71" '
-                f'fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
-I["devotion"] = (  # a sacred flaming heart
-                 f'<path d="{heart_d(50,60,32)}" {FL}/>'
-                 f'<path d="M50 34 C54 40 56 43 56 47 a6 6 0 0 1 -12 0 C44 43 47 41 48 38 C49 42 51 42 51 40 C52 38 51 36 50 34 Z" {FL}/>'
-                 f'<path d="M40 54 q10 6 20 0" {LWt}/>'
-                 f'<path d="M50 28 V34" {STt}/>')
-I["divinity"] = (f'<ellipse cx="50" cy="29" rx="19" ry="7" fill="none" stroke="currentColor" stroke-width="4"/>'
-                 f'<path d="M50 39 L62 72 H38 Z" {FL}/>' + star(50, 55, 7, 2.8, 4, -90, CUT))
-I["doom"] = (  # a coffin marked with a cross — distinct from the hooded `death` reaper
-             f'<polygon points="42,22 58,22 68,42 63,76 50,80 37,76 32,42" {FL}/>'
-             f'<g {LWt}><path d="M50 30 V66 M41 44 H59"/></g>')
-I["duty"] = (  # a watch/summons bell (the call to duty) — distinct from the `task` clipboard
-             f'<path d="M50 24 a4 4 0 0 1 4 4 C63 31 66 48 66 64 H34 C34 48 37 31 46 28 a4 4 0 0 1 4 -4 Z" {FL}/>'
-             f'<rect x="30" y="64" width="40" height="6" rx="2" {FL}/>'
-             f'<circle cx="50" cy="75" r="4" {FL}/>'
-             f'<path d="M44 36 q-4 14 -1 26" {LWt}/>')
-I["elixir"] = (  # a round-bottom potion flask with liquid + rising bubbles
-               f'<circle cx="50" cy="58" r="17" {FL}/>'
-               f'<rect x="45" y="30" width="10" height="16" {FL}/>'
-               f'<rect x="44" y="23" width="12" height="8" rx="2" {FL}/>'
-               f'<path d="M35 56 q15 -7 30 0" {LWt}/>'
-               f'<g fill="#fff"><circle cx="45" cy="63" r="2.2"/><circle cx="56" cy="66" r="1.6"/><circle cx="50" cy="60" r="1.4"/></g>')
-I["enlightened"] = (  # a radiant lotus blossom (enlightenment) — distinct from the `knowledge` book
-                    f'<path d="M50 28 C45 42 45 54 50 64 C55 54 55 42 50 28 Z" {FL}/>'
-                    f'<path d="M50 64 C42 54 32 50 24 52 C28 62 38 68 50 68 Z" {FL}/>'
-                    f'<path d="M50 64 C58 54 68 50 76 52 C72 62 62 68 50 68 Z" {FL}/>'
-                    f'<path d="M50 65 C46 51 38 43 30 41 C30 55 40 67 50 67 Z" {FL}/>'
-                    f'<path d="M50 65 C54 51 62 43 70 41 C70 55 60 67 50 67 Z" {FL}/>'
-                    f'<g {STt}><line x1="50" y1="24" x2="50" y2="16"/><line x1="34" y1="28" x2="29" y2="22"/><line x1="66" y1="28" x2="71" y2="22"/></g>')
-I["eon"] = (  # an infinity symbol with a star (endless time) — distinct from the `time` clock
-            f'<path d="M50 50 C44 38 28 38 28 50 C28 62 44 62 50 50 C56 38 72 38 72 50 C72 62 56 62 50 50 Z" '
-            f'fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>'
-            + star(50, 50, 4, 1.6, 4, -90, FL))
-I["exposure"] = (  # a radiation dosimeter METER: gauge + needle in the red, trefoil on the body
-                 f'<path d="M22 60 A28 28 0 0 0 78 60" fill="none" stroke="currentColor" stroke-width="4"/>'
-                 + "".join(f'<line x1="{onc(50,60,24,a)[0]:.1f}" y1="{onc(50,60,24,a)[1]:.1f}" '
-                           f'x2="{onc(50,60,28,a)[0]:.1f}" y2="{onc(50,60,28,a)[1]:.1f}" stroke="currentColor" stroke-width="2.2"/>' for a in range(180, 361, 20))
-                 + f'<line x1="50" y1="60" x2="68" y2="45" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'
-                 f'<circle cx="50" cy="60" r="4.5" {FL}/>'
-                 f'<rect x="33" y="63" width="34" height="14" rx="2.5" {FL}/>'
-                 + "".join(f'<path d="{wedge(50,70,1.8,5.5,a,a+46)}" {CUT}/>' for a in (67, 187, 307))
-                 + f'<circle cx="50" cy="70" r="1.9" {CUT}/>')
-I["film"] = (f'<rect x="27" y="25" width="46" height="50" rx="3" {FL}/>'
-             f'<rect x="34" y="34" width="32" height="32" {CUT}/>'
-             # white sprocket perforations down both margins → reads as a film frame
-             f'<g fill="#fff">'
-             + "".join(f'<rect x="28.5" y="{y}" width="4" height="5" rx="1"/><rect x="67.5" y="{y}" width="4" height="5" rx="1"/>' for y in (30, 41, 52, 63))
-             + '</g>')
-I["fire"] = (  # a campfire: crossed logs under flames (distinct from the single `flame`)
-             f'<g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round">'
-             f'<line x1="30" y1="73" x2="62" y2="65"/><line x1="38" y1="73" x2="70" y2="65"/></g>'
-             f'<path d="M50 26 C58 38 66 42 66 54 a16 16 0 0 1 -32 0 C34 44 42 42 46 34 C47 44 52 44 54 40 C56 36 53 31 50 26 Z" {FL}/>'
-             f'<path d="M50 40 C54 47 58 49 58 55 a8 8 0 0 1 -16 0 C42 50 46 49 48 45 C49 51 52 50 50 47 Z" {CUT}/>')
-I["foreshadow"] = (  # a crystal ball on a stand (seeing what's to come) — distinct from the `omen` comet
-                   f'<circle cx="50" cy="46" r="20" {FL}/>'
-                   f'<path d="M38 38 q-4 8 0 16" {LWt}/>'
-                   + star(57, 40, 4.5, 1.8, 4, -90, CUT)
-                   + f'<path d="M34 64 H66 L60 73 H40 Z" {FL}/>')
-I["fuse"] = (f'<circle cx="44" cy="60" r="18" {FL}/>'                                   # round bomb body
-             f'<path d="M33 53 a12 12 0 0 1 9 -10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'  # shine
-             f'<rect x="39" y="41" width="10" height="8" rx="2" {FL}/>'                  # fuse socket/cap
-             f'<path d="M44 41 C50 30 40 26 54 20" {STm}/>'                              # lit fuse cord
-             + star(55, 17, 9, 3.2, 5, -90, FL))                                        # spark at the tip
-I["hack"] = (  # a terminal screen showing < > code + cursor — distinct from the `matrix` grid
-             f'<rect x="26" y="30" width="48" height="36" rx="3" {FL}/>'
-             f'<rect x="30" y="34" width="40" height="28" rx="1.5" {CUT}/>'
-             f'<g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">'
-             f'<path d="M41 42 L36 47 L41 52"/><path d="M57 42 L62 47 L57 52"/></g>'
-             f'<line x1="44" y1="57" x2="54" y2="57" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'
-             f'<rect x="44" y="66" width="12" height="6" {FL}/><rect x="36" y="72" width="28" height="4" rx="2" {FL}/>')
-I["hatchling"] = (  # a baby chick poking out of cracked shell halves (distinct from the cracking `hatching`)
-                  f'<path d="M30 60 Q50 70 70 60 L66 52 L60 58 L54 50 L48 58 L42 50 L36 58 L34 54 Z" {FL}/>'
-                  f'<circle cx="50" cy="46" r="13" {FL}/>'
-                  f'<circle cx="45" cy="44" r="2" {CUT}/><circle cx="55" cy="44" r="2" {CUT}/>'
-                  f'<polygon points="48,48 52,48 50,52" {CUT}/>'
-                  f'<path d="M40 36 L44 30 L48 36 L52 30 L56 36 Q50 32 40 36 Z" {FL}/>'
-                  f'<path d="M50 33 V27" {STt}/>')
-I["hope"] = sun(50, 45, 11) + f'<path d="{heart_d(50,67,20)}" {FL}/>'
-I["hone"] = (f'<polygon points="31,72 66,26 75,35 40,81" {FL}/><polygon points="31,72 49,49 58,58 40,81" {SH2}/>'
-             f'<path d="M26 32 L43 49 M57 63 L74 80" {STh} opacity="0.55"/>')
-I["hoofprint"] = (f'<path d="M34 35 C28 52 34 72 50 78 C66 72 72 52 66 35 L57 39 C62 54 57 64 50 68 C43 64 38 54 43 39 Z" {FL}/>'
-                  f'<path d="M50 40 V68" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>')
-I["hour"] = (  # a pocket watch with crown + ring (distinct from the wall-clock `time`)
-             f'<circle cx="50" cy="55" r="22" {FL}/>'
-             f'<circle cx="50" cy="55" r="22" fill="none" stroke="#fff" stroke-width="1.8"/>'
-             f'<rect x="44" y="25" width="12" height="7" rx="2" {FL}/>'
-             f'<rect x="45.5" y="18" width="9" height="6" rx="3" fill="none" stroke="currentColor" stroke-width="3"/>'
-             f'<g {LWt}><line x1="50" y1="55" x2="50" y2="41"/><line x1="50" y1="55" x2="60" y2="59"/></g>'
-             f'<circle cx="50" cy="55" r="2" {CUT}/>')
-I["impostor"] = (f'<path d="M25 43 C38 32 62 32 75 43 C72 63 62 73 50 73 C38 73 28 63 25 43 Z" {FL}/>'
-                 f'<circle cx="40" cy="50" r="5" {CUT}/><circle cx="60" cy="50" r="5" {CUT}/><path d="M42 65 q8 -5 16 0" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>')
-I["ingenuity"] = (  # a glowing idea lightbulb with rays + filament
-                  f'<path d="M37 41 a13 13 0 1 1 26 0 C61 48 57 51 57 57 H43 C43 51 39 48 37 41 Z" {FL}/>'
-                  f'<rect x="43" y="57" width="14" height="4" {FL}/><rect x="44" y="61" width="12" height="4" {FL}/>'
-                  f'<path d="M46 65 h8" {STm}/>'
-                  f'<path d="M44 56 V45 a6 6 0 0 1 12 0 V56 M50 41 q-3 5 0 13" {LWt}/>'
-                  f'<g {STt}><line x1="50" y1="22" x2="50" y2="16"/><line x1="30" y1="30" x2="25" y2="25"/><line x1="70" y1="30" x2="75" y2="25"/></g>')
-I["intel"] = (  # a dossier folder with a ruled document peeking out — distinct from the `discovery` magnifier
-              f'<rect x="34" y="30" width="32" height="34" rx="1.5" {CUT}/>'
-              f'<g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="40" y1="38" x2="60" y2="38"/>'
-              f'<line x1="40" y1="44" x2="60" y2="44"/><line x1="40" y1="50" x2="54" y2="50"/></g>'
-              f'<path d="M22 48 H40 L44 44 H78 V74 H22 Z" {FL}/>'
-              f'<path d="M22 54 H78" {LWt}/>')
-I["intervention"] = (  # a beam of divine light breaking through clouds, from a radiant star
-                     f'<polygon points="45,24 55,24 72,70 28,70" {FL}/>'
-                     f'<g {LWt}><line x1="50" y1="28" x2="50" y2="68"/>'
-                     f'<line x1="46" y1="34" x2="40" y2="66"/><line x1="54" y1="34" x2="60" y2="66"/></g>'
-                     + star(50, 24, 8, 3, 8, -90, FL)
-                     + f'<path d="M24 70 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 V78 H24 Z" {FL}/>')
-I["keyword"] = key_shape()
-I["ki"] = (  # an open martial-arts palm inside an energy enso ring (chi)
-           f'<path d="M71 33 A28 28 0 1 1 64 26" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>'
-           f'<path d="M40 66 C40 54 42 50 50 50 C58 50 60 54 60 66 C60 68 58 69 56 69 H44 C42 69 40 68 40 66 Z" {FL}/>'
-           f'<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">'
-           f'<line x1="43" y1="54" x2="42" y2="37"/><line x1="49" y1="54" x2="49" y2="34"/>'
-           f'<line x1="55" y1="54" x2="56" y2="37"/><line x1="61" y1="56" x2="63" y2="43"/></g>'
-           f'<path d="M40 58 C34 56 31 60 33 65" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>'
-           f'<path d="M42 56 q9 -3 18 0" {LWt}/>')
-I["kick"] = (  # a bent leg kicking with an impact burst — distinct from the standing `haste` boot
-             f'<path d="M26 32 L44 50 L68 46" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'
-             f'<path d="M68 46 L80 42 L78 54 Z" {FL}/>'
-             + star(80, 48, 9, 3, 8, -90, FL)
-             + f'<g {STt}><line x1="58" y1="34" x2="64" y2="29"/><line x1="60" y1="60" x2="66" y2="64"/></g>')
-I["knickknack"] = (f'<rect x="32" y="35" width="36" height="36" rx="6" {FL}/>' + star(50, 53, 13, 5, 6, -90, CUT))
-I["loot"] = (  # an open treasure chest spilling coins — distinct from the `treasure` drawstring bag
-             f'<path d="M26 52 H74 V70 Q74 74 70 74 H30 Q26 74 26 70 Z" {FL}/>'
-             f'<path d="M26 52 Q26 36 50 34 Q74 36 74 52 Z" {FL}/>'
-             f'<path d="M26 52 H74" {LW}/>'
-             f'<g {LWt}><path d="M40 52 V74 M60 52 V74"/></g>'
-             f'<rect x="46" y="54" width="8" height="9" rx="1.5" {CUT}/>'
-             f'<circle cx="36" cy="47" r="4" {FL}/><circle cx="36" cy="47" r="2.4" {CUT}/>'
-             f'<circle cx="50" cy="44" r="4.5" {FL}/><circle cx="50" cy="44" r="2.8" {CUT}/>'
-             f'<circle cx="64" cy="47" r="4" {FL}/><circle cx="64" cy="47" r="2.4" {CUT}/>')
-I["loyalty"] = (f'<polygon points="28,70 34,37 47,55 50,31 53,55 66,37 72,70" {FL}/>'
-                f'<rect x="30" y="70" width="40" height="7" rx="2" {FL}/>' + star(50, 58, 6, 2.4, 5, -90, CUT))
-I["magnet"] = (f'<path d="M30 31 V56 a20 20 0 0 0 40 0 V31 H58 V56 a8 8 0 0 1 -16 0 V31 Z" {FL}/>'
-               f'<rect x="30" y="31" width="12" height="11" {CUT}/><rect x="58" y="31" width="12" height="11" {CUT}/>')
-I["manabond"] = (f'<circle cx="36" cy="50" r="12" {FL}/><circle cx="64" cy="50" r="12" {FL}/><path d="M48 50 H52" {STm}/>'
-                 + star(36, 50, 5, 2, 5, -90, CUT) + star(64, 50, 5, 2, 5, -90, CUT))
-I["mannequin"] = (f'<circle cx="50" cy="31" r="8" {FL}/><path d="M50 39 V65 M34 49 H66 M50 65 L38 80 M50 65 L62 80" {STm}/>'
-                  f'<path d="M28 20 C38 26 62 26 72 20" {STh} opacity="0.5"/>')
-I["mask"] = (  # a masquerade eye-mask on a stick (distinct from the full-face `impostor`)
-             f'<path d="M24 42 C24 36 32 34 38 36 C44 33 56 33 62 36 C68 34 76 36 76 42 '
-             f'C76 54 66 60 58 56 C54 60 46 60 42 56 C34 60 24 54 24 42 Z" {FL}/>'
-             f'<ellipse cx="38" cy="46" rx="6" ry="4.5" {CUT}/><ellipse cx="62" cy="46" rx="6" ry="4.5" {CUT}/>'
-             f'<path d="M30 40 q4 -3 8 -1 M70 40 q-4 -3 -8 -1" {LWt}/>'
-             f'<line x1="62" y1="57" x2="72" y2="74" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>')
-I["midway"] = (f'<path d="M28 74 H72 L58 29 H42 Z" {FL}/><path d="M50 29 V74" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>'
-               f'<path d="M39 51 H61" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>')
-I["necrodermis"] = (  # a metallic visored skull (living metal) — distinct from the `corpse` skeleton
-                    f'<path d="M50 24 C36 24 28 34 28 48 C28 58 34 64 40 67 V74 H60 V67 C66 64 72 58 72 48 C72 34 64 24 50 24 Z" {FL}/>'
-                    f'<path d="M34 44 H66 V50 H56 L52 60 H48 L44 50 H34 Z" {CUT}/>'
-                    f'<g {LWt}><path d="M50 24 V40 M38 30 H62 M40 68 V74 M50 67 V74 M60 68 V74"/></g>')
-I["night"] = (  # a crescent moon with stars and a wisp of cloud (distinct from `dream`)
-              f'<path d="M60 58 A21 21 0 1 1 47 26 A16 16 0 1 0 60 58 Z" {FL}/>'
-              + star(70, 30, 5, 2, 5, -90, FL) + star(32, 64, 4, 1.6, 5, -90, FL) + star(64, 71, 3, 1.2, 5, -90, FL)
-              + f'<path d="M28 46 q9 -3 17 0 q6 -2 11 1" {STt}/>')
-I["oil"] = (  # an oil drop falling into a rippling puddle
-            f'<path d="M50 22 C50 22 38 42 38 52 a12 12 0 0 0 24 0 C62 42 50 22 50 22 Z" {FL}/>'
-            f'<path d="M44 44 q-3 5 0 10" {LWt}/>'
-            f'<ellipse cx="50" cy="71" rx="23" ry="6.5" {FL}/>'
-            f'<ellipse cx="50" cy="71" rx="14" ry="3.6" fill="none" stroke="#fff" stroke-width="1.6"/>'
-            f'<ellipse cx="50" cy="71" rx="6.5" ry="1.6" fill="none" stroke="#fff" stroke-width="1.4"/>')
-I["palliation"] = (f'<rect x="25" y="42" width="50" height="16" rx="8" {FL}/><rect x="42" y="25" width="16" height="50" rx="8" {FL}/>'
-                   f'<circle cx="50" cy="50" r="5" {CUT}/>')
-I["poison"] = (  # a poison bottle with a skull-and-label
-               f'<rect x="44" y="22" width="12" height="8" rx="2" {FL}/>'
-               f'<path d="M42 30 H58 V40 C64 44 66 52 66 60 C66 72 58 78 50 78 C42 78 34 72 34 60 C34 52 36 44 42 40 Z" {FL}/>'
-               f'<rect x="40" y="50" width="20" height="20" rx="2" {CUT}/>'
-               + skull(50, 60, 0.22, teeth=False, detail=False))
-I["possession"] = (f'<circle cx="58" cy="43" r="15" {SH2}/><path d="M28 78 V58 a4 4 0 0 1 8 0 V48 a4 4 0 0 1 8 0 V50 a4 4 0 0 1 8 0 V55 a4 4 0 0 1 8 0 V64 C60 76 52 82 42 82 Z" {FL}/>')
-I["prey"] = (  # an animal paw-print track (hunting prey) — its own icon, no longer aim+star
-             f'<path d="M37 58 C37 50 43 47 50 47 C57 47 63 50 63 58 C63 67 56 71 50 71 C44 71 37 67 37 58 Z" {FL}/>'
-             f'<g {FL}><ellipse cx="39" cy="42" rx="4.5" ry="6"/><ellipse cx="50" cy="38" rx="4.5" ry="6"/>'
-             f'<ellipse cx="61" cy="42" rx="4.5" ry="6"/><ellipse cx="69" cy="53" rx="4" ry="5"/></g>')
-I["rally"] = (  # a raised clenched fist (rallying) — distinct from the `muster` banner
-              f'<rect x="40" y="60" width="20" height="22" rx="2" {FL}/>'
-              f'<path d="M36 50 C36 44 40 40 46 40 H58 C62 40 66 44 66 50 V62 H36 Z" {FL}/>'
-              f'<path d="M36 53 C30 53 27 59 31 64" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>'
-              f'<g {LWt}><path d="M44 47 V61 M52 46 V61 M60 47 V61"/><path d="M37 55 H65"/></g>')
-I["rejection"] = (f'<circle cx="50" cy="50" r="28" fill="none" stroke="currentColor" stroke-width="6"/><line x1="31" y1="69" x2="69" y2="31" {ST}/>')
-I["reprieve"] = (  # a dove with an olive branch (mercy / a stay) — distinct from hourglass/shield
-                 f'<path d="M28 56 C36 46 48 44 60 48 C66 40 72 40 76 38 C74 46 72 50 66 52 C70 56 64 62 54 62 L40 64 C34 64 30 60 28 56 Z" {FL}/>'
-                 f'<path d="M44 52 C50 45 58 45 64 49 C58 53 51 54 44 52 Z" {LWt}/>'
-                 f'<circle cx="70" cy="44" r="1.7" {CUT}/>'
-                 f'<path d="M26 60 q-7 1 -12 6" {STt}/><circle cx="15" cy="64" r="1.9" {FL}/><circle cx="20" cy="62" r="1.7" {FL}/>')
-I["rev"] = (f'<path d="M25 64 a25 25 0 0 1 50 0" {STm}/><line x1="50" y1="64" x2="66" y2="45" {ST}/>'
-            f'<circle cx="50" cy="64" r="4" {FL}/><path d="M31 64 H69" {STh} opacity="0.5"/>')
-I["ritual"] = (f'<rect x="35" y="42" width="8" height="31" rx="2" {FL}/><rect x="57" y="42" width="8" height="31" rx="2" {FL}/>'
-               + flame_layers() + f'<path d="M28 75 H72" {STt}/>')
-I["rope"] = (f'<path d="M31 55 a19 19 0 1 1 38 0 a14 14 0 1 1 -28 0 a9 9 0 1 1 18 0" {STm}/>')
-I["scream"] = (f'<path d="M50 22 C36 22 30 36 30 52 C30 70 40 80 50 80 C60 80 70 70 70 52 C70 36 64 22 50 22 Z" {FL}/>'
-               f'<circle cx="42" cy="45" r="4" {CUT}/><circle cx="58" cy="45" r="4" {CUT}/><ellipse cx="50" cy="63" rx="7" ry="11" {CUT}/>')
-I["scroll"] = (  # a horizontal rolled scroll: two rollers + parchment with text
-               f'<rect x="30" y="34" width="40" height="32" {FL}/>'
-               f'<g {LWt}><line x1="37" y1="42" x2="63" y2="42"/><line x1="37" y1="50" x2="63" y2="50"/>'
-               f'<line x1="37" y1="58" x2="57" y2="58"/></g>'
-               f'<rect x="24" y="30" width="10" height="40" rx="5" {FL}/>'
-               f'<rect x="66" y="30" width="10" height="40" rx="5" {FL}/>'
-               f'<g {LWt}><line x1="29" y1="34" x2="29" y2="66"/><line x1="71" y1="34" x2="71" y2="66"/></g>')
-I["sleight"] = (f'<rect x="31" y="31" width="28" height="40" rx="3" transform="rotate(-12 45 51)" {FL}/>'
-                f'<rect x="43" y="28" width="28" height="40" rx="3" transform="rotate(12 57 48)" {FL}/>' + star(55, 48, 5, 2, 4, -90, CUT))
-I["slumber"] = (  # a pillow on a bed with rising Zzz — distinct from the closed-eyes `sleep` face
-                f'<path d="M22 58 C22 50 30 47 50 47 C70 47 78 50 78 58 V64 C78 68 74 70 68 70 H32 C26 70 22 68 22 64 Z" {FL}/>'
-                f'<path d="M30 54 q20 -5 40 0" {LWt}/>'
-                f'<rect x="20" y="70" width="60" height="6" rx="2" {FL}/>'
-                f'<text x="56" y="38" font-family="Georgia,serif" font-size="16" font-weight="bold" {FL}>Z</text>'
-                f'<text x="67" y="30" font-family="Georgia,serif" font-size="11" font-weight="bold" {FL}>z</text>')
-I["spark"] = (  # a bright 4-point sparkle with drifting particles
-              f'<polygon points="50,20 55,44 80,50 55,56 50,80 45,56 20,50 45,44" {FL}/>'
-              f'<polygon points="50,38 53,47 62,50 53,53 50,62 47,53 38,50 47,47" {CUT}/>'
-              f'<circle cx="71" cy="29" r="2.4" {FL}/><circle cx="29" cy="69" r="2" {FL}/>')
-I["spooky"] = (  # a carved jack-o'-lantern — distinct from the `ghostform` ghost
-               f'<path d="M48 34 C46 30 44 28 40 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'
-               f'<path d="M50 36 C42 30 30 34 28 50 C26 64 36 74 50 74 C64 74 74 64 72 50 C70 34 58 30 50 36 Z" {FL}/>'
-               f'<g {LWt}><path d="M42 40 q-5 14 0 30 M58 40 q5 14 0 30"/></g>'
-               f'<polygon points="38,50 46,46 44,54" {CUT}/><polygon points="62,50 54,46 56,54" {CUT}/>'
-               f'<polygon points="47,56 53,56 50,61" {CUT}/>'
-               f'<path d="M38 64 L43 62 L46 66 L50 62 L54 66 L57 62 L62 64 L57 70 L43 70 Z" {CUT}/>')
-I["strife"] = (  # two opposing forces clashing at a central burst
-              f'<path d="M22 36 L40 50 L22 64" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
-              f'<path d="M78 36 L60 50 L78 64" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
-              + star(50, 50, 14, 5, 8, -90, FL) + f'<circle cx="50" cy="50" r="4" {GL}/>')
-I["ticket"] = ticket_shape()
-I["unity"] = (f'<circle cx="39" cy="50" r="15" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="61" cy="50" r="15" fill="none" stroke="currentColor" stroke-width="6"/>'
-              f'<circle cx="50" cy="50" r="5" {FL}/>')
-I["unlock"] = lock_shape(opened=True)
-I["valor"] = (  # an award medal on a ribbon with a star
-              f'<path d="M40 24 L50 46 L42 50 L34 28 Z" {FL}/>'
-              f'<path d="M60 24 L50 46 L58 50 L66 28 Z" {FL}/>'
-              f'<circle cx="50" cy="60" r="17" {FL}/>'
-              f'<circle cx="50" cy="60" r="17" fill="none" stroke="#fff" stroke-width="1.6"/>'
-              + star(50, 60, 9, 3.6, 5, -90, CUT))
-I["volatile"] = (  # an Erlenmeyer flask fizzing over with an explosive burst
-                 f'<path d="M45 24 H55 V38 L67 68 a4 4 0 0 1 -4 6 H37 a4 4 0 0 1 -4 -6 L45 38 Z" {FL}/>'
-                 f'<path d="M40 56 H60" {LWt}/>'
-                 + star(50, 19, 9, 3, 8, -90, FL)
-                 + f'<circle cx="41" cy="15" r="2.4" {FL}/><circle cx="61" cy="13" r="2" {FL}/>')
-I["voyage"] = (f'<path d="M24 63 Q50 76 76 63 Q70 78 50 80 Q30 78 24 63 Z" {FL}/><path d="M50 24 V64" {STm}/>'
-               f'<path d="M50 28 L70 58 H50 Z" {FL}/><path d="M50 35 L33 58 H50 Z" {SH2}/>')
-I["wreck"] = (f'<path d="M25 67 Q50 80 75 67 Q66 78 50 80 Q34 78 25 67 Z" {FL}/>'
-              f'<path d="M39 27 L65 70 M62 30 L35 70" {STm}/><path d="M26 82 q24 -8 48 0" {STh} opacity="0.45"/>')
-
-# ---------------- P/T COUNTERS -------------------------------------------
-def pt(top, bot, sign):
-    return (f'<text x="50" y="44" font-family="Georgia,serif" font-weight="700" font-size="26" '
-            f'text-anchor="middle" {FL}>{sign}{top}</text>'
-            f'<line x1="31" y1="50" x2="69" y2="50" stroke="currentColor" stroke-width="2.4" opacity="0.5"/>'
-            f'<text x="50" y="78" font-family="Georgia,serif" font-weight="700" font-size="26" '
-            f'text-anchor="middle" {FL}>{sign}{bot}</text>')
-PLUS = [(1,1),(0,1),(1,0),(0,2),(2,0),(1,2),(2,1),(2,2)]
-for a,b in PLUS:
-    I[f"plus-{a}-{b}"] = pt(a,b,"+")
-    I[f"minus-{a}-{b}"] = pt(a,b,"−")
-# blank medallion (for arbitrary values overlaid by CSS/JS)
-I["pt-blank"] = f'<line x1="31" y1="50" x2="69" y2="50" stroke="currentColor" stroke-width="2.4" opacity="0.5"/>'
-
-# =========================================================================
-def bead_ring():
-    # denticle / bead ring just inside the rim — classic minted-coin detail, solid black
-    s = ''
-    for i in range(40):
-        x, y = onc(50, 50, 41, i*360/40)
-        s += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.15" fill="currentColor"/>'
-    return s
-FRAME = (  # pure black-and-white minted rim: outer ring + denticle beads + inner ring
-    '<circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="2.6"/>'
-    + bead_ring()
-    + '<circle cx="50" cy="50" r="37" fill="none" stroke="currentColor" stroke-width="1.4"/>')
-
-BG = '#17171c'   # dark disc background (real MTG counters: dark disc, white symbol)
-
-def wrap(inner):
-    body = f'  {FRAME}\n  {inner}\n'
-    # HARD GUARANTEE of pure black & white: strip every opacity attribute so no shape
-    # can render as a translucent (gray) tone.
-    body = re.sub(r'\s+opacity="[^"]*"', '', body)
-    body = re.sub(r"\s+opacity='[^']*'", '', body)
-    # INVERT the palette to the real-MTG-counter look: a dark disc with a WHITE frame +
-    # symbol and DARK cut-out detail. Icons are authored black-body (currentColor) + white
-    # detail (#fff); here we flip both. Order matters — retire #fff first so the currentColor
-    # -> #fff step below doesn't get re-flipped.
-    body = body.replace('#fff', BG)              # white cut/glint/detail -> dark cut-out
-    body = body.replace('currentColor', '#fff')  # black bodies / frame / line-art -> white
-    bg = f'  <circle cx="50" cy="50" r="50" fill="{BG}"/>\n'
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">\n'
-            + bg + body + '</svg>\n')
-
-# =========================================================================
-# DECORATIVE SURROUND FLOURISHES (framing flair, like the ki enso ring).
-# Authored in the black-body convention (currentColor/#fff) so wrap() inverts them to
-# white. They live in the annulus (r ~32-37) between the subject and the inner frame ring.
-def sur_dots(n=20, r=35, rr=1.15, a0=0):
-    return "".join(f'<circle cx="{onc(50,50,r,a0+i*360/n)[0]:.1f}" cy="{onc(50,50,r,a0+i*360/n)[1]:.1f}" r="{rr}" {FL}/>' for i in range(n))
-def sur_ticks(n=24, r0=32.5, r1=36.5, w=1.7):
-    return (f'<g stroke="currentColor" stroke-width="{w}" stroke-linecap="round">'
-            + "".join(f'<line x1="{onc(50,50,r0,i*360/n)[0]:.1f}" y1="{onc(50,50,r0,i*360/n)[1]:.1f}" x2="{onc(50,50,r1,i*360/n)[0]:.1f}" y2="{onc(50,50,r1,i*360/n)[1]:.1f}"/>' for i in range(n)) + '</g>')
-def sur_spikes(n=20, r0=32.5, r1=37, frac=0.5):
-    hw = 180.0/n*frac
-    out = ''
-    for i in range(n):
-        a = i*360.0/n
-        tip = onc(50, 50, r1, a); b1 = onc(50, 50, r0, a-hw); b2 = onc(50, 50, r0, a+hw)
-        out += f'<polygon points="{tip[0]:.1f},{tip[1]:.1f} {b1[0]:.1f},{b1[1]:.1f} {b2[0]:.1f},{b2[1]:.1f}" {FL}/>'
-    return out
-def sur_enso(r=31, w=3.4, a0=-52, a1=232):
-    x0, y0 = onc(50, 50, r, a0); x1, y1 = onc(50, 50, r, a1)
-    large = 1 if (a1-a0) % 360 > 180 else 0
-    return f'<path d="M{x0:.1f} {y0:.1f} A{r} {r} 0 {large} 1 {x1:.1f} {y1:.1f}" fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round"/>'
-def sur_rays(n=12, r0=33.5, r1=37, w=2.0):
-    return (f'<g stroke="currentColor" stroke-width="{w}" stroke-linecap="round">'
-            + "".join(f'<line x1="{onc(50,50,r0,i*360/n)[0]:.1f}" y1="{onc(50,50,r0,i*360/n)[1]:.1f}" x2="{onc(50,50,r1,i*360/n)[0]:.1f}" y2="{onc(50,50,r1,i*360/n)[1]:.1f}"/>' for i in range(n)) + '</g>')
-def sur_sparkles(pts=None):
-    pts = pts or [(27, 27), (73, 27), (27, 73), (73, 73)]
-    return "".join(star(x, y, 3.6, 1.35, 4, -90, FL) for x, y in pts)
-def sur_arcs():  # a swoosh above and below (brushstroke frame)
-    return (f'<path d="M28 30 A32 32 0 0 1 72 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
-            f'<path d="M28 70 A32 32 0 0 0 72 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')
-
-# Per-icon flair assignment. Each icon gets a thematic surround (deathtouch & menace
-# excluded per user; P/T counters excluded so they match the inline renderer).
-_R = sur_rays(12, 33.5, 37, 2.0)     # radiant — holy / light / valuable / vision
-_S = sur_spikes(20, 32.5, 37, 0.5)   # jagged spikes — aggressive / fire / decay (sharp texture)
-_D = sur_dots(20, 35.5, 1.1)         # orbit dots — organic / neutral / time / water
-_T = sur_ticks(24, 32.5, 36.5, 1.7)  # radial ticks — mechanical / measured / tool
-_K = sur_sparkles()                  # corner sparkles — treasure / magic / luck
-_E = sur_enso()                      # brush ring — energy / spirit / flow
-_FX = {
-    _R: ["aegis","awakening","blessing","crystal","defense","devotion","divinity","exalted","experience",
-         "flash","flying","foreshadow","gem","healing","hexproof","hexproof-black","hexproof-blue",
-         "hexproof-green","hexproof-red","hexproof-white","hope","ice","immunity","incarnation","ingenuity",
-         "intervention","lifelink","lore","loyalty","muster","palliation","phylactery","quest","rally",
-         "reprieve","revival","shield","soul","story","study","unity","valor","verse","vitality","vow","ward"],
-    _S: ["arrow","arrowhead","blaze","blight","burden","carrion","charge","corruption","death","decayed",
-         "descent","despair","double-strike","ember","finality","fire","first-strike","flame","fury","hit",
-         "hone","hunger","infection","javelin","kick","mine","mining","necrodermis","ore","pain",
-         "paralyzation","petrification","phyresis","plague","pressure","rad","rejection","rev","ritual",
-         "rust","scream","shred","skull","spite","spooky","strife","stun","takeover","training",
-         "training-swords","trample","velocity","void","volatile","wreck"],
-    _D: ["acorn","age","aim","bait","blood","bloodline","bloodstain","book","brain","brick","cage","cell",
-         "collection","contested","corpse","credit","croak","cube","currency","defender","delay","depletion",
-         "dream","echo","egg","enlightened","eon","eruption","exposure","eyeball","eyestalk","fade","fate",
-         "feather","feeding","fellowship","fetch","film","flood","fungus","ghostform","growth","hack","haste",
-         "hatching","hatchling","hoofprint","hour","hourglass","impostor","incubation","indestructible","intel",
-         "invitation","isolation","judgment","knowledge","level","loot","lure","manifestation","mannequin",
-         "mask","matrix","memory","midway","mire","music","nest","net","night","oil","page","pause","petal",
-         "poison","polyp","possession","prey","pupa","reach","ribbon","rope","scroll","shadow","shell","sleep",
-         "slime","slumber","soot","spore","suspect","task","tide","time","tower","vigilance","voyage","wind"],
-    _T: ["bounty","bribery","component","crank","duty","glyph","keyword","magnet","pin","plot","point",
-         "stash","storage","supply","theft","ticket","unlock","winch"],
-    _K: ["coin","elixir","everything","fuse","gold","knickknack","luck","manabond","omen","silver","sleight",
-         "spark","treasure","wage","wish"],
-    _E: ["energy","harmony","influence","ki"],
-}
-SURROUND_FX = {}
-for _motif, _names in _FX.items():
-    for _n in _names:
-        SURROUND_FX[_n] = _motif
-
-count = 0
-for name, inner in I.items():
-    fx = SURROUND_FX.get(name, '') if name not in ('deathtouch', 'menace') else ''
-    with open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8") as f:
-        f.write(wrap(inner + fx))
-    count += 1
-names = sorted(I)
-cards = "\n".join(
-    f'<figure><span class="token"><img src="{name}.svg" alt="{name}"></span><figcaption>{name}</figcaption></figure>'
-    for name in names
-)
-index_html = f'''<!doctype html>
-<meta charset="utf-8">
-<title>Counter icons</title>
-<style>
-  body {{ margin: 24px; background: #101014; color: #eeeef4; font-family: system-ui, sans-serif; }}
-  h1 {{ margin: 0 0 16px; font-size: 18px; font-weight: 650; }}
-  .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px; }}
-  figure {{ margin: 0; text-align: center; }}
-  .token {{ display: inline-grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #efe7d2; box-shadow: 0 0 0 1px rgba(0,0,0,.45); }}
-  img {{ display: block; width: 72px; height: 72px; }}
-  figcaption {{ margin-top: 6px; color: #aaaab6; font-size: 11px; overflow-wrap: anywhere; }}
-</style>
-<h1>Counter icon set - {len(names)} icons</h1>
-<div class="grid">
-{cards}
-</div>
-'''
-with open(os.path.join(OUT, "_index.html"), "w", encoding="utf-8") as f:
-    f.write(index_html)
-print(f"Wrote {count} SVGs to {OUT}")
+"""Writes the counters' tokens into this folder: `python3 SVGs/_generate_icons.py`, then raise ICON_VER in ui-battlefield.js.
+A new one is a line S['name'] = ... below; its name also goes in COUNTER_ICON_SET (printed at the end).
+
+The counters' symbols in the look of Magic's own: one bold white shape on a dark token, cut by dark lines wide enough
+to be seen at 21 pixels (4 units or more). A counter with a symbol of its own on a punchcard, a card or in Arena has that
+one (flying, stun, finality, shield, poison, lore, loyalty, defense, energy ...), drawn here by hand; any other has something
+from the cards that use it. Everything stays within 40 units of the middle (50, 50)."""
+import math, os
+
+W, K = '#fff', '#111115'          # the symbol, and what is cut out of it (the token's own ground)
+
+def f(d, c=W): return f'<path d="{d}" fill="{c}"/>'
+def k(d): return f(d, K)
+def e(d, c=W): return f'<path d="{d}" fill="{c}" fill-rule="evenodd"/>'
+def s(d, w=5, c=W, cap='round'): return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="{cap}" stroke-linejoin="round"/>'
+def ks(d, w=4): return s(d, w, K)
+def o(x, y, r, c=W): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>'
+def ring(r, w=5, c=W, x=50, y=50): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="none" stroke="{c}" stroke-width="{w}"/>'
+def el(x, y, a, b, c=W): return f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="{c}"/>'
+def r(x, y, w, h, c=W, q=0): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{q}" fill="{c}"/>'
+def t(g, x=0, y=0, z=1, a=0): return f'<g transform="translate({x} {y}) rotate({a}) scale({z})">{g}</g>'
+def turn(g, a, x=50, y=50): return f'<g transform="rotate({a} {x} {y})">{g}</g>'
+def both(g): return g + f'<g transform="matrix(-1 0 0 1 100 0)">{g}</g>'          # and its mirror image
+def around(g, n, a0=0): return ''.join(turn(g, a0 + i * 360 / n) for i in range(n))
+def at(x, y, q, a): return x + q * math.cos(math.radians(a)), y + q * math.sin(math.radians(a))
+def pts(p, c=W): return f'<polygon points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in p)}" fill="{c}"/>'
+def star(x, y, R, q, n, a=-90, c=W): return pts([at(x, y, q if i % 2 else R, a + i * 180 / n) for i in range(2 * n)], c)
+def wedge(q0, q1, a0, a1, c=W):
+    m = [a0 + (a1 - a0) * i / 12 for i in range(13)]
+    return pts([at(50, 50, q1, a) for a in m] + [at(50, 50, q0, a) for a in reversed(m)], c)
+def swirl(turns, q0, q1, w0, w1, a0=0, x=50, y=50, c=W):
+    """A spiral band from radius q0 to q1, w0 to w1 wide (a pointed end has 0)."""
+    n, out, inn = 70, [], []
+    for i in range(n + 1):
+        u = i / n; a, q, w = a0 + 360 * turns * u, q0 + (q1 - q0) * u, w0 + (w1 - w0) * u
+        out.append(at(x, y, q + w / 2, a)); inn.append(at(x, y, q - w / 2, a))
+    return pts(out + inn[::-1], c)
+
+# ---- shapes used by a few that belong together
+SWORD = pts([(0, -36), (6, -27), (6, 10), (-6, 10), (-6, -27)]) + r(-15, 10, 30, 6, q=2) + r(-3.5, 16, 7, 12) + o(0, 31, 5)
+CRESCENT = f('M42 11 A39.5 39.5 0 1 1 15 68 A33 33 0 1 0 42 11 Z')
+ARROW = pts([(0, -36), (11, -18), (4, -20), (4, 22), (10, 28), (10, 38), (0, 30), (-10, 38), (-10, 28), (-4, 22), (-4, -20), (-11, -18)])
+def flame(x=0, y=0, z=1): return t(f('M50 90 C32 90 20 78 20 62 C20 48 30 42 32 28 C40 32 43 38 42 46 C48 38 52 26 46 10 C62 18 66 32 66 42 C69 40 71 36 71 32 C78 42 81 52 80 62 C79 78 68 90 50 90 Z'), x, y, z)
+def skull(x=0, y=0, z=1): return t(f('M50 12 C28 12 16 26 16 44 C16 54 21 60 28 65 V80 H38 V73 H45 V82 H55 V73 H62 V80 H72 V65 C79 60 84 54 84 44 C84 26 72 12 50 12 Z')
+    + both(k('M25 44 C27 36 40 36 44 45 C43 56 28 58 25 44 Z')) + k('M50 53 L55 63 H45 Z'), x, y, z)
+CROWN = f('M18 72 L12 30 L32 48 L50 18 L68 48 L88 30 L82 72 Z') + r(18, 77, 64, 8)
+def coin(x, y, q): return o(x, y, q) + ring(q * .72, max(2.5, q * .13), K, x, y)
+HEART = 'M50 86 C22 64 12 50 12 34 C12 20 22 12 33 12 C41 12 47 16 50 24 C53 16 59 12 67 12 C78 12 88 20 88 34 C88 50 78 64 50 86 Z'
+EYE = 'M10 50 Q50 12 90 50 Q50 88 10 50 Z'
+GEAR = around(pts([(43, 10), (57, 10), (60, 24), (40, 24)]), 8) + o(50, 50, 30)
+BOOK = f('M50 28 C40 18 24 16 10 20 V74 C24 70 40 72 50 82 C60 72 76 70 90 74 V20 C76 16 60 18 50 28 Z')
+OCT = [at(50, 50, 48, -90 + 45 * i) for i in range(8)]
+
+S = {}
+# ======== what Magic itself draws: keywords (punchcards of Ikoria, New Capenna, Final Fantasy)
+S['flying'] = f('M28 90 C22 62 34 30 66 8 C64 34 58 54 44 72 C56 56 70 42 90 34 C84 54 72 68 52 78 C64 72 76 68 88 68 C78 84 62 92 44 92 Z') + f('M22 82 C10 62 14 38 28 22 C30 38 28 56 25 70 Z') + ks('M36 84 C42 74 50 64 58 54 M42 88 C52 82 62 78 74 76', 3.5)
+S['first-strike'] = CRESCENT + t(SWORD, 46, 52, .82, -45)
+S['double-strike'] = CRESCENT + t(SWORD, 38, 56, .66, -45) + t(SWORD, 58, 44, .66, -45)
+S['deathtouch'] = star(48, 24, 20, 9, 8) + ks('M48 34 V60', 17) + f('M42 41 a6 6 0 0 1 12 0 V56 a6 6 0 0 1 11 2 a6 6 0 0 1 11 4 V74 C76 84 68 91 58 91 H52 C42 91 34 82 26 70 C23 63 31 58 36 63 L42 69 Z') + ks('M54.5 57 V67 M65.5 60 V69', 3.5)
+S['haste'] = f('M50 9 C60 6 74 8 80 13 C76 30 75 44 77 54 C80 64 90 74 94 84 L88 89 H70 C64 82 58 74 52 71 L46 65 C52 46 53 28 50 9 Z') + pts([(6, 18), (38, 11), (31, 33), (45, 35), (24, 80), (26, 52), (11, 49), (20, 33)])
+S['hexproof'] = ring(36, 6) + around(r(47.5, 9, 5, 10, K), 6, 30) + s('M50 74 L27 35 H73 Z', 6) + f('M50 59 L41 44 H59 Z')
+_HEX = ring(37, 5) + around(r(47.5, 9, 5, 8, K), 6, 30)
+S['hexproof-white'] = _HEX + o(50, 50, 12) + around(f('M44 34 C46 28 50 26 54 20 C54 27 57 30 56 35 Z'), 8)
+S['hexproof-blue'] = _HEX + f('M50 20 C54 36 69 44 69 58 C69 69 61 77 50 77 C39 77 31 69 31 58 C31 44 46 36 50 20 Z') + ks('M39 58 C39 64 43 69 49 69', 4)
+S['hexproof-black'] = _HEX + skull(23, 24, .54)
+S['hexproof-red'] = _HEX + flame(22, 20, .57)
+S['hexproof-green'] = _HEX + f('M50 20 C60 20 66 26 66 32 C74 34 76 42 72 48 C74 56 66 61 58 58 L55 60 V72 L64 78 H36 L45 72 V60 L42 58 C34 61 26 56 28 48 C24 42 26 34 34 32 C34 26 40 20 50 20 Z')
+S['indestructible'] = o(54, 55, 34) + k('M54 28 C62 34 70 35 77 35 C78 56 70 72 54 82 C38 72 30 56 31 35 C38 35 46 34 54 28 Z') + f('M54 38 C59 42 64 43 69 43 C69 56 64 66 54 73 C44 66 39 56 39 43 C44 43 49 42 54 38 Z') + star(24, 24, 24, 9, 4, -90, K) + star(24, 24, 18, 5, 4)
+S['lifelink'] = t(f(HEART), 21, 4, .58) + f('M14 30 C14 48 30 58 50 74 C70 58 86 48 86 30 C95 54 78 70 50 93 C22 70 5 54 14 30 Z')
+S['menace'] = f('M50 22 L63 27 L82 10 L80 33 L95 48 L76 56 L72 74 L50 92 L28 74 L24 56 L5 48 L20 33 L18 10 L37 27 Z') + both(k('M27 43 L46 56 L42 65 C33 64 27 56 27 43 Z')) + k('M50 68 L55 78 L50 82 L45 78 Z')
+S['reach'] = s('M18 84 C10 68 24 62 25 48 C26 34 34 26 48 25 C62 24 68 10 84 18', 8) + s('M18 84 L84 18', 3.5) + ks('M30 30 L82 82', 14) + s('M26 26 L80 80', 6) + pts([(10, 10), (38, 17), (17, 38)]) + pts([(72, 80), (80, 72), (92, 82), (82, 92)])
+S['trample'] = f('M50 7 L60 26 L57 45 C64 45 67 38 67 29 L74 14 L83 30 C86 50 77 62 66 68 L62 79 L50 94 L38 79 L34 68 C23 62 14 50 17 30 L26 14 L33 29 C33 38 36 45 43 45 L40 26 Z')
+S['vigilance'] = f('M16 11 H84 V21 H78 V68 L50 91 L22 68 V21 H16 Z') + k('M27 47 Q50 24 73 47 Q50 70 27 47 Z') + o(50, 47, 10) + o(50, 47, 4.5, K)
+S['defender'] = f('M24 12 H36 V21 H44 V12 H56 V21 H64 V12 H76 V36 L68 43 V74 L77 81 V89 H23 V81 L32 74 V43 L24 36 Z') + ks('M31 41 H69') + k('M44 74 V60 a6 6 0 0 1 12 0 V74 Z')
+S['shield'] = o(50, 50, 39) + ring(29, 9, K) + around(o(50, 21, 2.7), 16) + ring(16.5, 4.5, K) + o(50, 50, 7, K) + o(50, 50, 3)
+S['decayed'] = f('M36 92 L38 66 C30 58 26 46 28 30 L34 16 L38 30 L38 44 L42 44 L44 12 L52 8 L52 24 L52 42 L56 42 L62 16 L69 12 L68 30 L64 48 L68 50 L77 38 L83 40 C80 54 72 64 62 70 L64 80 L58 78 L60 92 L52 84 L46 92 Z') + ks('M42 60 L52 58 M46 70 L54 72', 4)
+S['exalted'] = both(f('M50 92 L43 50 L24 30 L14 10 L34 18 L46 32 Z')) + f('M50 8 L58 24 L50 38 L42 24 Z') + both(ks('M26 22 L44 42', 4))
+S['ward'] = o(50, 50, 39) + around(ks('M22 18 A27 27 0 0 0 78 18', 5), 5) + star(50, 50, 9, 4, 5, 90, K)
+S['flash'] = star(50, 50, 42, 7, 4) + star(50, 50, 22, 9, 4, -45)
+S['suspect'] = f('M30 34 C32 18 38 9 45 12 C49 15 54 15 58 12 C64 9 69 18 71 32 C80 31 88 28 93 23 C89 40 74 47 50 47 C28 47 13 43 7 32 C14 36 22 36 30 34 Z') + f('M22 50 H78 C79 66 68 80 50 82 C32 80 21 66 22 50 Z') + both(k('M29 56 L46 65 C40 72 31 69 29 56 Z')) + both(f('M14 62 C16 78 26 87 40 92 H12 Z'))
+# ---- the other counters it draws
+S['stun'] = o(50, 50, 39) + swirl(1.75, 5, 41, 5, 10, 20, c=K)
+S['finality'] = f('M22 63 C18 44 30 32 46 32 C64 32 73 45 71 61 C70 67 67 71 64 73 V84 H57 V78 H52 V87 H43 V78 H38 V84 H31 V75 C25 72 23 68 22 63 Z') + f('M52 34 C44 24 60 20 56 5 C66 9 70 16 69 24 C74 21 75 17 74 12 C84 20 88 30 86 40 C85 50 80 57 72 59 C74 46 66 36 52 34 Z') + k('M28 60 C30 51 41 51 44 59 C43 68 31 70 28 60 Z') + k('M51 59 C54 50 64 51 65 60 C63 68 53 68 51 59 Z') + k('M47 67 L51 74 H43 Z') + k('M74 48 C74 40 68 36 65 33 C72 33 72 28 77 25 C81 34 80 42 74 48 Z')
+S['charge'] = star(50, 51, 24, 11, 9, -80) + star(50, 51, 11, 5, 9, -80, K) + ''.join(turn(pts([(50, y), (54.5, 24), (50, 28), (44, 22)]), a) for a, y in ((0, 6), (38, 12), (80, 7), (118, 13), (160, 6), (202, 12), (240, 7), (282, 12), (322, 9)))
+S['poison'] = ring(24, 9) + ks('M50 20 V80', 17) + f('M50 6 L56 30 V70 L50 94 L44 70 V30 Z')
+S['oil'] = f('M50 6 C54 28 80 44 80 64 C80 81 67 92 50 92 C33 92 20 81 20 64 C20 44 46 28 50 6 Z') + ring(12, 5, K, 50, 64) + k('M50 38 L54 52 V76 L50 86 L46 76 V52 Z')
+S['phyresis'] = o(50, 50, 39) + ring(19, 7, K) + s('M50 24 V76', 15) + k('M50 14 L55.5 34 V66 L50 86 L44.5 66 V34 Z') + around(k('M46 9 L54 9 L50 17 Z'), 8, 22.5)
+S['energy'] = f('M50 92 L19 71 L24 45 L10 17 L36 23 L50 11 L64 23 L90 17 L76 45 L81 71 Z') + pts([(58, 22), (31, 56), (47, 56), (40, 81), (70, 44), (54, 44)], K)
+S['rad'] = ring(37, 5) + ''.join(wedge(11, 30, a, a + 60) for a in (-120, 0, 120)) + o(50, 50, 6.5)
+S['ticket'] = turn(e('M30 8 H70 V16 a6 6 0 0 0 0 12 V72 a6 6 0 0 0 0 12 V92 H30 V84 a6 6 0 0 0 0 -12 V28 a6 6 0 0 0 0 -12 Z') + ks('M40 22 H60 V78 H40 Z', 4) + star(50, 50, 10, 4.5, 5, -90, K), 22)
+S['acorn'] = turn(f('M22 44 H78 C80 66 66 80 50 94 C34 80 20 66 22 44 Z') + f('M46 6 H57 L55 16 C74 18 84 28 85 39 H15 C16 28 26 18 45 16 Z') + ks('M33 54 C34 66 38 72 44 78', 5), 30)
+S['time'] = ring(35, 7) + around(r(47, 10, 6, 11, K), 4, 45) + around(r(47.5, 18, 5, 8), 4) + pts([(46, 54), (24, 30), (50, 45), (50, 22), (55, 54)])
+S['verse'] = f('M50 90 C40 90 38 82 40 76 C24 68 26 50 28 38 C30 26 24 20 14 18 L12 9 H34 C42 18 40 34 38 46 C37 58 42 64 50 64 C58 64 63 58 62 46 C60 34 58 18 66 9 H88 L86 18 C76 20 70 26 72 38 C74 50 76 68 60 76 C62 82 60 90 50 90 Z') + s('M32 24 H68', 5) + s('M45 24 V62 M55 24 V62', 3.5)
+S['vortex'] = ring(37, 5) + around(f('M50 50 C44 36 52 22 70 22 C78 28 82 36 82 44 C74 32 60 34 56 46 Z'), 3) + o(50, 50, 6)
+S['void'] = f('M6 58 C14 50 12 42 20 34 C22 40 24 42 28 42 C28 32 38 28 40 16 C46 22 47 28 46 34 C54 30 60 22 74 8 C72 20 73 28 78 34 C82 32 84 28 85 22 C94 36 95 48 88 60 C78 76 62 86 44 86 C28 86 14 76 6 58 Z') + k('M20 60 C34 46 60 42 78 50 C72 68 38 78 20 60 Z') + f('M52 45 C62 50 62 62 53 69 C44 64 44 52 52 45 Z')
+S['skull'] = o(50, 50, 39) + ring(32, 3.5, K) + t(k('M50 12 C28 12 16 26 16 44 C16 54 21 60 28 65 V80 H38 V73 H45 V82 H55 V73 H62 V80 H72 V65 C79 60 84 54 84 44 C84 26 72 12 50 12 Z') + both(f('M25 44 C27 36 40 36 44 45 C43 56 28 58 25 44 Z')) + f('M50 53 L55 63 H45 Z'), 25, 26, .5)
+S['slime'] = e('M34 12 C44 6 52 18 62 14 C74 10 84 20 78 32 C74 42 92 44 90 58 C88 70 74 66 70 74 C66 86 56 94 46 88 C38 82 34 82 24 82 C12 80 12 68 18 60 C24 52 8 46 12 34 C16 24 26 22 34 12 Z M42 26 a7 7 0 1 0 .1 0 Z M60 40 C70 38 72 52 62 54 C56 58 60 66 52 66 C42 64 46 44 60 40 Z M30 58 a5 5 0 1 0 .1 0 Z')
+S['corpse'] = r(46, 8, 8, 72, q=3) + both(''.join(s(f'M50 {y} C{38 - i} {y - 4} {20 + 2 * i} {y - 2} {17 + 2 * i} {y + 13}', 6.5) for i, y in enumerate((24, 38, 52, 66)))) + both(f('M50 78 L30 92 H46 Z')) + both(s('M50 14 L24 10', 6))
+S['flame'] = flame() + k('M50 80 C38 80 33 70 37 60 C40 65 43 66 46 64 C52 60 50 52 48 46 C58 52 62 60 61 68 C60 76 57 80 50 80 Z')
+S['flood'] = o(50, 50, 39) + ks('M12 40 C30 24 42 50 60 38 C70 31 78 32 88 38', 7) + ks('M11 58 C28 44 44 70 62 57 C72 50 80 52 90 57', 7) + ks('M26 82 C38 68 54 86 72 76', 6)
+S['doom'] = f('M34 7 H66 L82 32 L68 93 H32 L18 32 Z') + ks('M50 24 V68 M37 38 H63', 7) + ks('M82 20 L66 34 L74 42 L58 58 L64 66 L50 92', 4)
+S['devotion'] = f('M50 8 L57 44 H43 Z') + both(f('M22 20 L41 45 L34 52 Z') + f('M6 46 L30 56 L27 65 Z')) + f('M12 72 Q50 34 88 72 Q50 94 12 72 Z') + k('M27 70 Q50 48 73 70 Q50 84 27 70 Z') + o(50, 67, 7)
+S['echo'] = around(f('M43 22 C46 18 47 12 46 5 C54 9 58 16 59 23 Z'), 8) + o(50, 50, 30) + swirl(1.6, 4, 21, 5, 7, 0, c=K)
+S['mining'] = e('M50 7 L92 76 Q50 98 8 76 Z M50 24 L58 38 L50 34 L42 38 Z') + s('M50 50 V84', 7, K) + k('M20 66 C32 48 68 48 80 66 C64 58 36 58 20 66 Z')
+S['muster'] = f('M50 6 L66 18 L86 14 C80 32 88 48 80 62 C73 75 62 82 50 94 C38 82 27 75 20 62 C12 48 20 32 14 14 L34 18 Z') + k('M50 20 L62 34 L50 84 L38 34 Z') + f('M50 29 L55 36 L50 66 L45 36 Z') + both(ks('M25 28 C24 46 30 58 38 68', 4.5))
+S['gold'] = o(50, 50, 39) + ring(32, 3.5, K) + around(k('M46 40 L50 21 L54 40 Z'), 7) + o(50, 50, 9, K)
+S['pin'] = f('M50 8 C61 8 67 16 66 25 C66 30 64 33 61 36 L86 34 V48 L64 50 L62 62 L72 90 H58 L50 70 L42 90 H28 L38 62 L36 50 L14 48 V34 L39 36 C36 33 34 30 34 25 C33 16 39 8 50 8 Z') + ks('M42 19 L48 25 M48 19 L42 25 M53 22 H60', 3) + ks('M56 56 L84 74', 11) + s('M54 55 L82 73', 4.5) + o(84, 74, 6.5)
+S['prey'] = el(50, 50, 33, 40) + t(o(0, 0, 0) + el(-8, -17, 6, 10, K) + el(8, -17, 6, 10, K) + el(-21, -4, 5, 9, K) + el(21, -4, 5, 9, K) + k('M0 -3 C8 -3 9 6 15 11 C21 18 14 27 7 24 C3 22 -3 22 -7 24 C-14 27 -21 18 -15 11 C-9 6 -8 -3 0 -3 Z'), 50, 50, 1.05)
+S['ki'] = o(50, 50, 39) + swirl(.8, 34, 37, 0, 4, 200, c=K) + k('M38 86 L38 70 C30 64 26 58 25 50 C24 45 30 43 33 47 L38 54 V26 a4.4 4.4 0 0 1 8.8 0 V20 a4.4 4.4 0 0 1 8.8 0 V26 a4.4 4.4 0 0 1 8.8 0 V34 a4.4 4.4 0 0 1 8.6 0 V58 C73 66 68 70 66 74 V86 Z') + s('M47 26 V48 M56 24 V48 M64.6 32 V50', 2.6)
+S['arrow'] = t(ARROW, 50, 50, 1.05, 45) + t(ARROW, 27, 35, .5, 45) + t(ARROW, 70, 74, .5, 45)
+S['brick'] = f('M8 46 L56 26 L92 38 L44 60 Z') + f('M8 51 L41 64 V84 L8 70 Z') + f('M47 65 L92 43 V62 L47 84 Z')
+S['unlock'] = s('M20 46 V30 a16 16 0 0 1 32 0', 10) + f('M40 44 C54 50 72 50 88 44 V66 C88 80 78 90 64 90 C50 90 40 80 40 66 Z') + o(64, 64, 7, K) + k('M61 66 H67 L70 80 H58 Z')
+S['discovery'] = turn(r(24, 40, 20, 20, q=2) + r(47, 36, 21, 28, q=2) + r(71, 31, 16, 38, q=4) + r(12, 44, 9, 12, q=2) + ks('M79 39 V61', 5), -38)
+S['plot'] = around(s('M50 50 V8', 4), 8) + ''.join(around(s(f'M50 {50 - q} Q{50 + q * .31:.1f} {50 - q * .74:.1f} {50 + q * .707:.1f} {50 - q * .707:.1f}', 4), 8) for q in (14, 26, 38)) + ks('M50 60 V92', 14) + t(SWORD, 50, 66, .62, 180)
+S['incubation'] = f('M50 22 C62 34 66 48 62 62 C60 70 55 74 50 74 C45 74 40 70 38 62 C34 48 38 34 50 22 Z') + ks('M50 34 V62', 5) + both(f('M44 94 C22 84 12 62 16 34 L23 14 L24 36 C24 56 32 72 46 82 Z') + f('M38 78 C28 66 26 46 32 24 L38 10 L38 28 C32 46 34 60 42 72 Z'))
+S['training'] = f('M50 8 a9 9 0 0 1 9 9 C59 22 57 25 54 27 L66 32 L62 58 L58 62 V92 H42 V62 L38 58 L34 32 L46 27 C43 25 41 22 41 17 a9 9 0 0 1 9 -9 Z') + ks('M40 44 H60', 4) + f('M10 42 L30 36 V60 C28 68 22 72 18 74 C11 66 9 54 10 42 Z') + t(SWORD, 80, 44, .62, 14)
+S['quest'] = f('M10 24 L36 14 L64 24 L90 14 V76 L64 86 L36 76 L10 86 Z') + ks('M36 16 V74 M64 26 V84', 3.5) + ks('M20 66 L26 58 M32 52 L42 48 M50 54 L56 50', 5) + ks('M70 36 L82 50 M82 36 L70 50', 5.5)
+
+# ======== the other counters, each by what its cards are about
+S['aegis'] = f('M50 7 C64 15 76 17 88 17 C88 50 78 76 50 94 C22 76 12 50 12 17 C24 17 36 15 50 7 Z') + ks('M50 20 C60 25 69 27 77 27 C76 50 68 68 50 81 C32 68 24 50 23 27 C31 27 40 25 50 20 Z', 4) + star(50, 48, 19, 8, 8, -90, K)
+S['age'] = f('M36 44 H64 V92 H36 Z') + f('M36 44 C28 46 27 56 29 64 C30 70 35 68 36 62 Z') + f('M64 44 C72 46 71 52 70 56 C69 60 65 59 64 56 Z') + ks('M45 46 V62 M55 46 V54', 4) + f('M50 6 C60 18 62 24 60 31 C58 37 54 39 50 39 C46 39 42 37 40 31 C38 24 42 18 50 6 Z') + k('M50 22 C54 28 54 34 50 35 C46 34 46 28 50 22 Z') + r(24, 88, 52, 6, q=2)
+S['aim'] = ring(26, 6, W, 56, 44) + ring(12, 5, W, 56, 44) + ks('M12 90 L58 42', 13) + s('M14 88 L56 44', 5.5) + pts([(8, 78), (20, 76), (24, 80), (22, 92), (10, 94), (6, 90)]) + o(56, 44, 4)
+S['arrowhead'] = f('M50 6 L78 56 L66 56 L70 66 L58 64 L58 76 L50 94 L42 76 L42 64 L30 66 L34 56 L22 56 Z') + ks('M50 22 V60 M50 38 L60 50 M50 38 L40 50', 4)
+S['awakening'] = f('M8 62 Q50 28 92 62 Q50 96 8 62 Z') + k('M22 62 Q50 42 78 62 Q50 82 22 62 Z') + o(50, 62, 9) + f('M50 38 C46 26 48 16 50 6 C52 16 54 26 50 38 Z') + both(f('M34 41 C22 38 18 28 18 16 C28 20 36 28 38 39 Z') + f('M16 52 C8 50 5 44 4 36 C12 38 18 42 21 48 Z'))
+S['bait'] = s('M58 14 V64 a18 18 0 0 1 -36 0 V58', 7) + f('M12 64 L23 42 L33 64 Z') + o(58, 13, 8) + o(58, 13, 3, K) + ks('M44 40 C52 30 62 46 70 36 C78 28 86 40 80 50', 14) + s('M44 40 C52 30 62 46 70 36 C78 28 86 40 80 50', 8)
+S['blaze'] = turn(f('M34 50 H66 L62 60 H38 Z') + f('M40 63 H60 L54 97 H46 Z') + ks('M42 72 H58 M44 81 H56', 3.6) + t(f('M50 90 C32 90 20 78 20 62 C20 48 30 42 32 28 C40 32 43 38 42 46 C48 38 52 26 46 10 C62 18 66 32 66 42 C69 40 71 36 71 32 C78 42 81 52 80 62 C79 78 68 90 50 90 Z') + k('M50 90 C40 86 38 74 46 64 C54 70 62 76 56 88 Z'), 19, -7, .62), 24)
+S['blessing'] = f('M24 40 H76 C76 60 66 68 56 70 V80 L70 88 V92 H30 V88 L44 80 V70 C34 68 24 60 24 40 Z') + ks('M33 49 H67', 4) + ''.join(turn(pts([(47.5, 32), (52.5, 32), (54, 8), (46, 8)]), a, 50, 44) for a in (-52, -26, 0, 26, 52))
+S['blight'] = f('M50 6 C74 20 82 44 70 66 C64 76 56 80 53 82 V94 H47 V82 C44 80 36 76 30 66 C18 44 26 20 50 6 Z') + ks('M50 24 V80 M50 46 L64 34 M50 62 L66 52', 4) + k('M22 40 C32 38 40 44 38 52 C36 60 28 60 24 58 Z') + o(38, 30, 4, K) + o(60, 66, 4.5, K) + o(41, 68, 3.5, K)
+S['blood'] = f('M50 6 C56 30 80 46 80 66 C80 82 67 93 50 93 C33 93 20 82 20 66 C20 46 44 30 50 6 Z') + ks('M32 64 C32 74 38 81 47 82', 5.5)
+S['bloodline'] = f('M50 6 C53 18 64 24 64 35 C64 43 58 48 50 48 C42 48 36 43 36 35 C36 24 47 18 50 6 Z') + s('M50 46 V58 M22 68 V58 H78 V68', 5) + ''.join(t(f('M0 -15 C2 -6 9 -2 9 6 C9 12 5 15 0 15 C-5 15 -9 12 -9 6 C-9 -2 -2 -6 0 -15 Z'), x, 80) for x in (22, 50, 78))
+S['bloodstain'] = f('M46 18 C54 10 60 20 58 28 C70 18 82 24 78 36 C74 46 92 48 88 58 C84 68 70 60 68 68 C66 78 58 78 54 72 C46 86 34 82 36 70 C26 76 12 70 16 58 C20 48 10 42 18 34 C26 28 34 38 40 32 C42 28 42 22 46 18 Z') + o(74, 80, 6) + o(24, 84, 4) + o(20, 18, 5) + o(84, 16, 3.5) + ks('M32 52 C36 44 42 42 48 42', 5)
+S['book'] = BOOK + ks('M50 30 V80', 4) + ks('M20 34 C28 33 34 34 41 38 M20 46 C28 45 34 46 41 50 M20 58 C28 57 34 58 41 62 M80 34 C72 33 66 34 59 38 M80 46 C72 45 66 46 59 50 M80 58 C72 57 66 58 59 62', 4)
+S['bounty'] = f('M20 14 L80 10 L78 40 L82 86 L64 90 L50 84 L34 92 L18 86 L22 50 Z') + t(k('M50 12 C28 12 16 26 16 44 C16 54 21 60 28 65 V80 H72 V65 C79 60 84 54 84 44 C84 26 72 12 50 12 Z') + both(f('M25 44 C27 36 40 36 44 45 C43 56 28 58 25 44 Z')) + f('M50 53 L55 63 H45 Z'), 28, 28, .44) + ks('M32 74 H68', 5) + ks('M50 8 V30', 12) + t(SWORD, 50, 22, .46, 180)
+S['brain'] = both(f('M48 14 C38 8 26 14 26 24 C14 26 10 40 17 48 C9 58 14 72 26 74 C28 86 40 90 48 84 Z')) + both(ks('M48 32 C40 32 36 28 36 22 M26 36 C32 34 38 40 36 48 M18 50 C26 50 28 58 26 62 M48 62 C40 60 36 66 38 74', 4))
+S['bribery'] = f('M8 62 C20 54 32 56 40 64 L58 66 C64 67 64 74 58 75 L44 76 L62 80 L84 64 C90 61 94 68 90 73 L66 92 H30 L8 84 Z') + ''.join(ks(d, 3.5) for d in ('M40 75 L58 75',)) + coin(38, 32, 15) + coin(66, 44, 13) + coin(62, 16, 9)
+S['burden'] = turn(el(50, 50, 42, 27) + el(50, 46, 31, 15, K) + ks('M15 55 C24 72 76 72 85 55', 2.5) + ''.join(ks(f'M{x} {y} l3 5 M{x + 5} {y - 1} l-1 7', 2.6) for x, y in ((22, 63), (34, 68), (47, 70), (60, 69), (72, 64))), -18)
+S['cage'] = ring(6, 4, W, 50, 11) + f('M50 14 C72 16 82 28 82 40 H18 C18 28 28 16 50 14 Z') + ''.join(r(x, 38, 6, 42) for x in (18, 32.7, 47, 61.3, 76)) + r(12, 80, 76, 10, q=3)
+S['carrion'] = f('M20 92 C14 74 22 62 34 54 C28 46 28 32 38 24 C50 14 66 18 72 28 C84 30 90 38 88 52 L80 46 C76 48 72 50 66 50 C64 62 72 74 88 80 L84 92 Z') + o(56, 32, 5, K) + ks('M72 38 H80', 3.5) + ks('M30 66 L42 72 M28 78 L44 82 M46 60 L54 68', 4)
+S['cell'] = f('M50 8 C74 8 84 24 84 42 V92 H16 V42 C16 24 26 8 50 8 Z') + k('M50 17 C68 17 75 30 75 43 V84 H25 V43 C25 30 32 17 50 17 Z') + ''.join(r(x, 14, 6, 74) for x in (33, 47, 61)) + r(20, 52, 60, 6)
+S['coin'] = o(50, 50, 39) + ring(31.5, 3.5, K) + t(CROWN.replace(W, K), 25, 26, .5)
+S['collection'] = f('M50 4 L88 34 V92 H12 V34 Z') + k('M20 40 H80 V60 H20 Z M20 66 H80 V86 H20 Z') + star(33, 50, 8, 3.4, 5) + f('M44 43 H58 C58 50 55 52 52.5 52 V55 H56 V58 H46 V55 H49.5 V52 C47 52 44 50 44 43 Z') + f('M65 44 H75 L78 49 L70 58 L62 49 Z') + t(CROWN, 26, 68, .16) + o(51, 76, 7) + f('M66 70 H76 V84 H66 Z') + o(50, 24, 5, K)
+S['component'] = f('M36 26 C24 38 14 52 16 70 C18 86 32 92 50 92 C68 92 82 86 84 70 C86 52 76 38 64 26 Z') + f('M32 8 C40 14 44 14 50 10 C56 14 60 14 68 8 L64 22 H36 Z') + ks('M32 25 H68', 5) + star(50, 60, 19, 7.5, 5, -90, K)
+S['contested'] = turn(r(47, 6, 6, 88, q=2) + f('M53 10 H88 L78 26 L88 42 H53 Z'), 32) + f('M0 0') + turn(ks('M50 4 V92', 13) + r(47, 6, 6, 88, q=2) + f('M47 10 H12 L22 26 L12 42 H47 Z'), -32)
+S['corruption'] = f('M50 24 L62 40 L90 14 L82 60 V78 a4 4 0 0 1 -8 0 V68 H66 V86 a4.5 4.5 0 0 1 -9 0 V68 H48 V76 a4 4 0 0 1 -8 0 V68 H34 V90 a4 4 0 0 1 -8 0 V66 H18 L10 14 L38 40 Z') + both(k('M26 50 L44 58 C38 64 28 60 26 50 Z'))
+S['crank'] = t(GEAR, 4, 26, .66) + o(37, 59, 8, K) + ks('M37 59 L68 24 H92', 15) + s('M37 59 L68 24 H80', 8) + r(76, 14, 18, 20, q=4) + o(37, 59, 7)
+S['credit'] = r(10, 10, 9, 82, q=3) + r(81, 10, 9, 82, q=3) + ''.join(r(14, y, 72, 4) for y in (22, 40, 58, 76)) + ''.join(el(x, y, 5.6, 8, K) + el(x, y, 4.6, 7.4) for y, xs in ((24, (28, 38, 72)), (42, (28, 62, 72)), (60, (28, 38, 48, 72)), (78, (28, 62, 72))) for x in xs)
+S['croak'] = f('M24 40 C16 34 16 18 28 14 C38 12 44 18 45 26 H55 C56 18 62 12 72 14 C84 18 84 34 76 40 C88 48 94 58 90 68 C84 82 68 88 50 88 C32 88 16 82 10 68 C6 58 12 48 24 40 Z') + both(o(30, 27, 7, K) + el(30, 27, 6, 2.4)) + ks('M20 62 C32 74 68 74 80 62', 5) + both(o(45, 50, 2, K))
+S['crystal'] = f('M50 4 L70 26 V68 L50 96 L30 68 V26 Z') + f('M24 40 V72 L36 90 L10 76 V52 Z') + f('M76 40 V72 L64 90 L90 76 V52 Z') + ks('M50 6 V94 M30 27 L50 36 L70 27', 4)
+S['cube'] = f('M50 6 L89 26 V73 L50 94 L11 73 V26 Z') + ks('M12 27 L50 47 L88 27 M50 47 V94', 4.5) + k('M50 16 L66 25 L50 34 L34 25 Z') + star(30, 60, 8, 3.5, 4, -90, K) + star(70, 60, 8, 3.5, 4, -90, K)
+S['currency'] = ''.join(o(x, y, 21.5, K) + o(x, y, 18.5) + turn(r(x - 5.5, y - 5.5, 11, 11, K), 45, x, y) for x, y in ((50, 26), (29, 62), (71, 62)))
+S['death'] = f('M24 88 V40 C24 20 34 8 50 8 C66 8 76 20 76 40 V88 Z') + ks('M50 24 V60 M38 36 H62', 7) + f('M8 94 C14 82 22 86 28 80 C36 88 44 82 50 88 C58 80 64 88 72 80 C80 86 88 82 92 94 Z') + ks('M66 14 L60 28 L68 36', 3.5)
+S['defense'] = f('M50 6 L62 18 L80 14 L82 32 L94 46 L84 62 L82 82 L64 82 L50 95 L36 82 L18 82 L16 62 L6 46 L18 32 L20 14 L38 18 Z') + ks('M50 20 L59 28 L70 26 L72 38 L80 47 L73 58 L72 71 L59 71 L50 80 L41 71 L28 71 L27 58 L20 47 L28 38 L30 26 L41 28 Z', 4)
+S['delay'] = turn(f('M22 8 H78 V18 H72 C72 36 62 42 56 50 C62 58 72 64 72 82 H78 V92 H22 V82 H28 C28 64 38 58 44 50 C38 42 28 36 28 18 H22 Z') + k('M36 18 H64 C64 30 58 36 50 44 C42 36 36 30 36 18 Z') + k('M50 56 C58 64 64 70 64 82 H36 C36 70 42 64 50 56 Z') + f('M42 18 H62 C61 28 56 34 50 40 Z') + f('M62 82 H44 C46 76 48 68 50 62 Z'), 90)
+S['depletion'] = f('M50 5 L80 38 L70 48 L58 40 L46 52 L34 44 L20 50 V38 Z') + f('M22 58 L34 53 L46 61 L58 49 L69 57 L79 48 L50 95 Z') + ks('M50 14 L42 32 M50 14 L62 34 M50 86 L44 70', 3.5)
+S['descent'] = f('M8 10 H34 V30 H50 V50 H66 V70 H90 V80 H8 Z') + f('M66 6 C78 14 80 24 78 32 C82 30 83 26 83 22 C92 34 92 46 84 54 C82 56 78 58 72 58 V44 H58 C54 36 58 30 62 26 C67 20 68 14 66 6 Z') + r(8, 85, 82, 7)
+S['despair'] = f('M8 40 Q50 6 92 40 Q50 74 8 40 Z') + k('M24 40 Q50 20 76 40 Q50 60 24 40 Z') + o(50, 40, 10) + o(50, 40, 4.5, K) + f('M32 60 C34 70 41 74 41 83 C41 89 37 93 32 93 C27 93 23 89 23 83 C23 74 30 70 32 60 Z') + f('M62 66 C63 72 68 75 68 80 C68 84 65 87 62 87 C59 87 56 84 56 80 C56 75 61 72 62 66 Z')
+S['divinity'] = f('M8 14 C30 20 70 20 92 14 L89 28 H80 V40 H88 V49 H79 L82 92 H70 L68 49 H32 L30 92 H18 L21 49 H12 V40 H20 V28 H11 Z') + k('M32 28 H68 V40 H32 Z') + r(46, 26, 8, 16) + o(50, 70, 12)
+S['dream'] = f('M44 8 C24 14 12 30 14 52 C16 76 36 92 58 88 C72 86 82 78 88 66 C72 74 54 70 46 56 C36 40 36 22 44 8 Z') + star(68, 26, 16, 5, 4) + star(82, 48, 9, 3, 4) + star(60, 50, 7, 2.5, 4)
+S['duty'] = ring(21, 10, W, 50, 66) + r(40, 36, 20, 12, q=3) + r(26, 60, 0, 0) + o(50, 88, 3.2, K) + ''.join(ks(f'M{x} {y} l.1 0', w) for x, y, w in ()) + s('M50 34 V24', 9) + ks('M50 32 V27', 3) + both(s('M50 22 a8 6 0 0 1 -2 0', .1)) + turn(e('M44 10 H56 a7 7 0 0 1 7 7 V19 a7 7 0 0 1 -7 7 H44 a7 7 0 0 1 -7 -7 V17 a7 7 0 0 1 7 -7 Z M45 16 V20 H55 V16 Z'), 0) + both(f('M34 10 H22 a8 8 0 0 0 -8 8 a8 8 0 0 0 8 8 H34 V20 H23 a2 2 0 0 1 0 -4 H34 Z'))
+S['egg'] = f('M50 6 C70 10 82 38 82 60 C82 80 68 94 50 94 C32 94 18 80 18 60 C18 38 30 10 50 6 Z') + ks('M20 54 L32 46 L42 56 L52 44 L62 56 L72 46 L80 54', 5) + ks('M36 28 L44 34 M58 22 L62 32', 4) + o(40, 74, 4, K) + o(60, 76, 5, K)
+S['elixir'] = f('M38 6 H62 V15 H58 V34 C72 40 82 50 82 64 C82 82 68 93 50 93 C32 93 18 82 18 64 C18 50 28 40 42 34 V15 H38 Z') + k('M28 58 C36 52 42 62 50 58 C58 54 64 62 72 57 C74 72 66 84 50 84 C34 84 26 72 28 58 Z') + o(42, 70, 4.5) + o(56, 74, 3.5) + o(54, 64, 3)
+S['ember'] = f('M20 60 L34 44 L52 48 L66 42 L82 60 L78 80 L58 92 L34 88 L18 76 Z') + ks('M34 46 L42 62 L36 74 L44 88 M42 62 L60 66 L66 44 M60 66 L78 78', 4) + f('M50 6 C58 16 60 24 56 32 C52 38 44 36 42 30 C41 24 48 18 50 6 Z') + f('M28 18 C32 24 32 30 28 34 C24 32 23 26 28 18 Z') + f('M74 14 C78 20 79 26 74 31 C70 28 69 22 74 14 Z')
+S['enlightened'] = f('M50 18 C64 34 64 58 50 76 C36 58 36 34 50 18 Z') + both(f('M34 34 C28 36 22 34 20 34 C20 54 30 70 45 77 C35 62 32 48 34 34 Z') + f('M15 50 C10 50 7 50 5 49 C10 68 26 80 44 82 C30 76 20 64 15 50 Z')) + star(50, 9, 9, 3, 4) + r(28, 87, 44, 5, q=2)
+S['eon'] = f('M50 40 L92 88 H8 Z') + ks('M50 42 L60 88', 4) + ks('M26 74 H54 M37 60 H52', 3.5) + o(50, 21, 13) + ks('M30 40 A20 20 0 0 1 70 40', .1) + both(f('M30 24 L12 20 L12 26 Z') + f('M34 34 L20 42 L17 37 Z') + f('M36 11 L26 4 L22 9 Z'))
+S['eruption'] = f('M34 50 H66 L92 92 H8 Z') + k('M42 50 H58 L62 66 L56 62 L54 78 L48 66 L42 72 Z') + f('M50 6 C56 16 54 28 56 44 H44 C46 28 44 16 50 6 Z') + both(f('M42 44 C40 30 32 22 20 24 C30 28 34 36 36 44 Z') + o(16, 38, 4.5) + o(28, 12, 4))
+S['everything'] = ''.join(o(*at(50, 50, 28, -90 + 72 * i), 13.5) for i in range(5)) + ''.join(g for g in (star(50, 22, 8, 3.6, 8, -90, K), t(k('M0 -9 C1 -3 7 0 7 5 C7 9 4 11 0 11 C-4 11 -7 9 -7 5 C-7 0 -1 -3 0 -9 Z'), *at(50, 50, 28, -18), .85), t(k('M0 -8 C6 -8 8 -4 8 0 C8 3 6 4 5 5 V8 H-5 V5 C-6 4 -8 3 -8 0 C-8 -4 -6 -8 0 -8 Z'), *at(50, 50, 28, 54)), t(k('M0 -10 C6 -4 8 0 7 5 C6 9 3 10 0 10 C-3 10 -7 8 -7 3 C-7 0 -5 -1 -4 -3 C-3 -1 -2 0 -1 0 C1 -3 1 -6 0 -10 Z'), *at(50, 50, 28, 126), .9), t(k('M0 -9 C6 -9 9 -4 8 -1 C8 3 4 4 2 3 V9 H-2 V3 C-4 4 -8 3 -8 -1 C-9 -4 -6 -9 0 -9 Z'), *at(50, 50, 28, 198), .95))) + star(50, 50, 9, 3.5, 5, 90)
+S['experience'] = both(''.join(t(f('M0 0 C-12 -4 -16 -14 -13 -24 C-2 -20 4 -12 0 0 Z'), *at(50, 50, 35, a), 1, a + 160) for a in (100, 128, 156, 184, 212))) + star(50, 48, 23, 9.5, 5) + f('M42 84 H58 L54 90 L58 96 H42 L46 90 Z')
+S['exposure'] = f('M50 8 C72 8 82 24 80 44 L74 62 L66 66 H34 L26 62 L20 44 C18 24 28 8 50 8 Z') + both(o(35, 40, 10.5, K) + ring(6, 2, W, 35, 40)) + o(50, 74, 18, K) + o(50, 74, 15) + ''.join(ks(f'M42 {y} H58', 3.2) for y in (68, 74.5, 81)) + both(f('M30 68 C22 70 16 76 14 88 H24 C24 82 28 78 34 77 Z'))
+S['eyeball'] = o(50, 50, 38) + o(56, 46, 18, K) + ring(12, 5, W, 56, 46) + o(56, 46, 5) + ks('M14 44 L26 50 L22 60 M26 50 L32 46 M30 82 L36 70 L46 74 M36 70 L34 64 M66 84 L64 74', 3.6)
+S['eyestalk'] = f('M40 92 C44 76 28 70 28 54 C28 46 32 42 38 40 L50 46 C44 50 42 54 46 60 C52 70 62 76 60 92 Z') + o(58, 30, 23) + k('M38 30 Q58 10 78 30 Q58 50 38 30 Z') + o(58, 30, 9) + el(58, 30, 2.6, 7, K) + ks('M34 78 H50 M32 66 H44', 3.6)
+S['fade'] = f('M50 11 A39 39 0 0 0 50 89 Z') + ''.join(r(x, y, q, q) for x, y, q in ((54, 14, 9), (54, 28, 11), (54, 44, 10), (54, 59, 11), (54, 75, 9), (68, 22, 7), (69, 38, 8), (68, 55, 7), (68, 70, 6), (81, 33, 4.5), (82, 48, 5), (81, 62, 4)))
+S['fate'] = turn(f('M46 6 L54 6 L55 48 L45 48 Z'), 24) + turn(f('M46 6 L54 6 L55 48 L45 48 Z'), -24) + o(50, 50, 5) + ring(12, 6.5, W, 33, 78) + ring(12, 6.5, W, 67, 78) + s('M50 50 L39 67 M50 50 L61 67', 7) + ks('M4 34 H96', 9) + s('M6 34 H40 M60 34 H94', 3.5) + o(50, 50, 2.2, K)
+S['feather'] = f('M14 92 C20 74 26 62 32 54 C24 36 44 12 88 8 C88 24 84 32 76 36 L82 38 C78 48 70 52 62 54 L68 57 C58 68 48 68 38 64 C30 72 24 82 20 94 Z') + ks('M22 82 C34 58 54 36 78 18', 4)
+S['feeding'] = f('M8 22 C30 34 70 34 92 22 C90 34 84 42 76 46 C76 62 72 72 66 80 C60 70 57 60 57 50 H43 C43 60 40 70 34 80 C28 72 24 62 24 46 C16 42 10 34 8 22 Z') + f('M34 84 C35 88 38 89 38 92 a4 4 0 0 1 -8 0 C30 89 33 88 34 84 Z') + f('M66 82 C67 87 71 89 71 93 a5 5 0 0 1 -10 0 C61 89 65 87 66 82 Z')
+S['fellowship'] = both(f('M22 30 a10 10 0 0 1 10 10 C32 45 30 48 28 50 C36 53 38 60 38 68 V82 H4 V68 C4 60 8 53 16 50 C14 48 12 45 12 40 a10 10 0 0 1 10 -10 Z')) + s('M50 14 a13 13 0 0 1 13 13 C63 34 60 38 57 41 C68 45 72 54 72 64 V90 H28 V64 C28 54 32 45 43 41 C40 38 37 34 37 27 a13 13 0 0 1 13 -13 Z', 7, K) + f('M50 14 a13 13 0 0 1 13 13 C63 34 60 38 57 41 C68 45 72 54 72 64 V90 H28 V64 C28 54 32 45 43 41 C40 38 37 34 37 27 a13 13 0 0 1 13 -13 Z') + star(50, 66, 11, 4.6, 5, -90, K)
+S['fetch'] = turn(f('M30 40 H70 C68 28 82 22 88 32 C96 34 96 46 88 50 C96 54 96 66 88 68 C82 78 68 72 70 60 H30 C32 72 18 78 12 68 C4 66 4 54 12 50 C4 46 4 34 12 32 C18 22 32 28 30 40 Z') + ks('M36 50 H64', 4), -38)
+S['filibuster'] = f('M20 8 H72 C84 8 84 24 74 24 H70 V70 H26 V24 H20 C10 24 10 8 20 8 Z') + ''.join(ks(f'M35 {y} H61', 4.2) for y in (32, 43, 54)) + ks('M22 16 H66', 3.5) + f('M26 73 H88 C94 73 94 92 84 92 H16 C6 92 8 78 16 76 Z') + ks('M22 84 H80', 4)
+S['film'] = r(8, 22, 84, 56, q=4) + ''.join(r(x, y, 8, 7, K, 1.5) for x in (14, 28, 42, 56, 70, 81) for y in (26.5, 66.5)) + r(16, 39, 30, 22, K, 2) + r(54, 39, 30, 22, K, 2) + pts([(20, 58), (28, 46), (34, 53), (38, 49), (43, 58)]) + star(69, 50, 8, 3.4, 5)
+S['fire'] = flame(8, -8, .84) + s('M18 92 L82 74', 16, K) + s('M18 74 L82 92', 16, K) + s('M18 92 L82 75', 9) + s('M18 75 L82 92', 14, K) + s('M18 75 L82 92', 9)
+S['foreshadow'] = o(50, 40, 32) + swirl(1.3, 4, 20, 4, 5, 60, 50, 40, K) + ks('M22 70 H78', 6) + f('M28 74 H72 L66 81 L78 92 H22 L34 81 Z') + star(83, 14, 10, 3, 4)
+S['fungus'] = f('M50 8 C76 8 92 26 92 44 C92 52 82 55 70 55 H30 C18 55 8 52 8 44 C8 26 24 8 50 8 Z') + f('M40 59 H60 C58 72 60 82 66 92 H34 C40 82 42 72 40 59 Z') + o(34, 30, 7, K) + o(58, 24, 6, K) + o(74, 40, 5, K) + o(50, 43, 4, K) + ks('M50 64 V86', 3.6)
+S['fury'] = f('M10 12 L34 22 C44 18 56 18 66 22 L90 12 L86 40 C90 62 76 86 50 92 C24 86 10 62 14 40 Z') + both(k('M22 34 L45 46 C44 54 28 54 22 34 Z')) + k('M28 64 C40 58 60 58 72 64 C68 76 60 80 50 80 C40 80 32 76 28 64 Z') + both(f('M36 60 L41 70 L46 60 Z') + f('M40 80 L45 72 L50 80 Z'))
+S['fuse'] = o(44, 60, 31) + turn(r(38, 22, 13, 13, q=2), 28, 44, 60) + s('M59 28 C62 16 72 14 78 22', 5) + star(82, 24, 14, 5, 8) + ks('M24 58 C25 48 31 42 40 40', 5.5)
+S['gem'] = f('M28 16 H72 L93 42 L50 92 L7 42 Z') + ks('M8 42 H92 M28 16 L36 42 L50 90 L64 42 L72 16 M36 42 L50 17 L64 42', 4)
+S['ghostform'] = f('M50 6 C70 6 78 22 78 38 C78 58 84 72 94 88 C82 88 76 84 70 78 C68 86 62 92 56 95 C54 88 50 84 46 82 C40 90 30 92 22 90 C28 84 28 78 27 74 C20 78 12 78 6 74 C18 66 22 54 22 38 C22 22 30 6 50 6 Z') + both(k('M31 40 C33 32 43 34 45 42 C43 50 33 50 31 40 Z')) + el(50, 58, 5, 8, K)
+S['glyph'] = f('M30 8 L68 5 L84 26 L88 72 L72 94 L28 92 L12 72 L16 28 Z') + ks('M38 78 V22 L62 38 L38 52 L62 78 M50 64 L68 58', 6.5)
+S['growth'] = f('M46 92 C48 74 47 62 42 54 L48 50 C52 56 54 64 54 72 C56 62 60 56 66 52 L70 57 C60 66 56 78 56 92 Z') + f('M46 52 C20 56 8 38 8 14 C32 14 50 28 46 52 Z') + f('M66 56 C60 38 70 24 92 22 C94 42 86 56 66 56 Z') + ks('M20 26 L42 48 M82 32 L68 52', 4)
+S['hack'] = GEAR + o(50, 43, 10, K) + k('M45 46 H55 L60 70 H40 Z')
+S['harmony'] = o(50, 50, 39) + k('M50 15 A35 35 0 0 1 50 85 A17.5 17.5 0 0 1 50 50 A17.5 17.5 0 0 0 50 15 Z') + o(50, 32.5, 6, K) + o(50, 67.5, 6)
+S['hatching'] = f('M18 58 L28 50 L38 60 L50 48 L62 60 L72 50 L82 58 C82 80 68 94 50 94 C32 94 18 80 18 58 Z') + turn(f('M20 44 C24 22 38 8 50 6 C62 8 76 22 80 44 L72 38 L62 48 L50 36 L38 48 L28 38 Z'), 16, 80, 44)
+S['hatchling'] = f('M16 60 L27 52 L38 62 L50 52 L62 62 L73 52 L84 60 C84 80 70 94 50 94 C30 94 16 80 16 60 Z') + f('M22 47 C20 36 26 26 34 22 L30 8 L42 18 C47 17 53 17 58 18 L70 8 L66 22 C74 26 80 36 78 47 L73 44 L62 54 L50 44 L38 54 L27 44 Z') + both(el(38, 34, 5, 6, K) + o(39, 33, 2)) + ks('M47 41 H53', 3)
+S['healing'] = f('M36 8 H64 L61 39 L92 36 V64 L61 61 L64 92 H36 L39 61 L8 64 V36 L39 39 Z') + k('M50 34 C54 42 62 46 62 55 C62 62 57 67 50 67 C43 67 38 62 38 55 C38 46 46 42 50 34 Z')
+S['hit'] = t(SWORD, 45, 40, 1.05, 200) + f('M62 62 C65 72 76 76 76 85 C76 91 70 95 64 95 C57 95 52 91 52 85 C52 76 60 72 62 62 Z')
+S['hone'] = f('M22 78 L74 10 L86 8 L84 22 L34 88 Z') + ks('M30 80 L80 16', 3.6) + f('M10 70 L44 95 L38 97 L6 76 Z') + star(24, 34, 16, 4, 4) + star(76, 70, 12, 3.5, 4) + star(46, 18, 8, 2.5, 4)
+S['hoofprint'] = f('M46 10 C26 14 14 38 18 64 C20 74 32 78 42 72 C46 68 47 60 47 48 Z') + f('M54 10 C74 14 86 38 82 64 C80 74 68 78 58 72 C54 68 53 60 53 48 Z') + both(el(34, 87, 7, 5))
+S['hope'] = f('M8 70 H92 V77 H8 Z') + f('M24 64 A26 26 0 0 1 76 64 Z') + ''.join(turn(pts([(46.5, 30), (53.5, 30), (50, 6)]), a, 50, 64) for a in (-75, -50, -25, 0, 25, 50, 75)) + r(20, 82, 60, 5, q=2) + r(34, 91, 32, 4, q=2)
+S['hour'] = o(50, 50, 39) + ring(32, 3.5, K) + ks('M50 50 V24 M50 50 V34', 6) + o(50, 50, 5, K) + k('M50 58 C54 66 62 68 68 64 C66 74 56 78 49 74 C43 70 44 62 50 58 Z') + around(r(48, 20, 4, 4, K), 12)
+S['hourglass'] = f('M20 6 H80 V17 H73 C73 34 63 42 57 50 C63 58 73 66 73 83 H80 V94 H20 V83 H27 C27 66 37 58 43 50 C37 42 27 34 27 17 H20 Z') + k('M36 17 H64 C64 30 57 37 50 45 C43 37 36 30 36 17 Z') + k('M50 55 C57 63 64 70 64 83 H36 C36 70 43 63 50 55 Z') + f('M39 27 H61 C59 33 55 37 50 42 Z') + f('M50 66 C56 70 61 76 62 83 H38 C39 76 44 70 50 66 Z')
+S['hunger'] = f('M8 40 C18 16 34 8 50 8 C66 8 82 16 92 40 L84 36 L76 54 L67 34 L58 56 L50 33 L42 56 L33 34 L24 54 L16 36 Z') + f('M10 58 C20 82 34 92 50 92 C66 92 80 82 90 58 L80 64 L72 52 L63 68 L55 58 L50 70 L45 58 L37 68 L28 52 L20 64 Z')
+S['ice'] = around(s('M50 50 V9 M50 22 L38 13 M50 22 L62 13 M50 36 L40 28 M50 36 L60 28', 5.5), 6) + star(50, 50, 9, 6, 6, 0)
+S['immunity'] = f('M50 6 C62 16 76 20 88 20 C88 54 76 78 50 94 C24 78 12 54 12 20 C24 20 38 16 50 6 Z') + k('M43 28 H57 V43 H72 V57 H57 V74 H43 V57 H28 V43 H43 Z')
+S['impostor'] = f('M50 10 C68 10 82 18 84 32 C86 62 70 84 50 92 Z') + ring(0.1, .1) + s('M50 10 C32 10 18 18 16 32 C14 62 30 84 50 92', 5) + k('M56 40 C64 32 74 34 77 42 C70 50 60 50 56 40 Z') + s('M24 44 C30 38 38 38 43 44', 5) + ks('M52 70 C60 76 68 72 72 64', 5) + s('M30 70 C36 64 42 64 47 68', 5)
+S['incarnation'] = f('M50 6 C62 6 69 16 67 27 C66 36 60 42 57 46 H88 V60 H57 V94 H43 V60 H12 V46 H43 C40 42 34 36 33 27 C31 16 38 6 50 6 Z') + k('M50 16 C56 16 59 21 58 28 C57 34 53 39 50 43 C47 39 43 34 42 28 C41 21 44 16 50 16 Z')
+S['infection'] = around(r(47.3, 8, 5.4, 20) + o(50, 11, 6.5), 8) + o(50, 50, 26) + o(43, 42, 7, K) + o(59, 50, 5.5, K) + o(46, 61, 5, K)
+S['influence'] = o(50, 44, 35) + k('M22 44 Q50 12 78 44 Q50 76 22 44 Z') + f('M50 24 C58 34 58 54 50 64 C42 54 42 34 50 24 Z') + ks('M50 34 V54', 3.6) + ks('M20 82 H80', 5) + f('M30 82 H70 L80 95 H20 Z')
+S['ingenuity'] = f('M50 5 a8 8 0 0 1 8 8 a8 8 0 0 1 -4 7 L60 30 L82 92 L72 80 L50 38 L28 80 L18 92 L40 30 L46 20 a8 8 0 0 1 -4 -7 a8 8 0 0 1 8 -8 Z') + s('M22 58 Q50 78 78 58', 6) + o(50, 13, 3, K)
+S['intel'] = f('M10 20 H40 L47 28 H90 V84 H10 Z') + k('M20 56 Q50 32 80 56 Q50 80 20 56 Z') + o(50, 56, 9.5) + o(50, 56, 4, K)
+S['intervention'] = f('M22 34 C14 34 8 28 10 20 C12 13 20 11 25 14 C30 4 46 4 50 13 C56 4 72 5 75 14 C82 11 90 14 90 22 C90 30 84 34 78 34 Z') + f('M42 40 H58 L66 92 H34 Z') + both(f('M33 40 H38 L28 88 L14 84 Z') + f('M24 40 H28 L10 72 L4 62 Z'))
+S['invitation'] = f('M8 24 H92 V80 H8 Z') + ks('M9 26 L50 58 L91 26 M9 79 L38 50 M91 79 L62 50', 4) + o(50, 57, 15, K) + o(50, 57, 12) + t(f(HEART, K), 43, 50.5, .14)
+S['isolation'] = s('M20 82 V44 C20 22 32 11 50 11 C68 11 80 22 80 44 V82', 6) + o(50, 9, 5) + r(10, 82, 80, 10, q=3) + f('M50 32 a9 9 0 0 1 9 9 C59 46 57 49 55 51 C63 54 66 60 66 68 V78 H34 V68 C34 60 37 54 45 51 C43 49 41 46 41 41 a9 9 0 0 1 9 -9 Z') + s('M30 40 C31 31 35 25 41 21', 3.5)
+S['javelin'] = turn(f('M50 2 L59 24 L53 32 V98 H47 V32 L41 24 Z') + ks('M44 46 H56 M44 52 H56 M44 58 H56', 3) + f('M53 36 C64 40 66 48 62 58 C60 50 58 46 53 44 Z'), 45)
+S['judgment'] = f('M46 8 H54 V84 H46 Z') + r(28, 84, 44, 8, q=2) + s('M14 24 C30 14 70 14 86 24', 6) + both(s('M18 24 L7 56 M18 24 L30 56', 3) + f('M3 56 H34 C33 68 26 72 18.5 72 C11 72 4 68 3 56 Z')) + o(50, 9, 6)
+S['keyword'] = turn(e('M50 4 C64 4 72 14 72 25 C72 35 65 42 56 45 V74 H70 V82 H63 V88 H70 V95 H44 V45 C35 42 28 35 28 25 C28 14 36 4 50 4 Z M50 13 L58 25 L50 37 L42 25 Z'), 40)
+S['kick'] = f('M30 6 C44 4 54 8 58 14 C54 30 56 42 62 50 L88 60 C94 64 94 74 88 76 L30 76 C26 64 32 34 30 6 Z') + ks('M30 66 H90', 4) + ks('M34 24 H54 M34 36 H54', 3.6) + star(80, 80, 0.1, 0.1, 4) + ''.join(turn(pts([(47, 90), (53, 90), (50, 78)]), a, 50, 60) for a in ()) + s('M16 84 L8 92 M34 84 L30 95 M54 84 V96 M74 84 L78 95 M90 82 L97 90', 5)
+S['knickknack'] = f('M50 6 C62 6 68 14 67 24 C78 32 84 46 84 62 C84 80 74 92 50 92 C26 92 16 80 16 62 C16 46 22 32 33 24 C32 14 38 6 50 6 Z') + el(50, 25, 9.5, 9, K) + both(o(46, 25, 2)) + ks('M22 44 C34 52 66 52 78 44', 4.5) + around('', 1) + ''.join(turn(el(50, 58, 4, 7, K), a, 50, 69) for a in range(0, 360, 72)) + o(50, 69, 3, K)
+S['knowledge'] = f('M50 5 C54 10 58 11 63 11 C80 16 86 30 84 44 C82 60 70 68 58 70 L56 88 C58 94 42 94 44 88 L42 70 C30 68 18 60 16 44 C14 30 20 16 37 11 C42 11 46 10 50 5 Z') + el(50, 40, 25, 23, K) + ks('M44 76 H56', 3) + s('M36 48 L54 26 M46 54 L62 34', 4.5)
+S['level'] = f('M8 22 H66 L94 50 L66 78 H8 Z') + ks('M18 32 H61 L79 50 L61 68 H18 Z', 3.6) + k('M40 36 L58 52 V62 L40 46 L22 62 V52 Z')
+S['loot'] = f('M32 34 C18 46 8 60 10 76 C12 88 26 92 42 92 C60 92 72 88 72 74 C72 58 62 44 52 34 Z') + f('M26 12 C34 18 38 18 42 14 C48 18 52 18 60 12 L54 28 H30 Z') + ks('M27 31 H57', 5) + coin(74, 78, 16) + coin(82, 52, 9) + ks('M58 78 a16 16 0 0 1 16 -17', 4)
+S['lore'] = f('M50 6 L88 28 V72 L50 94 L12 72 V28 Z') + ks('M50 15 L80 32.5 V67.5 L50 85 L20 67.5 V32.5 Z', 3.6) + k('M38 32 H62 V38 H55 V62 H62 V68 H38 V62 H45 V38 H38 Z')
+S['loyalty'] = f('M8 24 C14 24 24 22 32 14 C38 22 44 25 50 25 C56 25 62 22 68 14 C76 22 86 24 92 24 C88 36 88 46 92 58 C76 62 62 70 50 84 C38 70 24 62 8 58 C12 46 12 36 8 24 Z') + ks('M17 31 C24 30 28 28 32 25 C38 31 44 33 50 33 C56 33 62 31 68 25 C72 28 76 30 83 31 C81 38 81 45 83 52 C70 56 60 62 50 73 C40 62 30 56 17 52 C19 45 19 38 17 31 Z', 3.5)
+S['luck'] = around(f('M50 47 C38 42 28 32 32 20 C36 10 46 12 50 19 C54 12 64 10 68 20 C72 32 62 42 50 47 Z'), 4, 45).replace('<g ', '<g ', 1) + ks('M34 34 L66 66 M66 34 L34 66', 3.2) + s('M52 54 C54 72 60 84 70 93', 6)
+S['lure'] = s('M62 16 V62 a21 21 0 0 1 -42 0 V56', 8) + f('M8 64 L21 38 L33 64 Z') + e('M62 2 a11 11 0 1 1 -.1 0 Z M62 9 a4 4 0 1 0 .1 0 Z') + f('M66 30 C80 32 88 42 90 56 C82 50 76 48 66 48 Z')
+S['magnet'] = f('M14 10 H38 V50 C38 66 62 66 62 50 V10 H86 V50 C86 96 14 96 14 50 Z') + ks('M12 30 H40 M60 30 H88', 5) + star(50, 24, 12, 3.6, 4)
+S['manabond'] = ring(20, 8, W, 32, 50) + ks('M44 38 A20 20 0 0 1 60 34', 1) + ring(20, 14, K, 68, 50) + ring(20, 8, W, 68, 50) + ks('M46 34 A20 20 0 0 1 52 50', 14) + s('M42.6 33 A20 20 0 0 1 51.8 47', 8, W, 'butt') + star(32, 50, 8, 3, 4) + star(68, 50, 8, 3, 4)
+S['manifestation'] = f('M50 5 L94 84 H6 Z') + k('M50 25 L78 76 H22 Z') + f('M28 62 Q50 40 72 62 Q50 82 28 62 Z') + o(50, 61, 6.5, K) + both(s('M18 30 L9 24 M27 14 L20 6', 5))
+S['mannequin'] = o(50, 15, 10) + f('M38 30 H62 L58 50 L62 58 H38 L42 50 Z') + both(o(31, 32, 5) + s('M29 36 L22 50', 7) + o(20, 54, 4.5) + s('M19 58 L22 70', 6) + s('M42 62 L38 74', 8) + o(37, 78, 5) + s('M36 82 L34 92', 7)) + ks('M50 32 V48 M40 53.5 H60', 3.5)
+S['mask'] = f('M6 28 C22 20 36 22 50 32 C64 22 78 20 94 28 C96 48 86 66 70 66 C60 66 56 58 50 58 C44 58 40 66 30 66 C14 66 4 48 6 28 Z') + both(k('M18 42 C26 34 38 38 41 48 C34 54 22 54 18 42 Z')) + s('M85 58 L92 94', 5.5) + f('M50 26 C46 18 46 12 50 4 C54 12 54 18 50 26 Z') + both(f('M40 24 C34 18 32 14 32 8 C38 11 42 16 44 23 Z'))
+S['matrix'] = s('M50 14 L82 32 V68 L50 86 L18 68 V32 Z M50 14 V50 L18 68 M50 50 L82 68 M18 32 L50 50 L82 32 M50 50 V86', 4) + ''.join(o(x, y, 8) for x, y in ((50, 14), (82, 32), (82, 68), (50, 86), (18, 68), (18, 32))) + o(50, 50, 11)
+S['memory'] = f('M54 8 C78 10 88 28 84 46 C82 56 76 60 76 70 V92 H38 V80 H28 C22 80 21 76 22 70 L23 64 L12 58 C18 50 20 46 20 38 C22 18 36 6 54 8 Z') + k('M54 24 a12 12 0 0 1 6 22.4 L66 66 H42 L48 46.4 a12 12 0 0 1 6 -22.4 Z')
+S['midway'] = f('M50 14 L92 50 L84 56 V92 H16 V56 L8 50 Z') + ks('M50 18 L32 56 V92 M50 18 L68 56 V92', 4) + k('M50 58 L60 92 H40 Z') + ks('M10 52 C16 60 26 60 32 54 C38 60 44 60 50 55 C56 60 62 60 68 54 C74 60 84 60 90 52', 3.6) + f('M48 3 H70 L62 8 L70 13 H52 V18 H48 Z')
+S['mine'] = turn(f('M45 20 H55 V95 H45 Z') + f('M6 38 C20 12 80 12 94 38 C74 26 26 26 6 38 Z') + r(40, 12, 20, 18, q=3), 38)
+S['mire'] = r(8, 78, 84, 7, q=3) + r(20, 89, 60, 5, q=2) + ''.join(s(f'M{x} 78 C{x} 60 {x + b} 50 {x + b} 36', 4.5) + f(f'M{x + b - 6} {38} V{22} a6 6 0 0 1 12 0 V{38} a6 6 0 0 1 -12 0 Z') + s(f'M{x + b} 16 V8', 3) for x, b in ((44, 2), (28, -6))) + f('M58 78 C58 52 70 40 88 32 C80 46 72 58 68 78 Z')
+S['music'] = turn(f('M50 46 C66 46 74 60 74 72 C74 86 64 95 50 95 C36 95 26 86 26 72 C26 60 34 46 50 46 Z') + r(45, 14, 10, 40) + f('M43 2 H57 L60 14 H40 Z') + o(50, 70, 8, K) + ks('M50 18 V62 M42 86 H58', 3.2) + both(r(32, 4, 9, 3.6, q=1.8) + r(32, 10, 9, 3.6, q=1.8)), 38)
+
+S['necrodermis'] = f('M26 10 H74 L84 34 L78 58 L68 64 V74 L60 92 H40 L32 74 V64 L22 58 L16 34 Z') + both(k('M24 36 L45 42 L43 52 L30 50 Z')) + ks('M50 12 V32 M36 74 H64 M42 66 V84 M50 66 V84 M58 66 V84 M34 14 L40 28 M66 14 L60 28', 3.6) + k('M50 48 L54 57 H46 Z')
+S['nest'] = both(el(31, 38, 11, 15)) + el(50, 32, 13, 18) + ks('M8 46 Q50 60 92 46', 8) + f('M6 46 Q50 62 94 46 C92 74 74 90 50 90 C26 90 8 74 6 46 Z') + ks('M14 58 Q40 70 62 62 M24 74 Q50 84 84 64 M40 88 Q60 76 88 58', 3.8) + both(s('M8 50 L2 42 M14 72 L6 74', 4))
+S['net'] = f('M14 10 H86 L78 82 H22 Z') + ''.join(k(f'M{x} {y} l7.5 -8 l7.5 8 l-7.5 8 Z') for y, xs in ((22, (17.5, 34, 50.5, 67)), (40, (26, 42.5, 59)), (58, (34, 50.5)), (58, (18.5, 66)), (74, (26, 42.5, 59))) for x in xs) + ''.join(o(x, 87, 5) for x in (24, 41, 59, 76)) + ''.join(o(x, 10, 4.5) for x in (14, 38, 62, 86))
+S['night'] = f('M60 10 C40 12 26 28 26 48 C26 54 28 60 30 64 H72 C76 60 79 56 80 52 C64 58 50 46 50 32 C50 22 54 14 60 10 Z') + s('M14 74 H68 M30 85 H88', 6) + star(76, 26, 12, 3.6, 4) + star(16, 34, 9, 2.8, 4)
+S['omen'] = star(68, 32, 26, 10, 5, -72) + f('M46 40 L6 82 L50 52 Z') + f('M54 54 L22 94 L62 60 Z') + f('M40 28 L6 56 L44 38 Z')
+S['ore'] = f('M34 22 L60 10 L84 28 L92 58 L74 86 L36 90 L10 68 L14 40 Z') + ks('M34 24 L44 44 L16 42 M44 44 L40 68 L12 68 M40 68 L38 88 M44 44 L66 38 L82 30 M66 38 L70 62 L40 68 M70 62 L90 58 M70 62 L74 84', 3.8) + star(56, 53, 10, 3.6, 4, -90, K)
+S['page'] = f('M20 6 H62 L82 26 V94 H20 Z') + k('M58 8 V30 H80 L77 26.5 H62 V11 Z') + ''.join(ks(f'M30 {y} H72', 4.4) for y in (44, 56, 68)) + ks('M30 80 H56', 4.4) + ks('M31 18 H48 M31 28 H48', 4.4)
+S['pain'] = f(HEART) + ks('M50 -4 V80', 17) + ks('M30 22 H70', 13) + t(SWORD, 50, 46, 1.3, 180)
+S['palliation'] = f('M10 46 H90 C90 70 78 82 64 85 V92 H36 V85 C22 82 10 70 10 46 Z') + ks('M20 57 H80', 4) + turn(r(45, 4, 10, 40, q=5), 30, 50, 44) + f('M36 40 C20 40 14 28 14 14 C30 14 40 24 36 40 Z') + ks('M20 20 L33 36', 3.4)
+S['paralyzation'] = f('M50 5 C61 5 67 13 66 23 C65 29 62 32 59 34 C72 38 76 48 74 60 L62 94 H38 L26 60 C24 48 28 38 41 34 C38 32 35 29 34 23 C33 13 39 5 50 5 Z') + ks('M20 44 C40 54 60 54 80 44 M20 58 C40 68 60 68 80 58 M26 74 C42 81 58 81 74 74', 5) + both(ks('M41 20 L46 21', 3.4)) + both(s('M14 30 L20 40 L10 44 L18 56', 4.5))
+S['pause'] = both(r(18, 8, 24, 9, q=2) + r(18, 83, 24, 9, q=2) + r(21.5, 20, 17, 60) + ks('M27 24 V76 M33 24 V76', 3))
+S['petal'] = f('M58 6 C78 14 82 38 62 54 C50 50 42 40 44 26 C46 16 52 10 58 6 Z') + ks('M59 18 C64 28 64 38 61 46', 4) + f('M10 40 C28 36 44 48 44 68 C32 74 18 70 12 58 C9 52 9 46 10 40 Z') + ks('M18 48 C28 52 34 58 38 64', 4) + f('M90 62 C88 80 72 92 52 88 C52 74 62 62 76 60 C82 59 86 60 90 62 Z') + ks('M82 68 C74 72 66 76 58 83', 4)
+S['petrification'] = f('M26 12 L50 6 L76 14 L84 40 L78 68 L62 92 H38 L20 70 L16 38 Z') + both(k('M24 40 L43 42 L42 49 L27 49 Z')) + ks('M50 44 L46 62 H55 M38 74 H62', 4.5) + ks('M60 8 L54 20 L62 28 L56 38 M82 52 L70 58 L72 68 L64 78', 3.6)
+S['phylactery'] = ring(9, 5, W, 50, 13) + f('M50 24 L62 32 C76 40 82 54 78 68 C74 84 62 92 50 95 C38 92 26 84 22 68 C18 54 24 40 38 32 Z') + t(k('M50 12 C28 12 16 26 16 44 C16 54 21 60 28 65 V80 H72 V65 C79 60 84 54 84 44 C84 26 72 12 50 12 Z') + both(f('M25 44 C27 36 40 36 44 45 C43 56 28 58 25 44 Z')) + f('M50 53 L55 63 H45 Z'), 26, 36, .48)
+S['plague'] = o(36, 38, 23) + o(68, 50, 17) + o(42, 74, 15) + o(76, 80, 8) + o(68, 18, 7) + o(15, 72, 5.5) + ring(11, 5, K, 36, 38) + o(36, 38, 4, K) + ring(7.5, 4, K, 68, 50) + ring(6.5, 4, K, 42, 74)
+S['point'] = o(50, 46, 27) + star(50, 46, 19, 8, 5, -90, K) + both(f('M24 26 C14 20 6 20 2 24 C6 28 6 32 10 36 C6 38 8 44 12 46 C10 50 14 54 20 54 C18 44 20 34 24 26 Z')) + f('M30 78 H70 V84 H78 V92 H22 V84 H30 Z')
+S['polyp'] = f('M44 92 C46 76 42 68 30 64 C18 60 14 50 14 38 C14 33 22 33 22 38 C22 46 25 51 32 54 V28 C32 23 40 23 40 28 V56 L46 60 V14 C46 8 55 8 55 14 V52 L62 46 V26 C62 21 70 21 70 26 V42 C76 40 79 36 79 30 C79 25 87 25 87 30 C87 44 78 52 68 54 C58 58 55 72 58 92 Z') + o(18, 31, 6.5) + o(36, 21, 6.5) + o(50.5, 9, 6.5) + o(66, 19, 6.5) + o(83, 23, 6.5) + f('M26 92 H76 V96 H26 Z')
+S['possession'] = f('M34 32 H66 V40 C82 46 88 58 86 70 C84 82 74 88 66 90 V95 H34 V90 C26 88 16 82 14 70 C12 58 18 46 34 40 Z') + ks('M35 40 H65', 3.6) + both(k('M24 54 L45 62 C42 70 28 70 24 54 Z')) + k('M36 76 L43 72 L50 77 L57 72 L64 76 C60 84 40 84 36 76 Z') + s('M50 26 C40 20 60 14 50 4 M34 26 C26 20 38 14 30 7 M66 26 C74 20 62 14 70 7', 5)
+S['pressure'] = f('M30 10 H70 C78 24 82 38 82 50 C82 64 78 78 70 90 H30 C22 78 18 64 18 50 C18 38 22 24 30 10 Z') + ks('M23 26 H77 M23 74 H77', 5) + star(50, 50, 21, 8, 9, -84, K) + star(50, 50, 9, 4, 9, -84) + both(s('M12 30 L4 24 M10 50 H2 M12 70 L4 76', 4.5))
+S['pupa'] = s('M10 12 C30 4 66 4 90 14', 6) + s('M50 8 V20', 5) + f('M50 18 C66 22 74 40 72 58 C70 76 60 88 50 96 C40 88 30 76 28 58 C26 40 34 22 50 18 Z') + ks('M30 46 C42 40 60 52 72 42 M28 60 C42 54 58 68 72 58 M33 74 C44 68 56 80 67 73 M36 32 C44 28 56 36 65 31', 4.4)
+S['rally'] = f('M90 8 C94 24 92 44 80 58 C66 76 40 86 14 84 L8 74 L16 68 C36 70 50 60 58 44 C62 34 62 24 60 14 Z') + ks('M61 25 C70 28 82 27 92 22 M50 62 C56 66 62 70 66 73', 4.5) + s('M24 62 C16 50 26 38 40 40', 4) + s('M10 44 L4 38 M20 30 L16 22 M34 24 L34 14', 5)
+S['rejection'] = f('M22 8 H78 V54 C78 76 66 88 50 94 C34 88 22 76 22 54 Z') + o(0, 0, 0) + ks('M34 26 L66 70 M66 26 L34 70', 10)
+S['reprieve'] = f('M8 54 C22 52 32 46 38 38 C36 24 42 12 56 6 C56 18 60 28 66 34 C72 30 80 30 84 36 L94 40 L84 46 C82 64 66 74 46 72 C34 72 26 78 18 88 C18 78 20 72 24 66 C18 66 12 62 8 54 Z') + o(77, 39, 2.8, K) + ks('M42 42 C50 50 58 48 66 42', 4) + s('M88 44 C92 56 88 70 78 80', 3.6) + both('') + f('M92 54 C98 56 100 62 98 66 C92 65 89 60 92 54 Z') + f('M86 68 C92 71 93 77 90 81 C85 78 83 73 86 68 Z') + f('M80 60 C78 66 80 70 84 72 C87 68 86 62 80 60 Z')
+S['rev'] = turn(f('M4 34 H38 V72 H4 C0 60 0 46 4 34 Z') + f('M42 42 H88 a11 11 0 0 1 0 22 H42 Z') + ''.join(pts([(x, 40), (x + 8, 40), (x + 7, 32)]) + pts([(x, 66), (x + 8, 66), (x + 1, 74)]) for x in range(44, 88, 11)) + ks('M48 53 H88', 4) + s('M10 30 C12 18 30 18 32 30', 6) + o(20, 53, 7, K), -32)
+S['revival'] = f('M50 34 C54 28 58 24 64 24 L58 14 C66 16 72 22 72 30 C84 28 92 18 94 6 C100 30 92 50 76 58 C84 60 90 58 94 54 C90 68 78 74 66 70 C62 80 66 88 74 94 C60 94 54 88 50 80 C46 88 40 94 26 94 C34 88 38 80 34 70 C22 74 10 68 6 54 C10 58 16 60 24 58 C8 50 0 30 6 6 C8 18 16 28 28 30 C30 38 38 42 44 42 Z') + o(63, 29, 2.6, K) + ks('M50 48 V70', 4)
+S['ribbon'] = both(f('M44 50 L22 92 L38 86 L46 96 L54 60 Z')) + star(50, 36, 34, 28, 14) + ring(20, 4, K, 50, 36) + star(50, 36, 13, 5.4, 5, -90, K)
+S['ritual'] = ring(30, 5) + s('M50 20 L68 74 L21.5 40.7 H78.5 L32 74 Z', 4) + ''.join(o(*at(50, 50, 32, -90 + 72 * i), 9, K) + t(f('M0 -11 C5 -4 7 0 6 4 C5 8 2 9 0 9 C-2 9 -5 8 -6 4 C-7 0 -5 -4 0 -11 Z'), *at(50, 50, 33, -90 + 72 * i)) for i in range(5))
+S['rope'] = s('M22 34 C22 14 78 14 78 34 C78 54 22 50 22 68 C22 86 66 90 84 78', 11) + ''.join(ks(d, 3.2) for d in ('M24 20 L32 28', 'M42 14 L46 24', 'M60 14 L58 25', 'M76 22 L68 29', 'M82 38 L71 37', 'M68 53 L64 43', 'M50 56 L48 46', 'M32 62 L27 52', 'M17 70 L28 69', 'M32 86 L37 76', 'M50 90 L51 79', 'M68 88 L66 77')) + s('M84 78 L95 70 M84 78 L96 80 M84 78 L92 88', 3.6)
+S['rust'] = GEAR + o(50, 50, 12, K) + k('M88 30 L70 34 L74 46 L62 50 L72 60 L66 72 L80 78 L100 70 V24 Z') + k('M22 20 L34 30 L28 38 L40 42 L36 30 L42 22 L30 12 Z') + o(82, 44, 4) + o(78, 62, 5) + o(90, 56, 3) + o(80, 74, 2.6) + o(32, 64, 3.6, K) + o(44, 74, 2.8, K)
+S['scream'] = f('M50 6 C70 6 82 22 80 42 C78 58 70 62 68 74 C66 88 60 94 50 94 C40 94 34 88 32 74 C30 62 22 58 20 42 C18 22 30 6 50 6 Z') + both(el(36, 38, 7.5, 10, K)) + el(50, 71, 9.5, 14, K) + both(ks('M28 22 C32 18 38 18 42 22', 3.8))
+S['scroll'] = turn(f('M22 16 H78 V84 H22 Z') + r(8, 8, 84, 15, q=7.5) + r(8, 77, 84, 15, q=7.5) + ks('M16 15.5 H84 M16 84.5 H84', 3) + ks('M32 36 H68 M32 47 H68 M32 58 H54', 4.4) + o(63, 62, 5.5, K), -14)
+S['shadow'] = f('M50 6 C68 14 76 30 76 46 C88 56 94 74 94 92 H6 C6 74 12 56 24 46 C24 30 32 14 50 6 Z') + k('M50 18 C60 26 65 36 64 46 C62 58 56 64 50 66 C44 64 38 58 36 46 C35 36 40 26 50 18 Z') + both(f('M39 42 L48 47 C46 51 40 50 39 42 Z')) + ks('M50 74 V94 M28 60 C26 72 26 82 27 92 M72 60 C74 72 74 82 73 92', 3.8)
+S['shell'] = f('M50 90 L38 82 C18 74 6 56 8 38 C10 20 28 8 50 8 C72 8 90 20 92 38 C94 56 82 74 62 82 Z') + ks('M50 84 V18 M46 80 L30 20 M54 80 L70 20 M42 78 L14 36 M58 78 L86 36', 4.2) + f('M36 84 H64 L60 94 H40 Z')
+S['shred'] = f('M18 8 H82 V60 L74 90 L66 66 L58 94 L50 68 L42 92 L34 64 L26 88 L18 62 Z') + ks('M36 14 L26 58 M54 14 L42 64 M72 14 L60 60', 5.5)
+S['silver'] = el(50, 74, 38, 15) + f('M12 60 H88 V74 H12 Z') + ks('M12 61 C20 78 80 78 88 61', 4) + el(50, 58, 38, 15) + f('M12 44 H88 V58 H12 Z') + ks('M12 45 C20 62 80 62 88 45', 4) + el(50, 40, 38, 16) + el(50, 40, 28, 9.5, K) + el(50, 40, 22, 6) + star(80, 15, 12, 3.6, 4)
+S['sleep'] = f('M6 40 Q50 74 94 40 L88 54 Q50 82 12 54 Z') + ''.join(turn(r(47.2, 66, 5.6, 22, q=2.6), a, 50, 26) for a in (-46, -23, 0, 23, 46)) + s('M56 12 H72 L56 30 H72', 5.5) + s('M80 6 H90 L80 17 H90', 4)
+S['sleight'] = ''.join(turn(r(33, 14, 34, 54, K, 5) + r(35.5, 16.5, 29, 49, W, 4), a, 50, 92) for a in (-34, 0, 34)) + star(50, 40, 11, 4, 4, -90, K) + turn(o(50, 40, 5.5, K), -34, 50, 92) + turn(k('M50 32 L56 41 L50 50 L44 41 Z'), 34, 50, 92) + f('M28 78 H72 L64 94 H36 Z')
+S['slumber'] = f('M34 78 C30 58 22 50 22 34 C22 16 38 6 54 8 C70 10 78 24 74 36 C70 46 56 48 52 38 C50 32 56 26 61 30 C62 20 44 18 40 30 C36 44 54 54 58 78 Z') + ks('M31 26 L36 30 M29 38 L36 39 M34 51 L40 48 M41 62 L48 59', 3.6) + s('M6 82 Q17 72 28 82 T50 82 T72 82 T94 82', 6) + s('M20 93 Q30 86 40 93 T60 93 T80 93', 5) + s('M80 46 H92 L80 60 H92', 4)
+S['soot'] = f('M34 50 H66 L70 94 H30 Z') + r(28, 44, 44, 10, q=2) + ks('M33 66 H68 M46 56 V65 M40 68 V80 M58 68 V80 M32 81 H69', 3.4) + f('M44 38 C34 38 30 28 38 24 C34 14 46 6 54 12 C62 4 78 8 78 20 C88 22 86 36 76 36 C72 42 62 42 58 36 C54 40 48 40 44 38 Z')
+S['soul'] = f('M50 94 C30 94 16 80 16 62 C16 44 28 38 32 24 C38 28 41 32 41 38 C48 30 50 18 46 6 C66 14 84 38 84 62 C84 80 70 94 50 94 Z') + both(k('M27 60 C29 50 42 52 45 62 C42 70 30 72 27 60 Z')) + el(50, 80, 6, 7, K)
+S['spark'] = around(pts([(46, 38), (54, 38), (50, 6)]), 4) + around(pts([(47, 38), (53, 38), (50, 20)]), 4, 45) + o(50, 50, 7) + ''.join(o(*at(50, 50, 38, a), 4) for a in (-60, 30, 118, 205)) + ''.join(o(*at(50, 50, 38, a), 2.5) for a in (-28, 62, 150, 240))
+S['spite'] = s('M66 14 C40 8 20 20 24 36 C28 50 72 46 76 62 C80 80 50 90 22 82', 12) + f('M54 4 C66 0 84 4 88 16 C90 24 80 30 68 28 C56 26 48 18 54 4 Z') + o(73, 12, 3, K) + s('M82 26 L88 36 M88 36 L85 45 M88 36 L96 40', 3.4) + f('M26 76 L6 78 L24 90 Z') + ks('M32 24 L38 32 M26 42 L36 38 M50 42 L48 53 M72 50 L64 58 M68 80 L62 70 M44 80 L44 90', 3.4)
+S['spooky'] = f('M50 24 C56 18 66 20 70 24 C86 24 94 40 92 58 C90 78 78 92 64 90 C58 94 42 94 36 90 C22 92 10 78 8 58 C6 40 14 24 30 24 C34 20 44 18 50 24 Z') + f('M46 24 C46 14 50 8 60 6 L64 12 C56 14 55 18 55 24 Z') + both(k('M22 50 L40 40 L42 54 Z')) + k('M50 54 L55 62 H45 Z') + k('M20 64 L32 70 L38 64 L46 71 L54 71 L62 64 L68 70 L80 64 C76 80 62 84 50 84 C38 84 24 80 20 64 Z')
+S['spore'] = o(50, 50, 17) + ring(8, 4, K) + around(s('M50 28 V20', 4) + o(50, 14, 7.5), 6) + around(o(50, 24, 4), 6, 30)
+S['stash'] = f('M12 40 C12 22 22 12 34 12 H66 C78 12 88 22 88 40 Z') + r(12, 45, 76, 43, q=3) + r(41, 36, 18, 24, K, 3) + r(44, 39, 12, 18, W, 2) + o(50, 47, 3.2, K) + ks('M28 13 V40 M28 45 V88 M72 13 V40 M72 45 V88', 4.4)
+S['storage'] = f('M26 8 H74 C82 22 86 36 86 50 C86 64 82 78 74 92 H26 C18 78 14 64 14 50 C14 36 18 22 26 8 Z') + ks('M20 24 H80 M15 42 H85 M15 58 H85 M20 76 H80', 4.4) + ks('M40 9 C36 30 36 70 40 91 M60 9 C64 30 64 70 60 91', 3) + o(50, 50, 6, K)
+S['story'] = f('M50 74 C40 66 24 66 10 72 V90 C24 84 40 84 50 92 C60 84 76 84 90 90 V72 C76 66 60 66 50 74 Z') + ks('M50 76 V90', 3.6) + f('M52 66 C40 58 40 50 56 44 C74 38 78 20 58 10 C44 4 26 8 20 22 C30 14 46 12 54 20 C62 28 52 34 42 38 C28 44 30 60 52 66 Z') + star(78, 50, 9, 3, 4) + star(22, 42, 8, 2.6, 4)
+S['strife'] = turn(t(SWORD, 50, 50, 1.22, 180), 42) + turn(ks('M50 8 V72', 17), -42) + turn(t(SWORD, 50, 50, 1.22, 180), -42)
+S['study'] = f('M22 8 H78 C82 8 84 10 84 14 V80 H26 C20 80 20 88 26 88 H84 V94 H24 C16 94 14 88 14 82 V16 C14 11 17 8 22 8 Z') + ks('M26 10 V78', 4) + k('M34 43 Q55 22 76 43 Q55 64 34 43 Z') + o(55, 43, 8) + el(55, 43, 2.4, 6, K) + both('') + ks('M36 20 H74 M36 68 H74', 3.6)
+S['supply'] = f('M36 8 H64 V16 H60 V26 C76 32 82 46 80 60 C78 76 68 84 62 88 V94 H38 V88 C32 84 22 76 20 60 C18 46 24 32 40 26 V16 H36 Z') + both(s('M40 20 C22 18 14 30 18 44', 5)) + ks('M23 46 H77 M23 64 H77', 4) + ks('M30 58 L37 51 L44 58 L51 51 L58 58 L65 51 L72 58', 3.6)
+S['takeover'] = t(CROWN, 11, -4, .78) + f('M14 76 C14 68 22 66 28 70 L30 62 C32 58 38 58 40 62 C44 57 50 58 52 62 C56 58 62 59 64 63 C70 60 74 64 74 70 C82 68 88 74 85 82 L76 96 H28 Z') + ks('M30 66 V78 M41 64 V76 M53 64 V76 M64 65 V77', 3.8)
+S['task'] = f('M4 94 L96 52 V94 Z') + o(64, 38, 23) + ks('M54 28 C58 23 67 22 73 26 M52 42 L61 45 L60 54', 4) + o(20, 45, 7.5) + s('M20 58 L24 74 M22 59 L40 50 M22 62 L39 58', 7) + s('M24 74 L32 77 M24 74 L12 84', 7)
+S['theft'] = f('M30 4 H66 V20 C78 24 84 34 82 48 L78 66 C76 71 69 70 69 64 L70 50 L66 48 L62 68 C60 74 53 72 53 67 L55 48 L50 47 L45 66 C43 72 36 70 36 64 L39 45 L34 43 L27 56 C24 61 17 58 18 52 L22 36 C24 28 28 24 34 20 V20 H30 Z') + ks('M34 13 H64', 3.8) + o(52, 81, 17, K) + coin(52, 81, 14)
+S['tide'] = f('M4 78 C18 76 22 66 24 50 C28 24 48 8 70 12 C86 16 94 28 92 42 C88 32 78 28 70 32 C78 34 80 44 74 50 C70 40 60 38 54 44 C46 54 54 72 74 74 C82 75 90 74 96 72 V90 H4 Z') + ks('M36 50 C36 34 48 22 64 22', 4.4) + ks('M10 84 Q24 76 38 84 T66 84 T94 82', 4)
+S['tower'] = f('M50 4 L66 26 H34 Z') + r(36, 28, 28, 20) + f('M30 50 H70 V72 H30 Z M24 74 H76 V95 H24 Z') + ks('M50 32 V42 M42 56 V66 M58 56 V66', 5) + k('M43 95 V86 a7 7 0 0 1 14 0 V95 Z') + r(48.5, 0, 3, 8) + both(f('M30 50 V44 H36 V50 Z M24 74 V67 H30 V74 Z'))
+S['training-swords'] = turn(f('M46 6 H54 V68 H46 Z') + r(38, 66, 24, 6, q=3) + r(46, 72, 8, 22, q=3), 38) + turn(ks('M50 4 V92', 16) + f('M46 6 H54 V68 H46 Z') + r(38, 66, 24, 6, q=3) + r(46, 72, 8, 22, q=3), -38) + o(50, 14, 6)
+S['trap'] = el(50, 64, 44, 25) + el(50, 62, 33, 16, K) + ''.join(pts([(x - 6, y), (x + 6, y), (x, y - h)]) for x, y, h in ((26, 52, 20), (42, 47, 24), (58, 47, 24), (74, 52, 20))) + ''.join(pts([(x - 8, y + 2), (x + 8, y + 2), (x, y - h)], K) + pts([(x - 6, y + 2), (x + 6, y + 2), (x, y - h + 6)]) for x, y, h in ((18, 72, 34), (39, 80, 38), (61, 80, 38), (82, 72, 34))) + s('M8 86 a6 4 0 1 0 .1 0 M50 92 H50.1', 0.1)
+S['treasure'] = f('M22 34 H78 C78 56 68 66 55 68 V80 L70 86 V94 H30 V86 L45 80 V68 C32 66 22 56 22 34 Z') + ks('M27 43 H73', 3.8) + both(s('M24 38 C10 36 8 54 28 56', 5)) + o(36, 25, 8) + o(62, 25, 8.5) + f('M42 12 H56 L62 19 L49 31 L36 19 Z') + ks('M36 19 H62', 3) + o(50, 54, 5, K)
+S['unity'] = ring(17, 7, W, 50, 34) + ring(17, 12, K, 34, 62) + ring(17, 7, W, 34, 62) + ring(17, 12, K, 66, 62) + ring(17, 7, W, 66, 62) + s('M35.3 25.5 A17 17 0 0 0 39 47', 12, K, 'butt') + s('M33.8 29 A17 17 0 0 0 44 49.9', 7, W, 'butt')
+S['valor'] = f('M50 4 L57 16 V66 H43 V16 Z') + r(32, 66, 36, 7, q=2) + r(46, 73, 8, 14) + o(50, 91, 6) + both(f('M38 58 C16 56 4 40 4 18 C12 26 20 28 26 28 C30 30 34 32 38 34 Z') + ks('M10 32 L36 44 M16 46 L36 52', 3.6)) + ks('M50 20 V60', 3)
+S['velocity'] = ring(23, 9, W, 60, 50) + around('', 1) + ''.join(turn(r(57.5, 28, 5, 44), a, 60, 50) for a in (0, 60, 120)) + o(60, 50, 7) + f('M42 18 H2 L30 25 Z M34 34 H8 L30 41 Z M32 50 H0 L31 57 Z M36 66 H10 L40 73 Z M50 82 H6 L62 90 Z')
+S['vitality'] = f(HEART) + k('M50 76 C48 62 44 54 34 48 C26 44 24 34 25 25 C38 26 47 34 49 46 C52 34 62 27 75 27 C75 40 68 50 58 54 C54 60 54 68 54 74 Z') + ks('M32 32 L48 52 M68 34 L54 52', .1)
+S['volatile'] = f('M36 8 H64 V17 H60 V38 L84 80 C88 88 84 94 76 94 H24 C16 94 12 88 16 80 L40 38 V17 H36 Z') + star(50, 72, 18, 7, 8, -90, K) + o(50, 72, 4) + ks('M46 24 H54', 3)
+S['vow'] = ring(25, 9, W, 50, 66) + f('M36 10 H64 L76 24 L50 48 L24 24 Z') + ks('M25 24 H75 M42 11 L40 24 L50 44 L60 24 L58 11', 3.6) + both(s('M18 12 L10 4 M12 28 H2', 4.5))
+S['voyage'] = f('M4 60 C10 62 14 60 14 50 C14 42 8 40 4 44 C4 34 18 32 22 42 C26 52 24 60 32 62 H70 C80 62 82 52 82 40 L96 36 C96 62 88 82 70 84 H34 C16 84 8 76 4 60 Z') + r(47, 6, 5, 56) + f('M24 14 H78 C74 26 74 40 78 52 H24 C30 40 30 26 24 14 Z') + ks('M42 14 C46 26 46 40 42 52 M60 14 C64 26 64 40 60 52', 4) + ''.join(o(x, 71, 5, K) for x in (34, 50, 66)) + s('M10 93 Q22 87 34 93 T58 93 T82 93', 4)
+S['wage'] = ''.join(el(x, y + 7, 21, 8, K) + el(x, y + 5, 19, 7) + r(x - 19, y, 38, 5) + el(x, y, 19, 7) + el(x, y, 11, 3.2, K) for x, y in ((34, 78), (34, 64), (34, 50), (34, 36), (34, 22), (72, 78), (72, 64)))
+S['winch'] = o(50, 26, 20) + o(50, 26, 9, K) + o(50, 26, 4) + r(46, 2, 8, 8) + s('M69 26 V58 M31 26 V48', 5) + o(31, 53, 5) + s('M69 58 V64 a13 13 0 0 1 -26 0', 8) + f('M36 68 L42 52 L51 66 Z') + s('M82 40 V74 M82 40 L76 48 M82 40 L88 48', 4)
+S['wind'] = s('M6 36 H58 C74 36 74 14 60 14 C50 14 47 23 52 29', 8) + s('M6 54 H80 C96 54 94 32 82 34 C76 35 74 40 76 44', 8) + s('M16 72 H64 C80 72 78 92 65 92 C56 92 53 85 57 79', 8)
+S['wish'] = f('M10 58 C10 50 18 48 28 50 C34 44 42 42 52 42 C64 42 70 46 76 52 C84 50 88 42 96 40 C94 56 84 66 72 68 C68 76 60 80 54 81 V86 H66 V93 H34 V86 H46 V81 C38 79 32 74 30 66 C20 70 10 68 10 58 Z') + o(19, 58, 4, K) + ks('M34 56 H68', 3.6) + f('M44 34 H60 L56 40 H48 Z') + star(76, 20, 16, 5, 4) + star(48, 16, 10, 3, 4) + star(24, 28, 11, 3.4, 4)
+S['wreck'] = e('M50 10 A40 40 0 0 0 17 73 L26 66 A29 29 0 0 1 50 21 Z') + f('M54 10 L68 14 L64 24 L54 21 Z') + f('M80 24 A40 40 0 0 1 88 62 L77 59 A29 29 0 0 0 71 32 Z') + f('M80 78 A40 40 0 0 1 30 85 L36 76 A29 29 0 0 0 71 70 Z') + o(48, 52, 10) + ''.join(turn(r(45.5, 22, 5, 24), a, 48, 52) for a in (0, 60, 240, 300)) + turn(pts([(45, 38), (51, 38), (52, 30), (47, 33)]), 120, 48, 52) + turn(pts([(45, 40), (51, 40), (52, 26), (47, 30)]), 180, 48, 52) + o(48, 52, 3.6, K)
+
+S['bore'] = f('M22 8 H78 L70 28 H30 Z') + f('M31 31 H69 L64 48 L34 44 Z') + f('M36 48 L62 52 L58 68 L39 63 Z') + f('M41 67 L57 71 L50 96 Z') + ks('M36 18 H64', 4) + both(s('M12 88 L24 82 M8 74 L20 72', 5))
+S['chorus'] = f('M40 22 L84 10 V68 H77 V32 L47 40 V80 H40 Z') + el(33, 80, 14, 11) + el(70, 69, 14, 11) + s('M10 20 C18 28 18 40 10 48 M22 12 C32 24 32 44 22 56', 5)
+S['conqueror'] = f('M50 4 C74 4 84 22 84 44 V70 L64 94 V60 H58 L55 44 H45 L42 60 H36 V94 L16 70 V44 C16 22 26 4 50 4 Z') + ks('M50 4 V40', 4) + both(k('M24 46 L42 48 L39 57 L26 55 Z')) + ks('M24 34 C36 26 64 26 76 34', 3.8)
+S['contract'] = turn(f('M18 8 H74 V80 H18 Z') + ks('M28 22 H64 M28 34 H64 M28 46 H52', 4.4) + s('M28 64 C34 54 38 72 44 62 C48 56 50 66 56 62', 4, K) + o(68, 76, 17, K) + star(68, 76, 15, 12, 12) + o(68, 76, 5, K) + f('M59 86 L56 99 L66 93 Z'), -6)
+S['dread'] = f('M8 6 C24 14 32 26 36 40 L42 18 L50 42 L58 18 L64 40 C68 26 76 14 92 6 C88 26 86 40 80 52 C84 72 70 88 50 94 C30 88 16 72 20 52 C14 40 12 26 8 6 Z') + both(k('M26 52 L45 62 C42 72 28 70 26 52 Z')) + k('M36 80 L43 76 L50 81 L57 76 L64 80 L50 88 Z')
+S['husk'] = f('M50 6 C58 20 60 30 56 44 L64 30 C78 36 84 52 78 68 C74 82 62 90 50 95 C38 90 26 82 22 68 C16 52 22 36 36 30 L44 44 C40 30 42 20 50 6 Z') + ks('M50 48 V90 M36 40 C32 58 38 74 50 88 M64 40 C68 58 62 74 50 88', 4.4)
+S['ingredient'] = f('M10 40 H90 V48 H86 C88 74 76 90 50 90 C24 90 12 74 14 48 H10 Z') + ks('M22 54 H78', 4) + f('M28 86 L22 96 H32 L36 90 Z M72 86 L78 96 H68 L64 90 Z') + o(38, 30, 6) + o(54, 22, 8) + o(66, 32, 4.5) + o(42, 13, 4.5) + o(62, 7, 3.5) + ks('M34 66 C40 60 46 72 52 66 C58 60 62 70 68 64', 4.4)
+S['invasion'] = f('M28 38 C28 20 38 12 50 12 C62 12 72 20 72 38 Z') + el(50, 44, 42, 14) + ''.join(o(x, y, 3.4, K) for x, y in ((22, 44), (40, 49), (60, 49), (78, 44))) + ks('M29 37 C40 42 60 42 71 37', 3.6) + f('M38 62 H62 L74 94 H26 Z') + ks('M44 72 H56 M41 82 H59', 3.6)
+S['landmark'] = f('M50 4 L60 16 L65 72 H35 L40 16 Z') + ks('M42 26 H58 M39 58 H61', 3.6) + o(50, 38, 5.5, K) + f('M28 74 H72 V82 H28 Z M18 84 H82 V94 H18 Z') + both(f('M8 94 C8 84 12 78 16 74 C20 80 20 88 16 94 Z'))
+S['odor'] = s('M28 92 C14 74 42 62 28 42 C18 26 28 14 36 8 M52 94 C38 74 66 60 52 38 C44 24 50 14 56 6 M76 92 C62 74 90 62 76 42 C68 28 74 18 80 12', 9)
+S['peace'] = turn(pts([(43, 4), (57, 4), (57, 40), (52, 34), (48, 42), (43, 36)]) + pts([(43, 48), (48, 54), (52, 46), (57, 52), (57, 66), (43, 66)]) + r(33, 66, 34, 6, q=2) + r(46, 72, 8, 14) + o(50, 90, 5.5), 0) + both(''.join(t(f('M0 0 C-12 -4 -16 -14 -13 -24 C-2 -20 4 -12 0 0 Z'), *at(50, 50, 33, a), .85, a + 160) for a in (118, 146, 174, 202)))
+S['plan'] = f('M12 14 H88 V86 H12 Z') + r(6, 8, 9, 84, q=3) + r(85, 8, 9, 84, q=3) + ks('M28 72 C30 54 44 62 48 48 C51 38 58 38 64 38', 5) + ks('M24 28 L36 40 M36 28 L24 40', 5.5) + pts([(62, 28), (78, 38), (62, 48)], K) + o(28, 73, 5.5, K) + ks('M58 72 H76 M64 62 H76', 4)
+S['promotion'] = both(f('M50 10 L86 34 V50 L50 26 Z') + f('M50 36 L86 60 V76 L50 52 Z')) + star(50, 78, 17, 7, 5)
+S['recording'] = o(50, 50, 39) + ring(31, 3, K) + ring(23, 3, K) + o(50, 50, 13, K) + o(50, 50, 9) + o(50, 50, 3, K) + wedge(14, 40, -62, -48, K) + wedge(14, 40, 118, 132, K)
+S['refine'] = f('M50 4 L62 34 L94 38 L70 58 L78 92 L50 74 L22 92 L30 58 L6 38 L38 34 Z') + ks('M50 8 V72 M50 50 L90 39 M50 50 L10 39 M50 50 L76 88 M50 50 L24 88', 3.8)
+S['sin'] = f('M50 30 C38 20 14 22 12 48 C10 72 30 94 42 92 C47 91 53 91 58 92 C68 94 82 80 86 64 C76 66 68 60 70 50 C64 46 66 36 74 34 C66 26 58 24 50 30 Z') + s('M50 28 C50 20 53 13 58 8', 5) + f('M46 22 C34 22 28 16 26 6 C38 6 46 12 46 22 Z') + ks('M24 48 C25 40 30 36 36 35', 5)
+S['skewer'] = turn(s('M50 4 V96', 4.5) + pts([(45, 10), (55, 10), (50, 0)]) + ''.join(ks('M50 0', .1) + g for g in (r(33, 18, 34, 16, q=6), r(30, 38, 40, 18, q=4), r(34, 60, 32, 15, q=7))) + ks('M40 22 V30 M50 22 V30 M60 22 V30 M38 42 L46 52 M50 42 L58 52 M42 64 L46 71 M54 64 L58 71', 3.4) + ring(5, 3.5, W, 50, 90), 40)
+
+# ======== the token: the dark octagon of the punchcards. Loyalty, defense, lore, level and +N/+N counters have their number in
+# them on the site (_numberedToken, ui-battlefield.js); here they are as they would be without one.
+def token(symbol):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">'
+            + f'<polygon points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in OCT)}" fill="{K}" stroke="{W}" stroke-width="3"/>'
+            + f'<g transform="translate(11.5 11.5) scale(.77)">{symbol}</g></svg>\n')
+
+if __name__ == '__main__':
+    OUT = os.path.dirname(os.path.abspath(__file__))
+    for name, symbol in S.items():
+        with open(os.path.join(OUT, name + '.svg'), 'w', encoding='utf-8') as out: out.write(token(symbol))
+    names = sorted(S)
+    with open(os.path.join(OUT, '_index.html'), 'w', encoding='utf-8') as out:
+        out.write('<!doctype html><meta charset="utf-8"><title>Counters</title><style>body{margin:24px;background:#2a3326;color:#eee;font:11px system-ui,sans-serif}'
+                  'div{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px}figure{margin:0;text-align:center}img{width:76px}img+img{width:21px}</style>'
+                  f'<h1>{len(names)} counters</h1><div>' + ''.join(f'<figure><img src="{n}.svg" alt=""><img src="{n}.svg" alt=""><figcaption>{n}</figcaption></figure>' for n in names) + '</div>\n')
+    print('const COUNTER_ICON_SET = new Set([' + ','.join(f'"{n}"' for n in names) + ']);')

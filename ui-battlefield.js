@@ -319,34 +319,38 @@ function hasTargetedEffects(permId) {
   return Battlefield.effects.some(e => e.sourceId === permId && e.scope === 'targeted' && !e.selfTarget && !e._isCounterEffect);
 }
 
-// Basenames of the counter icon SVGs that live in SVGs/ (named + keyword counters).
-// P/T counters are drawn inline by _ptTokenSvg so any value works; unknown types fall
-// back to a text badge. Keep in sync with SVGs/_generate_icons.py.
-const COUNTER_ICON_SET = new Set(["acorn","aegis","age","aim","arrow","arrowhead","awakening","bait","blaze","blessing","blight","blood","bloodline","bloodstain","book","bounty","brain","bribery","brick","burden","cage","carrion","cell","charge","coin","collection","component","contested","corpse","corruption","crank","credit","croak","crystal","cube","currency","death","deathtouch","decayed","defender","defense","delay","depletion","descent","despair","devotion","discovery","divinity","doom","double-strike","dream","duty","echo","egg","elixir","ember","energy","enlightened","eon","eruption","everything","exalted","experience","exposure","eyeball","eyestalk","fade","fate","feather","feeding","fellowship","fetch","filibuster","film","finality","fire","first-strike","flame","flash","flood","flying","foreshadow","fungus","fury","fuse","gem","ghostform","glyph","gold","growth","hack","harmony","haste","hatching","hatchling","healing","hexproof","hexproof-black","hexproof-blue","hexproof-green","hexproof-red","hexproof-white","hit","hone","hoofprint","hope","hour","hourglass","hunger","ice","immunity","impostor","incarnation","incubation","indestructible","infection","influence","ingenuity","intel","intervention","invitation","isolation","javelin","judgment","keyword","ki","kick","knickknack","knowledge","level","lifelink","loot","lore","loyalty","luck","lure","magnet","manabond","manifestation","mannequin","mask","matrix","memory","menace","midway","mine","mining","minus-0-1","minus-0-2","minus-1-0","minus-1-1","minus-1-2","minus-2-0","minus-2-1","minus-2-2","mire","music","muster","necrodermis","nest","net","night","oil","omen","ore","page","pain","palliation","paralyzation","pause","petal","petrification","phylactery","phyresis","pin","plague","plot","plus-0-1","plus-0-2","plus-1-0","plus-1-1","plus-1-2","plus-2-0","plus-2-1","plus-2-2","point","poison","polyp","possession","pressure","prey","pt-blank","pupa","quest","rad","rally","reach","rejection","reprieve","rev","revival","ribbon","ritual","rope","rust","scream","scroll","shadow","shell","shield","shred","silver","skull","sleep","sleight","slime","slumber","soot","soul","spark","spite","spooky","spore","stash","storage","story","strife","study","stun","supply","suspect","takeover","task","theft","ticket","tide","time","tower","training","training-swords","trample","trap","treasure","unity","unlock","valor","velocity","verse","vigilance","vitality","void","volatile","vortex","vow","voyage","wage","ward","winch","wind","wish","wreck"]);
+// The counters with a token of their own in SVGs/, written by SVGs/_generate_icons.py (which prints this line). Any other is a text badge.
+const COUNTER_ICON_SET = new Set(["acorn","aegis","age","aim","arrow","arrowhead","awakening","bait","blaze","blessing","blight","blood","bloodline","bloodstain","book","bore","bounty","brain","bribery","brick","burden","cage","carrion","cell","charge","chorus","coin","collection","component","conqueror","contested","contract","corpse","corruption","crank","credit","croak","crystal","cube","currency","death","deathtouch","decayed","defender","defense","delay","depletion","descent","despair","devotion","discovery","divinity","doom","double-strike","dread","dream","duty","echo","egg","elixir","ember","energy","enlightened","eon","eruption","everything","exalted","experience","exposure","eyeball","eyestalk","fade","fate","feather","feeding","fellowship","fetch","filibuster","film","finality","fire","first-strike","flame","flash","flood","flying","foreshadow","fungus","fury","fuse","gem","ghostform","glyph","gold","growth","hack","harmony","haste","hatching","hatchling","healing","hexproof","hexproof-black","hexproof-blue","hexproof-green","hexproof-red","hexproof-white","hit","hone","hoofprint","hope","hour","hourglass","hunger","husk","ice","immunity","impostor","incarnation","incubation","indestructible","infection","influence","ingenuity","ingredient","intel","intervention","invasion","invitation","isolation","javelin","judgment","keyword","ki","kick","knickknack","knowledge","landmark","level","lifelink","loot","lore","loyalty","luck","lure","magnet","manabond","manifestation","mannequin","mask","matrix","memory","menace","midway","mine","mining","mire","music","muster","necrodermis","nest","net","night","odor","oil","omen","ore","page","pain","palliation","paralyzation","pause","peace","petal","petrification","phylactery","phyresis","pin","plague","plan","plot","point","poison","polyp","possession","pressure","prey","promotion","pupa","quest","rad","rally","reach","recording","refine","rejection","reprieve","rev","revival","ribbon","ritual","rope","rust","scream","scroll","shadow","shell","shield","shred","silver","sin","skewer","skull","sleep","sleight","slime","slumber","soot","soul","spark","spite","spooky","spore","stash","storage","story","strife","study","stun","supply","suspect","takeover","task","theft","ticket","tide","time","tower","training","training-swords","trample","trap","treasure","unity","unlock","valor","velocity","verse","vigilance","vitality","void","volatile","vortex","vow","voyage","wage","ward","winch","wind","wish","wreck"]);
 
-// Bump when the SVGs/ icon set is regenerated, to bust the browser image cache
-// (filenames stay the same, so the query string is what forces a reload).
-const ICON_VER = 22;
+// Bump when the tokens are written again: their names stay the same, so only this makes a browser load them anew.
+const ICON_VER = 23;
 
-// Build a P/T counter medallion inline so any +N/+M or -N/-M value renders, matching
-// the SVGs/ minted-medallion style: PURE black & white only (no gray) — outer ring +
-// denticle bead ring + inner ring + stacked numbers.
-function _ptTokenSvg(sign, top, bot) {
-  // Inverted to match the SVG icon set: dark disc background, white beaded frame + numbers.
-  let beads = '';
-  for (let i = 0; i < 40; i++) {
-    const a = i * 360 / 40 * Math.PI / 180;
-    const x = 50 + 41 * Math.cos(a), y = 50 + 41 * Math.sin(a);
-    beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.15" fill="#fff"/>`;
-  }
-  return `<svg class="bf-counter-tok-img" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">`
-    + `<circle cx="50" cy="50" r="50" fill="#17171c"/>`
-    + `<circle cx="50" cy="50" r="47" fill="none" stroke="#fff" stroke-width="2.6"/>${beads}`
-    + `<circle cx="50" cy="50" r="37" fill="none" stroke="#fff" stroke-width="1.4"/>`
-    + `<text x="50" y="44" font-family="Georgia,serif" font-weight="700" font-size="24" text-anchor="middle" fill="#fff">${sign}${top}</text>`
-    + `<line x1="33" y1="50" x2="67" y2="50" stroke="#fff" stroke-width="2.4"/>`
-    + `<text x="50" y="77" font-family="Georgia,serif" font-weight="700" font-size="24" text-anchor="middle" fill="#fff">${sign}${bot}</text>`
-    + `</svg>`;
+/* The tokens that have a number in them, as printed: the dark octagon of the punchcards with +1/+1 on it, the loyalty and defense of the card's
+   frame, a Saga's chapter, the level arrow. [outline, where the number's middle is, how wide it may be] */
+const _TOKEN_SHAPES = {
+  pt: ['50,2 83.9,16.1 98,50 83.9,83.9 50,98 16.1,83.9 2,50 16.1,16.1'],
+  loyalty: ['3,20 20,18 34,8 50,18 66,8 80,18 97,20 92,42 96,66 72,74 50,93 28,74 4,66 8,42', 50, 47, 64],
+  defense: ['50,2 63,16 82,12 85,31 98,46 87,62 86,84 65,84 50,98 35,84 14,84 13,62 2,46 15,31 18,12 37,16', 50, 50, 60],
+  lore: ['50,2 92,26 92,74 50,98 8,74 8,26', 50, 50, 58],
+  level: ['2,18 68,18 98,50 68,82 2,82', 42, 50, 56],
+};
+const _roman = (n) => n > 0 && n < 40 ? 'X'.repeat(n / 10) + ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][n % 10] : String(n);
+
+function _numberedToken(kind, text) {
+  const [outline, x, y, wide] = _TOKEN_SHAPES[kind];
+  const size = Math.min(56, wide / (text.length * (kind === 'lore' ? .5 : .57)));
+  return `<svg class="bf-counter-tok-img" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
+    + `<polygon points="${outline}" fill="#111115" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`
+    + `<text x="${x}" y="${(y + size * .355).toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="middle" fill="#fff"${kind === 'lore' ? ' font-family="Georgia,serif"' : ''}>${text}</text></svg>`;
+}
+
+/* +1/+1 as it is written on a card: the first number up and to the left of the slash, the second down and to the right. */
+function _ptToken(sign, power, toughness) {
+  const size = Math.min(39, 84 / (Math.max(power.length, toughness.length) + 1));
+  const number = (x, y, n) => `<text x="${x}" y="${(y + size * .355).toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="middle" fill="#fff" stroke="#111115" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${sign}${n}</text>`;
+  return `<svg class="bf-counter-tok-img" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
+    + `<polygon points="${_TOKEN_SHAPES.pt[0]}" fill="#111115" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`
+    + `<path d="M27 72 L73 28" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>` + number(36, 32, power) + number(63, 69, toughness) + '</svg>';
 }
 
 function renderBfCounterBadges(perm) {
@@ -362,11 +366,11 @@ function renderBfCounterBadges(perm) {
     const m = t.match(PT_RE);
     if (m) {
       const sign = m[1] === '-' ? '−' : '+';
-      const cls = m[1] === '-' ? 'is-minus' : 'is-plus';
-      return `<span class="bf-counter-tok ${cls}" title="${escapeAttr(title)}">${_ptTokenSvg(sign, m[2], m[4])}${count}</span>`;
+      return `<span class="bf-counter-tok bf-counter-pt" title="${escapeAttr(title)}">${_ptToken(sign, m[2], m[4])}${count}</span>`;
     }
 
     const norm = t.toLowerCase().trim().replace(/\s+/g, '-');
+    if (_TOKEN_SHAPES[norm] && norm !== 'pt') return `<span class="bf-counter-tok" title="${escapeAttr(title)}">${_numberedToken(norm, norm === 'lore' ? _roman(c) : String(c))}</span>`;
     if (COUNTER_ICON_SET.has(norm)) {
       return `<span class="bf-counter-tok" title="${escapeAttr(title)}"><img class="bf-counter-tok-img" src="SVGs/${norm}.svg?v=${ICON_VER}" alt="${escapeAttr(t)}">${count}</span>`;
     }
