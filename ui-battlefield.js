@@ -606,20 +606,6 @@ function _liveSidePlates(p) {
   return p._levelerData ? ' bf-live-sidept-lev' : p._spacecraftData ? ' bf-live-sidept' : '';
 }
 
-// The lines a card shows: its abilities, and each line under a condition ("This creature gets +1/+2 as long as you
-// control a Forest"), which is part of its text whether or not the condition holds (state.abilities leaves it out).
-function _abilityLinesOnCard(p, fs) {
-  const under = fs.conditionalAbilityIndices;
-  if (!under || !under.size || p.isFaceDown || fs.allAbilitiesRemoved || fs.abilitiesRemovedBy305_7) return fs.abilities || [];
-  const left = [...(fs.abilities || [])], lines = [];
-  (fs.allPrintedAbilities || []).forEach((line, i) => {
-    const at = under.has(i) ? -1 : left.indexOf(line);
-    if (at >= 0) left.splice(at, 1);
-    if (under.has(i) || at >= 0) lines.push(line);
-  });
-  return lines.concat(left);
-}
-
 // The rules text box, when the abilities are not the printed ones: rewritten on a frame whose text box is in
 // the usual place (an ability the print lacks is marked), else a strip of the gained abilities on the art.
 function _liveTextBoxHtml(p, fs) {
@@ -631,13 +617,12 @@ function _liveTextBoxHtml(p, fs) {
   // An ability it has twice is written once ("Flying" from the print and again from Levitation); a keyword
   // line of the print ("Defender, flying") counts word by word. A face-down card shows none of its print.
   // (A station line "4+ | Flying" or a leveler's band is no keyword line.)
-  const isKeyword = (a) => a.length <= 40 && !/[.:"—|]/.test(a);
   const printed = p.isFaceDown ? [] : (p.printedAbilities || []);
   const own = _liveOwnLines(p, printed);
   const had = new Set();
   for (const a of printed) {
     // (only a line the card still has: a leveler's band ability is printed but comes and goes)
-    if (isKeyword(a) && (fs.abilities || []).includes(a)) a.split(/\s*,\s*/).forEach(w => had.add(w.toLowerCase()));
+    if (_isKeywordLine(a) && (fs.abilities || []).includes(a)) _abilitiesOnLine(a).forEach(w => had.add(w.toLowerCase()));
   }
   const abilities = _abilityLinesOnCard(p, fs).filter(a => {
     if (printed.includes(a)) return true;
@@ -645,7 +630,7 @@ function _liveTextBoxHtml(p, fs) {
     if (had.has(k)) return false;
     // (What a station line the card shows gives it is written in that line: "4+ | Flying" and no "Flying".)
     if (own.gives.has(k) && (fs.abilities || []).includes(own.gives.get(k))) return false;
-    had.add(k);
+    for (const w of _isKeywordLine(a) ? _abilitiesOnLine(a) : [a]) had.add(w.toLowerCase());
     return true;
   });
   // (A printed line that names the card is rewritten when the name changes.)
@@ -657,23 +642,13 @@ function _liveTextBoxHtml(p, fs) {
   const bands = (p.scryfallData || {}).layout === 'leveler';
   const asPrinted = (a) => own.gives.has(String(a).toLowerCase()) || (printed.includes(a) && !(bands && own.band.has(a)));
   if (kind !== 'room' && !namesItself && abilities.every(asPrinted) && printed.every(a => own.band.has(a) || abilities.includes(a))) return '';
-  // Paragraphs as a card prints them: keywords share one, comma-separated; Equip and Reconfigure last.
-  const last = (a) => /^(?:equip|reconfigure)\b/i.test(a) ? 1 : 0;
-  const parasOf = (list) => {
-    const paras = [];
-    for (const a of _groupAbilityLines([...list].sort((x, y) => last(x) - last(y)))) {
-      const part = { text: _replaceThisCard(a, name).replace(/\s+([.,;])/g, '$1'), isNew: !asPrinted(a) };
-      const prev = paras[paras.length - 1];
-      if (isKeyword(a) && prev && prev.keywords) {
-        part.text = part.text.charAt(0).toLowerCase() + part.text.slice(1);
-        prev.parts.push(part);
-      } else {
-        paras.push({ keywords: isKeyword(a), parts: [part] });
-      }
-    }
-    return paras;
-  };
-  const bodyOf = (paras, mark) => paras.map(pa => '<p>' + pa.parts.map(x => (mark && x.isNew)
+  // Paragraphs in the order a card prints them, what it has gained among its own (cards-textbox.js). A keyword is new unless the print has it.
+  const words = new Set(printed.filter(a => _isKeywordLine(a) && !(bands && own.band.has(a))).flatMap(_abilitiesOnLine).map(w => w.toLowerCase()));
+  const parasOf = (list, ownLines = fs.allPrintedAbilities) => textBoxParagraphs(list, ownLines).map(para => para.map((x, i) => {
+    const text = _replaceThisCard(x.text, name).replace(/\s+([.,;])/g, '$1');
+    return { text: i ? text.charAt(0).toLowerCase() + text.slice(1) : text, line: x.line, isNew: !asPrinted(x.line) && !words.has(x.text.toLowerCase()) };
+  }));
+  const bodyOf = (paras, mark) => paras.map(pa => '<p>' + pa.map(x => (mark && x.isNew)
     ? `<span class="bf-live-new">${symbolsHtml(escapeHtml(x.text))}</span>` : symbolsHtml(escapeHtml(x.text))).join(', ') + '</p>').join('');
   // A Room has a text box for each door. A locked door has no abilities: its box says so, with what it prints
   // in pale ink under it. What the card has gained is written on its first unlocked door.
@@ -689,9 +664,8 @@ function _liveTextBoxHtml(p, fs) {
       const extra = i === carrier ? gained : [];
       if (!locked && !copied && kept.length === own.length && !extra.length) return '';
       let body = locked
-        ? '<p class="bf-live-none">Locked</p>' + (own.length ? `<div class="bf-live-locked">${bodyOf(parasOf(own), false)}</div>` : '')
-        : bodyOf(parasOf(kept), false);
-      body += bodyOf(parasOf(extra), true);
+        ? '<p class="bf-live-none">Locked</p>' + (own.length ? `<div class="bf-live-locked">${bodyOf(parasOf(own, own), false)}</div>` : '') + bodyOf(parasOf(extra, []), true)
+        : bodyOf(parasOf([...kept, ...extra], own).map(pa => pa.map(x => ({ ...x, isNew: extra.includes(x.line) }))), true);
       if (!body) body = '<p class="bf-live-none">No abilities</p>';
       return `<div class="bf-live-text bf-live-text-room bf-live-wait" data-half="${i}" data-max="3" data-min="1.6" style="font-size:3cqw">${body}</div>`;
     }).join('');
@@ -708,8 +682,8 @@ function _liveTextBoxHtml(p, fs) {
   if (kind === 'pw' || kind === 'foot' || framed || (token && !column)) {
     const gained = abilities.filter(a => levels ? !asPrinted(a) : !printed.includes(a));
     if (!gained.length) return '';
-    const paras = parasOf(gained);
-    const chars = paras.reduce((n, pa) => n + pa.parts.reduce((m, x) => m + x.text.length + 2, 0), 0);
+    const paras = parasOf(gained, []);
+    const chars = paras.reduce((n, pa) => n + pa.reduce((m, x) => m + x.text.length + 2, 0), 0);
     const lay = (p.scryfallData || {}).layout;
     // (A Class with drawn boxes is a borderless one: its text is not in the right half, so the strip goes across.)
     const place = levels ? 'foot' : kind !== 'foot' ? kind : p.isFaceDown ? 'foot' : lay === 'saga' ? 'saga' : 'foot';
@@ -736,7 +710,7 @@ function _liveTextBoxHtml(p, fs) {
   // The largest font at which the paragraphs fit: the box is about 81cqw by 33cqw inside (75cqw on an old
   // frame, 36cqw wide for one page of a book), a character about half its font size wide.
   const old = _liveOldFrame(p), page = kind === 'line' ? _livePage(p) : '';
-  const lens = paras.map(pa => pa.parts.reduce((n, x) => n + x.text.length + 2, -2));
+  const lens = paras.map(pa => pa.reduce((n, x) => n + x.text.length + 2, -2));
   let size = 4.8;
   for (; size > 2.6; size -= 0.2) {
     const perLine = (page ? 36 : old ? 75 : 81) / (0.5 * size);

@@ -585,6 +585,8 @@ function record(out, asserts) {
   out.analyzed = analyzedCards(asserts);
   out.against = againstRules(asserts);
   if ((asserts || []).some(a => a.manaValue)) out.manaValues = Battlefield.permanents.map(p => [p.name + (p.label ? ' ' + p.label : ''), (Battlefield.getAllFinalStates().get(p.id) || {}).manaValue]);
+  if ((asserts || []).some(a => a.textBox)) out.textBoxes = Battlefield.permanents.map(p => ({ perm: p.name + (p.label ? ' ' + p.label : ''), fs: Battlefield.getAllFinalStates().get(p.id), p })).filter(x => x.fs)
+    .map(x => ({ perm: x.perm, are: textBoxParagraphs(_abilityLinesOnCard(x.p, x.fs), x.fs.allPrintedAbilities).map(para => para.map(w => w.text).join(' | ')) }));
   out.actual = summarizeBoard();
   out.triggerConditions = triggerConditions();
   out.zoneCards = zoneCardStates();

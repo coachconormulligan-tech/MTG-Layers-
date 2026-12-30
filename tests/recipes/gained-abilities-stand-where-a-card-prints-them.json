@@ -1,0 +1,53 @@
+{
+ "name": "Gained abilities stand in the text box where a card prints them",
+ "notes": "Conor, 2026-12-29: Purphoros's haste was written under his activated ability; it belongs beside indestructible. The order is counted off the printed cards (cards-textbox.js): keywords, static, triggered, mana, other activated abilities, then Equip and the like; the card's own lines never move.",
+ "steps": [
+  {
+   "add": "Purphoros, God of the Forge"
+  },
+  {
+   "add": "Ball Lightning"
+  },
+  {
+   "add": "Fervor"
+  },
+  {
+   "add": "Shivan Dragon"
+  },
+  {
+   "add": "Serra's Blessing"
+  },
+  {
+   "add": "Cryptolith Rite"
+  }
+ ],
+ "asserts": [
+  {
+   "textBox": "Purphoros, God of the Forge",
+   "are": [
+    "Vigilance | Indestructible | Haste",
+    "As long as your devotion to red is less than five, this card isn't a creature.",
+    "Whenever another creature you control enters, this card deals 2 damage to each opponent.",
+    "{T}: Add one mana of any color.",
+    "{2}{R}: Creatures you control get +1/+0 until end of turn."
+   ]
+  },
+  {
+   "textBox": "Shivan Dragon",
+   "are": [
+    "Flying | Vigilance | Haste",
+    "{T}: Add one mana of any color.",
+    "{R}: This creature gets +1/+0 until end of turn."
+   ]
+  },
+  {
+   "textBox": "Ball Lightning",
+   "are": [
+    "Vigilance | Trample",
+    "Haste",
+    "At the beginning of the end step, sacrifice this creature.",
+    "{T}: Add one mana of any color."
+   ]
+  }
+ ]
+}

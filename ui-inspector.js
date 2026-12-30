@@ -631,14 +631,6 @@ function _replaceYouControl(text, sourceId) {
   return _replaceYouForPlayer(text, ctrl, perm && perm.name);
 }
 
-/* A sort comparator that puts the lines matching `re` (Equip and Reconfigure) last in the text box. */
-function _equipLast(re) {
-  return (a, b) => {
-    const aLast = re.test(a), bLast = re.test(b);
-    return aLast === bLast ? 0 : aLast ? 1 : -1;
-  };
-}
-
 /* Identical lines grouped together, in order of first occurrence. */
 function _groupAbilityLines(lines) {
   const firstIndex = new Map();
@@ -883,7 +875,9 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow, fi
 
   // Abilities: active ones normally; dimmed when a saga chapter's lore, a class level, a leveler bracket,
   // a station threshold or a condition is not reached. Printed ones show only while in state.abilities.
+  // What it has gained stands among its own lines where a card prints it, as on the card (cards-textbox.js).
   let abilitiesHtml;
+  const inOrder = (texts, htmls) => state.allPrintedAbilities ? textBoxOrder(texts, state.allPrintedAbilities).map(i => htmls[i]) : htmls;
   const loreCount = (state.counters && state.counters['lore']) || 0;
   const sagaThresholds = state.sagaChapterThresholds;
   const classThresholds = state.classLevelThresholds;
@@ -894,8 +888,9 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow, fi
   const chargeCount = (state.counters && state.counters['charge']) || 0;
   const sideData = state.sideData;
   if (state.allPrintedAbilities && (state.conditionalAbilityIndices || sagaThresholds || classThresholds || levelerData || spacecraftData || sideData)) {
-    const lines = [];
+    const lines = [], texts = [];
     const line = (ab, cls, title) => {
+      texts.push(ab);
       const f = _withFire(ab, escapeHtml(_repAb(ab)) + _cdaTag(ab));
       lines.push(`<div class="state-ability-line${cls ? ' ' + cls : ''}${f.cls}"${title ? ` title="${title}"` : ''}>${f.html}</div>`);
     };
@@ -945,19 +940,18 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow, fi
     for (const ab of state.abilities) {
       if (!state.allPrintedAbilities.includes(ab)) {
         const r = _abRender(ab), f = _withFire(ab, r.html + _cdaTag(ab));
+        texts.push(ab);
         lines.push(`<div class="state-ability-line${r.cls}${f.cls}">${f.html}</div>`);
       }
     }
-    if (fires) lines.splice(0, lines.length, ..._joinFireLines(lines));
-    lines.sort(_equipLast(/>\s*(?:equip|reconfigure)\b/i));
-    abilitiesHtml = lines.length > 0 ? _groupAbilityLines(lines).join('') : '<span class="dim">(none)</span>';
+    const ordered = inOrder(texts, lines);
+    abilitiesHtml = lines.length > 0 ? _groupAbilityLines(fires ? _joinFireLines(ordered) : ordered).join('') : '<span class="dim">(none)</span>';
   } else {
-    const sortedAbilities = [...state.abilities].sort(_equipLast(/^(?:equip|reconfigure)\b/i));
-    abilitiesHtml = sortedAbilities.length
-      ? _groupAbilityLines((fires ? _joinFireLines : (l) => l)(sortedAbilities.map(a => {
+    abilitiesHtml = state.abilities.length
+      ? _groupAbilityLines((fires ? _joinFireLines : (l) => l)(inOrder(state.abilities, state.abilities.map(a => {
           const r = _abRender(a), f = _withFire(a, r.html + _cdaTag(a));
           return `<div class="state-ability-line${r.cls}${f.cls}">${f.html}</div>`;
-        }))).join('')
+        })))).join('')
       : '<span class="dim">(none)</span>';
   }
 
