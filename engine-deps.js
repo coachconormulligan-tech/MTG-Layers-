@@ -48,15 +48,13 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   // a permanent nor a spell: it only receives effects flagged to reach cards outside the battlefield
   // (Mycosynth Lattice's colorless clause), never "All permanents are artifacts".
   // An emblem is not a permanent (CR 114.4): "permanents you control have …" never reaches one.
-  if (permanent && permanent.isEmblem) return false;
-  if (permanent && permanent.isZoneCard) {
+  if (permanent?.isEmblem) return false;
+  if (permanent?.isZoneCard) {
     if (!effect.appliesToNonBattlefieldZones) return false;
     if (effect.nonBattlefieldZones && !effect.nonBattlefieldZones.includes(permanent.zone)) return false;
-  } else if (permanent && permanent.isSpell) {
+  } else if (permanent?.isSpell) {
     if (!effect.appliesToSpells) return false;
-  } else if (effect.appliesToSpells && !effect.appliesToPermanents) {
-    return false;
-  }
+  } else if (effect.appliesToSpells && !effect.appliesToPermanents) return false;
   // Zone-card-only effects (Yixlid Jailer "Cards in graveyards lose all abilities") never reach battlefield permanents.
   if (effect.zoneCardsOnly && permanent && !permanent.isZoneCard) return false;
 
@@ -77,7 +75,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
 
   // Mass copy ("Each other creature becomes a copy of target creature"): nothing until what is
   // copied is known, and that object is never one of the copies.
-  if (effect.type === EFFECT_TYPE.COPY && effect.params && effect.params.massCopy) {
+  if (effect.type === EFFECT_TYPE.COPY && effect.params?.massCopy) {
     if (permId === effect.params._copyTargetPermId) return false;
     if (!(effect.params.copyFromLinkedCard ? _massCopyLinkedCard(effect) : effect.params.copySource)) return false;
     if (permanent && (permanent.isManualEffect || permanent.isSpell || permanent.isZoneCard)) return false;
@@ -87,9 +85,9 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   // target creature": nothing until that object is picked.
   if (_takesFromRef(effect) && !effect.params.refPermId) return false;
   // "Other creatures they control can't block" (Goblin War Cry): every one but the chosen one.
-  if (effect.params && effect.params.exceptRef && permId === effect.params.refPermId) return false;
+  if (effect.params?.exceptRef && permId === effect.params.refPermId) return false;
   // "Amass Orcs 1": the Army chosen, and no other.
-  if (effect.params && effect.params.onRef && permId !== effect.params.refPermId) return false;
+  if (effect.params?.onRef && permId !== effect.params.refPermId) return false;
 
   // (And every one but the chosen ones: Oracle en-Vec.)
   if (effect._exceptPicks && Battlefield.effects.some(e => e.sourceId === effect.sourceId && (e.targetIds || []).includes(permId))) return false;
@@ -141,7 +139,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
       // The "as long as" condition applies even to self-targeted effects
       if (effect.asLongAsCondition && !effect.asLongAsCondition(permState, _permanentStates(allStates))) return false;
       // Devotion condition (Theros Gods): only applies while devotion < threshold; at or above it the God IS a creature.
-      if (effect.params && effect.params.devotionCondition && allStates) {
+      if (effect.params?.devotionCondition && allStates) {
         const sourceState = allStates.get(effect.sourceId);
         const sourceController = sourceState ? sourceState.controller : null;
         const { colors, threshold } = effect.params.devotionCondition;
@@ -188,35 +186,26 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
     if (effect.type === EFFECT_TYPE.TEXT_CHANGE && effect.params.changeType === 'exchange_text') {
       if (effect.asLongAsCondition && !effect.asLongAsCondition(permState, allStates)) return false;
       const { exchangeTargetA, exchangeTargetB, exchangeTargetId } = effect.params;
-      if (exchangeTargetA && exchangeTargetB) {
-        return permId === exchangeTargetA || permId === exchangeTargetB;
-      }
-      if (exchangeTargetId) {
-        return permId === effect.sourceId || permId === exchangeTargetId;
-      }
+      if (exchangeTargetA && exchangeTargetB) return permId === exchangeTargetA || permId === exchangeTargetB;
+      if (exchangeTargetId) return permId === effect.sourceId || permId === exchangeTargetId;
       return false;
     }
 
     if (effect._notOnItself === permId) return false;   // (Backup)
     // Targeted effects require an explicit targetId (or targetIds for multi-target) to apply
     // Multi-target: effect has targetIds array (e.g. "up to two target creatures get +1/+1")
-    if (effect.targetIds && effect.targetIds.length > 0) {
+    if (effect.targetIds?.length > 0) {
       if (!effect.targetIds.includes(permId)) return false;
       // Fall through to check conditions below
-    } else if (!effect.targetId) {
-      return false;
-    } else if (effect.targetId !== permId) {
+    } else if (!effect.targetId) return false;
+    else if (effect.targetId !== permId) {
       // TEXT_CHANGE: if the target and this perm are in the same mutate stack,
       // apply the text change to this perm too — the stack is one merged permanent
       // and the text change should affect all merged abilities (Bug 1 fix).
-      if (effect.type === EFFECT_TYPE.TEXT_CHANGE &&
-          Battlefield.mutateStacks) {
-        const sameStack = Battlefield.mutateStacks.some(stack =>
-          stack.length >= 2 && stack.includes(effect.targetId) && stack.includes(permId));
+      if (effect.type === EFFECT_TYPE.TEXT_CHANGE && Battlefield.mutateStacks) {
+        const sameStack = Battlefield.mutateStacks.some(stack => stack.length >= 2 && stack.includes(effect.targetId) && stack.includes(permId));
         if (!sameStack) return false;
-      } else {
-        return false;
-      }
+      } else return false;
     }
 
     // Snapshot gate for triggered/activated abilities: did the target match the ability's overall target
@@ -225,12 +214,9 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
     // all later layers of this ability for this permanent); if so, each effect applies per its own rules.
     // Not for the half pinned to the ability's own source: "Tatsunari and target Frog you control can't be
     // blocked …" — Tatsunari is no Frog, and was never the target.
-    if (effect.isSpellEffect && effect._firedAtStates && effect._abilityTargetRestriction &&
-        !(effect._sourceHalf && effect._autoTargetSource)) {
+    if (effect.isSpellEffect && effect._firedAtStates && effect._abilityTargetRestriction && !(effect._sourceHalf && effect._autoTargetSource)) {
       const snapState = effect._firedAtStates.get(permId);
-      if (snapState && !effect._abilityTargetRestriction(snapState, effect._firedAtStates, ctrlForFilter, effect.sourceId)) {
-        return false;
-      }
+      if (snapState && !effect._abilityTargetRestriction(snapState, effect._firedAtStates, ctrlForFilter, effect.sourceId)) return false;
     }
 
     // Equipment effects only apply to creatures, unless the source is also an Aura (Aura+Equipment
@@ -258,9 +244,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
       // attaching, blocking and targeting only (CR 702.16b-e). Not the half of a pair that follows a picker.
       const isNonTargeting = (sourcePerm && sourcePerm._nonTargetingSelection && !isAttachment)
         || (effect._autoTargetSource && !effect._followsCopyTarget && !isAttachment);
-      if (!isNonTargeting && _isProtectedFromSource(permState, sourceState, sourcePerm, permanent, allStates)) {
-        return false;
-      }
+      if (!isNonTargeting && _isProtectedFromSource(permState, sourceState, sourcePerm, permanent, allStates)) return false;
     }
 
     // "As long as" conditions are checked against the target state. CR 613: if another part of the same
@@ -280,7 +264,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
       // gave the object earlier in its text ("gets +1/+1. Then if it has power 4 or greater, …").
       if (effect.asLongAsCondition._finalPT) {
         const src = Battlefield.getPermById(effect.sourceId);
-        if (!snapState && src && src._castStates) snapState = src._castStates.get(permId) || null;
+        if (!snapState && src?._castStates) snapState = src._castStates.get(permId) || null;
         if (!snapState) return false;
         snapState = _stateAsResolved(snapState, permId, effect);
       }
@@ -300,9 +284,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   // original ability source id so it can be excluded even though the effect's sourceId is
   // the pseudo-perm (e.g. God-Eternal Rhonas doubling each OTHER creature's power).
   if (effect.scope === 'global' && effect._excludeAttachedOfId &&
-      Battlefield.effects.some(e => e.sourceId === effect._excludeAttachedOfId && e.scope === 'targeted' && e.targetId === permId)) {
-    return false;
-  }
+      Battlefield.effects.some(e => e.sourceId === effect._excludeAttachedOfId && e.scope === 'targeted' && e.targetId === permId)) return false;
   if (effect.scope === 'global' && effect._excludeSourceId && effect._excludeSourceId === permId) return false;
   // "Target creature you control gets +2/+1 … Each other creature you control gets +1/+1"
   // (Phalanx Tactics), "target creature you control gets +3/+3 and other creatures you control
@@ -317,15 +299,14 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   // A rule about the enchanted or equipped creature ("All creatures attack enchanted creature's
   // controller each combat if able" — Public Enemy) reaches nobody while its Aura or Equipment
   // is attached to nothing.
-  if (effect.scope === 'global' && effect.params && effect.params.traitOnly &&
-      _ATTACHED_WORDS_RE.test(effect.params.ability || '')) {
+  if (effect.scope === 'global' && effect.params?.traitOnly && _ATTACHED_WORDS_RE.test(effect.params.ability || '')) {
     const live = Battlefield.getPermById(effect.sourceId);
     if (!_attachedPermIdOf((live && live.abilitySourceId) || effect.sourceId, allStates)) return false;
   }
   // "Creatures that share a color / a creature type with equipped creature" (Konda's Banner), "… with target creature" (radiance; the
   // target picked on the same spell), "… with this creature": _shareWith from buildAppliesToFromText. Nobody while there is no such
   // creature. It shares its own colors and types, but is none of the "other creatures" (Crown of Fury).
-  if (effect.appliesTo && effect.appliesTo._shareWith) {
+  if (effect.appliesTo?._shareWith) {
     const { what, whom, other } = effect.appliesTo._shareWith;
     const live = Battlefield.getPermById(effect.sourceId), src = (live && live.abilitySourceId) || effect.sourceId;
     // (A fired ability's Aura may be gone, sacrificed for the cost: what it was on is what the ability's own first sentence is pinned to.)
@@ -392,7 +373,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
           // them after the target set is locked in.
           const snapState = effect._firedAtStates.get(permId);
           if (!snapState || !effect.appliesTo(snapState, effect._firedAtStates, ctrlForFilter, effect.sourceId)) return false;
-        } else if ((effect._groupAtCast || (effect.params && effect.params.massCopy)) && _massCopyCastStates(effect)) {
+        } else if ((effect._groupAtCast || (effect.params?.massCopy)) && _massCopyCastStates(effect)) {
           // (Illusionist's Gambit: the attackers it took out of combat, _groupAtCast.)
           // A spell's mass copy: the group is read off the board the spell was cast into (an
           // animated land is one of Mirrorweave's creatures; Layer 1 alone would miss it).
@@ -436,7 +417,7 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
               EFFECT_TYPE.SET_COLOR, EFFECT_TYPE.COPY, EFFECT_TYPE.TEXT_CHANGE];
             const hasEarlierRelevantEffect = Battlefield.effects.some(e => {
               // ("Amass Orcs X, then Goblins and Orcs you control gain …": the Army is one by then.)
-              if (e.sourceId === effect.sourceId && e.params && e.params.onRef && e.params.refPermId === permId && !e.disabled) return true;
+              if (e.sourceId === effect.sourceId && e.params?.onRef && e.params.refPermId === permId && !e.disabled) return true;
               // (The spell's own effects don't validate themselves.)
               if (e.disabled || e.timestamp >= effect.timestamp || e.sourceId === effect.sourceId) return false;
               if (!typeChanging.includes(e.type)) return false;
@@ -471,11 +452,9 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
 
   // Spell effects (instants/sorceries) only affect permanents that existed before the
   // spell was cast — i.e., permanents with a strictly earlier timestamp. (A delayed trigger's "a creature that attacks" may be a later one.)
-  if (effect.isSpellEffect && permanent && !_cameBefore(permanent, effect) && !_groupIsLive(effect)) {
-    return false;
-  }
+  if (effect.isSpellEffect && permanent && !_cameBefore(permanent, effect) && !_groupIsLive(effect)) return false;
   // ("Creatures you control that come to enter" of a Saga's chapter: after the chapter, not after the Saga.)
-  if (effect._chapterRec && permanent && effect.appliesTo && effect.appliesTo._liveGroup === 'later' && _cameBefore(permanent, effect)) return false;
+  if (effect._chapterRec && permanent && effect.appliesTo?._liveGroup === 'later' && _cameBefore(permanent, effect)) return false;
 
   return true;
 }
@@ -584,10 +563,7 @@ function _gatheredPermChangedByB(A, B, allStates, realPerms) {
     if (!_wouldApply(B, withB, perm, perm.id, allStates)) continue;
     const beforeAbilities = JSON.stringify(withB.abilities);
     applyEffect(withB, simB);
-    if (JSON.stringify(withB.abilities) !== beforeAbilities ||
-        withB.allAbilitiesRemoved) {
-      return perm;
-    }
+    if (JSON.stringify(withB.abilities) !== beforeAbilities || withB.allAbilitiesRemoved) return perm;
   }
   return null;
 }
@@ -667,9 +643,7 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
   // if B grants/removes an ability on one of them (Squirrel Nest), A depends on B. The general loop
   // tests B and A on the same permanent and misses this.
   if (A.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS && isSourceViable(B, allStates) &&
-      _gatheredPermChangedByB(A, B, allStates, realPerms)) {
-    return true;
-  }
+      _gatheredPermChangedByB(A, B, allStates, realPerms)) return true;
 
   if (_permWhereBStopsGrant(A, B, allStates, realPerms)) return true;
 
@@ -708,15 +682,11 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
 
     const stateWithoutB = one ? one.without(perm.id) : snapshotState(baseState);
     let stateWithB;
-    if (isGlobalB) {
-      stateWithB = statesWithB.get(perm.id) || snapshotState(baseState);
-    } else if (one) {
-      stateWithB = one.withB(perm.id);
-    } else {
+    if (isGlobalB) stateWithB = statesWithB.get(perm.id) || snapshotState(baseState);
+    else if (one) stateWithB = one.withB(perm.id);
+    else {
       stateWithB = snapshotState(baseState);
-      if (bReach || _wouldApply(B, stateWithB, perm, perm.id, allStates)) {
-        applyEffect(stateWithB, B);
-      }
+      if (bReach || _wouldApply(B, stateWithB, perm, perm.id, allStates)) applyEffect(stateWithB, B);
     }
 
     // (aReach, like bReach, is A tested on a fresh copy of each permanent's state.)
@@ -743,14 +713,11 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
       // (above). A full-state comparison gives false positives when B's side effects (CR 305.6 mana
       // abilities from an ADD_TYPE subtype grant) linger in the snapshot.
       if (A.type === EFFECT_TYPE.SET_TYPE && A.params &&
-          (A.params.replaceSubtypeCategory ||
-           (A.params.types !== undefined && !A.params.keepTypes))) continue;
+          (A.params.replaceSubtypeCategory || (A.params.types !== undefined && !A.params.keepTypes))) continue;
 
       // exchange_text and volrath_text read from fixed sources (frozen snapshots or the top graveyard
       // card), so B changing a target's live text cannot affect what they write: only applicability counts.
-      if (A.type === EFFECT_TYPE.TEXT_CHANGE &&
-          (A.params.changeType === 'exchange_text' ||
-           A.params.changeType === 'volrath_text')) continue;
+      if (A.type === EFFECT_TYPE.TEXT_CHANGE && (A.params.changeType === 'exchange_text' || A.params.changeType === 'volrath_text')) continue;
 
       // Word-replacement TEXT_CHANGE (color, land type, creature type): B *removing* a matchable word from
       // A's target is no dependency (A still applies, it just finds nothing to replace). Only if the target's
@@ -808,9 +775,7 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
       // CDAs are never locked in (they vanish with their defining ability).
       const aLockedIn = _abilityHasApplied(appliedSourceIds, A) && A.type !== EFFECT_TYPE.CDA_PT;
       if (!_chapterResolved(A, srcWith) && ((srcWith.abilitiesRemovedBy305_7 && !srcWithout.abilitiesRemovedBy305_7) ||
-          (!aLockedIn && srcWith.allAbilitiesRemoved && !srcWithout.allAbilitiesRemoved))) {
-        return true;
-      }
+          (!aLockedIn && srcWith.allAbilitiesRemoved && !srcWithout.allAbilitiesRemoved))) return true;
     }
   }
 
@@ -862,9 +827,7 @@ function getDependencyReason(A, B, allStates, realPerms) {
   {
     const gathered = A.type === EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS && isSourceViable(B, allStates)
       ? _gatheredPermChangedByB(A, B, allStates, realPerms) : null;
-    if (gathered) {
-      return `${bPhrase} changes what ${aPhrase} affects or produces.${since(`what ${aPhrase} produces`)}`;
-    }
+    if (gathered) return `${bPhrase} changes what ${aPhrase} affects or produces.${since(`what ${aPhrase} produces`)}`;
   }
 
   const isGlobalB = _isGlobalTextEffect(B);
@@ -876,9 +839,8 @@ function getDependencyReason(A, B, allStates, realPerms) {
     if (!base) continue;
     const stWithout = snapshotState(base);
     let stWith;
-    if (isGlobalB) {
-      stWith = statesWithB.get(perm.id) || snapshotState(base);
-    } else {
+    if (isGlobalB) stWith = statesWithB.get(perm.id) || snapshotState(base);
+    else {
       stWith = snapshotState(base);
       if (_wouldApply(B, stWith, perm, perm.id, allStates)) applyEffect(stWith, B);
     }
@@ -906,9 +868,7 @@ function getDependencyReason(A, B, allStates, realPerms) {
       const srcWith    = isGlobalB && statesWithB && statesWithB.has(A.sourceId)
         ? snapshotState(statesWithB.get(A.sourceId))
         : snapshotState(srcState);
-      if (!isGlobalB && !_missesPermanents(B, A.sourceId, realPerms) && _wouldApply(B, srcWith, null, A.sourceId, allStates)) {
-        applyEffect(srcWith, B);
-      }
+      if (!isGlobalB && !_missesPermanents(B, A.sourceId, realPerms) && _wouldApply(B, srcWith, null, A.sourceId, allStates)) applyEffect(srcWith, B);
       const srcName = A.sourceName || 'the source permanent';
       if (!_chapterResolved(A, srcWith) && srcWith.abilitiesRemovedBy305_7 && !srcWithout.abilitiesRemovedBy305_7) {
         return `${bPhrase} makes ${srcName} a basic land type (CR 305.7), causing it to lose all non-basic abilities including the one that generates ${aPhrase}.${since(`whether ${aPhrase} exists`)}`;

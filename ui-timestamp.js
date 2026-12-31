@@ -223,8 +223,7 @@ function initDragDrop(container) {
 
 /* [KEY: INSPECTOR-UI] */
 
-/* What the player must still tap or untap by hand on a fired ability or a spell (Conor,
-   2026-11-26): the site taps only a {T} / {Q} cost's own source (_payTapCost). Crew and Saddle
+/* What the player must still tap or untap by hand on a fired ability or a spell: the site taps only a {T} / {Q} cost's own source (_payTapCost). Crew and Saddle
    tap creatures of the player's choosing; a cost such as "Tap an untapped creature you control"
    or "Untap a tapped creature you control" does too; and an effect that taps or untaps ("Tap target creature", "Untap all lands you
    control") is never applied. Quoted abilities are left out: granting one taps nothing. */

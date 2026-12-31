@@ -106,9 +106,7 @@ function _lbErase(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, light, 
     for (let o = 0; o < im.data.length; o += 4) {
       if (under.data[o + 3]) { im.data[o] = under.data[o]; im.data[o + 1] = under.data[o + 1]; im.data[o + 2] = under.data[o + 2]; im.data[o + 3] = 255; }
     }
-  } else {
-    im = _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, light, undefined, rules);
-  }
+  } else im = _lbErasePixels(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, light, undefined, rules);
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
   cv.getContext('2d').putImageData(im, 0, 0);
@@ -817,7 +815,7 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost, line) {
   if (fr && page === 'r') fr = { ...fr, text: [0.502, fr.text[1], fr.text[2], 0.917] };
   if (fr && page === 'l') fr = { ...fr, text: [fr.text[0], fr.text[1], 0.492, fr.text[3]], cut: null };
   // A leveler (page 'v0' to 'v2'): its P/T box is the one of the band it is in.
-  if (fr && fr.levels && /^v\d$/.test(page)) fr = { ...fr, plate: fr.levels[+page[1]] || fr.levels[0], cut: null };
+  if (fr?.levels && /^v\d$/.test(page)) fr = { ...fr, plate: fr.levels[+page[1]] || fr.levels[0], cut: null };
   const measured = LB_SIDE_FRAME[frame];
   const turned = !!measured && !measured.upright;
   if (!fr && !LB_BAR_FRAME[frame] && !measured && frame !== 'showsaga' && frame !== 'showtoken' && frame !== 'showbare' && frame !== 'showpw') return null;
@@ -827,9 +825,9 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost, line) {
   cv.width = W; cv.height = H;
   const g = cv.getContext('2d', { willReadFrequently: true });
   if (turned) { g.translate(W, 0); g.rotate(Math.PI / 2); }
-  else if (measured && measured.half) { g.translate(W, H); g.rotate(Math.PI); }      // a flipped flip card
+  else if (measured?.half) { g.translate(W, H); g.rotate(Math.PI); }      // a flipped flip card
   g.drawImage(img, 0, 0);
-  if (turned || (measured && measured.half)) g.setTransform(1, 0, 0, 1, 0, 0);
+  if (turned || (measured?.half)) g.setTransform(1, 0, 0, 1, 0, 0);
   const d = g.getImageData(0, 0, W, H).data;       // throws if the image is not readable
   if (measured) return _liveBgAnalyzeSide(d, W, H, frame, hasPt);
   // A showcase or borderless Saga ('showsaga') is read as a Saga when it has the Saga frame: the type bar

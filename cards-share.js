@@ -53,7 +53,7 @@ function _stripDefaults(obj) {
   for (const k of Object.keys(obj)) {
     const v = obj[k];
     if (k === 'guessedTargetSubjects' && v) continue;
-    if (v === undefined || v === null || v === false || (Array.isArray(v) && !v.length) || (v && typeof v === 'object' && !Object.keys(v).length)) delete obj[k];
+    if (v == null || v === false || (Array.isArray(v) && !v.length) || (v && typeof v === 'object' && !Object.keys(v).length)) delete obj[k];
   }
   return obj;
 }
@@ -197,7 +197,7 @@ function _picturesForLink(data, fill) {
     if (printed.has(id)) return printed.get(id);
     const r = (data.perms || []).find(p => p.id === id);
     let bases = [{}, {}, {}];
-    if (r && r.scryfallData) {
+    if (r?.scryfallData) {
       const p = createPermanent(r.scryfallData, r.timestamp, { faceIndex: r.faceIndex || 0, isToken: !!r.isToken, suppressPrompt: true });
       const own = { id, owner: r.owner || 'player_0', controller: r.controller || r.owner || 'player_0' };
       const st = createBaseState(Object.assign(p, own));
@@ -274,7 +274,7 @@ async function boardFromLink(lite, getCard) {
   const want = (...of) => { if (of[0] && !found.has(key(...of))) { found.set(key(...of), null); wanted.push(of); } };
   // The old keys, written the new way.
   const ref = (name, token) => (name ? { $c: name, ...(token ? { $t: 1 } : {}) } : null);
-  const old = (o, from, to, token) => { if (o && o[from]) { o[to] = ref(o[from], token); delete o[from]; } };
+  const old = (o, from, to, token) => { if (o?.[from]) { o[to] = ref(o[from], token); delete o[from]; } };
   for (const p of lite.perms || []) old(p, 'cardName', 'scryfallData', p.isToken);
   for (const e of lite.exile || []) old(e, 'cardName', 'card');
   for (const pl of lite.players || []) {

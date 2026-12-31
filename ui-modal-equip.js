@@ -24,24 +24,6 @@ function _clearModalSearch(inputId, resultsId) {
   if (results) results.innerHTML = '';
 }
 
-/* Equip / Reconfigure / Fortify button in the timestamp panel; shows the current target name when attached. */
-function renderEquipButton(permId) {
-  const equipEff = Battlefield.effects.find(e => e.sourceId === permId && e.requiresCreatureTarget && !e._isEquipTargetEff && !e.disabled);
-  const synthEff = Battlefield.effects.find(e => e.sourceId === permId && e._isEquipTargetEff);
-  const currentTargetId = equipEff?.targetId || synthEff?.targetId || null;
-  const sourcePerm = Battlefield.getPermById(permId);
-  const isReconfigure = sourcePerm && (sourcePerm.oracleText || '').toLowerCase().includes('reconfigure');
-  const isFortify = sourcePerm && (sourcePerm.oracleText || '').toLowerCase().includes('fortify');
-  const label = isFortify ? 'Fortify' : isReconfigure ? 'Reconfigure' : 'Equip';
-  const btnClass = isFortify ? 'fortify-btn' : isReconfigure ? 'reconfigure-btn' : 'equip-btn';
-  const activeClass = currentTargetId ? ` ${btnClass}-active` : '';
-  const targetPerm = currentTargetId ? Battlefield.getPermById(currentTargetId) : null;
-  const targetLabel = targetPerm ? (targetPerm.label ? targetPerm.name + ' ' + targetPerm.label : targetPerm.name) : null;
-  const titleText = targetLabel ? label + ': ' + targetLabel : 'Attach to a ' + (isFortify ? 'land' : 'creature');
-  return `<button class="ts-action-btn configure ${btnClass}${activeClass}" onclick="event.stopPropagation(); openEquipModal('${escapeAttr(permId)}', null, null)" title="${escapeAttr(titleText)}">${escapeHtml(label)}</button>`
-    + (currentTargetId ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); clearEquipTarget('${escapeAttr(permId)}')" title="Unattach">${uiIcon('close')}</button>` : '');
-}
-
 /* Imprint button on the timestamp panel: adds cards to exile tagged exiledWithId = this permanent. */
 function renderImprintButton(permId) {
   const perm = Battlefield.getPermById(permId);
@@ -61,7 +43,7 @@ function renderImprintButton(permId) {
 
 function clearImprintTargets(permId) {
   for (const entry of _getImprintedExileEntries(permId)) Battlefield.removeFromExile(entry.id);
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 let _imprintModalPermId = null;
@@ -132,10 +114,7 @@ function imprintAddCard(idx) {
   const card = _imprintScryfallResults[idx];
   if (!card || !_imprintModalPermId) return;
   const perm = Battlefield.getPermById(_imprintModalPermId);
-  Battlefield.addToExile(card, {
-    owner: perm?.controller || perm?.owner || Battlefield.activePlayerId,
-    exiledWithId: _imprintModalPermId,
-  });
+  Battlefield.addToExile(card, { owner: perm?.controller || perm?.owner || Battlefield.activePlayerId, exiledWithId: _imprintModalPermId, });
   renderAll();
   const listEl = document.getElementById('imprint-current-list');
   if (listEl) listEl.innerHTML = _renderImprintCurrentList(_imprintModalPermId);
@@ -170,11 +149,6 @@ function renderLinkedCardButton(permId) {
     ? `<button class="ts-action-btn remove-mutate-btn" onclick="event.stopPropagation(); clearLinkedCards('${escapeAttr(permId)}')" title="Remove linked card${cards.length > 1 ? 's' : ''}">${uiIcon('close')}</button>`
     : '';
   return `<button class="ts-action-btn configure imprint-btn${cards.length ? ' imprint-btn-active' : ''}" onclick="event.stopPropagation(); openLinkedCardModal('${escapeAttr(permId)}')" title="${escapeAttr(title)}">${escapeHtml(label)}</button>${removeBtn}`;
-}
-
-function clearLinkedCards(permId) {
-  Battlefield.clearLinkedCards(permId);
-  _evalAndRender();
 }
 
 let _linkedModalPermId = null;
@@ -234,7 +208,7 @@ function _renderLinkedCurrentList(permId) {
 }
 
 function _refreshLinkedModal() {
-  _evalAndRender();
+  _evaluateAndRender();
   const listEl = document.getElementById('linked-current-list');
   if (listEl && _linkedModalPermId) listEl.innerHTML = _renderLinkedCurrentList(_linkedModalPermId);
 }
@@ -257,11 +231,6 @@ function closeLinkedCardModal() {
   document.getElementById('linked-card-modal-overlay')?.remove();
   _linkedModalPermId = null;
   _linkedScryfallResults = [];
-}
-
-function clearEquipTarget(permId) {
-  Battlefield.unattach(permId);
-  _evalAndRender();
 }
 
 let _equipModalPermId = null;
@@ -334,7 +303,7 @@ function applyEquipModal(targetId) {
   const permId = _equipModalPermId, abilityIdx = _equipModalAbilityIdx;
   if (Battlefield.getPermById(permId)) Battlefield.applyEquipAttachment(permId, abilityIdx, targetId);
   closeEquipModal();
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 function unattachEquipFromModal() {
@@ -342,5 +311,5 @@ function unattachEquipFromModal() {
   if (!permId) { closeEquipModal(); return; }
   Battlefield.unattach(permId);
   closeEquipModal();
-  _evalAndRender();
+  _evaluateAndRender();
 }

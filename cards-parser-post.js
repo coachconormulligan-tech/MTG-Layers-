@@ -59,7 +59,7 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
   for (const eff of effects) {
     tag(); grantedBy = eff;
     // (A rule kept as a trait, "Can block creatures with shadow as though they didn't have shadow", is no ability: Aether Web.)
-    if (eff.type !== EFFECT_TYPE.ADD_ABILITY || (eff.params && eff.params.traitOnly)) continue;
+    if (eff.type !== EFFECT_TYPE.ADD_ABILITY || (eff.params?.traitOnly)) continue;
     const abilityText = (eff.params && eff.params.ability) || '';
     if (!abilityText || abilityText.length < 10 || !/\b(?:get[s]?|have|has|gain[s]?)\b/i.test(abilityText)) continue;
     // Only a static ability works by being there. A granted triggered or activated ability
@@ -243,7 +243,7 @@ function _parseGrantedGlobalAbilities(permanent, effects, parseCondition) {
 function _placeGranted(effects, permById) {
   for (const e of effects) {
     const bearer = e._grantedBy && e._grantedBy.scope === 'targeted' && e._grantedBy.targetId !== e.sourceId && permById.get(e._grantedBy.targetId);
-    if (bearer && bearer.timestamp > e.timestamp) { e.timestamp = bearer.timestamp; e._afterOwn = true; }
+    if (bearer?.timestamp > e.timestamp) { e.timestamp = bearer.timestamp; e._afterOwn = true; }
   }
 }
 
@@ -272,8 +272,7 @@ function _markCharacteristicDefining(effects, permanent) {
   if (!permanent || permanent.abilitySourceId || permanent.isTriggeredAbility || permanent.isActivatedAbility || permanent.isEmblem) return;
   const own = effects.filter(e => e.sourceId === permanent.id);
   for (const e of own) {
-    if (e.isCDA || !e.selfTarget || e.targetId || e.asLongAsCondition || e.appliesToNonBattlefieldZones ||
-        e.modalModeIndex !== undefined) continue;
+    if (e.isCDA || !e.selfTarget || e.targetId || e.asLongAsCondition || e.appliesToNonBattlefieldZones || e.modalModeIndex !== undefined) continue;
     const p = e.params || {};
     const colour = e.layer === '5' && e.type === EFFECT_TYPE.SET_COLOR;
     const everyCreatureType = e.layer === '4' && e.type === EFFECT_TYPE.ADD_TYPE && p.gainsAllCreatureTypes &&
@@ -407,7 +406,7 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     const kwX = e.type === EFFECT_TYPE.ADD_ABILITY && /^([a-z]+) (\{X\}|X)(?:,? where X is .+)?$/i.exec(p.ability || '');
     const kwWhere = kwX && new RegExp(`\\b(?:has|have|gains?) (?:[a-z ,]+ and )?${kwX[1]} \\{?X\\}?, where X is the number of ([^."\\n]+)`, 'i').exec(oracleText || '');
     if (kwWhere) { p.ability = `${kwX[1]} ${kwX[2]}`; p.xCount = kwWhere[1].trim(); }
-    if (p && p.replaceWith) p.replaceWith = p.replaceWith.map(a => typeof a === 'string' ? a.replace(/([a-z\d)]),$/i, '$1.') : a);
+    if (p?.replaceWith) p.replaceWith = p.replaceWith.map(a => typeof a === 'string' ? a.replace(/([a-z\d)]),$/i, '$1.') : a);
   }
   // What an activated or triggered ability of a permanent does waits until it is fired: an effect whose subject still has the cost or the
   // condition in it ("{T}: Target nonland permanent becomes an artifact in addition …", Liquimetal Torque) reached nobody and only stood in
@@ -449,9 +448,9 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
   // "Equipped creature can't be blocked as long as its power is 3 or less" (Thieves' Tools): power is what layer 7 leaves. (A spell or a fired
   // ability reads the board it was cast or fired on.)
   if (permanent && !permanent.isSpell && !permanent.isManualEffect) {
-    for (const e of effects) if (e.layer === '6' && e.asLongAsCondition && e.asLongAsCondition._afterPT) e._judgedAfterPT = true;
+    for (const e of effects) if (e.layer === '6' && e.asLongAsCondition?._afterPT) e._judgedAfterPT = true;
     // "Creatures with power 3 or greater don't untap" (Meekstone): by the power layer 7 leaves them.
-    for (const e of effects) if (e.layer === '6' && e.scope === 'global' && e.appliesTo && e.appliesTo._byPT) e._judgedAfterPT = true;
+    for (const e of effects) if (e.layer === '6' && e.scope === 'global' && e.appliesTo?._byPT) e._judgedAfterPT = true;
   }
   // (A rule is read off the board as it is now, a spell's or a fired ability's too, once every layer is done, CR 613.11: "Creatures with power 3 or
   // less can't block this turn", Temur Charm; "creatures without flying", Magmatic Chasm, but not one that gains it afterwards.)
@@ -532,7 +531,7 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
   // attack or block") parses to nothing targeted, so it would get no target dropdown and
   // could never be attached — which also hides it from "enchanted"/"modified" checks on
   // other cards. Give it an inert tracker so it attaches like any other Aura.
-  if (permanent && permanent._auraRestriction && !permanent._isEnchantPlayer &&
+  if (permanent?._auraRestriction && !permanent._isEnchantPlayer &&
       (permanent.printedSubtypes || []).includes('Aura') &&
       !effects.some(e => e.scope === 'targeted' && !e.selfTarget)) {
     effects.push({
@@ -607,11 +606,11 @@ function _finalizeEffects(effects, isEquipmentSource, permanent, oracleText, con
     for (const e of _besideIt) {
       e._targetSlot = first ? 1 : 0;
       // ("Up to one other target attacking creature": not Amy Rose herself.)
-      if (permanent && permanent._excludeAbilitySource) e._excludeSourceTarget = true;
+      if (permanent?._excludeAbilitySource) e._excludeSourceTarget = true;
     }
   }
   // Backup: only another creature gains the abilities (CR 702.165a).
-  if (permanent && permanent.isTriggeredAbility && /^Backup \d/.test(permanent.abilityFullText || '')) for (const e of effects) e._notOnItself = permanent.abilitySourceId;
+  if (permanent?.isTriggeredAbility && /^Backup \d/.test(permanent.abilityFullText || '')) for (const e of effects) e._notOnItself = permanent.abilitySourceId;
   // "Any number of Equipment" (Beatrix, Battlefield Improvisation): the list of picks is no slot; the one permanent beside it, if any, is.
   const _many = effects.find(e => e._attachMany);
   if (_many) {

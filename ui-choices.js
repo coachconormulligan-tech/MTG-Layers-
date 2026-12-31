@@ -116,7 +116,7 @@ function openChoiceList(permId, list, asking) {
       const items = [...sel.options].filter(o => o.value && !o.disabled).map(o => Object.assign(
         { label: capitalizeFirst(o.textContent.trim()), on: o.value === sel.value, run: () => _choose(permId, list, o.value, asking) }, _choiceCard(o.value, states, o.textContent)));
       if (now.chosen && [...sel.options].some(o => !o.value)) items.push({ sep: true }, { label: now.clear, run: () => _choose(permId, list, '', null) });
-      else if (asking && asking.length) items.push({ sep: true }, { label: /\d$/.test(name) ? 'No more' : 'Not now', run: () => {} });
+      else if (asking?.length) items.push({ sep: true }, { label: /\d$/.test(name) ? 'No more' : 'Not now', run: () => {} });
       return items;
     },
   });

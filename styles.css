@@ -32,7 +32,6 @@
   --radius:      6px;
   --radius-lg:   10px;
   --radius-sm:   4px;
-  --radius-pill: 999px;
   --font:        'Segoe UI', system-ui, -apple-system, sans-serif;
   --mono:        ui-monospace, 'SF Mono', Menlo, 'Cascadia Code', Consolas, monospace;
 
@@ -52,10 +51,6 @@
   --activated:   #0891b2;
   --crew:        #b45309;
   --bestow:      #e6a800;
-  --equip:       #38bdf8;
-  --fortify:     #f59e0b;
-  --reconfigure: #a78bfa;
-  --overlay-btn-bg: rgba(0,0,0,.7);
 
   /* Transition tokens */
   --t-fast: .12s;
@@ -127,7 +122,6 @@ select {
 @media (hover: hover) { .btn:hover { border-color: var(--border-hl); background: var(--surface-hover); } }
 .btn:active { background: var(--surface3); border-color: var(--accent); }
 .btn-sm  { padding: 3px 10px; font-size: var(--fs-sm); }
-.btn-xs  { padding: 2px 6px;  font-size: var(--fs-xs); }
 
 .btn-primary {
   background: var(--accent-fill);
@@ -229,7 +223,7 @@ body.utility-page-open .app-layout,
 body.utility-page-open .site-legal-notice { display: none; }
 body.utility-page-open .utility-page-shell { display: block; }
 .utility-page { width: min(960px, calc(100vw - 32px)); margin: 0 auto; padding: 28px 0 48px; }
-.utility-page-topline { display: flex; justify-content: flex-start; margin-bottom: 20px; }
+
 .utility-back { display: inline-block; margin-bottom: 8px; padding: 4px 0; color: var(--text-dim); }
 @media (hover: hover) { .utility-back:hover { color: var(--text); } }
 .utility-page-header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 18px; }
@@ -547,27 +541,6 @@ input:placeholder-shown ~ .search-clear { display: none; }
   top: 0; left: 0; right: 0; bottom: 0;
   pointer-events: none;
 }
-.bf-card-name {
-  position: absolute;
-  top: 7%; left: 5%; right: 5%;
-  font-size: 10px; font-weight: 600;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.8);
-}
-.bf-card-type {
-  position: absolute;
-  top: 58%; left: 5%; right: 5%;
-  font-size: 9px; color: rgba(255,255,255,0.85);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  text-align: center;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.8);
-}
-.bf-card-pt {
-  position: absolute;
-  bottom: 5%; right: 6%;
-  font-size: 11px; font-weight: 700; color: var(--gold);
-  text-shadow: 0 1px 4px rgba(0,0,0,0.95);
-}
 
 /* [KEY: LIVE-PATCHES] live type line and power/toughness drawn over the card
    image where the final state differs from the print (ui-battlefield.js).
@@ -795,12 +768,6 @@ input:placeholder-shown ~ .search-clear { display: none; }
 @media (hover: hover) { .insp-flip-btn:hover { opacity: 0.85; } }
 .insp-flip-btn:active { opacity: 0.7; }
 
-.bf-card-aura-indicator {
-  position: absolute;
-  top: 4px; left: 4px;
-  font-size: 14px;
-}
-
 .bf-card-copy-badge {
   position: absolute;
   bottom: 4px; left: 4px;
@@ -943,7 +910,6 @@ input:placeholder-shown ~ .search-clear { display: none; }
 }
 .ability-popup-ability-text { flex-basis: 100%; color: var(--text); }
 
-
 .ability-popup-limit {
   font-size: 10px; padding: 1px 5px; border-radius: 3px;
   background: var(--surface2); color: var(--text-dim);
@@ -958,8 +924,7 @@ input:placeholder-shown ~ .search-clear { display: none; }
   white-space: nowrap; flex-shrink: 0; margin-top: 2px;
   transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
 }
-@media (hover: hover) { .ability-popup-trigger-fire:hover:not(.disabled) { background: var(--trigger);   color: #fff; border-color: var(--trigger); } }
-.ability-popup-trigger-fire:active:not(.disabled) { background: #6429d0;          color: #fff; border-color: #6429d0; }
+
 @media (hover: hover) { .ability-popup-activated-fire:hover { background: var(--activated); color: #fff; border-color: var(--activated); } }
 .ability-popup-activated-fire:active { background: #06788f;          color: #fff; border-color: #06788f; }
 .ability-popup-fire-btn.disabled { opacity: .35; cursor: not-allowed; }
@@ -1188,11 +1153,9 @@ input:placeholder-shown ~ .search-clear { display: none; }
   border-radius: var(--radius-sm);
   font-weight: 500;
 }
-.layer-tag.inactive { background: var(--surface2); color: var(--text-dim); }
 .layer-tag.changed { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; font-size: var(--fs-sm); color: var(--green); }
 .layer-cr { font-size: 10px; color: var(--text-dim); font-family: var(--mono); }
 
-.layer-inactive { opacity: .5; }
 /* Direct-child scope so the Layer 7 group's green status does not also tint the
    badges of its (possibly unchanged) nested sub-layers. */
 .layer-changed > .insp-section-head .layer-badge { color: var(--green); border-color: var(--green); }
@@ -1267,10 +1230,7 @@ input:placeholder-shown ~ .search-clear { display: none; }
 .state-traits { color: var(--accent-text); }
 .state-abilities { display: flex; flex-direction: column; gap: 1px; }
 .state-ability-line { font-size: 11px; line-height: 1.4; }
-.ability-count-badge {
-  display: inline-block; font-size: 10px; font-weight: 600;
-  color: var(--accent-text); margin-left: 4px;
-}
+
 .state-oracle { font-size: 12px; line-height: 1.5; white-space: pre-wrap; color: var(--text); padding: 6px 0; }
 .state-ability-conditional { opacity: 0.45; font-style: italic; }
 .state-ability-conditional-active { font-style: italic; }
@@ -1673,7 +1633,6 @@ body:not(.no-highlight) .state-new, body:not(.no-highlight) .state-ability-new {
 .creature-type-option { padding: 6px 10px; font-size: 12px; cursor: pointer; }
 @media (hover: hover) { .creature-type-option:hover { background: var(--surface2); color: var(--accent-text); } }
 .creature-type-word { border-color: var(--accent2) !important; background: rgba(91, 138, 240, .2) !important; }
-.selected-target { border-color: var(--green) !important; background: rgba(76, 175, 128, .1) !important; }
 
 /* [KEY: MUTATE] */
 .mutate-btn { color: var(--green) !important; border-color: var(--green) !important; }
@@ -1698,23 +1657,6 @@ body:not(.no-highlight) .state-new, body:not(.no-highlight) .state-ability-new {
 .bestow-btn.bestow-active { background: var(--bestow) !important; color: #fff !important; border-color: var(--bestow) !important; }
 @media (hover: hover) { .bestow-btn.bestow-active:hover { opacity: .85; } }
 
-.equip-btn { color: var(--equip) !important; border-color: var(--equip) !important; }
-@media (hover: hover) { .equip-btn:hover { background: var(--equip) !important; color: #000 !important; } }
-.equip-btn:active { background: var(--equip) !important; color: #000 !important; opacity: .8; }
-.equip-btn.equip-btn-active { background: var(--equip) !important; color: #000 !important; border-color: var(--equip) !important; }
-@media (hover: hover) { .equip-btn.equip-btn-active:hover { opacity: .85; } }
-
-.fortify-btn { color: var(--fortify) !important; border-color: var(--fortify) !important; }
-@media (hover: hover) { .fortify-btn:hover { background: var(--fortify) !important; color: #000 !important; } }
-.fortify-btn:active { background: var(--fortify) !important; color: #000 !important; opacity: .8; }
-.fortify-btn.fortify-btn-active { background: var(--fortify) !important; color: #000 !important; border-color: var(--fortify) !important; }
-@media (hover: hover) { .fortify-btn.fortify-btn-active:hover { opacity: .85; } }
-
-.reconfigure-btn { color: var(--reconfigure) !important; border-color: var(--reconfigure) !important; }
-@media (hover: hover) { .reconfigure-btn:hover { background: var(--reconfigure) !important; color: #fff !important; } }
-.reconfigure-btn:active { background: var(--reconfigure) !important; color: #fff !important; opacity: .8; }
-.reconfigure-btn.reconfigure-btn-active { background: var(--reconfigure) !important; color: #fff !important; border-color: var(--reconfigure) !important; }
-@media (hover: hover) { .reconfigure-btn.reconfigure-btn-active:hover { opacity: .85; } }
 .modal-perm-item.bestow-target-selected { border-color: var(--bestow); background: rgba(255,200,50,.12); }
 
 .mutate-stack-group { margin-bottom: 8px; }
@@ -1935,8 +1877,7 @@ body:not(.no-highlight) .state-new, body:not(.no-highlight) .state-ability-new {
   z-index: 3;
   transition: filter .1s;
 }
-.bf-room-locked { background: rgba(60, 60, 80, .88); color: #aaa; }
-.bf-room-unlocked { background: rgba(76, 175, 128, .88); color: #fff; }
+
 @media (hover: hover) { .bf-room-btn:hover { filter: brightness(1.2); } }
 
 .insp-rooms-section { border-left: 3px solid var(--accent2, #5b8af0); }
@@ -2942,6 +2883,15 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
 .sticker-sheet-select { display: block; width: 100%; padding: var(--sp-2) var(--sp-3); background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); box-sizing: border-box; }
 #sticker-modal-overlay.stk-shown, #sticker-modal-overlay.stk-shown .modal { animation: none; }
 
+/* [KEY: ABILITY-ASK] What an ability asks as it is fired (_askPopup, ui-abilities.js) */
+.ability-ask { color: var(--text-dim); margin-bottom: 8px; font-size: 13px; }
+.ability-ask-note { margin-bottom: 8px; font-size: 13px; }
+.ability-ask-btn { display: block; width: 100%; margin: 6px 0; text-align: left; }
+.ability-ask-confirm { margin: 10px 0 0; text-align: center; }
+.ability-ask-tick { display: block; margin: 6px 0; cursor: pointer; }
+.ability-ask-x { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.ability-ask-x input { width: 70px; text-align: center; }
+
 /* [KEY: MODAL-PRINTING] */
 #printing-modal-overlay .modal { width: min(760px, 94vw); max-width: 94vw; max-height: 88vh; }
 .print-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: var(--sp-2); margin-bottom: 10px; }
@@ -3051,7 +3001,7 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .strip-pt { font-size: 16px; color: var(--gold); text-align: right; white-space: nowrap; grid-column: 2; }
   .strip-layers { display: flex; gap: 3px; justify-content: flex-end; grid-column: 2; }
   .strip-layers .layer-badge { min-width: 20px; height: 19px; font-size: 12px; color: var(--green); border-color: var(--green); }
-  /* The board as it was when the chosen spell or ability was put there: at hand without pulling the strip down (Conor, 2026-12-30) */
+  /* The board as it was when the chosen spell or ability was put there: at hand without pulling the strip down */
   .layer-strip > .insp-snapshot-btn { grid-column: 3; grid-row: 1 / span 2; margin: -4px -6px -4px 0; width: 44px; height: 44px; color: var(--text); }
   .layer-strip > .insp-snapshot-btn svg { width: 24px; height: 24px; }
   .strip-none { grid-column: 1 / -1; color: var(--text-dim); font-size: 15px; }
@@ -3231,7 +3181,7 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .insp-title > .ui-icon { display: inline-block; width: 16px; height: 16px; margin-left: 6px; vertical-align: -2px; color: var(--text-dim); }
   /* Only what changed, until all is asked for; what the strip or the card itself says is not said again */
   .insp-illustrator, .state-name-same, .layer-cr, .insp-highlight-toggle, #inspector .insp-final-pt { display: none; }
-  .insp-changed-only :is(.layer-unchanged, .layer-inactive, .layer-base) { display: none; }
+  .insp-changed-only :is(.layer-unchanged, .layer-base) { display: none; }
   .insp-all-layers { display: block; width: 100%; min-height: 48px; border: 0; background: transparent; color: var(--text-dim); font-size: 14px; }
   /* An ability that is a button (_fireButtons, ui-inspector.js) */
   .has-fire { padding: 4px 0; }

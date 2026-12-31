@@ -198,14 +198,14 @@ function _zoneCardHtml(ref) {
     if (Battlefield.players.length > 1) inner += badge('owner', Battlefield.getPlayerName(ref.ownerId));
   }
   if (away) inner += badge('token', 'On the battlefield');
-  else if (ref.commander && ref.commander.castCount) inner += badge('token', 'Cast ' + ref.commander.castCount + (ref.commander.castCount === 1 ? ' time' : ' times'));
+  else if (ref.commander?.castCount) inner += badge('token', 'Cast ' + ref.commander.castCount + (ref.commander.castCount === 1 ? ' time' : ' times'));
   const cls = [_cardIsSideways(p) ? 'bf-card-sideways' : '', down ? 'bf-card-facedown' : '', away ? 'bf-card-away' : ''].join(' ');
   return _zoneCardShell(ref.key, p, cls, !!zoneSelection() && _zoneSel.key === ref.key, inner, live);
 }
 /* [END: ZONE-VIEW] */
 
 /* [KEY: ZONE-MOVES] */
-function _zoneCommit() { Battlefield._invalidate(); _bfCommit(); }   // (addCommander and the cast count do not invalidate)
+function _zoneCommit() { Battlefield._invalidate(); _evaluateAndRender(); }   // (addCommander and the cast count do not invalidate)
 
 /* A card put into a zone of a player. Stickers stay on a card in a public zone and are lost in a library (CR 123.5). */
 function _putIntoZone(zone, card, playerId) {
@@ -288,7 +288,7 @@ function movePermToZone(permId, zone) {
     if (!zonesForPerm(part).includes(zone)) continue;
     const card = Object.assign({}, part.scryfallData);
     delete card.stickers;
-    if (part.stickers && part.stickers.length) card.stickers = part.stickers.map(s => Object.assign({}, s));
+    if (part.stickers?.length) card.stickers = part.stickers.map(s => Object.assign({}, s));
     _putIntoZone(zone, card, part.owner || 'player_0');
   }
   _zoneCommit();

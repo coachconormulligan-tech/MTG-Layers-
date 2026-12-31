@@ -277,9 +277,7 @@ function applyEffect(state, effect, context) {
           if (added.length) changes.push(`Gained all creature types from imprinted "${exiled.card.name}".`);
         } else if (lost.length) {
           changes.push(`Replaced its creature types other than Shapeshifter with those of imprinted "${exiled.card.name}"${creatureTypes.length ? ': ' + creatureTypes.join(', ') : ''}.`);
-        } else if (added.length) {
-          changes.push(`Added ${added.length} creature subtype(s) from imprinted "${exiled.card.name}": ${added.join(', ')}.`);
-        }
+        } else if (added.length) changes.push(`Added ${added.length} creature subtype(s) from imprinted "${exiled.card.name}": ${added.join(', ')}.`);
         break;
       }
       for (const sup of (P.supertypes || [])) _pushNew(state.supertypes, sup, changes, `Added supertype "${sup}"`);
@@ -391,9 +389,8 @@ function applyEffect(state, effect, context) {
           keptSub = oldSub.filter(s => sets.some(set => set.has(s)));
         }
         state.subtypes = [...new Set([...keptSub, ...suppliedSub])];
-        if (!P.types) {
-          changes.push(`Set subtypes to [${state.subtypes.join(', ')}] (was [${oldSub.join(', ')}])`);
-        } else {
+        if (!P.types) changes.push(`Set subtypes to [${state.subtypes.join(', ')}] (was [${oldSub.join(', ')}])`);
+        else {
           if (suppliedSub.length) changes.push(`Set subtypes to [${suppliedSub.join(', ')}]`);
           if (keptSub.length) changes.push(`Kept subtypes [${keptSub.join(', ')}] (their card type remains)`);
           // CR 205.1a: note the subtypes lost with their card type.
@@ -420,8 +417,7 @@ function applyEffect(state, effect, context) {
       }
 
       // CR 205.1b: only a creature (or kindred) has creature types.
-      if (!state.types.includes('Creature') && !state.types.includes('Kindred') &&
-          !state.types.includes('Tribal') && state.isAllCreatureTypes) {
+      if (!state.types.includes('Creature') && !state.types.includes('Kindred') && !state.types.includes('Tribal') && state.isAllCreatureTypes) {
         state.isAllCreatureTypes = false;
         changes.push('Lost all creature types (no longer a Creature or Kindred)');
       }
@@ -466,7 +462,7 @@ function applyEffect(state, effect, context) {
         // (A card in its owner's graveyard keeps its stickers, CR 123.5.)
         if (P.andGraveyard) {
           const pl = Battlefield.getPlayer(src.owner || 'player_0');
-          for (const c of ((pl && pl.graveyard) || [])) if (c && c.stickers) holders.push({ name: c.name, stickers: c.stickers, inGraveyard: true });
+          for (const c of ((pl && pl.graveyard) || [])) if (c?.stickers) holders.push({ name: c.name, stickers: c.stickers, inGraveyard: true });
         }
         for (const p of holders) {
           for (const s of (p.stickers || [])) {
@@ -614,7 +610,7 @@ function applyEffect(state, effect, context) {
       if (P.losesAllCreatureTypesOnly) { _loseCreatureTypes(state, changes); break; }
       // "Loses flying", "loses deathtouch": only a standalone keyword ability ("Flying", "Ward {2}",
       // "Protection from red"), never a keyword inside a sentence ("Equipped creature has lifelink.").
-      if (P.specificAbilities && P.specificAbilities.length > 0) {
+      if (P.specificAbilities?.length > 0) {
         const toRemove = P.specificAbilities.map(a => a.toLowerCase());
         const named = (a) => toRemove.some(r => _isAbilityNamed(a, r));
         const removed = state.abilities.flatMap(a => _abilitiesOnLine(a).filter(named));
@@ -724,9 +720,8 @@ function applyEffect(state, effect, context) {
           changes.push(`Set toughness to ${state.toughness}, its ${P.toughnessFromCounter} (was ${oldT})`);
           break;
         }
-        if (P.useMV) {
-          state.power = state.toughness = state.manaValue;
-        } else if (P.useCountOf !== undefined) {
+        if (P.useMV) state.power = state.toughness = state.manaValue;
+        else if (P.useCountOf !== undefined) {
           const raw = effect._allStates ? _computeForEachCount(P.useCountOf, effect._allStates, state, effect) : null;
           state.power = state.toughness = raw ?? state.cdaUserValue ?? 0;
         } else if (P.powerOnly) {
@@ -798,9 +793,8 @@ function applyEffect(state, effect, context) {
         let forEachCount = null;
         if (P.forEachDesc !== undefined) {
           let val = null;
-          if (P.byHandCount) {
-            val = effect._byHandCount || 0;
-          } else {
+          if (P.byHandCount) val = effect._byHandCount || 0;
+          else {
             if (effect._allStates) val = _computeForEachCount(P.forEachDesc, effect._allStates, state, effect);
             const typed = P.isGraveyardCount ? _typedGraveyardCount(effect) : P.besideGraveyardCount ? null : state.cdaUserValue;
             val = val ?? typed ?? 0;
@@ -839,9 +833,7 @@ function applyEffect(state, effect, context) {
         state.power += (P.powerMod !== undefined ? P.powerMod : parseInt(ptMatch[1])) * count;
         state.toughness += (P.toughnessMod !== undefined ? P.toughnessMod : parseInt(ptMatch[2])) * count;
         changes.push(`${counterType} counters (x${count}): P/T now ${state.power}/${state.toughness}`);
-      } else {
-        changes.push(`${counterType} counters (x${count}) present but no P/T effect (not a creature)`);
-      }
+      } else changes.push(`${counterType} counters (x${count}) present but no P/T effect (not a creature)`);
       break;
     }
 
@@ -864,7 +856,7 @@ function applyEffect(state, effect, context) {
       let src = P.copySource;
       if (!src && P.copyFromExiledCard) {
         const last = _lastImprinted(effect.sourceId);
-        if (last && last.card) src = last.card;
+        if (last?.card) src = last.card;
       }
       // "…become copies of that card" (Deceiver of Form): the card linked to the fired ability.
       if (!src && P.copyFromLinkedCard) src = _massCopyLinkedCard(effect);
@@ -873,9 +865,7 @@ function applyEffect(state, effect, context) {
       // entered first), not the snapshot taken when the copy was set up.
       const liveSrc = P._copyTargetPermId && effect._allStates && effect._allStates.get(P._copyTargetPermId);
       // (A mutated permanent as it was when picked: its card's own state is not merged yet. One copied while it was face down as it was then.)
-      if (liveSrc && liveSrc.copySource && !(src && (src.mergedPermanent || src.faceDownPermanent))) {
-        src = _cardOfCopy(liveSrc);
-      }
+      if (liveSrc?.copySource && !(src && (src.mergedPermanent || src.faceDownPermanent))) src = _cardOfCopy(liveSrc);
       if (!src) break;   // No copy source selected — effect is inactive
       // A face-down permanent that becomes a copy stays what it is face down; turned face up it is the copy (CR 613.2b, 708.10: Mirrorweave,
       // Cytoshape).
@@ -1047,11 +1037,11 @@ function applyEffect(state, effect, context) {
       // second permanent gets a log line only.
       if (changeType === 'exchange_text') {
         const exchangeKey = effect.id || effect.sourceId;
-        if (context && context.exchangeApplied && context.exchangeApplied.has(exchangeKey)) {
+        if (context?.exchangeApplied && context.exchangeApplied.has(exchangeKey)) {
           changes.push('Text box exchanged (swap applied).');
           break;
         }
-        if (context && context.exchangeApplied) context.exchangeApplied.add(exchangeKey);
+        if (context?.exchangeApplied) context.exchangeApplied.add(exchangeKey);
         const allSt = effect._allStates;
         if (!allSt) { changes.push('(Exchange requires global state.)'); break; }
 
@@ -1131,9 +1121,7 @@ function applyEffect(state, effect, context) {
         if (!from || !to) continue;
         const escaped = _escapeRegex(from);
         // A land type spelled the same in the plural ("Plains") reads as plural before "are".
-        if (pluralTo && pluralTo !== to) {
-          text = text.replace(new RegExp(escaped + '(?=\\s+are\\b)', 'gi'), (match) => caseOf(match, pluralTo));
-        }
+        if (pluralTo && pluralTo !== to) text = text.replace(new RegExp(escaped + '(?=\\s+are\\b)', 'gi'), (match) => caseOf(match, pluralTo));
         // Only the word itself (CR 612.2): a colour word whole or after "non" ("nonblack"), not
         // inside another ("multicolored", "entered": "red" made "multicoloblue"); a basic land type
         // at the start of a word ("Islandwalk", "Forests"; not "explains"); a creature type whole
@@ -1205,13 +1193,6 @@ function applyEffect(state, effect, context) {
       const oldP = state.power, oldT = state.toughness;
       // (A granted one, notCDA, is no characteristic-defining ability: CR 604.3a.)
       const cdaWord = effect.notCDA ? 'Set' : 'CDA set';
-      // "for each" pattern: multiply base boost by count and ADD to current P/T
-      if (P.basePower !== undefined) {
-        state.power += P.basePower * val;
-        state.toughness += P.baseToughness * val;
-        changes.push(`${P.forEachDesc || 'CDA'}: ${P.basePower >= 0 ? '+' : ''}${P.basePower * val}/${P.baseToughness >= 0 ? '+' : ''}${P.baseToughness * val} (count: ${val}) → now ${state.power}/${state.toughness}`);
-        break;
-      }
       // "N plus the number of" pattern: add base value to count
       const base = P.cdaBaseValue || 0;
       const counted = `count: ${val}${base ? ', base: ' + base : ''}`;
@@ -1290,8 +1271,7 @@ function applyEffect(state, effect, context) {
         const refId = P.refPermId;
         // refLive (Scheming Fence's chosen permanent): a static ability reads it as it is now.
         const _live = !!P.refLive;
-        let ref = refId && (_live ? effect._allStates && effect._allStates.get(refId)
-          : effect._firedAtStates && effect._firedAtStates.get(refId));
+        let ref = refId && (_live ? effect._allStates && effect._allStates.get(refId) : effect._firedAtStates && effect._firedAtStates.get(refId));
         if (!ref && refId && !_live) {
           const rp = Battlefield.getPermById(refId);
           if (rp) ref = { name: rp.name, types: rp.printedTypes || [], supertypes: rp.printedSupertypes || [],
@@ -1357,9 +1337,7 @@ function applyEffect(state, effect, context) {
           // only off the battlefield (Grist, the Hunger Tide) counts.
           if (_gyCardType === 'Creature') {
             if (!_gyIs.types.includes('Creature') && !_isCreatureCardInZone(card, 'graveyard')) continue;
-          } else if (_gyCardType && ![..._gyIs.supertypes, ..._gyIs.types].some(t => t.toLowerCase() === _gyCardType.toLowerCase())) {
-            continue;
-          }
+          } else if (_gyCardType && ![..._gyIs.supertypes, ..._gyIs.types].some(t => t.toLowerCase() === _gyCardType.toLowerCase())) continue;
           if (_gyCardTypes && !_zoneCardIs({ ...card, _types: _gyIs }, _gyCardTypes.join(' or '), _fromLibraryTop ? 'library' : 'graveyard')) continue;
           if (_gyCardSubtype && !_zoneCardSubtypes(card, _gyIs.subtypes).some(s => s.toLowerCase() === _gyCardSubtype.toLowerCase())) continue;   // a changeling
           // CR 305.6: a basic land type carries its mana ability even with no rules text.
@@ -1444,11 +1422,11 @@ function applyEffect(state, effect, context) {
       if (P.exchangeControl) {
         // Both controllers swap at once; the second permanent gets a log line only.
         const exchKey = effect.id || effect.sourceId;
-        if (context && context.exchangeApplied && context.exchangeApplied.has(exchKey)) {
+        if (context?.exchangeApplied && context.exchangeApplied.has(exchKey)) {
           changes.push('Control exchanged (swap applied).');
           break;
         }
-        if (context && context.exchangeApplied) context.exchangeApplied.add(exchKey);
+        if (context?.exchangeApplied) context.exchangeApplied.add(exchKey);
         const allSt = effect._allStates;
         if (!allSt) { changes.push('(Exchange requires global state.)'); break; }
         const idA = P.exchangeTargetA;
@@ -1501,9 +1479,8 @@ function applyEffect(state, effect, context) {
         const permId = _permIdOfState(effect._allStates, state);
         const src = Battlefield.getPermById(effect.sourceId);
         let to = null;
-        if (P.randomController) {
-          to = (src && src._rolledControllers && src._rolledControllers[permId]) || null;
-        } else {
+        if (P.randomController) to = (src && src._rolledControllers && src._rolledControllers[permId]) || null;
+        else {
           const seats = (Battlefield.players || []).map(pl => pl.id);
           const at = seats.indexOf(_controllerAtResolution(effect, permId));
           if (at !== -1 && seats.length > 1) to = seats[(at + (P.rotate === 'left' ? seats.length - 1 : 1)) % seats.length];

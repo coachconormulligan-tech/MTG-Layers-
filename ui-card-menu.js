@@ -56,7 +56,7 @@ function buildCardMenuItems(permId) {
     }
   }
   // One or two abilities are fired from here; more have a list of their own. On a phone none is here: an ability is pressed itself, in the
-  // card's details (Conor, 2026-12-27; _fireButtons, ui-inspector.js).
+  // card's details (_fireButtons, ui-inspector.js).
   const abilities = isPhoneLayout() ? [] : abilitiesToFire(permId);
   if (abilities.length > 2) items.push({ label: 'Abilities', hint: String(abilities.length), run: () => openAbilityPopup(permId) });
   else items.push(...abilities.map(a => ({ label: a.verb, hint: _abilityHint(a, permId), against: capitalizeFirst(_firedAgainst(permId, a.ab, a.limit, a.count)), wide: true, off: a.off, run: a.run })));
@@ -82,7 +82,7 @@ function buildCardMenuItems(permId) {
   const notCopyCard = !_isNonTokenCopyCard(p);
   if (p.hasMutate && notCopyCard) items.push({ label: 'Mutate', run: () => openMutateModal(permId) });
   const stack = Battlefield.getStack(permId);
-  if (stack && stack.filter(id => Battlefield.getPermById(id)).length >= 2) items.push({ label: 'Remove from mutate stack', run: () => removeMutate(permId) });
+  if (stack?.filter(id => Battlefield.getPermById(id)).length >= 2) items.push({ label: 'Remove from mutate stack', run: () => removeMutate(permId) });
   if (p.hasBestow && notCopyCard) items.push({ label: 'Bestow', run: () => openBestowModal(permId) });
   if (Battlefield.getBestowTarget(permId)) items.push({ label: 'Remove bestow', run: () => removeBestow(permId) });
 

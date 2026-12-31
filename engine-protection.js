@@ -15,10 +15,7 @@
 */
 
 const _COLOR_NAME_TO_CODE = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' };
-const _CARD_TYPES_FOR_PROTECTION = new Set([
-  'Creature', 'Artifact', 'Enchantment', 'Planeswalker', 'Land', 'Battle',
-  'Instant', 'Sorcery', 'Tribal'
-]);
+const _CARD_TYPES_FOR_PROTECTION = new Set(['Creature', 'Artifact', 'Enchantment', 'Planeswalker', 'Land', 'Battle', 'Instant', 'Sorcery', 'Tribal']);
 function _parseOneProtectionClause(clauseRaw) {
   let x = clauseRaw.trim().toLowerCase().replace(/\.$/, '').trim();
   if (!x) return null;
@@ -154,7 +151,7 @@ function _protectionGrantTimestamp(targetPerm, protEntry) {
 function _protectionRealSource(sourceState, sourcePerm, allStates) {
   let realSourcePerm = sourcePerm;
   let realSourceState = sourceState;
-  if (sourcePerm && sourcePerm.abilitySourceId && (sourcePerm.isTriggeredAbility || sourcePerm.isActivatedAbility)) {
+  if (sourcePerm?.abilitySourceId && (sourcePerm.isTriggeredAbility || sourcePerm.isActivatedAbility)) {
     const orig = Battlefield.getPermById(sourcePerm.abilitySourceId);
     if (orig) {
       realSourcePerm = orig;
@@ -216,7 +213,7 @@ function _isProtectedFromSource(targetState, sourceState, sourcePerm, targetPerm
   // pseudo-perm's, i.e. when the ability was activated/triggered, not the real source's).
   const sourceTs = sourcePerm && sourcePerm.timestamp;
   let activeProts = prots;
-  if (sourcePerm && sourcePerm.isManualEffect && targetPerm && sourceTs != null) {
+  if (sourcePerm?.isManualEffect && targetPerm && sourceTs != null) {
     activeProts = prots.filter(p => _protectionGrantTimestamp(targetPerm, p) <= sourceTs);
   }
   if (except) activeProts = activeProts.filter(p => !except(p));
@@ -324,8 +321,8 @@ function _hexproofFromSource(targetAbilities, targetState, sourceState, sourcePe
   for (const h of entries) {
     if (h.kind === 'all') return h;
     if (h.kind === 'abilityKind') {
-      if ((sourcePerm && sourcePerm.isTriggeredAbility && h.value.includes('triggered')) ||
-          (sourcePerm && sourcePerm.isActivatedAbility && h.value.includes('activated'))) return h;
+      if ((sourcePerm?.isTriggeredAbility && h.value.includes('triggered')) ||
+          (sourcePerm?.isActivatedAbility && h.value.includes('activated'))) return h;
       continue;
     }
     const s = source();

@@ -184,9 +184,8 @@ function _moveCardDrag() {
         if (on.lies === 'over') _placeGhost(cx, top - h * .06);
         else _placeGhost(cx, pile.getBoundingClientRect().bottom - over, `inset(${over}px 0 0 0)`);
       }
-    } else if (why) {
-      d.drop = { run: () => _showSBAToast(why) };
-    } else if (!zoneRef(d.key) && !zoneRef(card.dataset.id) && _zoneView === 'battlefield') {
+    } else if (why) d.drop = { run: () => _showSBAToast(why) };
+    else if (!zoneRef(d.key) && !zoneRef(card.dataset.id) && _zoneView === 'battlefield') {
       const after = across > .5;
       card.classList.add(after ? 'bf-drop-after' : 'bf-drop-before');
       d.drop = { run: () => _reorderCard(d.key, card.dataset.id, after) };
@@ -255,14 +254,14 @@ function _dropOnCard(key, targetKey, low) {
 
   const equip = getEquipCandidates(key, null);
   if (equip.ability && has(equip.candidates) && equip.currentTarget !== targetKey) {
-    return { label: equip.isFortify ? 'Fortify' : 'Attach', lies: 'behind', run: () => { Battlefield.applyEquipAttachment(key, equip.ability.index, targetKey); _bfCommit(); } };
+    return { label: equip.isFortify ? 'Fortify' : 'Attach', lies: 'behind', run: () => { Battlefield.applyEquipAttachment(key, equip.ability.index, targetKey); _evaluateAndRender(); } };
   }
   if (p.hasBestow && !copyCard && Battlefield.getBestowTarget(key) !== targetKey && has(getBestowCandidates(key))) {
-    return { label: 'Bestow', lies: 'behind', run: () => { Battlefield.applyBestow(key, targetKey); _bfCommit(); } };
+    return { label: 'Bestow', lies: 'behind', run: () => { Battlefield.applyBestow(key, targetKey); _evaluateAndRender(); } };
   }
   if (p.hasMutate && !copyCard && has(getMutateCandidates(key))) {
     return { label: low ? 'Mutate under' : 'Mutate over', lies: low ? 'under' : 'over',
-      run: () => { Battlefield.applyMutate(key, targetKey, low ? 'under' : 'top'); _bfCommit(); } };
+      run: () => { Battlefield.applyMutate(key, targetKey, low ? 'under' : 'top'); _evaluateAndRender(); } };
   }
   const text = _textChangeEffect(key), kind = text && (text.params.changeType || 'color_or_land');
   if (text && !['color_global', 'exchange_text', 'volrath_text'].includes(kind) && has(getTextChangeCandidates(key).candidates)) {
@@ -306,6 +305,6 @@ function _reorderCard(key, targetId, after) {
   order.splice(from, 1);
   order.splice(order.indexOf(targetId) + (after ? 1 : 0), 0, key);
   Battlefield.reorderTimestamps(order);
-  _bfCommit();
+  _evaluateAndRender();
 }
 /* [END: CARD-DRAG] */

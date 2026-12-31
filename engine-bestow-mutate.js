@@ -250,7 +250,7 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEf
   const readBefore = (id, copy) => allEffects.filter(e => e.sourceId === id && !!e._fromCopy === copy && !ofNoText(e));
   for (const id of [...modifiedSources]) {
     const st = allStates.get(id), perm = Battlefield.getPermById(id);
-    if (st.copied && perm && perm._copied && perm._copied.key === _copiedKey(st.copied) && textOf(st) === st.copied.oracleText) modifiedSources.delete(id);
+    if (st.copied && perm?._copied && perm._copied.key === _copiedKey(st.copied) && textOf(st) === st.copied.oracleText) modifiedSources.delete(id);
     else if (partOf(st) && (st.textExchangedTo != null || (!st.copied && partOf(st).text === partOf(st).was))) modifiedSources.delete(id);
   }
   const touched = (Battlefield.mutateStacks || []).filter(stack => stack.length > 1 && stack.some(id => {
@@ -268,9 +268,7 @@ function _reParseAfterTextChange(allStates, allPermanents, currentEffects, allEf
   const removedTargetIds = new Map(); // sourceId → targetId
   for (const eff of currentEffects) {
     if (modifiedSources.has(eff.sourceId) && !early(eff.layer) &&
-        eff.scope === 'targeted' && eff.targetId && !eff.selfTarget) {
-      removedTargetIds.set(eff.sourceId, eff.targetId);
-    }
+        eff.scope === 'targeted' && eff.targetId && !eff.selfTarget) removedTargetIds.set(eff.sourceId, eff.targetId);
   }
 
   // When an exchange-text permanent is part of a mutate stack, the other members' text box was

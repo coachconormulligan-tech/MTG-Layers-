@@ -511,15 +511,7 @@ function buildFromRecipe(recipe, cards) {
       if (step.colors) effectText = _writeSpellColors(effectText, step.colors);
       else if (_SPELL_COLORS_RE.test(effectText)) throw new Error('fire step: the site asks for the colors of the spell: say "colors"');
       const before = new Set(Battlefield.permanents.map(p => p.id));
-      // fireActivatedAbility: Crew and Saddle go to applyCrew / applySaddle; fireTriggeredAbility: Renown.
-      const ret = ab.isRenown ? Battlefield.becomeRenowned(id) && null
-        : isTrigger ? Battlefield.addTriggeredAbility(id, ab.index, effectText, ab.fullText, states)
-        : ab.isCrew ? Battlefield.applyCrew(id, ab.index, ab.fullText)
-        : ab.isSaddle ? Battlefield.applySaddle(id, ab.index, ab.fullText)
-        : Battlefield.addActivatedAbility(id, ab.index, effectText, ab.fullText, states, undefined, step.by && arg(step.by));
-      // (fireTriggeredAbility: Exchange of Words, Gilded Drake.)
-      if (isTrigger && ret) Battlefield.injectTriggeredExchange(ret, id, effectText);
-      if (isTrigger && ret) Battlefield.injectTriggeredBecomesLand(ret, id, effectText);   // (Princess Yue; a card that returns itself.)
+      const ret = Battlefield.fire(id, ab, isTrigger, effectText, states, step.by && arg(step.by));
       if (step.modes && step.modes.length) Battlefield.setModalModeSelections(ret.id, new Set(step.modes));
       if (step.as && ret && ret.id) alias[step.as] = ret.id;
       if (step.asEach) {

@@ -109,9 +109,8 @@ function _drawNode(live, next) {
   if (live.localName === 'input') {
     if (live.type === 'checkbox' || live.type === 'radio') live.checked = next.hasAttribute('checked');
     else if (live.value !== (next.getAttribute('value') || '')) live.value = next.getAttribute('value') || '';
-  } else if (live.localName === 'textarea') {
-    live.value = live.defaultValue;
-  } else if (live.localName === 'select') {
+  } else if (live.localName === 'textarea') live.value = live.defaultValue;
+  else if (live.localName === 'select') {
     const options = [...live.options], on = options.findLastIndex(o => o.hasAttribute('selected'));
     const at = on >= 0 ? on : options.findIndex(o => !o.disabled);
     if (live.selectedIndex !== at) live.selectedIndex = at;

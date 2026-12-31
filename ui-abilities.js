@@ -6,6 +6,15 @@ function _colorWord(code) { return _COLOR_WORDS[code] || code.toLowerCase(); }
 
 function _evaluateAndRender() { Battlefield.evaluate(); renderAll(); }
 
+/* The controls that only tell the board something: each is the method of Battlefield with the same name, then the board is drawn. A list's first
+   line ('') is no choice, null. */
+const BOARD_CONTROLS = [
+  'clearLinkedCards', 'removeBestow', 'removeMutate', 'removePermanent', 'setAttackingPlayer', 'setBlockedAttacker', 'setCDAValue',
+  'setChosenAbilities', 'setChosenCardType', 'setChosenColor', 'setChosenForm', 'setChosenLandType', 'setChosenOption', 'setChosenParity',
+  'setChosenPlayer', 'setChosenSide', 'setEnchantedPlayer', 'setModalModeTarget', 'setMultiTarget', 'setPaired', 'setRefPerm', 'setRingBearer',
+  'setRollResult', 'setSlottedTarget', 'setTargetOpponent', 'setTargetPlayer', 'setTimesAttacked', 'setZoneCardPick'];
+for (const name of BOARD_CONTROLS) globalThis[name] = (...args) => { Battlefield[name](...args.map(a => a === '' ? null : a)); _evaluateAndRender(); };
+
 /* The pop-up overlay with this id (made on first use), shown; a click on its backdrop calls close
    (default: hide it). */
 function _showPopupOverlay(id, close) {
@@ -28,62 +37,72 @@ function _firedAgainst(sourceId, ab, limit, count, by) {
     || (limit != null && count >= limit ? `this ability can be used only ${limit === 1 ? 'once' : limit === 2 ? 'twice' : limit + ' times'} each turn` : '');
 }
 
+/* What a permanent has now of its triggered or activated abilities, by the index it was listed at; null if it has no such one. */
+function _abilityNow(permId, abilityIdx, isTrigger) {
+  const fState = Battlefield.getAllFinalStates().get(permId);
+  if (!fState) return null;
+  return (isTrigger ? Battlefield.triggersOf(permId, fState.abilities) : Battlefield.extractActivatedAbilities(fState.abilities || [])).find(a => a.index === abilityIdx) || null;
+}
+
 /* Fire a triggered ability: put a pseudo-permanent for it in the timeline. */
 function fireTriggeredAbility(permId, abilityIdx) {
-  const finalStates = Battlefield.getAllFinalStates();
-  const fState = finalStates.get(permId);
-  if (!fState) return;
-  const t = Battlefield.triggersOf(permId, fState.abilities).find(tr => tr.index === abilityIdx);
+  const states = Battlefield.getAllFinalStates(), t = _abilityNow(permId, abilityIdx, true);
   if (!t) return;
   // Renown: the Renowned trait, no pseudo-permanent (as Monstrosity below).
-  if (t.isRenown) { if (Battlefield.becomeRenowned(permId)) _evaluateAndRender(); return; }
+  if (t.isRenown) { Battlefield.fire(permId, t, true); _evaluateAndRender(); return; }
   // CR 603.4: an "if …" right after the trigger's condition that the board shows is not true. (One it does not show is asked on the fired
   // ability's row.)
-  const cond = triggerIf(permId, t.fullText, finalStates);
-  if (cond && cond.holds === false) {
+  const cond = triggerIf(permId, t.fullText, states);
+  if (cond?.holds === false) {
     _showSBAToast(`This ability triggers only if ${_replaceYouControl(cond.words, permId)}.`);
     return;
   }
   saidAgainst(_firedAgainst(permId, t, t.triggerLimit, Battlefield.getTriggerCount(permId, abilityIdx)));
   // "Choose two —", "choose one or more —" (Black Market Connections): fired once, and asked for all its modes at once.
-  if (t.severalText) {
-    _fireTriggeredWithText(permId, abilityIdx, t.severalText, t.fullText, finalStates);
+  if (t.severalText) _finishFire(Battlefield.fire(permId, t, true, t.severalText, states));
+  else _askAndFire(permId, t, true, states);
+}
+
+/* Fire an activated ability: the same. `by`: the player who activates it, once asked. */
+function fireActivatedAbility(permId, abilityIdx, by) {
+  const states = Battlefield.getAllFinalStates(), a = _abilityNow(permId, abilityIdx, false);
+  if (!a) return;
+  // "Any player may activate this ability": who does is asked where it matters.
+  const who = getActivators(permId, a.fullText, states);
+  if (who?.ask && !by) {
+    _askOption('Who activates it?', a.fullText, permId, Battlefield.players.map(pl => who.players.includes(pl) ? pl.name : null),
+      (i) => fireActivatedAbility(permId, abilityIdx, Battlefield.players[i].id));
     return;
   }
-  // "…, choose one —" with "• …" modes (Bill Ferny): ask which mode, fire that one.
-  if (t.options && t.options.length >= 2) {
-    openActivateOptionsPopup(permId, abilityIdx, t, '_chooseTriggerMode');
-    return;
-  }
-  // A vote decides the effect (Council Guardian): ask which option(s) won, fire it as it reads for that outcome.
-  const vote = parseVoteOptions(t.effectText);
-  if (vote && vote.decidedByMost) {
-    openVotePopup(t.fullText, vote.options, (winners) => {
-      _fireTriggeredWithText(permId, abilityIdx, resolveVoteText(t.effectText, winners), t.fullText, finalStates);
+  saidAgainst(_firedAgainst(permId, a, a.activateLimit, Battlefield.getActivateCount(permId, abilityIdx), by));
+  // Monstrosity: the Monstrous trait (the +1/+1 counters stay the player's). Crew and Saddle: the trait and a row of their own.
+  if (a.isMonstrosity || a.isCrew || a.isSaddle) { Battlefield.fire(permId, a, false); _evaluateAndRender(); }
+  else if (a.isEquip || a.isReconfigure || a.isFortify) openEquipModal(permId, abilityIdx, a);
+  else _askAndFire(permId, a, false, states, by);
+}
+
+/* Asks what an ability leaves to choose as it is fired (its mode, a color, how a vote went), and fires it as it then reads. */
+function _askAndFire(permId, ab, isTrigger, states, by) {
+  const fire = (text, now = states) => _finishFire(Battlefield.fire(permId, ab, isTrigger, text, now, by));
+  const askColor = (withColor, then) => openColorChoicePopup(ab.fullText, (chosen) => then(withColor(_colorWord(chosen))));
+  // "…, choose one —" with "• …" modes (Bill Ferny): that one is fired.
+  if (ab.options?.length >= 2) {
+    _askOption('Choose one', ab.fullText, permId, ab.optionLabels || ab.options, (i) => {
+      const text = ab.options[i], now = Battlefield.getAllFinalStates();
+      // "…gains protection from colorless or from the color of your choice" (Giver of Runes): the second still needs its color.
+      const withColor = !isTrigger && _colorQuestion(text);
+      if (withColor) askColor(withColor, (said) => fire(said, now)); else fire(text, now);
+      if (_abilityPopupPermId) _updateAbilityPopupContent();   // (the pop-up it was opened from)
     });
     return;
   }
-  const withColor = _colorQuestion(t.effectText);
-  if (withColor) {
-    openColorChoicePopup(t.fullText, (chosen) => _fireTriggeredWithText(permId, abilityIdx, withColor(_colorWord(chosen)), t.fullText, finalStates));
-    return;
-  }
+  const withColor = _colorQuestion(ab.effectText), vote = parseVoteOptions(ab.effectText);
+  // A vote decides the effect (Council Guardian): it is fired as it reads for the option(s) that won.
+  if (vote?.decidedByMost) openVotePopup(ab.fullText, vote.options, (winners) => fire(resolveVoteText(ab.effectText, winners)));
+  else if (withColor) askColor(withColor, fire);
   // "Protection from each of that spell's colors" (Opal Titan): the spell is not on the board, so its colors are asked.
-  if (_SPELL_COLORS_RE.test(t.effectText)) {
-    openSpellColorsPopup(t.fullText, (words) => _fireTriggeredWithText(permId, abilityIdx, _writeSpellColors(t.effectText, words), t.fullText, finalStates));
-    return;
-  }
-  _fireTriggeredWithText(permId, abilityIdx, t.effectText, t.fullText, finalStates);
-}
-
-function _fireTriggeredWithText(permId, abilityIdx, effectText, fullText, finalStates) {
-  const pseudo = Battlefield.addTriggeredAbility(permId, abilityIdx, effectText, fullText, finalStates);
-  // Text-swap (Exchange of Words) / control-swap (Gilded Drake) triggers and Princess Yue's "becomes a
-  // land named X" are not always emitted by parseCardEffects, so they are injected onto the pseudo-perm
-  // (shared with board restore via Battlefield; no-ops for any other trigger text).
-  if (pseudo) Battlefield.injectTriggeredExchange(pseudo, permId, effectText);
-  if (pseudo) Battlefield.injectTriggeredBecomesLand(pseudo, permId, effectText);
-  _finishFire(pseudo);
+  else if (isTrigger && _SPELL_COLORS_RE.test(ab.effectText)) openSpellColorsPopup(ab.fullText, (words) => fire(_writeSpellColors(ab.effectText, words)));
+  else fire(ab.effectText);
 }
 
 /* After an ability is put in the timeline: re-render, and when its effect reads an X the player
@@ -97,200 +116,74 @@ function _finishFire(pseudo) {
   if (pseudo.hasXValue && pseudo.xValue == null) openXValuePopup(pseudo); else askChoices(pseudo.id);
 }
 
-function openXValuePopup(pseudo) {
-  // Last in the body, so it sits above any popup the ability was fired from.
-  const overlay = _showPopupOverlay('x-value-overlay');
+/* A question on a pop-up of its own (id), over the one it was asked from: `said` is the ability it is about, `body` what is pressed. pick(e) is
+   called with the pressed element that has a data-pick, and closes it unless it gives false. */
+function _askPopup(id, title, said, body, pick) {
+  const overlay = _showPopupOverlay(id);
   document.body.appendChild(overlay);
-  window._xValueConfirm = () => {
-    const raw = overlay.querySelector('input').value.trim();
-    if (!/^\d+$/.test(raw)) return;
-    overlay.style.display = 'none';
-    setXValue(pseudo.id, raw);
-    askChoices(pseudo.id);   // (its targets next)
-  };
-  const promptText = pseudo.abilityFullText || pseudo.originalOracleText || '';
   overlay.innerHTML = `
     <div class="modal ability-popup">
       <div class="modal-header">
-        <h3>Choose X</h3>
-        <button class="modal-close" aria-label="Close" onclick="document.getElementById('x-value-overlay').style.display='none'">${uiIcon('close')}</button>
+        <h3>${title}</h3>
+        <button class="modal-close" aria-label="Close" onclick="this.closest('.modal-overlay').style.display='none'">${uiIcon('close')}</button>
       </div>
       <div class="modal-body">
-        <div style="color:var(--text-dim);margin-bottom:8px;font-size:13px;">${escapeHtml(_replaceYouControl(promptText, pseudo.abilitySourceId || pseudo.id))}</div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;">X =
-          <input type="number" min="0" step="1" inputmode="numeric" style="width:70px;text-align:center;"
-            onkeydown="if (event.key === 'Enter') window._xValueConfirm(); else if (event.key === 'Escape') document.getElementById('x-value-overlay').style.display='none';"></label>
-        <button class="ability-popup-fire-btn" style="display:block;width:100%;margin-top:10px;"
-          onclick="window._xValueConfirm()">Confirm</button>
+        <div class="ability-ask">${escapeHtml(said || '')}</div>
+        ${body}
       </div>
     </div>`;
-  overlay.querySelector('input').focus();
+  overlay.querySelector('.modal-body').onclick = (e) => {
+    const on = e.target.closest('[data-pick]');
+    if (!on || on.disabled) return;
+    overlay.style.display = 'none';
+    pick(on.dataset.pick);
+  };
+  return overlay;
+}
+const _askButton = (pick, words, more = '') => `<button class="ability-popup-fire-btn ability-ask-btn ${more}" data-pick="${pick}">${words}</button>`;
+
+/* One of several (a mode, or who activates it); an option that is null can't be taken. */
+function _askOption(title, fullText, permId, options, onPick) {
+  _askPopup('activate-options-overlay', title, _abilityFullTextShown(fullText, permId),
+    options.map((o, i) => o === null ? '' : _askButton(i, escapeHtml(capitalizeFirst(_replaceYouControl(o, permId))), 'ability-popup-activated-fire')).join(''), (i) => onPick(+i));
 }
 
-/* Fire an activated ability: put a pseudo-permanent for it in the timeline. */
-let _activatedBy = null;   // the player who activates the ability being fired, when asked
-function _addActivated(permId, abilityIdx, text, fullText, states) { return Battlefield.addActivatedAbility(permId, abilityIdx, text, fullText, states, undefined, _activatedBy); }
-function _chooseActivator(permId, abilityIdx, i) { _hideActivateOptions(); fireActivatedAbility(permId, abilityIdx, Battlefield.players[i].id); }
-
-function fireActivatedAbility(permId, abilityIdx, by) {
-  const finalStates = Battlefield.getAllFinalStates();
-  const fState = finalStates.get(permId);
-  if (!fState) return;
-  const a = Battlefield.extractActivatedAbilities(fState.abilities || []).find(ac => ac.index === abilityIdx);
-  if (!a) return;
-  // "Any player may activate this ability": who does is asked where it matters.
-  _activatedBy = by || null;
-  const who = getActivators(permId, a.fullText, finalStates);
-  if (who && who.ask && !by) {
-    openActivateOptionsPopup(permId, abilityIdx, { fullText: a.fullText, title: 'Who activates it?', options: Battlefield.players.map(pl => who.players.includes(pl) ? pl.name : null) }, '_chooseActivator');
-    return;
-  }
-  const against = _firedAgainst(permId, a, a.activateLimit, Battlefield.getActivateCount(permId, abilityIdx), by);
-  saidAgainst(against);
-  // Monstrosity: the Monstrous trait, no pseudo-permanent (the +1/+1 counters stay the player's).
-  if (a.isMonstrosity) {
-    const perm = Battlefield.getPermById(permId);
-    if (!perm) return;
-    if (!perm.traits) perm.traits = [];
-    if (perm.traits.includes('Monstrous')) return;
-    perm.traits.push('Monstrous');
-    _evaluateAndRender();
-    return;
-  }
-  // Crew: Crewed trait + an artifact-creature ADD_TYPE pseudo-perm. Saddle: Saddled trait + a tracking pseudo-perm.
-  if (a.isCrew) {
-    Battlefield.applyCrew(permId, abilityIdx, a.fullText);
-    _evaluateAndRender();
-    return;
-  }
-  if (a.isSaddle) {
-    Battlefield.applySaddle(permId, abilityIdx, a.fullText);
-    _evaluateAndRender();
-    return;
-  }
-  if (a.isEquip || a.isReconfigure || a.isFortify) {
-    openEquipModal(permId, abilityIdx, a);
-    return;
-  }
-  if (a.options && a.options.length >= 2) {
-    openActivateOptionsPopup(permId, abilityIdx, a);
-    return;
-  }
-  const withColor = _colorQuestion(a.effectText);
-  if (withColor) {
-    openColorChoicePopup(a.fullText, (chosen) => _finishFire(_addActivated(permId, abilityIdx, withColor(_colorWord(chosen)), a.fullText, finalStates)));
-    return;
-  }
-  const vote = parseVoteOptions(a.effectText);
-  if (vote && vote.decidedByMost) {
-    openVotePopup(a.fullText, vote.options, (winners) => {
-      _finishFire(_addActivated(permId, abilityIdx, resolveVoteText(a.effectText, winners), a.fullText, finalStates));
+function openXValuePopup(pseudo) {
+  const overlay = _askPopup('x-value-overlay', 'Choose X', _replaceYouControl(pseudo.abilityFullText || pseudo.originalOracleText || '', pseudo.abilitySourceId || pseudo.id),
+    `<label class="ability-ask-x">X = <input type="number" min="0" step="1" inputmode="numeric"></label>${_askButton('', 'Confirm', 'ability-ask-confirm')}`, () => {
+      setXValue(pseudo.id, input.value.trim());
+      askChoices(pseudo.id);   // (its targets next)
     });
-    return;
-  }
-  _finishFire(_addActivated(permId, abilityIdx, a.effectText, a.fullText, finalStates));
+  const input = overlay.querySelector('input'), confirm = overlay.querySelector('[data-pick]');
+  input.oninput = () => { confirm.disabled = !/^\d+$/.test(input.value.trim()); };
+  input.oninput();
+  input.onkeydown = (e) => { if (e.key === 'Enter') confirm.click(); else if (e.key === 'Escape') overlay.style.display = 'none'; };
+  input.focus();
 }
 
-/* Vote result chooser: one checkbox per option of "each player votes for A, B, or C".
-   onConfirm receives the option(s) with the most votes — several when they tied. */
+/* Several of a list, ticked: onConfirm receives them. changed(n) is told how many are, and the button. */
+function _askTicks(id, title, said, note, values, onConfirm, changed) {
+  const overlay = _askPopup(id, title, said, `${note}
+    ${values.map(v => `<label class="ability-ask-tick"><input type="checkbox" value="${escapeAttr(v)}"> ${escapeHtml(capitalizeFirst(v))}</label>`).join('')}
+    ${_askButton('', 'Confirm', 'vote-confirm-btn ability-ask-confirm')}`, () => onConfirm(ticked()));
+  const ticked = () => [...overlay.querySelectorAll('input:checked')].map(cb => cb.value);
+  if (changed) (overlay.querySelector('.modal-body').onchange = () => changed(ticked().length, overlay.querySelector('.vote-confirm-btn')))();
+}
+
+/* Vote result chooser: the option(s) of "each player votes for A, B, or C" with the most votes, several when they tied. */
 function openVotePopup(promptText, options, onConfirm) {
-  const overlay = _showPopupOverlay('vote-choice-overlay');
-  window._voteChoiceConfirm = () => {
-    const winners = Array.from(overlay.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
-    if (!winners.length) return;
-    overlay.style.display = 'none';
-    onConfirm(winners);
-  };
-  window._voteChoiceChanged = () => {
-    const n = overlay.querySelectorAll('input[type="checkbox"]:checked').length;
-    const btn = overlay.querySelector('.vote-confirm-btn');
-    btn.disabled = n === 0;
-    btn.textContent = n > 1 ? 'Confirm tie' : 'Confirm';
-  };
-  overlay.innerHTML = `
-    <div class="modal ability-popup">
-      <div class="modal-header">
-        <h3>Vote result</h3>
-        <button class="modal-close" aria-label="Close" onclick="document.getElementById('vote-choice-overlay').style.display='none'">${uiIcon('close')}</button>
-      </div>
-      <div class="modal-body">
-        <div style="color:var(--text-dim);margin-bottom:8px;font-size:13px;">${escapeHtml(promptText || '')}</div>
-        <div style="margin-bottom:8px;font-size:13px;">Select the option that got the most votes. Select more than one if they tied.</div>
-        ${options.map(o => `<label style="display:block;margin:6px 0;cursor:pointer;">
-          <input type="checkbox" value="${escapeAttr(o)}" onchange="window._voteChoiceChanged()"> ${escapeHtml(o.charAt(0).toUpperCase() + o.slice(1))}</label>`).join('')}
-        <button class="ability-popup-fire-btn vote-confirm-btn" style="display:block;width:100%;margin-top:10px;" disabled
-          onclick="window._voteChoiceConfirm()">Confirm</button>
-      </div>
-    </div>`;
+  _askTicks('vote-choice-overlay', 'Vote result', promptText, '<div class="ability-ask-note">Select the option that got the most votes. Select more than one if they tied.</div>',
+    options, onConfirm, (n, btn) => { btn.disabled = n === 0; btn.textContent = n > 1 ? 'Confirm tie' : 'Confirm'; });
 }
 
-/* The colors of a spell that is not on the board: one checkbox per color, none for a colorless spell. */
+/* The colors of a spell that is not on the board; none for a colorless spell. */
 function openSpellColorsPopup(promptText, onConfirm) {
-  const overlay = _showPopupOverlay('spell-colors-overlay');
-  window._spellColorsConfirm = () => {
-    overlay.style.display = 'none';
-    onConfirm(Array.from(overlay.querySelectorAll('input:checked')).map(cb => cb.value));
-  };
-  overlay.innerHTML = `
-    <div class="modal ability-popup">
-      <div class="modal-header">
-        <h3>Colors of the spell</h3>
-        <button class="modal-close" aria-label="Close" onclick="document.getElementById('spell-colors-overlay').style.display='none'">${uiIcon('close')}</button>
-      </div>
-      <div class="modal-body">
-        <div style="color:var(--text-dim);margin-bottom:8px;font-size:13px;">${escapeHtml(promptText || '')}</div>
-        ${['White', 'Blue', 'Black', 'Red', 'Green'].map(c => `<label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" value="${c}"> ${c}</label>`).join('')}
-        <button class="ability-popup-fire-btn vote-confirm-btn" style="display:block;width:100%;margin-top:10px;" onclick="window._spellColorsConfirm()">Confirm</button>
-      </div>
-    </div>`;
+  _askTicks('spell-colors-overlay', 'Colors of the spell', promptText, '', ['White', 'Blue', 'Black', 'Red', 'Green'], onConfirm);
 }
 
 function openColorChoicePopup(promptText, onChoice) {
-  const overlay = _showPopupOverlay('color-choice-overlay');
-  const colors = [
-    { code: 'W', label: 'White' },
-    { code: 'U', label: 'Blue' },
-    { code: 'B', label: 'Black' },
-    { code: 'R', label: 'Red' },
-    { code: 'G', label: 'Green' },
-  ];
-  window._colorChoiceCallback = onChoice;
-  overlay.innerHTML = `
-    <div class="modal ability-popup">
-      <div class="modal-header">
-        <h3>Choose a color</h3>
-        <button class="modal-close" aria-label="Close" onclick="document.getElementById('color-choice-overlay').style.display='none'">${uiIcon('close')}</button>
-      </div>
-      <div class="modal-body">
-        <div style="color:var(--text-dim);margin-bottom:8px;font-size:13px;">${escapeHtml(promptText || '')}</div>
-        ${colors.map(c => `<button class="ability-popup-fire-btn" style="display:block;width:100%;margin:6px 0;text-align:left;"
-          onclick="(window._colorChoiceCallback &amp;&amp; window._colorChoiceCallback('${c.code}'));document.getElementById('color-choice-overlay').style.display='none';">${c.label}</button>`).join('')}
-      </div>
-    </div>`;
+  _askPopup('color-choice-overlay', 'Choose a color', promptText, Object.entries(_COLOR_WORDS).map(([code, word]) => _askButton(code, capitalizeFirst(word))).join(''), onChoice);
 }
-
-function openActivateOptionsPopup(permId, abilityIdx, a, chooseFn) {
-  chooseFn = chooseFn || '_chooseActivateOption';
-  const overlay = _showPopupOverlay('activate-options-overlay');
-  document.body.appendChild(overlay);   // (above the pop-up it was opened from)
-  const optsHtml = (a.optionLabels || a.options).map((opt, i) => opt === null ? '' : `
-    <button class="ability-popup-fire-btn ability-popup-activated-fire" style="display:block;width:100%;margin:6px 0;text-align:left;"
-      onclick="${chooseFn}('${escapeAttr(permId)}', ${abilityIdx}, ${i})">${escapeHtml(capitalizeFirst(_replaceYouControl(opt, permId)))}</button>
-  `).join('');
-  overlay.innerHTML = `
-    <div class="modal ability-popup">
-      <div class="modal-header">
-        <h3>${a.title || 'Choose one'}</h3>
-        <button class="modal-close" aria-label="Close" onclick="document.getElementById('activate-options-overlay').style.display='none'">${uiIcon('close')}</button>
-      </div>
-      <div class="modal-body">
-        <div style="color:var(--text-dim);margin-bottom:8px;font-size:13px;">${escapeHtml(_abilityFullTextShown(a.fullText, permId))}</div>
-        ${optsHtml}
-      </div>
-    </div>`;
-}
-
-function _hideActivateOptions() { const overlay = document.getElementById('activate-options-overlay'); if (overlay) overlay.style.display = 'none'; }
 
 /* A lore counter has just gone on (from `had` to `now`): a chapter with modes that it reaches triggers, so its mode is asked at once.
    Closed without a pick, the chapter can still be fired from the card's abilities. */
@@ -300,44 +193,10 @@ function askChapterMode(permId, had, now) {
   if (t) fireTriggeredAbility(permId, t.index);
 }
 
-function _chooseTriggerMode(permId, abilityIdx, optionIdx) {
-  const finalStates = Battlefield.getAllFinalStates();
-  const fState = finalStates.get(permId);
-  if (!fState) return;
-  const t = Battlefield.triggersOf(permId, fState.abilities).find(tr => tr.index === abilityIdx);
-  if (!t || !t.options) return;
-  _hideActivateOptions();
-  _fireTriggeredWithText(permId, abilityIdx, t.options[optionIdx], t.fullText, finalStates);
-}
-
-function _chooseActivateOption(permId, abilityIdx, optionIdx) {
-  const finalStates = Battlefield.getAllFinalStates();
-  const fState = finalStates.get(permId);
-  if (!fState) return;
-  const a = Battlefield.extractActivatedAbilities(fState.abilities || []).find(ac => ac.index === abilityIdx);
-  if (!a || !a.options) return;
-  const chosen = a.options[optionIdx];
-  _hideActivateOptions();
-  const fire = (text) => {
-    const pseudo = _addActivated(permId, abilityIdx, text, a.fullText, finalStates);
-    // Also refresh the parent ability popup if open.
-    if (_abilityPopupPermId) _updateAbilityPopupContent();
-    _finishFire(pseudo);
-  };
-  // "…gains protection from colorless or from the color of your choice" (Giver of Runes): the
-  // second option still needs its color.
-  const withColor = _colorQuestion(chosen);
-  if (withColor) {
-    openColorChoicePopup(a.fullText, (color) => fire(withColor(_colorWord(color))));
-    return;
-  }
-  fire(chosen);
-}
-
 /* Remove a triggered or activated ability pseudo-permanent from the timeline. */
 function removeAbilityEffect(permId) {
   const p = Battlefield.permanents.find(pp => pp.id === permId);
-  if (p && p._isEquipEffect && p._equipSourceId) {
+  if (p?._isEquipEffect && p._equipSourceId) {
     // When the equip pseudo-perm is dismissed, also un-assign the attachment target
     const synth = Battlefield.effects.find(e => e.sourceId === p._equipSourceId && e._isEquipTargetEff);
     if (synth) synth.targetId = null;
@@ -629,11 +488,8 @@ function applyModalModePopup() {
   const perm = Battlefield.getPermById(permId);
   if (!perm) { closeModalModePopup(); return; }
 
-  if (perm.modalRepeatable) {
-    Battlefield.setModalModeCounts(permId, _modesInPopup(true));
-  } else {
-    Battlefield.setModalModeSelections(permId, new Set([..._modalModeTempActive, ..._modalModeUnparseableActive]));
-  }
+  if (perm.modalRepeatable) Battlefield.setModalModeCounts(permId, _modesInPopup(true));
+  else Battlefield.setModalModeSelections(permId, new Set([..._modalModeTempActive, ..._modalModeUnparseableActive]));
   Battlefield.evaluate();
   closeModalModePopup();
   renderAll();

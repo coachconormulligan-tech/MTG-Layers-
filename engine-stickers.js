@@ -16,7 +16,6 @@
    applies. */
 
 const STICKER_KINDS = ['name', 'ability', 'pt', 'art'];
-const STICKER_KIND_LABEL = { name: 'Name sticker', ability: 'Ability sticker', pt: 'Power and toughness sticker', art: 'Art sticker' };
 
 /* A blank line in a name ("_____ Goblin", "Wolf in _____ Clothing") is no word (123.6a). */
 function _isNameBlank(w) { return /^_+$/.test(w); }
@@ -41,17 +40,6 @@ function addNameStickerWord(name, word, afterWords) {
   if (i < parts.length && _isNameBlank(parts[i])) parts.splice(i, 1, word);
   else parts.splice(i, 0, word);
   return parts.join(' ');
-}
-
-/* "unique vowels on that sticker" (123.6e): A, E, I, O, U and Y, each counted once. */
-function stickerUniqueVowels(text) {
-  return new Set(String(text || '').toLowerCase().replace(/[^aeiouy]/g, '').split('').filter(Boolean)).size;
-}
-
-/* "the number of o's in name stickers" (123.6d): either case. */
-function stickerLetterCount(text, letter) {
-  const l = String(letter || '').toLowerCase();
-  return l ? String(text || '').toLowerCase().split('').filter(c => c === l).length : 0;
 }
 
 /* Letters on a name sticker ("with seven or fewer letters"): letters only, not spaces,

@@ -81,11 +81,7 @@ function renderCopySearchResults(cards, restriction, spentToCast = null) {
   if (!cards.length) { container.innerHTML = '<div class="search-empty">No results</div>'; return; }
   container.innerHTML = cards.slice(0, 20).map((card, i) => {
     const parsed = parseTypeLine(card.type_line || '');
-    const fakeState = {
-      types: parsed.types,
-      subtypes: parsed.subtypes,
-      supertypes: parsed.supertypes,
-    };
+    const fakeState = { types: parsed.types, subtypes: parsed.subtypes, supertypes: parsed.supertypes };
     const mvValid = spentToCast === null || (card.cmc || 0) <= spentToCast;
     const valid = (!restriction || restriction(fakeState)) && mvValid;
     return `
@@ -256,7 +252,7 @@ function applyCopyFromEditor() {
   };
 
   const chosen = _copyModalSelectedCard;
-  if (chosen && chosen.room && name === chosen.name && oracle === _stripReminderText(chosen.oracle_text) && [...colors].sort().join() === [...chosen.colors].sort().join()) syntheticCard.room = chosen.room;
+  if (chosen?.room && name === chosen.name && oracle === _stripReminderText(chosen.oracle_text) && [...colors].sort().join() === [...chosen.colors].sort().join()) syntheticCard.room = chosen.room;
 
   Battlefield.setCopySource(_copyModalSourceId, syntheticCard);
 
@@ -268,7 +264,7 @@ function applyCopyFromEditor() {
   }
 
   closeCopyModal();
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 function closeCopyModal() {

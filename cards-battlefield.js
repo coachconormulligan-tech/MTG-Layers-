@@ -69,6 +69,29 @@ function _plainTextOf(perm) {
   if (!text) return null;
   return _replaceProperNounSelfRef(perm.name, _stripReminderText(perm.hasXValue && perm.xValue != null ? _fixNumberArticle(text.replace(/\bX\b/g, String(perm.xValue))) : text), perm.isToken, _hasShortName(perm, perm.scryfallData));
 }
+/* What a saved board keeps of a permanent as it stands (serialize): `set`, only where there is something; `orNull`, null where there is not. A name
+   with an underscore is saved without it. */
+const _fields = (set, orNull = '') => ({ set: set.split(' ').filter(Boolean), orNull: orNull.split(' ').filter(Boolean) });
+const SAVED_OF_ALL = _fields('id timestamp rollResults _attach _face _phaseGroup _emblemRemoved _durations', '_targetOpponentPlayerId _targetPlayerId _enchantedPlayerId');
+const SAVED_OF_PERMANENTS = _fields('attackingPlayerId blockingId pairedWith ringBearerOf enteredWith enteredAsCopy turnMarks timesAttackedThisTurn stickers phasedOut '
+  + '_missedChapters _phasedChapters flipped copyColors', 'faceDownMode faceDownAs roomLocked modalModeCounts _enteredUnderControlOf _returnedPermId');
+const SAVED_CHOICES = _fields('chosenForm chosenOption', 'chosenCreatureType chosenColor chosenCardName chosenLandType chosenCardType chosenAbilities chosenSide chosenParity chosenPlayerId');
+const SAVED_OF_ABILITIES = _fields('_leftSource _chosenPlayerAtFire _nonTargetingSelection _onePickPerPlayer _excludeAbilitySource _selfTriggerPinned _askedIf _unmetIf '
+  + '_attachHost _attachX _earlierTurn _costTap _returnedUnder _costUnpaid _chapterOf _firedAtGraveyards _firedAtPlayers', 'chosenColor chosenCardType _guessedTargetSubjects _equipTargetId _forPlayerId');
+
+function _savedFields(from, { set, orNull }) {
+  const out = {};
+  for (const k of set) if (from[k] && from[k].length !== 0) out[k.replace(/^_/, '')] = _copyOf(from[k]);
+  for (const k of orNull) out[k.replace(/^_/, '')] = _copyOf(from[k]) || null;
+  return out;
+}
+/* A copy of plain data; a card in it is the same card (nothing changes one). */
+function _copyOf(v) {
+  if (Array.isArray(v)) return v.map(_copyOf);
+  return v && v.constructor === Object && !_isStoredCard(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, _copyOf(x)])) : v;
+}
+const _entriesOf = (states) => states instanceof Map ? [...states] : Object.entries(states || {});
+
 
 const Battlefield = {
   permanents: [],
@@ -169,7 +192,7 @@ const Battlefield = {
     this.players = this.players.filter(p => p.id !== id);
     // Who was the monarch or had the initiative passes it to the player whose turn it is, or, when that is nobody still here, to the next in
     // turn order (CR 726.4, 727.4).
-    for (const key of ['isMonarch', 'hasInitiative']) if (gone.gameState && gone.gameState[key]) {
+    for (const key of ['isMonarch', 'hasInitiative']) if (gone.gameState?.[key]) {
       const next = this.players.find(p => p.gameState && p.gameState.isYourTurn) || this.players[seat % this.players.length];
       next.gameState[key] = true;
     }
@@ -218,7 +241,7 @@ const Battlefield = {
       const card = !p.isToken && p.scryfallData ? { ...p.scryfallData } : null;
       this.removePermanent(p.id);
       if (!card) continue;
-      if (p.stickers && p.stickers.length) card.stickers = p.stickers.map(s => ({ ...s }));
+      if (p.stickers?.length) card.stickers = p.stickers.map(s => ({ ...s }));
       this.addToExile(card, { owner: p.owner || 'player_0' });
     }
   },
@@ -279,9 +302,7 @@ const Battlefield = {
       // "Whenever this card becomes blocked, choose one —" plus "• …" lines (Bill Ferny, Bree Swindler): one trigger, each mode fired on its own.
       if (modalHead) {
         const options = [];
-        for (let j = i + 1; j < abilities.length && /^\s*\u2022/.test(abilities[j]); j++) {
-          options.push(abilities[j].trim().replace(/^\u2022\s*/, ''));
-        }
+        for (let j = i + 1; j < abilities.length && /^\s*\u2022/.test(abilities[j]); j++) options.push(abilities[j].trim().replace(/^\u2022\s*/, ''));
         const chapters = _modalChapterNumbers(ab);
         if (options.length && (chapters || /^(?:when(?:ever)?|at)\b/i.test(stripped))) {
           const limitM = options.join(' ').match(/this ability triggers only (\w+)(?: times)? each turn/i);
@@ -390,12 +411,12 @@ const Battlefield = {
   },
 
   /* CR 702.112b: renowned until it leaves the battlefield. The +1/+1 counters stay the player's, as Monstrosity's do. */
-  becomeRenowned(permId) {
+  becomeRenowned(permId, trait = 'Renowned') {
     const perm = this.getPermById(permId);
-    if (!perm || (perm.traits || []).includes('Renowned')) return false;
+    if (!perm || (perm.traits || []).includes(trait)) return null;
     this._invalidate();
-    perm.traits = [...(perm.traits || []), 'Renowned'];
-    return true;
+    perm.traits = [...(perm.traits || []), trait];
+    return null;
   },
 
   /* Extract activated abilities from a computed ability list.
@@ -617,7 +638,7 @@ const Battlefield = {
     let any = false;
     for (const eff of effects) {
       // Never the effect that makes something else a copy of the source (Permeating Mass).
-      if (eff.params && eff.params.copiesAbilitySource) continue;
+      if (eff.params?.copiesAbilitySource) continue;
       // Nor what "attach any number of Equipment you control to it" picks (Heavenly Blademaster).
       // (Nor the Equipment or the permanent chosen for it: Gilgamesh, Master-at-Arms.)
       // (Nor what the card itself is to be attached to: Harold and Bob, back as an Aura.)
@@ -703,7 +724,7 @@ const Battlefield = {
     };
     if (firedAtStates) pseudoPerm._firedAtStates = firedAtStates;
     pseudoPerm._firedAtSnapshot = this._buildFiredAtSnapshot(firedAtStates);
-    // The graveyards as the ability resolves, for its counts and conditions to read (Conor, 2026-11-22).
+    // The graveyards as the ability resolves, for its counts and conditions to read.
     if (/\bgraveyards?\b/i.test(effectText)) pseudoPerm._firedAtGraveyards = _snapshotGraveyards();
     pseudoPerm._firedAtPlayers = _snapshotPlayers();
     if (opts.forPlayerId) pseudoPerm._forPlayerId = opts.forPlayerId;
@@ -712,7 +733,7 @@ const Battlefield = {
     if (kind === 'activated' && _exilesThisCardFromGraveyardAsCost(fullText)) pseudoPerm._excludeAbilitySource = true;
     // Likewise from the hand (discard, channel, forecast, cycling) and once the card has left ("When this creature dies, …").
     if (_abilityUsedOffTheBattlefield(fullText, kind)) pseudoPerm._excludeAbilitySource = true;
-    // {T} / {Q} in the cost taps / untaps the source (Conor, 2026-11-26; the only tapping the site does).
+    // {T} / {Q} in the cost taps / untaps the source (the only tapping the site does).
     else if (kind === 'activated') this._payTapCost(pseudoPerm, sourcePerm, fullText);
     // Or its one target is a card returned from your graveyard to the battlefield (Carnage, Crimson Chaos; Geth): never the source. Read as printed.
     {
@@ -828,8 +849,8 @@ const Battlefield = {
     // (_ownIfsMet: the sweep and the audit fire each ability alone and ask what it does when it is so.)
     if (kind === 'activated' && !opts.saved && !this._ownIfsMet && /^if\s+this\s+\w+(?:'s)?\s+[^,]+,\s*(?:it|he|she)\s+(?:becomes?|gets?|gains?|loses?|has)\b/i.test(parsedEffectText)) {
       const now = triggerIf(sourcePermId, 'When this creature enters, ' + parsedEffectText, firedAtStates || this.getAllFinalStates());
-      if (now && now.holds === null) pseudoPerm._askedIf = now.words;
-      if (now && now.holds === false) { pseudoPerm._unmetIf = now.words; parsedEffectText = ''; }
+      if (now?.holds === null) pseudoPerm._askedIf = now.words;
+      if (now?.holds === false) { pseudoPerm._unmetIf = now.words; parsedEffectText = ''; }
     }
     parsedEffectText = parsedEffectText.replace(/^if\s+this\s+(land|permanent|creature|artifact|enchantment|card|token|vehicle|equipment)(?:'s)?\s+[^,]+,\s*it\s+(?=(?:becomes?|gets?|gains?|loses?|has)\b)/i, 'This $1 ');
     // A target named only in that condition is still what "it" means afterwards (A Killer Among Us).
@@ -1126,7 +1147,7 @@ const Battlefield = {
           const real = targetFor(whole, offset, noun);
           // ("Landfall — … If that land is a Desert, that creature gains …": the land that entered is no pick — Chani, Blade of Sietch Tabr.)
           if (!real && /\bif $/i.test(whole.slice(0, offset))) return match;
-          if (!real && triggerAttached && triggerAttached.endsWith(' ' + noun)) return `${triggerAttached} ${verb}`;
+          if (!real && triggerAttached?.endsWith(' ' + noun)) return `${triggerAttached} ${verb}`;
           if (!real) didItConversion = true;
           const yours = !real && _enteredUnderYourControl(whole.slice(0, offset)) ? ' you control' : '';
           if (yours) pickForPutCard = true;
@@ -1326,7 +1347,7 @@ const Battlefield = {
     if (opts.saved) { pseudoPerm._askedIf = savedFlags.askedIf || undefined; pseudoPerm._unmetIf = savedFlags.unmetIf || undefined; }
     else if (kind === 'trigger') {
       const cond = triggerIf(sourcePermId, fullText, firedAtStates || this.getAllFinalStates());
-      if (cond && cond.holds === null) pseudoPerm._askedIf = cond.words;
+      if (cond?.holds === null) pseudoPerm._askedIf = cond.words;
     }
     // Pass pseudoPerm directly (not a spread) so choice flags persist on the stored object.
     pseudoPerm.printedTypes = ['Instant'];
@@ -1358,18 +1379,16 @@ const Battlefield = {
       eff.timestamp = ts;
       if (didItConversion || pseudoPerm._nonTargetingSelection) eff._nonTargetingSelection = true;
       // "creatures you control other than this creature become copies of …" (Deceiver of Form). An ability used from the graveyard (Naga Fleshcrafter) has no source to copy.
-      if (eff.type === EFFECT_TYPE.COPY && eff.params && eff.params.massCopy &&
-          (eff.affectsSelf === false || /\bexile this card from your graveyard\b/i.test(fullText || ''))) {
-        eff._excludeSourceId = sourcePermId;
-      }
+      if (eff.type === EFFECT_TYPE.COPY && eff.params?.massCopy &&
+          (eff.affectsSelf === false || /\bexile this card from your graveyard\b/i.test(fullText || ''))) eff._excludeSourceId = sourcePermId;
       // Imprint copy from an activated ability (Dermotaxi): the exile entries are tagged with the original source, so remap sourceId to it.
-      if (eff.type === EFFECT_TYPE.COPY && eff.params && eff.params.copyFromExiledCard) {
+      if (eff.type === EFFECT_TYPE.COPY && eff.params?.copyFromExiledCard) {
         eff.sourceId = sourcePermId;
         eff.sourceName = sourcePerm.name;
       }
       // "<target> becomes a copy of this creature" (The Flood of Mars, Permeating Mass): the copy source is the ability's permanent, with the
       // same live link the copy picker sets, so a source that is itself a copy passes on what it is copying.
-      if (eff.type === EFFECT_TYPE.COPY && eff.params && eff.params.copiesAbilitySource) {
+      if (eff.type === EFFECT_TYPE.COPY && eff.params?.copiesAbilitySource) {
         const copiable = this.copiableCardOf(sourcePermId);
         if (copiable) {
           eff.params.copySource = copiable;
@@ -1442,7 +1461,7 @@ const Battlefield = {
     // "Exchange control of this creature and target creature" (Phyrexian Infiltrator, Avarice Totem): "this creature" is the ability's source
     // (CR 113.7). (injectTriggeredExchange does the same for a trigger and on restore.)
     for (const e of newEffects) {
-      if (e.type === EFFECT_TYPE.CONTROL && e.params && e.params.exchangeControl && e.params.exchangeMode === 'self_and_target') {
+      if (e.type === EFFECT_TYPE.CONTROL && e.params?.exchangeControl && e.params.exchangeMode === 'self_and_target') {
         e.params.exchangeSelfId = sourcePermId;
         e.params.exchangeTargetA = sourcePermId;
       }
@@ -1723,7 +1742,7 @@ const Battlefield = {
     const dir = this._tapCostOf(fullText);
     if (!dir || (dir === 'tap') === !!src.tapped) return;
     // A {Q} cost can't be paid by a permanent that can't become untapped (CR 614.17b): the ability is still fired, to show what it does,
-    // but the source stays tapped and the ability's row says so (Conor, 2026-12-22).
+    // but the source stays tapped and the ability's row says so.
     const stop = dir === 'untap' ? this.untapStop(src.id) : null;
     this._invalidate();   // (the board was read with the ability half built)
     if (stop) { pseudo._costUnpaid = { name: src.name, by: stop.by }; return; }
@@ -1744,6 +1763,19 @@ const Battlefield = {
     const who = getActivators(sourcePermId, fullText, firedAtStates);
     const controller = who ? (who.players.find(pl => pl.id === by) || who.players[0]).id : undefined;
     return this._addAbilityPseudo(sourcePermId, abilityIdx, effectText, fullText, 'activated', firedAtStates, savedGuesses, controller ? { controller } : {});
+  },
+
+  /* Fires an ability as triggersOf or extractActivatedAbilities lists it: the row it makes, or null (Renown and Monstrosity only mark the
+     permanent). text: its words, with the mode or color chosen for it written in; states: the board as it is fired; by: see above. */
+  fire(permId, ab, isTrigger, text = ab.effectText, states = this.getAllFinalStates(), by) {
+    if (ab.isRenown || ab.isMonstrosity) return this.becomeRenowned(permId, ab.isRenown ? 'Renowned' : 'Monstrous');
+    if (ab.isCrew) return this.applyCrew(permId, ab.index, ab.fullText);
+    if (ab.isSaddle) return this.applySaddle(permId, ab.index, ab.fullText);
+    if (!isTrigger) return this.addActivatedAbility(permId, ab.index, text, ab.fullText, states, undefined, by);
+    const row = this.addTriggeredAbility(permId, ab.index, text, ab.fullText, states);
+    // (Exchange of Words, Gilded Drake; Princess Yue, a card that returns itself: the parser alone does not always say them.)
+    if (row) { this.injectTriggeredExchange(row, permId, text); this.injectTriggeredBecomesLand(row, permId, text); }
+    return row;
   },
 
   /* ── Shared pseudo-perm decorations: crew / saddle / equip pseudo-perms built as the live UI does, so board restore reuses the code path. ── */
@@ -1891,8 +1923,7 @@ const Battlefield = {
       }
     }
     if (/\bexchange control of\b/i.test(effectText)) {
-      const hasExchCtrl = this.effects.some(e =>
-        e.sourceId === pseudo.id && e.type === EFFECT_TYPE.CONTROL && e.params.exchangeControl);
+      const hasExchCtrl = this.effects.some(e => e.sourceId === pseudo.id && e.type === EFFECT_TYPE.CONTROL && e.params.exchangeControl);
       const isSelfExch = /\bthis\s+(?:creature|artifact|enchantment|permanent|card)\s+and\b/i.test(effectText);
       if (!hasExchCtrl) {
         this.effects.push({
@@ -1921,8 +1952,7 @@ const Battlefield = {
         });
       } else if (isSelfExch) {
         this.effects.forEach(e => {
-          if (e.sourceId === pseudo.id && e.type === EFFECT_TYPE.CONTROL && e.params.exchangeControl
-              && e.params.exchangeMode === 'self_and_target') {
+          if (e.sourceId === pseudo.id && e.type === EFFECT_TYPE.CONTROL && e.params.exchangeControl && e.params.exchangeMode === 'self_and_target') {
             e.params.exchangeSelfId = sourcePermId;
             e.params.exchangeTargetA = sourcePermId;
           }
@@ -1944,8 +1974,7 @@ const Battlefield = {
   injectTriggeredBecomesLand(pseudo, sourcePermId, effectText, opts) {
     if (!pseudo || !effectText) return;
     // "She's / it's / this card is a land named NAME"
-    const landNameMatch = effectText.match(
-      /\b(?:she|he|they|it|this card)\s*(?:'s|'re| is| are)?\s+a\s+land\s+named\s+([A-Z][\w'’-]*)/i);
+    const landNameMatch = effectText.match(/\b(?:she|he|they|it|this card)\s*(?:'s|'re| is| are)?\s+a\s+land\s+named\s+([A-Z][\w'’-]*)/i);
     // ("Return it to the battlefield …. It's an enchantment", Enduring Innocence: the parser reads what it is; here it only becomes a new object.)
     const returnsAs = /\breturn (?:it|them|this card) to the battlefield\b(?![^.]*\bface down\b)[^.]*\. (?:It's|They're) /.test(effectText);
     if (!landNameMatch && !returnsAs) return;
@@ -2121,9 +2150,7 @@ const Battlefield = {
       const stack = this.mutateStacks[targetLoc.stackIdx];
       if (position === 'top') stack.unshift(mutaterId);
       else stack.push(mutaterId);
-    } else {
-      this.mutateStacks.push(position === 'top' ? [mutaterId, targetId] : [targetId, mutaterId]);
-    }
+    } else this.mutateStacks.push(position === 'top' ? [mutaterId, targetId] : [targetId, mutaterId]);
     if (position === 'top') this._passOn(wasTop, mutaterId);
     // Redirect external targeted effects (aura/equipment/etc.) pointing at a non-top member to the top card, so the target dropdown stays
     // valid and Enchanted/Equipped is kept on the top card. TEXT_CHANGE effects are excluded: per CR they keep targeting the original
@@ -2156,7 +2183,7 @@ const Battlefield = {
     for (const e of this.effects) {
       if (e.scope === 'targeted' && !e.selfTarget && (leaves || e.type !== EFFECT_TYPE.TEXT_CHANGE)) e.targetId = other(e.targetId);
       if (e.targetIds) e.targetIds = e.targetIds.map(other);
-      for (const k of ['exchangeTargetA', 'exchangeTargetB', 'exchangeTargetId', 'refPermId']) if (e.params && e.params[k]) e.params[k] = other(e.params[k]);
+      for (const k of ['exchangeTargetA', 'exchangeTargetB', 'exchangeTargetId', 'refPermId']) if (e.params?.[k]) e.params[k] = other(e.params[k]);
     }
     for (const [id, on] of this.bestowTargets) this.bestowTargets.set(id, other(on));
     for (const p of this.permanents) for (const k of ['pairedWith', 'blockingId', 'phasedOutWith', '_equipTargetId', '_attachHost', '_chosenRefPermId']) if (p[k]) p[k] = other(p[k]);
@@ -2229,13 +2256,13 @@ const Battlefield = {
   _notePlayers() {
     const last = this._newestRow(), chapter = this._newestChapter(last);
     if (chapter) { if (_byHandFirst(_TYPED_BY_HAND_FIRST, chapter.line)) chapter.rec.players = _snapshotPlayers(); return; }
-    if (last && last._firedAtPlayers && _byHandFirst(_TYPED_BY_HAND_FIRST, _wordsCarriedOut(last))) last._firedAtPlayers = _snapshotPlayers();
+    if (last?._firedAtPlayers && _byHandFirst(_TYPED_BY_HAND_FIRST, _wordsCarriedOut(last))) last._firedAtPlayers = _snapshotPlayers();
   },
   /* The same for one that puts cards into a graveyard first ("Mill four cards, then …"; _FILLED_BY_HAND_FIRST). */
   _noteGraveyards() {
     const last = this._newestRow(), chapter = this._newestChapter(last);
     if (chapter) { if (_byHandFirst(_FILLED_BY_HAND_FIRST, chapter.line)) chapter.rec.graveyards = _snapshotGraveyards(); return; }
-    if (last && last._firedAtGraveyards && _byHandFirst(_FILLED_BY_HAND_FIRST, _wordsCarriedOut(last))) last._firedAtGraveyards = _snapshotGraveyards();
+    if (last?._firedAtGraveyards && _byHandFirst(_FILLED_BY_HAND_FIRST, _wordsCarriedOut(last))) last._firedAtGraveyards = _snapshotGraveyards();
   },
   // (Not what a card works from the graveyard it was just put into, Anger, nor an emblem: those come with what the spell does.)
   _newestRow() {
@@ -2246,13 +2273,6 @@ const Battlefield = {
     this._invalidate();
     if (key in this.gameState) this.gameState[key] = value;
     this._notePlayers();
-    this.evaluate();
-    if (typeof renderAll === 'function') renderAll();
-  },
-
-  setCustomCounter(name, value) {
-    if (value <= 0 && name in this.gameState.customCounters) delete this.gameState.customCounters[name];
-    else if (value > 0) this.gameState.customCounters[name] = value;
     this.evaluate();
     if (typeof renderAll === 'function') renderAll();
   },
@@ -2332,9 +2352,7 @@ const Battlefield = {
     // (Not one a triggered or activated ability chooses for itself, asked as it is fired: Selfless Safewright, Imagecrafter.)
     const typeLines = choiceText.split('\n').filter(l => /\bchoose a creature type\b|^\s*as [^.]*, an opponent chooses a creature type\b/.test(l));
     if (typeLines.some(l => !(/^\s*(?:[^.\u2014]*\u2014\s*)?(?:when|whenever|at) /.test(l) || /^[^."]*:/.test(l)) || /\b(?:chosen|creatures? you control\b[^.]*\bchosen) (?:creature )?type\b/.test(choiceText.replace(l, '')))
-        || /\bchoose a creature card name and a creature type\b/i.test(choiceText)) {
-      needsChoice('needsChosenCreatureType', 'chosenCreatureType');
-    }
+        || /\bchoose a creature card name and a creature type\b/i.test(choiceText)) needsChoice('needsChosenCreatureType', 'chosenCreatureType');
     // (Alpine Moon: "choose a nonbasic land card name".)
     // ("As this artifact enters, [look at an opponent's hand, then] choose a / any [nonland] card name": Pithing Needle, Sorcerous Spyglass.)
     if (/\bchoose a (?:creature|nonbasic land) card name\b/i.test(choiceText) || /^\s*(?:as|when) [^.\n]*\benters?\b[^.\n]*[, ]choose (?:a|any) (?:[a-z-]+,? )*card name\b/im.test(choiceText)) {
@@ -2343,7 +2361,7 @@ const Battlefield = {
       const chapters = choiceText.match(/^\s*([iv]+(?:, [iv]+)+) \u2014 choose a creature card name\b/m);
       perm.cardNameCount = chapters ? chapters[1].split(',').length : undefined;
     }
-    // "choose a color" only outside an activated ability: those choose the color at fire time (openColorChoicePopup).
+    // "choose a color" only outside an activated ability: those choose the color at fire time.
     const hasStaticChooseColor = choiceText.split('\n').some(line => {
       if (!/\bchoose a color(?!\s+word)\b/i.test(line)) return false;
       return !/^(?:\{[^}]+\})+\s*:/.test(line.trim().replace(/^[^{;\n"—]+—\s*/, ''));
@@ -2496,7 +2514,7 @@ const Battlefield = {
     });
   },
 
-  /* What a row asks with Yes / No: [{ slot, label }], in the words the text has now ("Another Goblin entered …" once Knight reads Goblin; Conor,
+  /* What a row asks with Yes / No: [{ slot, label }], in the words the text has now ("Another Goblin entered …" once Knight reads Goblin,
      2026-12-25). */
   questionsOf(permId, state = this.getAllFinalStates().get(permId)) {
     const perm = this.getPermById(permId);
@@ -2711,9 +2729,7 @@ const Battlefield = {
       // "becomes the creature type of your choice" / "Choose a creature type. … becomes that type"
       const ctArticle = /^[aeiou]/i.test(ct) ? 'an' : 'a';
       oracleText = oracleText.replace(/\bthe creature type of your choice\b/gi, `${ctArticle} ${ct}`);
-      if (/\bchoose a creature type\b/i.test(oracleText)) {
-        oracleText = oracleText.replace(/\b(becomes?)\s+that\s+type\b/gi, `$1 ${ctArticle} ${ct}`);
-      }
+      if (/\bchoose a creature type\b/i.test(oracleText)) oracleText = oracleText.replace(/\b(becomes?)\s+that\s+type\b/gi, `$1 ${ctArticle} ${ct}`);
       // Strip the "choose a creature type" sentence
       oracleText = oracleText.replace(/(?:as [^.]*)?choose a creature type(?:\s+other\s+than\s+[\w-]+)?\.\s*/gi, '');
     }
@@ -2747,9 +2763,7 @@ const Battlefield = {
       oracleText = oracleText.replace(/\b(each )?lands? of the chosen type\b/gi, (m, each) => (each || '') + lt);
       oracleText = oracleText.replace(/\bthe chosen (?:basic land )?type\b/gi, `a ${lt}`);
       oracleText = oracleText.replace(/\bthe basic land type of your choice\b/gi, `a ${lt}`);
-      if (/\bchoose a basic land type\b/i.test(oracleText)) {
-        oracleText = oracleText.replace(/\b(becomes?)\s+that\s+type\b/gi, `$1 a ${lt}`);
-      }
+      if (/\bchoose a basic land type\b/i.test(oracleText)) oracleText = oracleText.replace(/\b(becomes?)\s+that\s+type\b/gi, `$1 a ${lt}`);
       oracleText = oracleText.replace(/(?:as [^.]*)?choose a basic land type\.\s*/gi, '');
       // "Choose a nonbasic land type. Each land you control of that type" → "Each Gate you control".
       if (/\bchoose a nonbasic land type\b/i.test(oracleText)) {
@@ -2889,14 +2903,14 @@ const Battlefield = {
     // If removing a crew/saddle effect pseudo-perm, strip the trait from the source.
     const removingPerm = this.getPermById(id);
     // A fired "attach … to target …" puts back what it moved (_applyFiredAttach).
-    if (removingPerm && removingPerm._attach) this._undoFiredAttach(removingPerm);
+    if (removingPerm?._attach) this._undoFiredAttach(removingPerm);
     // And an activated ability's {T} / {Q} cost untaps (taps) its source again (_payTapCost).
-    if (removingPerm && removingPerm._costTap) this._undoTapCost(removingPerm);
+    if (removingPerm?._costTap) this._undoTapCost(removingPerm);
     // And whose control a card that returned itself came back under (injectTriggeredBecomesLand).
     const returned = removingPerm && removingPerm._returnedUnder, back = returned && this.getPermById(returned.id);
     if (back) this._comesUnder(back, returned.from);
     // So does a fired "turn target … face down / up" (_applyFiredFace).
-    if (removingPerm && removingPerm._face) { const recs = removingPerm._face; removingPerm._face = null; recs.forEach(r => this._undoFaceRecord(r)); }
+    if (removingPerm?._face) { const recs = removingPerm._face; removingPerm._face = null; recs.forEach(r => this._undoFaceRecord(r)); }
     // And a fired "target … phases out" phases its targets back in (_applyFiredPhase); Auras and
     // Equipment that phased out with a removed permanent phase in (CR 702.26h).
     for (const p of [...this.permanents]) {
@@ -2989,12 +3003,12 @@ const Battlefield = {
       const under = (this.getStack(permId) || []).map(id => this.getPermById(id)).find(_isDoubleFaced);
       return under ? { how, by: `${under.name}, a double-faced card, is part of it` } : null;
     }
-    if (how === 'transform' && perm && perm.isFaceDown) return { how, by: 'it is face down' };
+    if (how === 'transform' && perm?.isFaceDown) return { how, by: 'it is face down' };
     if (!this._mayStop('cantTurn')) return null;
     const st = this.getAllFinalStates().get((this.getStack(permId) || [permId])[0]);
     return ((st && st.cantTurn) || []).find(e => e.how === how) || null;
   },
-  /* The player's own controls: done whatever turnStop says, which the control says as it is done (againstRules; Conor, 2026-12-28). */
+  /* The player's own controls: done whatever turnStop says, which the control says as it is done (againstRules). */
   turnUp(id) {
     const perm = this.getPermById(id);
     if (!perm || !perm.isFaceDown) return false;
@@ -3091,7 +3105,7 @@ const Battlefield = {
 
   /* What happened to a permanent this turn, which the board does not record, as far as a card on it asks: "Creatures you control that entered
      this turn have double strike" (Deathleaper), "Each creature you control that you've put one or more +1/+1 counters on this turn has hexproof"
-     (Kid Loki). A switch in its menu each (Conor, 2026-12-24), offered while such a line is there or the mark is on, and gone with the turn. */
+     (Kid Loki). A switch in its menu each, offered while such a line is there or the mark is on, and gone with the turn. */
   turnMarksOf(permId) {
     const perm = this.getPermById(permId), states = this.getAllFinalStates(), st = states.get(permId);
     if (!perm || !st) return [];
@@ -3134,15 +3148,15 @@ const Battlefield = {
     this.syncCombat();
   },
 
-  /* Drop combat marks the rules no longer allow (Conor, 2026-12-05): an attacker that is not a creature of the player whose turn it is, then
+  /* Drop combat marks the rules no longer allow: an attacker that is not a creature of the player whose turn it is, then
      a blocker that is not a creature, is its controller's own turn's, or whose controller nothing attacks. Run after anything that changes
      who attacks or whose turn it is, and as the board is drawn (_doRenderAll, ui-core.js): a creature whose controller changed leaves combat
-     (Conor, 2026-12-21; CR 506.4). Never inside an evaluation, which may be of a board with an effect lifted out for a moment.
+     (CR 506.4). Never inside an evaluation, which may be of a board with an effect lifted out for a moment.
      Returns true when something was dropped. */
   syncCombat(opts) {
     let changed = false;
     let states = this.getAllFinalStates();
-    if (opts && opts.fillOnly) {
+    if (opts?.fillOnly) {
       for (const p of this.permanents) {
         if (!(p.traits || []).includes('Blocking') || p.blockingId) continue;
         const first = this._attackersOnBlocker(p.id, states)[0];
@@ -3189,8 +3203,7 @@ const Battlefield = {
     }).map(q => q.id);
   },
 
-  /* Which attacker a blocking creature blocks (the "Blocking …" pick on its card, Conor
-     2026-12-05): one attacking its controller. Several may block the same attacker. */
+  /* Which attacker a blocking creature blocks (the "Blocking …" pick on its card): one attacking its controller. Several may block the same attacker. */
   setBlockedAttacker(id, attackerId) {
     const perm = this.getPermById(id);
     if (!perm || !(perm.traits || []).includes('Blocking')) return false;
@@ -3459,7 +3472,7 @@ const Battlefield = {
       }
     }
     // (An Aura on a graveyard card is moved off it: Animate Dead — setGraveyardEnchant.)
-    { const sp = this.getPermById(effectSourceId); if (sp && sp._graveyardEnchant) sp._graveyardEnchant = null; }
+    { const sp = this.getPermById(effectSourceId); if (sp?._graveyardEnchant) sp._graveyardEnchant = null; }
     const row = this.getPermById(effectSourceId);
     if (row && targetPermId) this._retimeAttachment(row, this._attachedTargetOf(effectSourceId), this.getPermById(targetPermId), moved);
     const hasModalTargets = this.effects.some(e => e.sourceId === effectSourceId && e.modalModeIndex !== undefined);
@@ -3479,7 +3492,7 @@ const Battlefield = {
     // "All Equipment that were attached to it" (Murderous Spoils): note what is attached to the target now; it is about to leave.
     if (targetPermId) {
       for (const e of this.effects) {
-        if (e.sourceId === effectSourceId && e.params && e.params.attachedToTarget) e.params.attachedIds = this._attachedTo(targetPermId);
+        if (e.sourceId === effectSourceId && e.params?.attachedToTarget) e.params.attachedIds = this._attachedTo(targetPermId);
       }
     }
     // The validation above re-cached state with the old targetId: re-invalidate so callers get a fresh evaluation after the mutation.
@@ -3527,11 +3540,11 @@ const Battlefield = {
     let to = null;
     if (toEff) to = toEff._attachGroup ? _attachGroupMember(pseudo, toEff) : toEff.targetId;
     // ("Attach it to this creature" — Ogre Geargrabber: the source is what it is attached to.)
-    else if (mark && mark._attachToSource) to = pseudo.abilitySourceId;
+    else if (mark?._attachToSource) to = pseudo.abilitySourceId;
     // ("Whenever enchanted creature attacks or blocks, attach … to it" — Super-Soldier Serum: noted as it was fired.)
-    else if (mark && mark._attachToHost) to = pseudo._attachHost;
+    else if (mark?._attachToHost) to = pseudo._attachHost;
     // ("Target creature gets +2/+2 …. You may attach an Equipment you control to it" — Resolute Strike: the target named before.)
-    else if (mark && mark._attachToPick) {
+    else if (mark?._attachToPick) {
       const named = this.effects.filter(e => e.sourceId === pseudo.id && e.scope === 'targeted' && !e.selfTarget && !e._attachMarker && e.targetId && !(e._oraclePos > mark._oraclePos));
       to = named.length ? named[named.length - 1].targetId : null;
     }
@@ -3783,11 +3796,11 @@ const Battlefield = {
     // again only when what decides it changes (a toggle, the player picked for "target player controls").
     const others = markers.filter(m => m._phaseWho && !m._phaseChapters && holds(m, null));
     const sig = JSON.stringify(others.map(m => [m.id, m._targetPlayerId || m._targetOpponentPlayerId || null]));
-    if (pseudo._phaseGroup && pseudo._phaseGroup.sig === null) pseudo._phaseGroup.sig = sig;
+    if (pseudo._phaseGroup?.sig === null) pseudo._phaseGroup.sig = sig;
     if (others.length || pseudo.isManualEffect || pseudo.isSpell ? !pseudo._phaseGroup || pseudo._phaseGroup.sig !== sig : false) {
       for (const id of (pseudo._phaseGroup && pseudo._phaseGroup.ids) || []) {
         const p = this.getPermById(id);
-        if (p && p.phasedOut && p.phasedOutBy === pseudoId) this.setPhasedOut(id, false);
+        if (p?.phasedOut && p.phasedOutBy === pseudoId) this.setPhasedOut(id, false);
       }
       const ids = [];
       if (others.length) {
@@ -3834,7 +3847,7 @@ const Battlefield = {
       const still = new Set(kept.flatMap(r => r.ids));
       for (const id of past.filter(r => r.chapter > lore).flatMap(r => r.ids)) {
         const p = this.getPermById(id);
-        if (p && p.phasedOut && p.phasedOutBy === saga.id && !still.has(id)) this.setPhasedOut(id, false);
+        if (p?.phasedOut && p.phasedOutBy === saga.id && !still.has(id)) this.setPhasedOut(id, false);
       }
     }
     for (let chapter = had + 1; chapter <= lore; chapter++) {
@@ -3889,7 +3902,7 @@ const Battlefield = {
       return names.length ? `${pl.name}: ${names.join(', ')}` : null;
     }).filter(Boolean);
     for (const e of this.effects) {
-      if (e.sourceId === spell.id && e.params && e.params.randomController) {
+      if (e.sourceId === spell.id && e.params?.randomController) {
         e.desc = 'Each player gains control of each permanent for which they were chosen.'
           + (lines.length ? ' Chosen at random. ' + lines.join('. ') + '.' : '');
       }
@@ -3920,7 +3933,7 @@ const Battlefield = {
     const perm = this.getPermById(effectSourceId);
     // "Target opponent chooses a creature they control" (Goblin War Cry): what was chosen was the old opponent's (only on a change:
     // a restore sets the same opponent again after the pick).
-    if (perm && perm._refPick && perm._refPick.targetOpponentControls &&
+    if (perm?._refPick && perm._refPick.targetOpponentControls &&
         (perm._targetOpponentPlayerId || null) !== (playerId || null)) this.setRefPerm(effectSourceId, null);
     if (perm && !this._restoringBoard && (perm._targetOpponentPlayerId || null) !== (playerId || null)) for (const e of this.effects) if (e.sourceId === effectSourceId && e._ofPickedOpponent) e.targetIds = [];
     if (perm) perm._targetOpponentPlayerId = playerId || null;
@@ -3964,7 +3977,7 @@ const Battlefield = {
       if (e.sourceId === sourceId && e.scope === 'targeted' && e._targetSlot === slot) {
         e.targetId = targetPermId || null;
         // ("Gain control of all Auras and Equipment that were attached to it": Fumble, which may have moved them already.)
-        if (e.params && e.params.attachedToTarget) {
+        if (e.params?.attachedToTarget) {
           const moved = ((this.getPermById(sourceId) || {})._attach || []).filter(r => targetPermId && r.prev === targetPermId).map(r => r.what);
           e.params.attachedIds = targetPermId ? [...new Set([...this._attachedTo(targetPermId), ...moved])] : [];
         }
@@ -3998,48 +4011,15 @@ const Battlefield = {
     this._invalidate();
     for (const e of this.effects) {
       if (e.sourceId === effectSourceId && e.scope === 'targeted' && !e.selfTarget && e.modalModeIndex === modeIndex) {
-        if (slotIndex !== undefined && slotIndex !== null) {
+        if (slotIndex != null) {
           if (!e.targetIds) e.targetIds = [];
           while (e.targetIds.length <= slotIndex) e.targetIds.push(null);
           e.targetIds[slotIndex] = targetPermId || null;
           while (e.targetIds.length > 0 && !e.targetIds[e.targetIds.length - 1]) e.targetIds.pop();
-        } else {
-          e.targetId = targetPermId || null;
-        }
+        } else e.targetId = targetPermId || null;
       }
     }
     this._applyFiredMarkers(effectSourceId);
-  },
-
-  /* Select a specific modal mode by effect ID. For choose-one cards, this always selects the clicked mode and deselects all others. For
-     choose-N/spree, this toggles the mode on/off while enforcing the max active count. Does NOT call evaluate — caller is responsible. */
-  toggleEffect(effectId) {
-    this._invalidate();
-    const eff = this.effects.find(e => e.id === effectId);
-    if (!eff) return;
-    const perm = this.getPermById(eff.sourceId);
-    const maxActive = perm ? (perm.modalMaxActive ?? Infinity) : Infinity;
-    const siblingEffs = this.effects.filter(e => e.sourceId === eff.sourceId && e.modalModeIndex !== undefined);
-
-    if (maxActive === 1) {
-      // Radio behavior: always select this mode, deselect all others
-      for (const e of siblingEffs) e.disabled = (e.modalModeIndex !== eff.modalModeIndex);
-    } else {
-      const setMode = (index, disabled) => { for (const e of siblingEffs) if (e.modalModeIndex === index) e.disabled = disabled; };
-      if (eff.disabled) {
-        // Enabling: at max, disable the oldest active mode to make room
-        if (maxActive < Infinity) {
-          const activeIndices = new Set(siblingEffs.filter(e => !e.disabled).map(e => e.modalModeIndex));
-          if (activeIndices.size >= maxActive) setMode([...activeIndices][0], true);
-        }
-        setMode(eff.modalModeIndex, false);
-      } else {
-        setMode(eff.modalModeIndex, true);
-      }
-    }
-    // (A mode switched off no longer turns its target: _applyFiredFace reads only switched-on modes.)
-    if (siblingEffs.some(e => e._faceMarker)) this._applyFiredFace(eff.sourceId);
-    if (siblingEffs.some(e => e._phaseMarker)) this._applyFiredPhase(eff.sourceId);
   },
 
   /* Set modal mode counts for repeatable modal spells. counts: modeIndex → count (e.g. {0: 2, 1: 0, 2: 1}). Effects are disabled/enabled
@@ -4109,8 +4089,7 @@ const Battlefield = {
     const copied = {
       name: layer1State.name,
       type_line: [...(layer1State.supertypes || []), ...(layer1State.types || [])].join(' ')
-        + (layer1State.subtypes && layer1State.subtypes.length
-           ? ' \u2014 ' + layer1State.subtypes.join(' ') : ''),
+        + (layer1State.subtypes && layer1State.subtypes.length ? ' \u2014 ' + layer1State.subtypes.join(' ') : ''),
       oracle_text: layer1State.oracleText || '',
       colors: layer1State.colors || [],
       power: layer1State.power != null ? String(layer1State.power) : undefined,
@@ -4155,8 +4134,7 @@ const Battlefield = {
   setSwirlColor(effectSourceId, chosenColor) {
     this._invalidate();
     this.effects.forEach(e => {
-      if (e.sourceId === effectSourceId && e.type === EFFECT_TYPE.TEXT_CHANGE &&
-          e.params.changeType === 'color_global') {
+      if (e.sourceId === effectSourceId && e.type === EFFECT_TYPE.TEXT_CHANGE && e.params.changeType === 'color_global') {
         e.params.chosenColor = chosenColor;
         // Build replacements: every OTHER color word -> chosen color
         const allColors = ['white', 'blue', 'black', 'red', 'green'];
@@ -4312,7 +4290,7 @@ const Battlefield = {
 
   /* "When enchanted creature dies, … return this card to the battlefield … attached to that creature. If they don't, return this card … as a non-Aura
      enchantment. It loses "enchant creature" and gains "At the beginning of that player's upkeep, …"" (Takklemaggot), fired from the graveyard
-     (Conor, 2026-12-26): `attached`, it returns as the Aura it is, its creature picked on its row; else `playerId`, the creature's controller,
+: `attached`, it returns as the Aura it is, its creature picked on its row; else `playerId`, the creature's controller,
      chose none, and what it lost and gained is on a row of the ability. */
   returnsWhenEnchantedDies(card) {
     return /^When enchanted creature dies, .*\breturn this card to the battlefield under your control as a non-Aura enchantment\b/mi.test((card || {}).oracle_text || '');
@@ -4394,15 +4372,7 @@ const Battlefield = {
     learnTypesFromCard(card);
     this._invalidate();
     const id = 'exile_' + (this.nextExileId++);
-    const entry = {
-      id,
-      card,
-      owner: owner || this.activePlayerId,
-      exiledWithId,
-      counters: {},
-      isFaceDown,
-      timestamp: this.nextTimestamp++,
-    };
+    const entry = { id, card, owner: owner || this.activePlayerId, exiledWithId, counters: {}, isFaceDown, timestamp: this.nextTimestamp++ };
     this.exile.push(entry);
     this.evaluate();
     return id;
@@ -4466,14 +4436,6 @@ const Battlefield = {
     this.evaluate();
   },
 
-  getExileEntriesTaggedWith(permanentId) {
-    return this.exile.filter(e => e.exiledWithId === permanentId);
-  },
-
-  getExileCount(playerId = null) {
-    if (playerId) return this.exile.filter(e => e.owner === playerId).length;
-    return this.exile.length;
-  },
   /* [END: EXILE] */
 
   /* Set CDA user value for a permanent */
@@ -4508,7 +4470,7 @@ const Battlefield = {
   /* Stickers (CR 123). A sticker is a marker on the card, not an effect kept here: its effects are built as the board is evaluated
      (stickerEffectsFor, engine-stickers.js). `sticker` is { kind: 'name' | 'ability' | 'pt' | 'art', text, afterWords (name: how many of the
      name's words come before it, 123.6b), power, toughness (pt), sheet }. Each gets a new timestamp as it is put on (613.7k). Ticket costs
-     are not modelled (Conor, 2026-11-26: only the stickers being placed matter). */
+     are not modelled (only the stickers being placed matter). */
   addSticker(target, sticker) {
     const h = this._stickerHolder(target, true);
     if (!h || !sticker || !STICKER_KINDS.includes(sticker.kind)) return null;
@@ -5112,71 +5074,6 @@ const Battlefield = {
     return perm;
   },
 
-  /* Counts of each type, subtype and supertype across all permanents, plus combo trait counts and devotion, from final evaluated states
-     when available, else printed values. Returns { types: Map, subtypes: Map, supertypes: Map, combos: Map,
-     devotion: {W,U,B,R,G}, nonbasicLands: number, basicLands: number, … } */
-  getBattlefieldTypeCounts() {
-    const counts = { types: new Map(), subtypes: new Map(), supertypes: new Map(),
-                     combos: new Map(), devotion: { W: 0, U: 0, B: 0, R: 0, G: 0 },
-                     basicLands: 0, nonbasicLands: 0, creatureTypeCount: new Map(),
-                     counters: new Map(), totalCounters: 0, countersByPerm: new Map() };
-    const realPerms = this.permanents.filter(p => !p.isManualEffect && !p.isSpell);
-    if (realPerms.length === 0) return counts;
-    const finalStates = this.getAllFinalStates();
-
-    for (const p of realPerms) {
-      const state = finalStates.get(p.id);
-      const types = state ? state.types : p.printedTypes;
-      const subtypes = state ? state.subtypes : (p.printedSubtypes || []);
-      const supertypes = state ? state.supertypes : (p.printedSupertypes || []);
-      const manaCost = state ? (state.manaCost || '') : (p.manaCost || '');
-
-      for (const t of types) counts.types.set(t, (counts.types.get(t) || 0) + 1);
-      for (const st of subtypes) counts.subtypes.set(st, (counts.subtypes.get(st) || 0) + 1);
-      for (const sup of supertypes) counts.supertypes.set(sup, (counts.supertypes.get(sup) || 0) + 1);
-
-      if (types.includes('Land')) counts[supertypes.includes('Basic') ? 'basicLands' : 'nonbasicLands']++;
-
-      // Compute devotion from mana costs
-      for (const ch of manaCost) {
-        if (counts.devotion[ch] !== undefined) counts.devotion[ch]++;
-      }
-
-      const allTraits = [...supertypes, ...types, ...subtypes];
-      const n = allTraits.length;
-      for (let i = 0; i < n; i++) {
-        const a = allTraits[i];
-        for (let j = i + 1; j < n; j++) {
-          const key2 = a + ' ' + allTraits[j];
-          counts.combos.set(key2, (counts.combos.get(key2) || 0) + 1);
-          for (let k = j + 1; k < n; k++) {
-            const key3 = key2 + ' ' + allTraits[k];
-            counts.combos.set(key3, (counts.combos.get(key3) || 0) + 1);
-            for (let l = k + 1; l < n; l++) {
-              const key4 = key3 + ' ' + allTraits[l];
-              counts.combos.set(key4, (counts.combos.get(key4) || 0) + 1);
-            }
-          }
-        }
-      }
-
-      counts.creatureTypeCount.set(p.id, subtypes.filter(s => TypeCatalog.creatureTypes.size > 0 ? TypeCatalog.isCreatureType(s) : true).length);
-
-      // Track counters per permanent and across the board
-      const permCounters = state ? (state.counters || {}) : (p.counters || {});
-      let permCounterTotal = 0;
-      for (const [cType, cCount] of Object.entries(permCounters)) {
-        if (cCount > 0) {
-          counts.counters.set(cType, (counts.counters.get(cType) || 0) + cCount);
-          permCounterTotal += cCount;
-        }
-      }
-      counts.totalCounters += permCounterTotal;
-      counts.countersByPerm.set(p.id, { total: permCounterTotal, types: { ...permCounters } });
-    }
-    return counts;
-  },
-
   /* Shared: compute state after Layer 1 + Layer 3 effects applied before a given source. */
   _computeLayer3State(permId, beforeSourceId) {
     const allPerms = this.permanents.filter(p => !p.isManualEffect);
@@ -5327,10 +5224,6 @@ const Battlefield = {
     return this.permanents.some(p => c.linkedPermId ? p.id === c.linkedPermId : !p.isManualEffect && !p.isEmblem && p.name === c.name && (p.owner || 'player_0') === owner);
   },
 
-  getCommanderNames() {
-    return this.commanders.map(c => c.name);
-  },
-
   /* ─── Board persistence (serialize / restore) ───
      Battlefield.effects carry live appliesTo functions and are NOT JSON-serializable. Instead we capture a "recipe" (the Scryfall card + the
      user's choices/state for each permanent) and replay the existing add pipeline on restore. */
@@ -5349,12 +5242,12 @@ const Battlefield = {
       const unpicked = this.effects.some(e => e.sourceId === srcId && e._attachMarker === 'attach' && !e.targetId);
       for (const e of this.effects) {
         if (e.sourceId !== srcId) continue;
-        if (e.type === EFFECT_TYPE.COPY && e.params && e.params.copySource) copySource = e.params.copySource;
-        if (e.type === EFFECT_TYPE.COPY && e.params && e.params._copyTargetPermId) copyTargetPermId = e.params._copyTargetPermId;
+        if (e.type === EFFECT_TYPE.COPY && e.params?.copySource) copySource = e.params.copySource;
+        if (e.type === EFFECT_TYPE.COPY && e.params?._copyTargetPermId) copyTargetPermId = e.params._copyTargetPermId;
         if (_takesFromRef(e) && e.params.refPermId) refPermId = e.params.refPermId;
         if (e.scope !== 'targeted' || e.selfTarget) continue;
         // (A mode's picks are the mode's: modalTargetIds.)
-        if (e.targetIds && e.targetIds.length) {
+        if (e.targetIds?.length) {
           if (e.modalModeIndex !== undefined) modalTargetIds[e.modalModeIndex] = e.targetIds.slice();
           else multiTarget = e.targetIds.slice();
         }
@@ -5383,18 +5276,16 @@ const Battlefield = {
             if (p.chosenColor) c.swirlColor = p.chosenColor;
           } else if (p.changeType === 'volrath_text') {
             if (p.graveyardCard) c.volrathCard = p.graveyardCard;
-          } else if (p.replacements && p.replacements.length) {
-            c.textChange = { targetId: e.targetId || null, replacements: p.replacements };
-          }
+          } else if (p.replacements?.length) c.textChange = { targetId: e.targetId || null, replacements: p.replacements };
         } else if (e.type === EFFECT_TYPE.CONTROL && p.exchangeControl) {
           if (p.exchangeTargetA && p.exchangeTargetB) c.exchangeControl = { a: p.exchangeTargetA, b: p.exchangeTargetB };
         } else if (e.type === EFFECT_TYPE.CONTROL && p.attachedToTarget) {
-          if (p.attachedIds && p.attachedIds.length) c.attachedIds = p.attachedIds.slice();
+          if (p.attachedIds?.length) c.attachedIds = p.attachedIds.slice();
         }
       }
       const rolledFor = this.getPermById(srcId);
-      if (rolledFor && rolledFor._zoneCardPick) c.zoneCard = { ...rolledFor._zoneCardPick };
-      if (rolledFor && rolledFor._rolledControllers) c.rolledControllers = { ...rolledFor._rolledControllers };
+      if (rolledFor?._zoneCardPick) c.zoneCard = { ...rolledFor._zoneCardPick };
+      if (rolledFor?._rolledControllers) c.rolledControllers = { ...rolledFor._rolledControllers };
       const modalEffs = this.effects.filter(e => e.sourceId === srcId && e.modalModeIndex !== undefined);
       // (Also when none is disabled: a mode off by default and the only one with effects — Masterful Replication's copy mode — would come back off.)
       if (modalEffs.length) {
@@ -5403,212 +5294,65 @@ const Battlefield = {
       }
       // Modes picked that do nothing here ("Draw two cards"): they count toward how many may be.
       const without = rolledFor && [...(rolledFor._unparseableActive || [])], times = rolledFor && Object.fromEntries(Object.entries(rolledFor._unparseableCounts || {}).filter(([, n]) => n));
-      if (without && without.length) c.modesWithoutEffect = without;
+      if (without?.length) c.modesWithoutEffect = without;
       if (times && Object.keys(times).length) c.modeCountsWithoutEffect = times;
       return Object.keys(c).length ? c : null;
     };
 
-    const perms = this.permanents.filter(isRealPerm).map(p => {
-      const { primaryTarget, multiTarget, slotTargets, modalTargets, modalTargetIds, copySource, copyTargetPermId, refPermId } = captureTargets(p.id);
-      return {
-        id: p.id,
-        // The card as printed: with an X, scryfallData has the value written in (addPermanent), which a restore would read as no X at all.
-        scryfallData: (!p.isSpell && _ownFace(p).originalCard) || p.scryfallData,
-        isSpell: !!p.isSpell,
-        faceIndex: p.activeFaceIndex ?? 0,
-        isToken: !!p.isToken,
-        owner: p.owner || 'player_0',
-        controller: p.controller || p.owner || 'player_0',
-        timestamp: p.timestamp,
-        arrived: p._arrived != null ? p._arrived : undefined,
-        tapped: !!p.tapped,
-        traits: Array.isArray(p.traits) ? p.traits.slice() : [],
-        attackingPlayerId: p.attackingPlayerId || undefined,
-        blockingId: p.blockingId || undefined,
-        pairedWith: p.pairedWith || undefined,
-        ringBearerOf: p.ringBearerOf || undefined,
-        enteredWith: p.enteredWith ? { ...p.enteredWith } : undefined,
-        enteredAsCopy: p.enteredAsCopy || undefined,
-        turnMarks: p.turnMarks ? { ...p.turnMarks } : undefined,
-        timesAttackedThisTurn: p.timesAttackedThisTurn || undefined,
-        counters: { ...(p.counters || {}) },
-        counterTimestamps: { ...(p.counterTimestamps || {}) },
-        // Stickers (addSticker), only when there are some, so older boards read the same.
-        stickers: (p.stickers && p.stickers.length) ? p.stickers.map(s => Object.assign({}, s)) : undefined,
-        isFaceDown: !!p.isFaceDown,
-        faceDownMode: p.faceDownMode || null,
-        faceDownAs: p.faceDownAs || null,
-        // Phasing (setPhasedOut): only when phased out, so older boards read the same.
-        phasedOut: p.phasedOut || undefined,
-        phasedOutBy: (p.phasedOut && p.phasedOutBy) || undefined,
-        phasedOutWith: (p.phasedOut && p.phasedOutWith) || undefined,
-        // What a spell's "attach … to …" attached (_applyFiredAttach).
-        attach: p._attach ? p._attach.map(r => ({ ...r })) : undefined,
-        // What a spell's "turn target … face down / up" turned (_applyFiredFace).
-        face: p._face ? p._face.map(r => Object.assign({}, r)) : null,
-        // Who a "this creature / all … phase out" phased out as it resolved (_applyFiredPhase).
-        phaseGroup: p._phaseGroup ? { sig: p._phaseGroup.sig, ids: p._phaseGroup.ids.slice() } : undefined,
-        emblemRemoved: p._emblemRemoved || undefined,
-        // Who each chapter of a Saga phased out (_applyChapterPhase).
-        // What each chapter of a Saga resolved on (cards-chapters.js).
-        chapters: p._chapters && p._chapters.length ? p._chapters.map(r => ({ ...r, states: [...r.states.entries()] })) : undefined,
-        missedChapters: p._missedChapters && p._missedChapters.length ? p._missedChapters.slice() : undefined,
-        phasedChapters: p._phasedChapters && p._phasedChapters.length ? p._phasedChapters.map(r => ({ chapter: r.chapter, ids: r.ids.slice() })) : undefined,
-        roomLocked: p.roomLocked ? p.roomLocked.slice() : null,
-        flipped: p.flipped || undefined,
-        cdaUserValue: p.cdaUserValue ?? null,
-        rollResults: p.rollResults ? p.rollResults.slice() : undefined,
-        classLevel: p.classLevel ?? null,
-        hasXValue: !!p.hasXValue,
-        xValue: p.xValue ?? null,
-        additionalCostPaid: !!p.additionalCostPaid,
-        additionalCostPaid2: !!p.additionalCostPaid2,
-        additionalCostPaidMore: [3, 4, 5, 6].filter(n => p['additionalCostPaid' + n]),
-        // (Its own choices, set aside while it is a copy; those it made as a copy are copyChoices.)
-        chosenCreatureType: _ownFace(p).chosenCreatureType || null,
-        chosenColor: _ownFace(p).chosenColor || null, copyColors: p.copyColors || undefined,
-        chosenCardName: _ownFace(p).chosenCardName || null,
-        copyChoices: this._copyChoicesOf(p),
-        // Exile ids are reassigned in order on restore, so the chosen entry is saved by position.
-        chosenExileIndex: p._chosenExileId && this.exile.some(e => e.id === p._chosenExileId)
-          ? this.exile.findIndex(e => e.id === p._chosenExileId) : null,
-        chosenLandType: _ownFace(p).chosenLandType || null,
-        chosenCardType: _ownFace(p).chosenCardType || null,
-        chosenAbilities: _ownFace(p).chosenAbilities || null,
-        chosenSide: _ownFace(p).chosenSide || null,
-        chosenForm: _ownFace(p).chosenForm || undefined,
-        chosenOption: _ownFace(p).chosenOption || undefined,
-        chosenParity: _ownFace(p).chosenParity || null,
-        chosenPlayerId: _ownFace(p).chosenPlayerId || null,
-        linkedCards: (p.linkedCards && p.linkedCards.length) ? p.linkedCards : null,
-        // The graveyard card an Aura is on (Animate Dead), by its place in that graveyard.
-        graveyardEnchant: (g => g ? { playerId: g.playerId, index: g.index } : null)(this.getGraveyardEnchant(p.id)),
-        enteredUnderControlOf: p._enteredUnderControlOf || null,
-        returnedPermId: p._returnedPermId || null,
-        targetOpponentPlayerId: p._targetOpponentPlayerId || null,
-        targetPlayerId: p._targetPlayerId || null,
-        enchantedPlayerId: p._enchantedPlayerId || null,
-        modalModeCounts: p.modalModeCounts || null,
-        primaryTarget, multiTarget, slotTargets, modalTargets, modalTargetIds, copySource, copyTargetPermId, refPermId,
-        choices: captureChoices(p.id),
-        // A spell's graveyards as it was cast (_firedAtGraveyards): what its counts read.
-        activePlayerAtCast: p.isSpell && p._chosenPlayerAtFire ? p._chosenPlayerAtFire : undefined,
-        firedAtGraveyards: p.isSpell && p._firedAtGraveyards ? p._firedAtGraveyards : undefined,
-        firedAtPlayers: p.isSpell ? p._firedAtPlayers : undefined,
-        // Which of its "for as long as …" durations have begun or ended (cards-durations.js).
-        durations: p._durations && p._durations.length ? p._durations.map(d => ({ ...d })) : undefined,
-        // Camera/board-snapshot popup for a SPELL on the stack: the cast-time board picture. addSpell rebuilds it from the CURRENT board on
-        // restore, so persist it. Spells have no separate _firedAtStates, so .states is captured here too. Restored verbatim (cast-time ids).
-        firedAtSnapshot: p._firedAtSnapshot ? {
-          states: p._firedAtSnapshot.states instanceof Map
-            ? [...p._firedAtSnapshot.states.entries()]
-            : Object.entries(p._firedAtSnapshot.states || {}),
-          perms: this._picturePermsToSave(p._firedAtSnapshot.perms),
-          mutateStacks: p._firedAtSnapshot.mutateStacks,
-          bestowTargets: p._firedAtSnapshot.bestowTargets,
-          activePlayerId: p._firedAtSnapshot.activePlayerId,
-          players: p._firedAtSnapshot.players,
-        } : null,
-      };
+    // The picture of the board as a spell was cast or an ability fired (the camera pop-up).
+    const picture = ({ perms, mutateStacks, bestowTargets, activePlayerId, players }) =>
+      ({ perms: this._picturePermsToSave(perms), mutateStacks, bestowTargets, activePlayerId, players });
+    // What a permanent and a fired ability (which is one in the timeline) have alike.
+    const saved = (p) => ({
+      ..._savedFields(p, SAVED_OF_ALL),
+      owner: p.owner || 'player_0', controller: p.controller || p.owner || 'player_0',
+      additionalCostPaid: !!p.additionalCostPaid, additionalCostPaid2: !!p.additionalCostPaid2,
+      additionalCostPaidMore: [3, 4, 5, 6].filter(n => p['additionalCostPaid' + n]),
+      hasXValue: !!p.hasXValue, xValue: p.xValue ?? null, cdaUserValue: p.cdaUserValue ?? null,
+      linkedCards: (p.linkedCards && p.linkedCards.length) ? p.linkedCards : null,
+      ...captureTargets(p.id), choices: captureChoices(p.id),
     });
 
-    // Fired abilities are pseudo-perms in the timeline (generic triggered/activated, command-zone, crew, saddle, equip, exchange). They carry
-    // their own targets and their timestamp fixes their order, so they must be replayed on restore for a faithful board.
-    const isFiredAbility = (p) =>
-      p.abilitySourceId && (p.isTriggeredAbility || p.isActivatedAbility);
+    const perms = this.permanents.filter(isRealPerm).map(p => ({
+      ...saved(p), ..._savedFields(p, SAVED_OF_PERMANENTS), ..._savedFields(_ownFace(p), SAVED_CHOICES),   // (its own choices, set aside while it is a copy)
+      // The card as printed: with an X, scryfallData has the value written in (addPermanent), which a restore would read as no X at all.
+      scryfallData: (!p.isSpell && _ownFace(p).originalCard) || p.scryfallData,
+      isSpell: !!p.isSpell, isToken: !!p.isToken, isFaceDown: !!p.isFaceDown, tapped: !!p.tapped,
+      faceIndex: p.activeFaceIndex ?? 0, classLevel: p.classLevel ?? null, arrived: p._arrived ?? undefined,
+      traits: [...(p.traits || [])], counters: { ...p.counters }, counterTimestamps: { ...p.counterTimestamps },
+      phasedOutBy: (p.phasedOut && p.phasedOutBy) || undefined, phasedOutWith: (p.phasedOut && p.phasedOutWith) || undefined,
+      // What each chapter of a Saga resolved on (cards-chapters.js).
+      chapters: p._chapters && p._chapters.length ? p._chapters.map(r => ({ ...r, states: [...r.states] })) : undefined,
+      copyChoices: this._copyChoicesOf(p),   // (those it made as a copy)
+      // Exile ids are given anew on restore, so the chosen entry is saved by its place, as is the graveyard card an Aura is on (Animate Dead).
+      chosenExileIndex: (i => i < 0 ? null : i)(p._chosenExileId ? this.exile.findIndex(e => e.id === p._chosenExileId) : -1),
+      graveyardEnchant: (g => g ? { playerId: g.playerId, index: g.index } : null)(this.getGraveyardEnchant(p.id)),
+      // What a spell saw as it was cast: addSpell would read the board of now.
+      ...(p.isSpell ? { activePlayerAtCast: p._chosenPlayerAtFire || undefined, firedAtGraveyards: p._firedAtGraveyards || undefined, firedAtPlayers: p._firedAtPlayers } : {}),
+      firedAtSnapshot: p._firedAtSnapshot ? { states: _entriesOf(p._firedAtSnapshot.states), ...picture(p._firedAtSnapshot) } : null,
+    }));
 
-    const firedAbilities = this.permanents.filter(isFiredAbility).map(p => {
+    // Fired abilities (triggered, activated, command-zone, crew, saddle, equip, exchange) carry their own targets, and their timestamp fixes
+    // their order, so they are fired again on restore.
+    const firedAbilities = this.permanents.filter(p => p.abilitySourceId && (p.isTriggeredAbility || p.isActivatedAbility)).map(p => {
       const isCommandZone = String(p.abilitySourceId).startsWith('cmdzone_');
-      let pseudoKind = 'ability';
-      if (p._isCrewEffect) pseudoKind = 'crew';
-      else if (p._isSaddleEffect) pseudoKind = 'saddle';
-      else if (p._isEquipEffect) pseudoKind = 'equip';
+      // (With an X of its own, or a type or parity chosen as it resolves, the text is saved as it was before that was written in, and the value
+      // beside it, so it can still be changed.)
+      const asked = ['CreatureType', 'LandType', 'Parity'].filter(k => p['needsChosen' + k]);
       return {
-        id: p.id,
+        ...saved(p), ..._savedFields(p, SAVED_OF_ABILITIES),
         kind: p.isTriggeredAbility ? 'trigger' : 'activated',
-        pseudoKind,
-        sourceId: p.abilitySourceId,
-        leftSource: p._leftSource || undefined,
-        isCommandZone,
+        pseudoKind: p._isCrewEffect ? 'crew' : p._isSaddleEffect ? 'saddle' : p._isEquipEffect ? 'equip' : 'ability',
+        sourceId: p.abilitySourceId, abilityIndex: p.abilityIndex, isCommandZone,
         commanderIdx: isCommandZone ? Number(String(p.abilitySourceId).slice('cmdzone_'.length)) : null,
-        abilityIndex: p.abilityIndex,
-        timestamp: p.timestamp,
-        // (With an X of its own, the text is saved with the letter and the value beside it.)
-        // (Likewise a creature or land type chosen as it resolves, so the choice can still be changed.)
-        effectText: ((p.hasXValue || p.needsChosenCreatureType || p.needsChosenLandType || p.needsChosenParity) && p.originalOracleText) || p.oracleText || '',
-        chosenCreatureType: (p.needsChosenCreatureType && p.chosenCreatureType) || undefined,
-        chosenLandType: (p.needsChosenLandType && p.chosenLandType) || undefined,
-        chosenParity: (p.needsChosenParity && p.chosenParity) || undefined,
-        chosenPlayerAtFire: p._chosenPlayerAtFire || undefined,
-        // Readings of the text as fired that the rewritten text no longer shows (_addAbilityPseudo, opts.saved).
-        nonTargetingSelection: p._nonTargetingSelection || undefined,
-        onePickPerPlayer: p._onePickPerPlayer || undefined,
-        excludeAbilitySource: p._excludeAbilitySource || undefined,
-        selfTriggerPinned: p._selfTriggerPinned || undefined,
-        askedIf: p._askedIf || undefined, unmetIf: p._unmetIf || undefined,
+        effectText: ((p.hasXValue || asked.length) && p.originalOracleText) || p.oracleText || '', fullText: p.abilityFullText || '',
+        ...Object.fromEntries(asked.map(k => ['chosen' + k, p['chosen' + k] || undefined])),
         xValue: p.hasXValue ? (p.xValue ?? null) : null,
-        hasXValue: !!p.hasXValue,
-        cdaUserValue: p.cdaUserValue ?? null,
         name: p.name,   // (With the label its source had as it was fired.)
-        rollResults: p.rollResults ? p.rollResults.slice() : undefined,
-        linkedCards: (p.linkedCards && p.linkedCards.length) ? p.linkedCards : null,
-        fullText: p.abilityFullText || '',
-        chosenColor: p.chosenColor || null,
-        chosenCardType: p.chosenCardType || null,
-        additionalCostPaid: !!p.additionalCostPaid,
-        additionalCostPaid2: !!p.additionalCostPaid2,
-        additionalCostPaidMore: [3, 4, 5, 6].filter(n => p['additionalCostPaid' + n]),
-        // effectText above is already rewritten ("it" → "target Pirate"); which "target X" subjects were guesses cannot be read back (see _addAbilityPseudo).
-        guessedTargetSubjects: p._guessedTargetSubjects || null,
-        owner: p.owner || 'player_0',
-        controller: p.controller || p.owner || 'player_0',
-        equipTargetId: p._equipTargetId || null,
-        // What a fired "attach … to target …" attached, to what, and what it was attached to before (_applyFiredAttach), so removing it puts it back.
-        attach: p._attach ? p._attach.map(r => ({ ...r })) : null,
-        // What its Aura or Equipment was attached to as it was fired ("attach … to it": Super-Soldier Serum).
-        attachHost: p._attachHost || undefined,
-        // Its X, read once the Equipment is on (_readAttachX).
-        attachX: p._attachX ? { ...p._attachX } : undefined,
-        // What a fired "turn target … face down / up" turned (_applyFiredFace).
-        face: p._face ? p._face.map(r => Object.assign({}, r)) : null,
-        // Who a "this creature / all … phase out" phased out as it resolved (_applyFiredPhase).
-        phaseGroup: p._phaseGroup ? { sig: p._phaseGroup.sig, ids: p._phaseGroup.ids.slice() } : undefined,
-        emblemRemoved: p._emblemRemoved || undefined,
-        // The source a {T} / {Q} cost tapped or untapped (_payTapCost).
-        earlierTurn: p._earlierTurn || undefined,
-        costTap: p._costTap ? { id: p._costTap.id, dir: p._costTap.dir } : undefined,
-        returnedUnder: p._returnedUnder ? { ...p._returnedUnder } : undefined,
-        // Or could not be untapped for it (_payTapCost).
-        costUnpaid: p._costUnpaid ? { ...p._costUnpaid } : undefined,
-        // Which of its "for as long as …" durations have begun or ended (cards-durations.js).
-        durations: p._durations && p._durations.length ? p._durations.map(d => ({ ...d })) : undefined,
-        // Player-level targets (chosen opponent / player / enchanted player) live on the pseudo-perm as on real perms: a triggered ability that
-        // targets an opponent would otherwise lose its choice on restore.
-        targetOpponentPlayerId: p._targetOpponentPlayerId || null,
-        targetPlayerId: p._targetPlayerId || null,
-        enchantedPlayerId: p._enchantedPlayerId || null,
-        chapterOf: p._chapterOf || undefined,
-        // The opponent one of a "for each opponent" ability's reflexive abilities is for (Nihiloor).
-        forPlayerId: p._forPlayerId || null,
-        // Fire-time board snapshot (CR 611.2c): a triggered/activated ability's continuous effect locks in WHICH permanents it affects when it
-        // resolves; the engine evaluates membership against this frozen snapshot. It MUST be persisted: replaying the ability on restore
-        // recomputes it from the current board, which can differ from fire time (e.g. the source's own combat-trick lord left play). Keys are
-        // perm ids, translated through idMap on restore; entries for since-removed perms drop out.
-        firedAtStates: p._firedAtStates ? [...p._firedAtStates.entries()] : null,
-        // The graveyards as it resolved, for its graveyard counts and conditions.
-        firedAtGraveyards: p._firedAtGraveyards || undefined,
-        firedAtPlayers: p._firedAtPlayers || undefined,
-        // Camera/board-snapshot popup: the rest of the fire-time board picture (perms, mutate stacks, bestow links, players). Persisted like
-        // firedAtStates; .states is omitted (same data as firedAtStates, rebuilt from it verbatim on restore).
-        firedAtSnapshot: p._firedAtSnapshot ? {
-          perms: this._picturePermsToSave(p._firedAtSnapshot.perms),
-          mutateStacks: p._firedAtSnapshot.mutateStacks,
-          bestowTargets: p._firedAtSnapshot.bestowTargets,
-          activePlayerId: p._firedAtSnapshot.activePlayerId,
-          players: p._firedAtSnapshot.players,
-        } : null,
-        ...captureTargets(p.id),
-        choices: captureChoices(p.id),
+        // The board as it was fired: which permanents its effect holds is read off it (CR 611.2c), never off the board of now. The states are not
+        // written again in its picture.
+        firedAtStates: p._firedAtStates ? _entriesOf(p._firedAtStates) : null,
+        firedAtSnapshot: p._firedAtSnapshot ? picture(p._firedAtSnapshot) : null,
       };
     });
 
@@ -5656,7 +5400,7 @@ const Battlefield = {
     this._restoringBoard = true;
     let out;
     try { out = this._restoreBoard(data); } finally { this._restoringBoard = false; }
-    // (A board saved before the combat rules, Conor 2026-12-05, may have an attacker on another player's turn or a blocker nothing attacks: dropped as it is opened.)
+    // (A board saved before the combat rules, may have an attacker on another player's turn or a blocker nothing attacks: dropped as it is opened.)
     // (A duration saved as begun may be over on the board as it reads now; an ended one stays ended.)
     for (const p of this.permanents) if (!p.phasedOut && this.effects.some(e => e.sourceId === p.id && _chaptersOfEffect(e))) this._oldChapters(p);
     this.syncDurations();
@@ -5744,10 +5488,7 @@ const Battlefield = {
         np = this.addSpell(r.scryfallData, { faceIndex: r.faceIndex, controller: r.controller || r.owner, owner: r.owner, activePlayerAtCast: r.activePlayerAtCast,
                                              suppressPrompt: true, xValue: r.xValue });
       } else {
-        np = this.addPermanent(r.scryfallData, {
-          faceIndex: r.faceIndex, isToken: r.isToken,
-          suppressPrompt: true, xValue: r.xValue,
-        });
+        np = this.addPermanent(r.scryfallData, { faceIndex: r.faceIndex, isToken: r.isToken, suppressPrompt: true, xValue: r.xValue, });
       }
       if (!np) continue;
       idMap[r.id] = np.id;
@@ -5755,17 +5496,8 @@ const Battlefield = {
       np.timestamp = r.timestamp;
       if (r.arrived != null) np._arrived = r.arrived;
       // Apply chosen values (each re-parses effects from the original oracle text).
-      if (r.chosenCreatureType) this.setChosenCreatureType(np.id, r.chosenCreatureType);
-      if (r.chosenColor) this.setChosenColor(np.id, r.chosenColor);
-      if (r.copyColors) this.setCopyColors(np.id, r.copyColors);
-      if (r.chosenCardName) this.setChosenCardName(np.id, r.chosenCardName);
-      if (r.chosenLandType) this.setChosenLandType(np.id, r.chosenLandType);
-      if (r.chosenCardType) this.setChosenCardType(np.id, r.chosenCardType);
-      if (r.chosenAbilities) this.setChosenAbilities(np.id, r.chosenAbilities);
-      if (r.chosenSide) this.setChosenSide(np.id, r.chosenSide);
-      if (r.chosenForm) this.setChosenForm(np.id, r.chosenForm);
-      if (r.chosenOption) this.setChosenOption(np.id, r.chosenOption);
-      if (r.chosenParity) this.setChosenParity(np.id, r.chosenParity);
+      for (const k of ['chosenCreatureType', 'chosenColor', 'copyColors', 'chosenCardName', 'chosenLandType', 'chosenCardType', 'chosenAbilities', 'chosenSide',
+        'chosenForm', 'chosenOption', 'chosenParity']) if (r[k]) this['set' + capitalizeFirst(k)](np.id, r[k]);
       // (A board saved before 2026-12-23 has the chosen player among the target players: Sewer Nemesis.)
       if (r.chosenPlayerId || (r.chosenPlayerId === undefined && r.targetPlayerId)) this.setChosenPlayer(np.id, r.chosenPlayerId || r.targetPlayerId);
       for (const lc of r.linkedCards || []) this.addLinkedCard(np.id, lc);
@@ -5778,22 +5510,14 @@ const Battlefield = {
       np.controller = r.controller || r.owner;
       if (r.enteredUnderControlOf) np._enteredUnderControlOf = r.enteredUnderControlOf;
       np.tapped = !!r.tapped;
-      np.traits = Array.isArray(r.traits) ? r.traits.slice() : [];
-      if (r.attackingPlayerId) np.attackingPlayerId = r.attackingPlayerId;
-      if (r.timesAttackedThisTurn) np.timesAttackedThisTurn = r.timesAttackedThisTurn;
-      np.counters = { ...(r.counters || {}) };
-      np.counterTimestamps = { ...(r.counterTimestamps || {}) };
-      // Stickers come back as they were.
-      if (Array.isArray(r.stickers) && r.stickers.length) np.stickers = r.stickers.map(s => Object.assign({}, s));
-      if (r.enteredWith) np.enteredWith = { ...r.enteredWith };
+      np.traits = [...(r.traits || [])];
+      np.counters = { ...r.counters };
+      np.counterTimestamps = { ...r.counterTimestamps };
+      for (const k of ['attackingPlayerId', 'timesAttackedThisTurn', 'stickers', 'enteredWith', 'turnMarks', 'cdaUserValue', 'rollResults', 'classLevel', 'flipped'])
+        if (r[k] != null) np[k] = _copyOf(r[k]);
       if (r.enteredAsCopy) this._addEnteredCopy(np);
-      if (r.turnMarks) np.turnMarks = { ...r.turnMarks };
       // Counters drive P/T and keyword grants through synthetic effects — rebuild them.
       this._syncCounterEffects(np.id);
-      if (r.cdaUserValue != null) np.cdaUserValue = r.cdaUserValue;
-      if (Array.isArray(r.rollResults)) np.rollResults = r.rollResults.slice();
-      if (r.classLevel != null) np.classLevel = r.classLevel;
-      if (r.flipped) np.flipped = true;
       if (r.roomLocked) np.roomLocked = r.roomLocked.slice();   // (a copy of a Room has them too)
       if (r.roomLocked && np.isRoom && np.roomFaces) this._applyRoomLocks(np);
       if (r.modalModeCounts) this.setModalModeCounts(np.id, r.modalModeCounts);
@@ -5807,14 +5531,16 @@ const Battlefield = {
       for (const e of this.effects) if (e.sourceId === np.id && !e._isCounterEffect) e.timestamp = r.timestamp;
     }
 
+    // A saved permanent or fired ability as it is now, and one under its new id (null: gone).
+    const tr = (id) => (id && idMap[id]) || null, npOf = (r) => tr(r.id) && this.getPermById(tr(r.id));
+    const trAll = (ids) => ids.map(tr).filter(Boolean);
+    // fn(permanent, value, record) for each saved record that has this field and is on the board again.
+    const permRecs = data.perms || [], firedRecs = data.firedAbilities || [], allRecs = [...permRecs, ...firedRecs];
+    const each = (records, key, fn) => { for (const r of records) { const p = r[key] && npOf(r); if (p) fn(p, r[key], r); } };
+
     // Which attacker each blocker blocks, which creatures are paired and whose Ring-bearer one is, once every permanent has its new id.
-    for (const r of data.perms || []) {
-      if (r.ringBearerOf && this.getPermById(idMap[r.id])) this.getPermById(idMap[r.id]).ringBearerOf = r.ringBearerOf;
-      const paired = r.pairedWith && this.getPermById(idMap[r.id]);
-      if (paired && idMap[r.pairedWith]) paired.pairedWith = idMap[r.pairedWith];
-      const np = r.blockingId && this.getPermById(idMap[r.id]);
-      if (np && idMap[r.blockingId]) np.blockingId = idMap[r.blockingId];
-    }
+    each(permRecs, 'ringBearerOf', (p, of) => { p.ringBearerOf = of; });
+    for (const k of ['pairedWith', 'blockingId']) each(permRecs, k, (p, id) => { if (tr(id)) p[k] = tr(id); });
     this._invalidate();
     // (A board saved before blocks were picked: each blocker blocks the first attacker on its controller, before the fired abilities below take
     // their snapshot. Nothing is dropped yet: a land an ability below animates is not a creature until then.)
@@ -5957,9 +5683,9 @@ const Battlefield = {
       counters: { ...(e.counters || {}) }, isFaceDown: !!e.isFaceDown,
       timestamp: this.nextTimestamp++,
     }));
-    for (const r of data.perms || []) {
-      const chooser = r.chosenExileIndex != null ? this.getPermById(idMap[r.id]) : null;
-      if (chooser && this.exile[r.chosenExileIndex]) chooser._chosenExileId = this.exile[r.chosenExileIndex].id;
+    for (const r of permRecs) {
+      const chosen = r.chosenExileIndex != null && this.exile[r.chosenExileIndex];
+      if (chosen && npOf(r)) npOf(r)._chosenExileId = chosen.id;
     }
 
     // Rebuild mutate stacks (translate ids; drop any that no longer resolve).
@@ -5987,7 +5713,7 @@ const Battlefield = {
       const nsId = idMap[r.id];
       if (!nsId || !r.copySource) return;
       const np = this.getPermById(nsId);
-      if (np && np.isFaceDown) { np._copyWhileDown = { card: r.copySource, of: idMap[r.copyTargetPermId] || null }; return; }
+      if (np?.isFaceDown) { np._copyWhileDown = { card: r.copySource, of: idMap[r.copyTargetPermId] || null }; return; }
       this.setCopySource(nsId, r.copySource);
       // Restore the live copy-of-copy link (CR 707.2) so the engine re-derives copiable values from the source's Layer-1 state, not the frozen
       // snapshot (the stored source perm id is translated through idMap).
@@ -6028,13 +5754,12 @@ const Battlefield = {
       const c = r.choices;
       if (!nsId || !c) return;
       if (c.zoneCard) this.getPermById(nsId)._zoneCardPick = { ...c.zoneCard };
-      const tr = (id) => id ? (idMap[id] || null) : null;
       if (c.exchangeText) { const a = tr(c.exchangeText.a), b = tr(c.exchangeText.b); if (a && b) this.setExchangeTargets(nsId, a, b, c.exchangeText.texts); }
       if (c.deadpool) { const t = tr(c.deadpool); if (t) this.setDeadpoolTarget(nsId, t, c.texts); }
       if (c.exchangeControl) { const a = tr(c.exchangeControl.a), b = tr(c.exchangeControl.b); if (a && b) this.setExchangeControlTargets(nsId, a, b); }
       if (c.attachedIds) {
-        const ids = c.attachedIds.map(tr).filter(Boolean);
-        this.effects.forEach(e => { if (e.sourceId === nsId && e.params && e.params.attachedToTarget) e.params.attachedIds = ids; });
+        const ids = trAll(c.attachedIds);
+        this.effects.forEach(e => { if (e.sourceId === nsId && e.params?.attachedToTarget) e.params.attachedIds = ids; });
       }
       if (c.rolledControllers) {
         const spell = this.getPermById(nsId);
@@ -6052,7 +5777,7 @@ const Battlefield = {
         for (const [mi, dis] of Object.entries(c.modalDisabled)) if (!dis) active.add(Number(mi));
         // (A side was a mode on a board saved before 2026-12-23: Frostcliff Siege.)
         const sided = this.getPermById(nsId);
-        if (sided && sided.needsChosenSide && !sided.chosenSide) this.setChosenSide(nsId, sided._sideData.words[[...active][0] || 0]);
+        if (sided?.needsChosenSide && !sided.chosenSide) this.setChosenSide(nsId, sided._sideData.words[[...active][0] || 0]);
         this.setModalModeSelections(nsId, active);
       }
       if (c.modesWithoutEffect) this.getPermById(nsId)._unparseableActive = new Set(c.modesWithoutEffect);
@@ -6062,20 +5787,16 @@ const Battlefield = {
     // saved with, which may be a later one.)
     this._restoringTargets = true;
     try {
-      const saved = [...(data.perms || []), ...(data.firedAbilities || [])];
-      saved.forEach(reapplyCopySource);
+      allRecs.forEach(reapplyCopySource);
       // (What it chose as a copy, by the permanent or ability that made it one: _becomeCopy puts it on.)
-      for (const r of data.perms || []) {
-        const np = r.copyChoices && idMap[r.id] && this.getPermById(idMap[r.id]);
-        if (np) np._savedCopyChoices = r.copyChoices.filter(c => idMap[c.by]).map(c => ({ by: idMap[c.by], values: { ...c.values } }));
-      }
+      each(permRecs, 'copyChoices', (p, made) => { p._savedCopyChoices = made.filter(c => tr(c.by)).map(c => ({ by: tr(c.by), values: { ...c.values } })); });
       this.syncCopies({ restoring: true });
-      for (const r of saved) { reapplyTargets(r); reapplyChoices(r); restoreEffTimestamps(r); }
+      for (const r of allRecs) { reapplyTargets(r); reapplyChoices(r); restoreEffTimestamps(r); }
       // (A spell's or ability's target that becomes a copy is one only now: Cytoshape, Infinite Reflection. Its own picks go on again.)
       for (let pass = 0; pass < 5; pass++) {
         const made = this.syncCopies({ restoring: true });
         if (!made.size) break;
-        for (const r of saved) if (made.has(idMap[r.id])) {
+        for (const r of allRecs) if (made.has(idMap[r.id])) {
           const np = this.getPermById(idMap[r.id]);
           if (np && r.cdaUserValue != null) np.cdaUserValue = r.cdaUserValue;
           reapplyTargets(r); reapplyChoices(r); restoreEffTimestamps(r);
@@ -6084,119 +5805,78 @@ const Battlefield = {
       // (Likewise the player a copy chose, saved among the target players then.)
       for (const r of data.perms || []) {
         const np = this.getPermById(idMap[r.id]);
-        if (np && np._copied) answerToggles(np, r, np._copied.card.oracleText);   // (a copy asks what the copied card does)
-        if (r.chosenPlayerId === undefined && r.targetPlayerId && np && np._copied && np.needsChosenPlayer && !np.chosenPlayerId) this.setChosenPlayer(np.id, r.targetPlayerId);
+        if (np?._copied) answerToggles(np, r, np._copied.card.oracleText);   // (a copy asks what the copied card does)
+        if (r.chosenPlayerId === undefined && r.targetPlayerId && np?._copied && np.needsChosenPlayer && !np.chosenPlayerId) this.setChosenPlayer(np.id, r.targetPlayerId);
       }
     } finally { this._restoringTargets = false; }
-    for (const f of data.firedAbilities || []) {
-      const pseudo = f.attachX && idMap[f.id] && this.getPermById(idMap[f.id]);
-      if (pseudo) pseudo._attachX = { ...f.attachX };
-    }
-    for (const f of [...(data.perms || []), ...(data.firedAbilities || [])]) {
-      const pseudo = idMap[f.id] && this.getPermById(idMap[f.id]);
-      const tr = (id) => id ? (idMap[id] || null) : null;
-      if (pseudo && f.attachHost !== undefined) pseudo._attachHost = tr(f.attachHost);
+    each(firedRecs, 'attachX', (p, x) => { p._attachX = { ...x }; });
+    for (const r of allRecs) if (r.attachHost !== undefined && npOf(r)) npOf(r)._attachHost = tr(r.attachHost);
+    each(allRecs, 'attach', (p, was) => {
       // (One record, not a list, on a board saved before 2026-12-24.)
-      const made = f.attach ? [].concat(f.attach).filter(r => tr(r.what) && tr(r.to)).map(r => ({ what: tr(r.what), to: tr(r.to), prev: tr(r.prev), ...(r.ts != null ? { ts: r.ts } : {}) })) : [];
-      if (pseudo && made.length) pseudo._attach = made;
-    }
+      const made = [].concat(was).filter(r => tr(r.what) && tr(r.to)).map(r => ({ what: tr(r.what), to: tr(r.to), prev: tr(r.prev), ...(r.ts != null ? { ts: r.ts } : {}) }));
+      if (made.length) p._attach = made;
+    });
     // (An ability fired on an earlier turn is no use of it this turn.)
-    for (const f of data.firedAbilities || []) {
-      const p = f.earlierTurn && idMap[f.id] && this.getPermById(idMap[f.id]);
-      if (!p) continue;
+    each(firedRecs, 'earlierTurn', (p) => {
       p._earlierTurn = true;
       const counts = (p.isTriggeredAbility ? this.triggerCounts : this.activateCounts).get(p.abilitySourceId);
-      if (counts && counts.get(p.abilityIndex)) counts.set(p.abilityIndex, counts.get(p.abilityIndex) - 1);
-    }
-    for (const f of data.firedAbilities || []) {
-      const pseudo = f.costTap && idMap[f.id] && this.getPermById(idMap[f.id]);
-      if (pseudo && idMap[f.costTap.id]) pseudo._costTap = { id: idMap[f.costTap.id], dir: f.costTap.dir };
-      const back = f.returnedUnder && idMap[f.returnedUnder.id] && idMap[f.id] && this.getPermById(idMap[f.id]);
-      if (back) back._returnedUnder = { id: idMap[f.returnedUnder.id], from: f.returnedUnder.from };
-      const unpaid = f.costUnpaid && idMap[f.id] && this.getPermById(idMap[f.id]);
-      if (unpaid) unpaid._costUnpaid = { ...f.costUnpaid };
-    }
-    for (const f of [...(data.perms || []), ...(data.firedAbilities || [])]) {
-      const pseudo = f.face && idMap[f.id] && this.getPermById(idMap[f.id]);
-      if (!pseudo) continue;
-      const recs = f.face.filter(r => idMap[r.id]).map(r => Object.assign({}, r, { id: idMap[r.id] }));
-      pseudo._face = recs.length ? recs : null;
-    }
-    for (const f of [...(data.perms || []), ...(data.firedAbilities || [])]) {
-      const pseudo = f.phaseGroup && idMap[f.id] && this.getPermById(idMap[f.id]);
-      if (!pseudo) continue;
-      // (Its signature names the markers by effect id, which a restore renumbers: the next _applyFiredPhase adopts the one it reads then.)
-      pseudo._phaseGroup = { sig: null, ids: f.phaseGroup.ids.map(id => idMap[id]).filter(Boolean) };
-    }
-    for (const f of data.perms || []) {
-      const saga = f.phasedChapters && idMap[f.id] && this.getPermById(idMap[f.id]);
-      if (saga) saga._phasedChapters = f.phasedChapters.map(r => ({ chapter: r.chapter, ids: r.ids.map(id => idMap[id]).filter(Boolean) }));
-    }
-    for (const f of [...(data.perms || []), ...(data.firedAbilities || [])]) {
-      const src = f.durations && idMap[f.id] && this.getPermById(idMap[f.id]);
-      if (src) src._durations = f.durations.filter(d => !d.target || idMap[d.target]).map(d => ({ ...d, target: d.target ? idMap[d.target] : null,
-        ...(d.by ? { by: { id: idMap[d.by.id] || d.by.id, name: d.by.name } } : {}) }));
-    }
+      if (counts?.get(p.abilityIndex)) counts.set(p.abilityIndex, counts.get(p.abilityIndex) - 1);
+    });
+    each(firedRecs, 'costTap', (p, c) => { if (tr(c.id)) p._costTap = { id: tr(c.id), dir: c.dir }; });
+    each(firedRecs, 'returnedUnder', (p, c) => { if (tr(c.id)) p._returnedUnder = { id: tr(c.id), from: c.from }; });
+    each(firedRecs, 'costUnpaid', (p, c) => { p._costUnpaid = { ...c }; });
+    each(allRecs, 'face', (p, turned) => {
+      const made = turned.filter(r => tr(r.id)).map(r => ({ ...r, id: tr(r.id) }));
+      p._face = made.length ? made : null;
+    });
+    // (Its signature names the markers by effect id, which a restore renumbers: the next _applyFiredPhase adopts the one it reads then.)
+    each(allRecs, 'phaseGroup', (p, g) => { p._phaseGroup = { sig: null, ids: trAll(g.ids) }; });
+    each(permRecs, 'phasedChapters', (p, done) => { p._phasedChapters = done.map(r => ({ chapter: r.chapter, ids: trAll(r.ids) })); });
+    each(allRecs, 'durations', (p, list) => {
+      p._durations = list.filter(d => !d.target || tr(d.target)).map(d => ({ ...d, target: tr(d.target), ...(d.by ? { by: { id: tr(d.by.id) || d.by.id, name: d.by.name } } : {}) }));
+    });
     // What gave each emblem (cards-emblems.js), now that it is on the board again; and what gives none any more.
     for (const pl of this.players) for (const em of pl.emblems || []) if (em.by) em.by = idMap[em.by] || em.by;
-    for (const f of [...(data.perms || []), ...(data.firedAbilities || [])]) if (f.emblemRemoved && idMap[f.id]) this.getPermById(idMap[f.id])._emblemRemoved = true;
+    each(allRecs, 'emblemRemoved', (p) => { p._emblemRemoved = true; });
     // Phasing last, once every target is wired up (setPhasedOut's flags, ids translated).
-    for (const r of data.perms || []) {
-      const np = r.phasedOut && idMap[r.id] && this.getPermById(idMap[r.id]);
-      if (!np) continue;
-      np.phasedOut = true;
-      np.controller = r.controller || np.controller;   // (A thief's stays the thief's.)
-      np.phasedOutBy = (r.phasedOutBy && idMap[r.phasedOutBy]) || null;
-      np.phasedOutWith = (r.phasedOutWith && idMap[r.phasedOutWith]) || null;
+    each(permRecs, 'phasedOut', (p, out, r) => {
+      p.phasedOut = true;
+      p.controller = r.controller || p.controller;   // (A thief's stays the thief's.)
+      p.phasedOutBy = tr(r.phasedOutBy);
+      p.phasedOutWith = tr(r.phasedOutWith);
       this._invalidate();
-    }
+    });
 
     // setTarget / setSlottedTarget above gave targeted effects FRESH timestamps (in array order), scrambling last-timestamp-wins layer ordering
     // for auras/equipment. Now that every target is wired up, stamp them back to the timestamps captured at save time so the rebuilt board's
     // CR 613.7 order is identical (real perms and fired-ability pseudo-perms alike).
-    for (const r of data.perms || []) restoreEffTimestamps(r);
-    for (const f of data.firedAbilities || []) restoreEffTimestamps(f);
+    allRecs.forEach(restoreEffTimestamps);
 
     // Restore each fired ability's fire-time snapshot (CR 611.2c locked set): replaying the ability recomputed _firedAtStates from the CURRENT
     // board, which is wrong whenever the board changed after it fired. Overwrite it with the saved snapshot, translating perm-id keys through
     // idMap and dropping entries for perms that no longer exist.
-    for (const f of data.firedAbilities || []) {
-      const nsId = idMap[f.id];
-      if (!nsId || !f.firedAtStates) continue;
-      const picture = pictureUnderNewIds(f.firedAtStates, f.firedAtSnapshot);
-      const pseudo = this.getPermById(nsId);
-      if (pseudo) pseudo._firedAtStates = picture.states;
-      for (const e of this.effects) if (e.sourceId === nsId && e._firedAtStates) e._firedAtStates = picture.states;
-      if (pseudo && f.firedAtSnapshot) pseudo._firedAtSnapshot = picture;
-    }
+    each(firedRecs, 'firedAtStates', (p, was, r) => {
+      const picture = pictureUnderNewIds(was, r.firedAtSnapshot);
+      p._firedAtStates = picture.states;
+      for (const e of this.effects) if (e.sourceId === p.id && e._firedAtStates) e._firedAtStates = picture.states;
+      if (r.firedAtSnapshot) p._firedAtSnapshot = picture;
+    });
 
-    for (const r of data.perms || []) {
-      const saga = (r.chapters || r.missedChapters) && idMap[r.id] && this.getPermById(idMap[r.id]);
-      if (!saga) continue;
-      if (r.missedChapters) saga._missedChapters = r.missedChapters.slice();
-      if (!r.chapters) continue;
-      saga._chapters = r.chapters.map(c => ({ ...c, states: pictureUnderNewIds(c.states, null).states }));
-      this._stampChapters(saga);
-    }
-    for (const f of data.firedAbilities || []) {
-      const row = f.chapterOf && idMap[f.id] && this.getPermById(idMap[f.id]);
-      if (row) row._chapterOf = { ...f.chapterOf, id: idMap[f.chapterOf.id] || f.chapterOf.id };
-    }
+    each(permRecs, 'missedChapters', (p, missed) => { p._missedChapters = missed.slice(); });
+    each(permRecs, 'chapters', (p, done) => {
+      p._chapters = done.map(c => ({ ...c, states: pictureUnderNewIds(c.states, null).states }));
+      this._stampChapters(p);
+    });
+    each(firedRecs, 'chapterOf', (p, of) => { p._chapterOf = { ...of, id: tr(of.id) || of.id }; });
 
     // The graveyards and players a spell or fired ability saw: replaying it read those of now.
-    for (const r of [...(data.perms || []), ...(data.firedAbilities || [])]) {
-      const pseudo = idMap[r.id] && this.getPermById(idMap[r.id]);
-      if (pseudo && r.firedAtGraveyards) pseudo._firedAtGraveyards = r.firedAtGraveyards;
-      if (pseudo && (pseudo.isSpell || pseudo.isManualEffect)) pseudo._firedAtPlayers = r.firedAtPlayers;   // (None on an older board: the players as they are.)
-    }
-
+    each(allRecs, 'firedAtGraveyards', (p, was) => { p._firedAtGraveyards = was; });
+    each(allRecs, 'id', (p, id, r) => { if (p.isSpell || p.isManualEffect) p._firedAtPlayers = r.firedAtPlayers; });   // (None on an older board: the players as they are.)
     // Same for spells: addSpell pictured the board of now.
-    for (const r of data.perms || []) {
-      const pseudo = r.firedAtSnapshot && idMap[r.id] && this.getPermById(idMap[r.id]);
-      if (!pseudo) continue;
-      pseudo._firedAtSnapshot = pictureUnderNewIds(r.firedAtSnapshot.states, r.firedAtSnapshot);
-      pseudo._castStates = pseudo._firedAtSnapshot.states;
-    }
+    each(permRecs, 'firedAtSnapshot', (p, was) => {
+      p._firedAtSnapshot = pictureUnderNewIds(was.states, was);
+      p._castStates = p._firedAtSnapshot.states;
+    });
 
     this.leftPlayers = (data.leftPlayers || []).map(pl => ({ ...pl }));
     this.players = this.players.filter(pl => !_isGonePlayer(pl.id));
@@ -6204,14 +5884,9 @@ const Battlefield = {
     this.inspectedId = (data.inspectedId && idMap[data.inspectedId]) ? idMap[data.inspectedId] : null;
     // Recompute nextTimestamp above all restored timestamps, effects' included: a re-targeted aura's effect can carry a higher one than any permanent.
     this._restoreGraveyardSources(data);
-    let maxTs = 0;
-    for (const p of this.permanents) if ((p.timestamp || 0) > maxTs) maxTs = p.timestamp;
-    for (const e of this.effects) if ((e.timestamp || 0) > maxTs) maxTs = e.timestamp;
-    for (const e of this.exile) if ((e.timestamp || 0) > maxTs) maxTs = e.timestamp;
-    for (const p of this.permanents) for (const s of (p.stickers || [])) if ((s.timestamp || 0) > maxTs) maxTs = s.timestamp;
     const zoneCards = [...this.players.flatMap(pl => pl.graveyard || []), ...this.exile.map(e => e.card)];
-    for (const c of zoneCards) for (const s of ((c && c.stickers) || [])) if ((s.timestamp || 0) > maxTs) maxTs = s.timestamp;
-    this.nextTimestamp = maxTs + 1;
+    const stamped = [...this.permanents, ...this.effects, ...this.exile, ...[...this.permanents, ...zoneCards].flatMap(c => (c && c.stickers) || [])];
+    this.nextTimestamp = stamped.reduce((most, x) => Math.max(most, x.timestamp || 0), 0) + 1;
     this.updateLabels();
     this.syncLabels();   // (Now with every theft in place.)
     this._invalidate();

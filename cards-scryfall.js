@@ -106,7 +106,7 @@ async function lookUpToken(name) {
   for (const c of results) {
     if (!c.card_faces) continue;
     const face = c.card_faces.find(f => f.name === name);
-    if (face && face.image_uris) return { ...c, name: face.name, image_uris: face.image_uris };
+    if (face?.image_uris) return { ...c, name: face.name, image_uris: face.image_uris };
   }
   return results[0] || null;
 }

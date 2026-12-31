@@ -1,9 +1,3 @@
-/* Re-evaluate and redraw after an input changed the board. */
-function _evalAndRender() {
-  Battlefield.evaluate();
-  renderAll();
-}
-
 /* The "Choose…" dropdown row shared by the land type, colour, card type and abilities inputs. */
 function _pickSelectRow(label, title, setter, permId, options) {
   return `<div class="cda-counter-row chosen-color-row" onclick="event.stopPropagation()">
@@ -50,7 +44,7 @@ function setXValue(permId, rawValue) {
   const strVal = String(rawValue).trim();
   const numVal = (strVal === '' || strVal.toLowerCase() === 'x') ? null : (parseInt(strVal) || 0);
   Battlefield.setXValue(permId, numVal);
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 /* Toggle for a spell's optional additional cost ("Kicked", "Bargained", "Mayhem cost paid").
@@ -74,7 +68,7 @@ function toggleAdditionalCostPaid(permId, slot = 1) {
   const perm = Battlefield.getPermById(permId);
   if (!perm) return;
   Battlefield.setAdditionalCostPaid(permId, !perm['additionalCostPaid' + (slot > 1 ? slot : '')], slot);
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 function renderCDAInput(perm) {
@@ -111,11 +105,6 @@ function renderRollResultInputs(perm, effect) {
   </div>`;
 }
 
-function setRollResult(permId, index, value) {
-  Battlefield.setRollResult(permId, index, value);
-  _evalAndRender();
-}
-
 /* "For each time it has attacked this turn" (Moraug): one count per creature the effect reaches,
    kept on that creature (Battlefield.setTimesAttacked). */
 function renderTimesAttackedInputs(effect) {
@@ -136,16 +125,6 @@ function renderTimesAttackedInputs(effect) {
       <span class="cda-label">${escapeHtml(q.name + (q.label ? ' ' + q.label : ''))}</span>
     </label>`).join('')}
   </div>`;
-}
-
-function setTimesAttacked(permId, value) {
-  Battlefield.setTimesAttacked(permId, value);
-  _evalAndRender();
-}
-
-function setCDAValue(permId, value) {
-  Battlefield.setCDAValue(permId, value);
-  _evalAndRender();
 }
 
 /* Render a card name text input for cards with "choose a creature card name" (or, Alpine Moon,
@@ -216,7 +195,7 @@ function setChosenCardName(permId, name) {
     permId = id;
   }
   Battlefield.setChosenCardName(permId, trimmed || null);
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 /* Render a creature type text input for cards with "choose a creature type" */
@@ -271,7 +250,7 @@ function setChosenCreatureType(permId, type) {
     return;
   }
   Battlefield.setChosenCreatureType(permId, chosen);
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 /* Why typed text cannot be chosen as a creature type. */
@@ -297,11 +276,6 @@ function renderChosenLandTypeInput(perm) {
   const types = nonbasic ? others : [...basics, ...others];
   return _pickSelectRow('Land type:', `Choose a ${nonbasic ? 'nonbasic ' : anyType ? '' : 'basic '}land type`,
     'setChosenLandType', perm.id, _plainOptions(types, val));
-}
-
-function setChosenLandType(permId, type) {
-  Battlefield.setChosenLandType(permId, type || null);
-  _evalAndRender();
 }
 
 const CHOICE_COLORS = ['White', 'Blue', 'Black', 'Red', 'Green'];
@@ -352,20 +326,10 @@ function renderChosenFormInput(perm) {
   return _pickSelectRow(cast ? 'Cast as:' : 'Enters as:', cast ? 'The full-size card' : 'Choose what it enters as', 'setChosenForm', perm.id, _plainOptions((perm.formChoices || []).map(f => f.words), perm.chosenForm || ''));
 }
 
-function setChosenForm(permId, words) {
-  Battlefield.setChosenForm(permId, words || null);
-  _evalAndRender();
-}
-
 /* "As this enchantment enters, choose Jeskai or Temur" (Frostcliff Siege). */
 function renderChosenSideInput(perm) {
   const words = perm._sideData ? perm._sideData.words : [];
   return _pickSelectRow('Side:', `Choose ${escapeAttr(words.join(' or '))}`, 'setChosenSide', perm.id, _plainOptions(words, perm.chosenSide || ''));
-}
-
-function setChosenSide(permId, word) {
-  Battlefield.setChosenSide(permId, word || null);
-  _evalAndRender();
 }
 
 /* A number, a planeswalker type or two basic land types, or a word for each player (_optionChoiceOf). */
@@ -377,11 +341,6 @@ function renderChosenOptionInput(perm) {
     return _pickSelectRow(escapeHtml(pl.name) + ':', `Choose ${words.join(' or ')}`, `((id, word) => setChosenOptionOfPlayer(id, '${pl.id}', word))`, perm.id,
       words.map(w => `<option value="${escapeAttr(w)}" ${mine === w ? 'selected' : ''}>${escapeHtml(capitalizeFirst(w))}</option>`).join(''));
   }).join('');
-}
-
-function setChosenOption(permId, option) {
-  Battlefield.setChosenOption(permId, option || null);
-  _evalAndRender();
 }
 
 function setChosenOptionOfPlayer(permId, playerId, word) {
@@ -396,31 +355,11 @@ function renderChosenParityInput(perm) {
     ['odd', 'even'].map(q => `<option value="${q}" ${val === q ? 'selected' : ''}>${capitalizeFirst(q)}</option>`).join(''));
 }
 
-function setChosenParity(permId, parity) {
-  Battlefield.setChosenParity(permId, parity || null);
-  _evalAndRender();
-}
-
 /* "As this creature enters, choose a player / an opponent" (True-Name Nemesis, Nyxathid). */
 function renderChosenPlayerInput(perm) {
   const who = perm.chosenPlayerNotYou ? 'opponent' : 'player';
   return _pickSelectRow(capitalizeFirst(who) + ':', `Choose ${who === 'opponent' ? 'an' : 'a'} ${who}`, 'setChosenPlayer', perm.id,
     buildPlayerSelectOptions(getPlayerCandidates(perm.id, 'chosen'), perm.chosenPlayerId || ''));
-}
-
-function setChosenPlayer(permId, playerId) {
-  Battlefield.setChosenPlayer(permId, playerId || null);
-  _evalAndRender();
-}
-
-function setChosenAbilities(permId, abilities) {
-  Battlefield.setChosenAbilities(permId, abilities || null);
-  _evalAndRender();
-}
-
-function setChosenCardType(permId, type) {
-  Battlefield.setChosenCardType(permId, type || null);
-  _evalAndRender();
 }
 
 /* The i-th of several colors; an empty choice takes it away. */
@@ -434,11 +373,6 @@ function setChosenColorAt(i, permId, color) {
 }
 function setCopyColorAt(i, permId, color) {
   Battlefield.setCopyColors(permId, _colorListWith((Battlefield.getPermById(permId) || {}).copyColors, i, color));
-  _evalAndRender();
-}
-
-function setChosenColor(permId, color) {
-  Battlefield.setChosenColor(permId, color || null);
-  _evalAndRender();
+  _evaluateAndRender();
 }
 

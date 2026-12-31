@@ -34,7 +34,7 @@ function _syncOverlays() {
   if (top) {
     // (One that wrote itself anew after a press has another button in that place.)
     if (!top.el.contains(at)) (top.last && top.last.isConnected ? top.last : _focusableIn(top.el)[top.at] || _overlayBox(top.el)).focus({ preventScroll: true });
-  } else if (closed && lost && _boardFocus && _boardFocus.isConnected && !(isPhoneLayout() && _boardFocus.matches('input, textarea'))) {
+  } else if (closed && lost && _boardFocus?.isConnected && !(isPhoneLayout() && _boardFocus.matches('input, textarea'))) {
     _boardFocus.focus({ preventScroll: true });       // (not into a field on a phone: its keyboard would come up)
   }
 }

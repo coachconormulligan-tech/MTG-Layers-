@@ -116,13 +116,6 @@ function filterReferencesPermanents(filterText) {
   }
   // Self-references
   if (/^(this creature|this permanent|this card|this token|it|itself|enchanted|equipped)/.test(f)) return true;
-  // "non-[type]" patterns
-  if (/^non-?\w+/.test(f)) {
-    const inner = f.replace(/^non-?/, '');
-    for (const w of Object.keys(CARD_TYPE_WORDS)) {
-      if (inner === w || inner.startsWith(w)) return true;
-    }
-  }
   // Supertype words that indicate permanents
   if (/\b(legendary|basic|snow|token)\b/.test(f)) return true;
   // "commander" / "commanders" reference permanents in commander games
@@ -303,9 +296,7 @@ const LAND_SINGULAR_TO_PLURAL = {
   'forest': 'Forests',
 };
 const LAND_PLURAL_TO_SINGULAR = {};
-for (const [s, p] of Object.entries(LAND_SINGULAR_TO_PLURAL)) {
-  LAND_PLURAL_TO_SINGULAR[p.toLowerCase()] = s.charAt(0).toUpperCase() + s.slice(1);
-}
+for (const [s, p] of Object.entries(LAND_SINGULAR_TO_PLURAL)) LAND_PLURAL_TO_SINGULAR[p.toLowerCase()] = s.charAt(0).toUpperCase() + s.slice(1);
 
 function buildLandTypeReplacementPairs(from, to) {
   const fromLow = from.toLowerCase();
@@ -619,8 +610,7 @@ function resolveVoteText(text, winners) {
   const list = (items, lead) => items.length <= 2 ? items.map(i => lead + i).join(' and ')
     : items.slice(0, -1).map(i => lead + i).join(', ') + ', and ' + lead + items[items.length - 1];
   let out = text.replace(_VOTE_SENTENCE_RE, '')
-    .replace(/\b(from\s+)?each \w+ with the most votes or tied for most votes/gi,
-      (_, from) => list(winners, from ? 'from ' : ''));
+    .replace(/\b(from\s+)?each \w+ with the most votes or tied for most votes/gi, (_, from) => list(winners, from ? 'from ' : ''));
   // ("If another Elf entered …, starting with you, each player votes for …. If dominion gets more votes, …" (Galadriel, Elven-Queen): the
   // trigger's own "if" stays in front of the outcome.)
   const own = (out.match(/^if [^,.]+,\s+(?=If \w+ gets more votes\b)/i) || [''])[0];
@@ -705,9 +695,7 @@ function _resolveItPronoun(text) {
       if (pron === "it's") {
         if (!/^an?\s/i.test(rest)) continue;
         rest = 'is ' + rest;
-      } else if (!/^(?:is\s+an?\s|becomes\s+an?\s|has\s+base power\b|gains?\s+")/i.test(rest)) {
-        continue;
-      }
+      } else if (!/^(?:is\s+an?\s|becomes\s+an?\s|has\s+base power\b|gains?\s+")/i.test(rest)) continue;
       if (m[3] && !_IT_TYPE_NOUN_RE.test(m[3])) continue;
       let noun = m[3] ? m[3].toLowerCase() : null;
       let returned = null, ctrl = '';
@@ -725,9 +713,7 @@ function _resolveItPronoun(text) {
             if (c) ctrl = ' ' + c[1].toLowerCase();
           }
         }
-      } else if (_IT_TYPE_NOUN_RE.test(noun)) {
-        returned = returnedIn(i - 1);
-      }
+      } else if (_IT_TYPE_NOUN_RE.test(noun)) returned = returnedIn(i - 1);
       if (!noun) continue;
       const lead = m[1] || '';
       sentences[i] = lead + (lead ? 't' : 'T') + (returned ? returned.slice(1) : 'arget ' + noun + ctrl) + ' ' + rest;
@@ -1009,7 +995,7 @@ function _splitConditionalBranches(text, isSpell, canParse) {
     let label = cond.trim().replace(/\x05\d+\x05/g, '').replace(/\s+/g, ' ');
     if (/^you do$/i.test(label)) {
       // "You may sacrifice a Food. If you do, …" → "Sacrifice a Food". Never assumed: every
-      // "if you do" is asked (Conor, 2026-10-11).
+      // "if you do" is asked.
       // ("Sacrifice a creature. When you do, …" — Tip the Scales — has no "may": the sentence itself.)
       const before = condIndex > 0 ? unmask(sentences[condIndex - 1]).trim() : '';
       const offer = before.match(/\b(?:you )?may ([^.]+?)\.?$/i);
@@ -1083,9 +1069,7 @@ function _splitConditionalBranches(text, isSpell, canParse) {
           if (!leadBody) continue;
           add(`If ${cond}, ${leadBody}`, li);
           moved.add(i - 1);
-        } else {
-          out.alwaysOnLines.add(li);
-        }
+        } else out.alwaysOnLines.add(li);
         add(!isSpell && /^it\s/i.test(body) ? `As long as ${negated}, ${body}` : `If ${negated}, ${body}`, li);
         moved.add(i);
         continue;
@@ -1256,7 +1240,7 @@ function _splitConditionalBranches(text, isSpell, canParse) {
           const label = askLabel(cond, sentences, i);
           const gated = [];
           // The optional action itself ("You may gain control of target permanent …") happens
-          // only at Yes as well (Conor, 2026-10-11). Left alone when it speaks of an "it" named
+          // only at Yes as well. Left alone when it speaks of an "it" named
           // earlier on the line, which a line of its own would lose.
           // ("Earthbend 2. When you do, …" — Earth Rumble — offers nothing: the land, written out
           // by now as "becomes a 0/0 creature with haste that's still a land", simply changes.)
@@ -1661,8 +1645,7 @@ function buildAppliesToFromText(filterText) {
   // Multiplayer: "[type] target player controls" scopes to permanents controlled by a
   // user-chosen player. The engine passes the chosen player as the 3rd arg (effectCtrl)
   // via the _targetPlayerScoped override, so reuse the same controller-check wrapper.
-  if (!_result.isOpponentsControl && !_result.isSelf && !_result.isTargeted &&
-      /\btarget player controls?\b/.test(rawLower) && _result.fn) {
+  if (!_result.isOpponentsControl && !_result.isSelf && !_result.isTargeted && /\btarget player controls?\b/.test(rawLower) && _result.fn) {
     gate((p, allStates, effectCtrl) => !(effectCtrl && p.controller !== effectCtrl));
     _result.isTargetPlayerControl = true;
   }
@@ -1893,7 +1876,7 @@ const GROUP_QUALITIES = [
 /* The permanent chosen for a card as it entered, or for the ability that was fired (an ability of the card keeps what the card had). */
 function _chosenRefOf(srcId) {
   const own = Battlefield.getPermById(srcId);
-  if (own && own._chosenRefPermId) return own._chosenRefPermId;
+  if (own?._chosenRefPermId) return own._chosenRefPermId;
   return own && own._refPick ? null : (Battlefield.getPermById(_realSourceId(srcId)) || {})._chosenRefPermId || null;
 }
 function _isChosenRef(st, all, srcId) { const id = _chosenRefOf(srcId); return !!id && (st.permId || _permIdOfState(all, st)) === id; }
@@ -1984,7 +1967,7 @@ function _buildAppliesToFromTextInner(filterText) {
   const attackingOpp = raw.match(/^(.+?)\s+(?:(?:that's|that is|that are)\s+)?attacking\s+(?:one of your opponents|your opponents|an opponent)$/);
   if (attackingOpp) {
     const inner = _buildAppliesToFromTextInner(attackingOpp[1]);
-    if (inner && inner.fn && !inner.isSelf && !inner.isOpponentsControl) {
+    if (inner?.fn && !inner.isSelf && !inner.isOpponentsControl) {
       return {
         fn: (p, allStates, effectCtrl) => {
           const attacked = _attackedPlayerId(p), ctrl = effectCtrl || p.controller;
@@ -2002,7 +1985,7 @@ function _buildAppliesToFromTextInner(filterText) {
   const shareTopColor = raw.match(/^(.+?)\s+that shares? a color with the top card of your library$/);
   if (shareTopColor) {
     const inner = _buildAppliesToFromTextInner(shareTopColor[1]);
-    if (inner && inner.fn && !inner.isSelf) {
+    if (inner?.fn && !inner.isSelf) {
       return {
         fn: (p, allStates, effectCtrl) => {
           const top = Battlefield.getLibraryTop(effectCtrl || p.controller);
@@ -2024,7 +2007,7 @@ function _buildAppliesToFromTextInner(filterText) {
     raw.match(/^(.+?)\s+with the same (name) as (target) creature$/);
   if (shareWith) {
     const inner = _buildAppliesToFromTextInner(shareWith[1]);
-    if (inner && inner.fn && !inner.isSelf) {
+    if (inner?.fn && !inner.isSelf) {
       const fn = (p, allStates, effectCtrl) => inner.fn(p, allStates, effectCtrl);
       fn._shareWith = { what: shareWith[2] === 'creature type' ? 'type' : shareWith[2], whom: /^(?:target|this)$/.test(shareWith[3]) ? shareWith[3] : 'attached', other: /\bother\b/.test(shareWith[1]) };
       return Object.assign({}, inner, { fn, desc: `${inner.desc} that share a ${shareWith[2]} with ${shareWith[3]} creature` });
@@ -2036,7 +2019,7 @@ function _buildAppliesToFromTextInner(filterText) {
   const byYourAura = raw.match(/^(.+?)\s+that(?:'s| is| are)\s+enchanted by (?:an|one or more) auras? you control$/);
   if (byYourAura) {
     const inner = _buildAppliesToFromTextInner(byYourAura[1].replace(/^each\s+/, ''));
-    if (inner && inner.fn && !inner.isSelf) {
+    if (inner?.fn && !inner.isSelf) {
       return Object.assign({}, inner, {
         fn: (p, allStates, effectCtrl) => {
           if (!p || !inner.fn(p, allStates, effectCtrl)) return false;
@@ -2060,7 +2043,7 @@ function _buildAppliesToFromTextInner(filterText) {
   const shareType = raw.match(/^(.+?)\s+that share a creature type$/);
   if (shareType) {
     const inner = _buildAppliesToFromTextInner(shareType[1]);
-    if (inner && inner.fn && !inner.isSelf) {
+    if (inner?.fn && !inner.isSelf) {
       const kindsOf = (s) => (s.subtypes || []).filter(t => TypeCatalog.isCreatureType(t));
       return {
         fn: (p, allStates, effectCtrl) => {
@@ -2080,7 +2063,7 @@ function _buildAppliesToFromTextInner(filterText) {
   const attackingYou = raw.match(/^(.+?)\s+(?:(?:that's|that is|that are)\s+)?attacking\s+you$/);
   if (attackingYou) {
     const inner = _buildAppliesToFromTextInner(attackingYou[1]);
-    if (inner && inner.fn && !inner.isSelf && !inner.isOpponentsControl) {
+    if (inner?.fn && !inner.isSelf && !inner.isOpponentsControl) {
       return {
         fn: (p, allStates, effectCtrl) => (p.traits || []).includes('Attacking') && !!effectCtrl &&
           _attackedPlayerId(p) === effectCtrl && inner.fn(p, allStates, effectCtrl),
@@ -2093,14 +2076,14 @@ function _buildAppliesToFromTextInner(filterText) {
   const attackingChosen = raw.match(/^(.+?)\s+(?:(?:that's|that is|that are)\s+)?attacking\s+the\s+(?:last\s+)?chosen\s+player$/);
   if (attackingChosen) {
     const inner = _buildAppliesToFromTextInner(attackingChosen[1] + ' attacking you');
-    if (inner && inner.fn) return { ...inner, isChosenPlayer: true, desc: inner.desc.replace(/you$/, 'the chosen player') };
+    if (inner?.fn) return { ...inner, isChosenPlayer: true, desc: inner.desc.replace(/you$/, 'the chosen player') };
   }
   // "Each creature you control attacking a player" (Jurin, Leading the Charge): an attacker. The
   // site records only players as what a creature attacks, so every attacker is attacking one.
   const attackingPlayer = raw.match(/^(.+?)\s+(?:(?:that's|that is|that are)\s+)?attacking\s+a\s+player$/);
   if (attackingPlayer) {
     const inner = _buildAppliesToFromTextInner(attackingPlayer[1]);
-    if (inner && inner.fn && !inner.isSelf) {
+    if (inner?.fn && !inner.isSelf) {
       return {
         fn: (p, allStates, effectCtrl) => (p.traits || []).includes('Attacking') && inner.fn(p, allStates, effectCtrl),
         desc: `${inner.desc} attacking a player`,
@@ -2116,7 +2099,7 @@ function _buildAppliesToFromTextInner(filterText) {
   if (whoseCtrl) {
     const inner = _buildAppliesToFromTextInner(whoseCtrl[1]);
     const thing = _buildAppliesToFromTextInner(whoseCtrl[2]);
-    if (inner && inner.fn && !inner.isSelf && !inner.isFallback && thing && thing.fn && !thing.isSelf && !thing.isFallback) {
+    if (inner?.fn && !inner.isSelf && !inner.isFallback && thing?.fn && !thing.isSelf && !thing.isFallback) {
       return {
         fn: (p, allStates, effectCtrl) => !!allStates && inner.fn(p, allStates, effectCtrl) &&
           [...allStates.values()].some(s => s.controller === p.controller && thing.fn(s, allStates, effectCtrl)),
@@ -2136,7 +2119,7 @@ function _buildAppliesToFromTextInner(filterText) {
   const baseQual = basePT && !/\b(?:is|are|becomes?|has|have|gets?|gains?)\b/.test(basePT[1]) && _parseBasePTQualifier(basePT[2]);
   if (baseQual) {
     const inner = _buildAppliesToFromTextInner(basePT[1]);
-    if (inner && inner.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
+    if (inner?.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
       return {
         fn: (p, allStates, effectCtrl) => baseQual.test(p) && inner.fn(p, allStates, effectCtrl),
         desc: `${inner.desc} with ${baseQual.words}`,
@@ -2150,7 +2133,7 @@ function _buildAppliesToFromTextInner(filterText) {
   if (ptSize) {
     const inner = _buildAppliesToFromTextInner(ptSize[3]);
     const pw = +ptSize[1], th = +ptSize[2];
-    if (inner && inner.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
+    if (inner?.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
       return { ...inner, fn: (p, allStates, effectCtrl) => p.power === pw && p.toughness === th && inner.fn(p, allStates, effectCtrl), desc: `Applies to: ${pw}/${th} ${inner.desc.replace('Applies to: ', '')}` };
     }
   }
@@ -2158,7 +2141,7 @@ function _buildAppliesToFromTextInner(filterText) {
   const historic = f.match(/^(.*?)\bhistoric\s+(.+)$/);
   if (historic) {
     const inner = _buildAppliesToFromTextInner((historic[1] + historic[2]).trim());
-    if (inner && inner.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
+    if (inner?.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
       const isHistoric = (p) => (p.supertypes || []).includes('Legendary') || (p.types || []).includes('Artifact') || (p.subtypes || []).includes('Saga');
       return { ...inner, fn: (p, allStates, effectCtrl) => isHistoric(p) && inner.fn(p, allStates, effectCtrl), desc: `Applies to: historic ${inner.desc.replace('Applies to: ', '')}` };
     }
@@ -2168,7 +2151,7 @@ function _buildAppliesToFromTextInner(filterText) {
   if (nonCombat) {
     const inner = _buildAppliesToFromTextInner(nonCombat[2]);
     const traits = [...nonCombat[1].matchAll(/attacking|blocking/g)].map(m => m[0] === 'attacking' ? 'Attacking' : 'Blocking');
-    if (inner && inner.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
+    if (inner?.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
       return { ...inner, fn: (p, allStates, effectCtrl) => traits.every(t => !(p.traits || []).includes(t)) && inner.fn(p, allStates, effectCtrl), desc: `Applies to: ${nonCombat[1].trim()} ${inner.desc.replace('Applies to: ', '')}` };
     }
   }
@@ -2176,7 +2159,7 @@ function _buildAppliesToFromTextInner(filterText) {
   const parityOf = f.match(/^(.+?)\s+(with|without)\s+(?:an?\s+)?(odd|even)\s+mana\s+values?$/);
   if (parityOf) {
     const inner = _buildAppliesToFromTextInner(parityOf[1]), odd = (parityOf[3] === 'odd') === (parityOf[2] === 'with');
-    if (inner && inner.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
+    if (inner?.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
       return { ...inner, fn: (p, allStates, effectCtrl) => ((p.manaValue || 0) % 2 === 1) === odd && inner.fn(p, allStates, effectCtrl), desc: `${inner.desc} with an ${odd ? 'odd' : 'even'} mana value` };
     }
   }
@@ -2185,7 +2168,7 @@ function _buildAppliesToFromTextInner(filterText) {
   if (statExact) {
     const inner = _buildAppliesToFromTextInner(statExact[1]);
     const key = /^mana/.test(statExact[2]) ? 'manaValue' : statExact[2], ns = [+statExact[3], +(statExact[4] ?? statExact[3])];
-    if (inner && inner.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
+    if (inner?.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
       return { ...inner, fn: (p, allStates, effectCtrl) => ns.includes(key === 'manaValue' ? (p.manaValue || 0) : p[key]) && inner.fn(p, allStates, effectCtrl), desc: `${inner.desc} with ${statExact[2]} ${[...new Set(ns)].join(' or ')}` };
     }
   }
@@ -2195,7 +2178,7 @@ function _buildAppliesToFromTextInner(filterText) {
   const sameAttacked = f.match(/^(.+?)\s+attacking the same player(?: or planeswalker)?$/);
   if (sameAttacked) {
     const inner = _buildAppliesToFromTextInner(sameAttacked[1]);
-    if (inner && inner.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
+    if (inner?.fn && !inner.isSelf && !inner.isTargeted && !inner.isFallback) {
       return { ...inner, fn: (p, allStates, effectCtrl) => (p.traits || []).includes('Attacking') && (!effectCtrl || p.controller === effectCtrl) && inner.fn(p, allStates, effectCtrl), desc: `${inner.desc} attacking the same player` };
     }
   }
@@ -2206,7 +2189,7 @@ function _buildAppliesToFromTextInner(filterText) {
     const kind = normalizeTypeWord(enchantedOr[2]);
     const other = _buildAppliesToFromTextInner(enchantedOr[3]);
     const trait = enchantedOr[1] === 'enchanted' ? 'Enchanted' : 'Equipped';
-    if (other && other.fn && !other.isSelf && !other.isTargeted && !other.isFallback) {
+    if (other?.fn && !other.isSelf && !other.isTargeted && !other.isFallback) {
       return {
         fn: (p, allStates, effectCtrl) => ((p.traits || []).includes(trait) && (!kind || kind.check !== 'type' || (p.types || []).includes(kind.value))) || other.fn(p, allStates, effectCtrl),
         desc: `Applies to: ${f}`,
@@ -2237,17 +2220,14 @@ function _buildAppliesToFromTextInner(filterText) {
     const traitName = enchEquipPluralMatch[1] === 'enchanted' ? 'Enchanted' : 'Equipped';
     const typeWord = enchEquipPluralMatch[2].replace(/s$/, '');
     const typeInfo = CARD_TYPE_WORDS[typeWord] || CARD_TYPE_WORDS[enchEquipPluralMatch[2]];
-    if (typeInfo && typeInfo.check === 'type') {
+    if (typeInfo?.check === 'type') {
       return {
         fn: (p) => p.types.includes(typeInfo.value) && (p.traits || []).includes(traitName),
         desc: `Applies to: ${f} (${traitName.toLowerCase()} ${typeInfo.value}s)`,
       };
     }
     // Fallback: match any permanent with the trait
-    return {
-      fn: (p) => (p.traits || []).includes(traitName),
-      desc: `Applies to: ${f} (${traitName.toLowerCase()} permanents)`,
-    };
+    return { fn: (p) => (p.traits || []).includes(traitName), desc: `Applies to: ${f} (${traitName.toLowerCase()} permanents)` };
   }
 
   // The two creatures of a pair (soulbond): what "both creatures" is written as, under the condition that says whose pair (_writePair).
@@ -2275,16 +2255,10 @@ function _buildAppliesToFromTextInner(filterText) {
       const hasCounter = Object.values(p.counters || {}).some(v => v > 0);
       return hasCounter || (p.traits || []).includes('Enchanted') || (p.traits || []).includes('Equipped');
     };
-    if (typeInfo && typeInfo.check === 'type') {
-      return {
-        fn: (p) => p.types.includes(typeInfo.value) && _isModified(p),
-        desc: `Applies to: modified ${typeInfo.value.toLowerCase()}s`,
-      };
+    if (typeInfo?.check === 'type') {
+      return { fn: (p) => p.types.includes(typeInfo.value) && _isModified(p), desc: `Applies to: modified ${typeInfo.value.toLowerCase()}s` };
     }
-    return {
-      fn: (p) => _isModified(p),
-      desc: 'Applies to: modified permanents',
-    };
+    return { fn: (p) => _isModified(p), desc: 'Applies to: modified permanents' };
   }
 
   // --- "your opponents control"  —  nothing on your battlefield matches, but track it ---
@@ -2294,7 +2268,7 @@ function _buildAppliesToFromTextInner(filterText) {
     // If f still has a type qualifier (e.g. "creature" from "each creature target opponent controls"),
     // fold a type check into the filter so non-matching permanents are excluded.
     const oppTypeInfo = normalizeTypeWord(f);
-    if (oppTypeInfo && oppTypeInfo.check === 'type') {
+    if (oppTypeInfo?.check === 'type') {
       return {
         fn: (p, allStates, effectCtrl) =>
           p.controller !== (effectCtrl || p.controller) && p.types.includes(oppTypeInfo.value),
@@ -2306,7 +2280,7 @@ function _buildAppliesToFromTextInner(filterText) {
     // filter rules once the controller words are gone.
     if (f && !/\bopponent/.test(f) && !/^permanents?$/.test(f)) {
       const inner = _buildAppliesToFromTextInner(f);
-      if (inner && inner.fn && !inner.isSelf && !inner.isTargeted) {
+      if (inner?.fn && !inner.isSelf && !inner.isTargeted) {
         return {
           fn: (p, allStates, effectCtrl) =>
             p.controller !== (effectCtrl || p.controller) && inner.fn(p, allStates, effectCtrl),
@@ -2356,10 +2330,7 @@ function _buildAppliesToFromTextInner(filterText) {
       });
       if (_commaTypeInfos.every(Boolean)) {
         const _typeVals = [...new Set(_commaTypeInfos.map(t => t.value))];
-        return {
-          fn: (p) => _typeVals.some(t => p.types.includes(t)),
-          desc: `Applies to: ${_typeVals.map(t => t + 's').join(' OR ')}`,
-        };
+        return { fn: (p) => _typeVals.some(t => p.types.includes(t)), desc: `Applies to: ${_typeVals.map(t => t + 's').join(' OR ')}` };
       }
       // Fallback: each segment is a creature subtype or land subtype (e.g. "Pests, Bats, Insects, Snakes, and Spiders")
       const _commaSubInfos = _commaParts.map(p => {
@@ -2435,10 +2406,7 @@ function _buildAppliesToFromTextInner(filterText) {
             combinedDesc += ` with toughness ${isGreater ? val + '+' : val + '-'}`;
           }
         }
-        return {
-          fn: combinedFn,
-          desc: `Applies to: ${combinedDesc}`,
-        };
+        return { fn: combinedFn, desc: `Applies to: ${combinedDesc}` };
       }
     }
   }
@@ -2468,10 +2436,7 @@ function _buildAppliesToFromTextInner(filterText) {
       const a = buildAppliesToFromText(parts[0]);
       const b = buildAppliesToFromText(parts[1]);
       if (!a.isFallback && !b.isFallback) {
-        return {
-          fn: (p) => a.fn(p) || b.fn(p),
-          desc: `Applies to: ${a.desc.replace('Applies to: ', '')} OR ${b.desc.replace('Applies to: ', '')}`,
-        };
+        return { fn: (p) => a.fn(p) || b.fn(p), desc: `Applies to: ${a.desc.replace('Applies to: ', '')} OR ${b.desc.replace('Applies to: ', '')}` };
       }
     }
   }
@@ -2648,11 +2613,9 @@ function _buildAppliesToFromTextInner(filterText) {
     const cap = word.charAt(0).toUpperCase() + word.slice(1);
 
     if (typeInfo) {
-      if (typeInfo.check === 'any') {
-        baseTypeWord = 'any';
-      } else if (isNeg) {
-        negatedTypes.push(typeInfo.value);
-      } else {
+      if (typeInfo.check === 'any') baseTypeWord = 'any';
+      else if (isNeg) negatedTypes.push(typeInfo.value);
+      else {
         // Last type word is the "base type" (e.g. "artifact enchantment creatures" — Creature is base)
         baseTypeWord = typeInfo.value;
         requiredTypes.push(typeInfo.value);
@@ -2660,15 +2623,11 @@ function _buildAppliesToFromTextInner(filterText) {
     } else if (landSub) {
       if (isNeg) negatedSubtypes.push(landSub);
       else requiredSubtypes.push(landSub);
-    } else if (word === 'nontoken' || singular === 'nontoken') {
-      requireNontoken = true;
-    } else if (word === 'token' || singular === 'token') {
-      requireToken = true;
-    } else if (singular === 'outlaw') {
-      requireOutlaw = true;
-    } else if (word === 'commander' || word === 'commanders') {
-      requireCommander = true;
-    } else if (['basic', 'legendary', 'snow', 'world'].includes(singular)) {
+    } else if (word === 'nontoken' || singular === 'nontoken') requireNontoken = true;
+    else if (word === 'token' || singular === 'token') requireToken = true;
+    else if (singular === 'outlaw') requireOutlaw = true;
+    else if (word === 'commander' || word === 'commanders') requireCommander = true;
+    else if (['basic', 'legendary', 'snow', 'world'].includes(singular)) {
       if (isNeg) negatedSupertypes.push(cap);
       else requiredSupertypes.push(cap);
     } else if (FILTER_COLOR_MAP[singular]) {
@@ -2681,13 +2640,10 @@ function _buildAppliesToFromTextInner(filterText) {
     } else if (word === 'blocking' || word === 'blockers' || word === 'blocker') {
       // Trait-based filter: creature has 'Blocking' trait (set by toggleBlocking)
       (isNeg ? negatedTraits : requiredTraits).push('Blocking');
-    } else if (word === 'enchanted') {
-      requiredTraits.push('Enchanted');
-    } else if (word === 'equipped') {
-      requiredTraits.push('Equipped');
-    } else if (word === 'fortified') {
-      requiredTraits.push('Fortified');
-    } else if (word === 'face-down' || word === 'face-up') {
+    } else if (word === 'enchanted') requiredTraits.push('Enchanted');
+    else if (word === 'equipped') requiredTraits.push('Equipped');
+    else if (word === 'fortified') requiredTraits.push('Fortified');
+    else if (word === 'face-down' || word === 'face-up') {
       // "Target face-down creature" (Ixidor, Reality Sculptor; Break Open).
       requireFaceDown = word === 'face-down' ? true : false;
     } else if (word === 'transformed' && !isNeg) {
@@ -2697,11 +2653,9 @@ function _buildAppliesToFromTextInner(filterText) {
     } else if (word === 'stickered' && !isNeg) {
       // "As long as you control a stickered permanent" (Scared Stiff, CR 123.4).
       requireStickered = true;
-    } else if (word === 'tapped') {
-      requireTapped = true;
-    } else if (word === 'untapped') {
-      requireUntapped = true;
-    } else {
+    } else if (word === 'tapped') requireTapped = true;
+    else if (word === 'untapped') requireUntapped = true;
+    else {
       // Assume creature subtype
       const subtype = singularizeCreatureType(word);
       const knownGenerics = ['creature', 'permanent', 'land', 'artifact', 'enchantment',
@@ -2721,7 +2675,7 @@ function _buildAppliesToFromTextInner(filterText) {
     const negated = nonMatch[1].charAt(0).toUpperCase() + nonMatch[1].slice(1);
     const baseWord = nonMatch[2].toLowerCase();
     const typeInfo = CARD_TYPE_WORDS[baseWord] || CARD_TYPE_WORDS[baseWord + 's'];
-    if (typeInfo && typeInfo.check === 'type' && negated.toLowerCase() !== 'token') {
+    if (typeInfo?.check === 'type' && negated.toLowerCase() !== 'token') {
       // "token" is excluded here: tokens are identified by p.isToken, not by a card type
       // named "Token". "nontoken creatures" must fall through to the nontokenMatch path.
       // Materialized creature subtypes (Changeling) participate naturally in p.subtypes.
@@ -2748,11 +2702,8 @@ function _buildAppliesToFromTextInner(filterText) {
   if (nontokenMatch && requiredSubtypes.length === 0) {
     const baseWord = nontokenMatch[1].toLowerCase();
     const typeInfo = CARD_TYPE_WORDS[baseWord] || CARD_TYPE_WORDS[baseWord + 's'];
-    if (typeInfo && typeInfo.check === 'type') {
-      return {
-        fn: (p) => p.types.includes(typeInfo.value) && !p.isToken,
-        desc: `Applies to: nontoken ${typeInfo.value}s`,
-      };
+    if (typeInfo?.check === 'type') {
+      return { fn: (p) => p.types.includes(typeInfo.value) && !p.isToken, desc: `Applies to: nontoken ${typeInfo.value}s` };
     }
   }
 
@@ -2848,10 +2799,7 @@ function _buildAppliesToFromTextInner(filterText) {
     }
 
     if (checks.length > 0) {
-      return {
-        fn: (p) => checks.every(check => check(p)),
-        desc: `Applies to: ${descParts.join(' ')}`,
-      };
+      return { fn: (p) => checks.every(check => check(p)), desc: `Applies to: ${descParts.join(' ')}` };
     }
   }
 
@@ -2859,75 +2807,24 @@ function _buildAppliesToFromTextInner(filterText) {
   const singleWord = f.replace(/s$/, '');
   const typeInfo = CARD_TYPE_WORDS[f] || CARD_TYPE_WORDS[singleWord];
   if (typeInfo) {
-    if (typeInfo.check === 'any') {
-      return { fn: () => true, desc: 'Applies to: all permanents' };
-    }
-    return {
-      fn: (p) => p.types.includes(typeInfo.value),
-      desc: `Applies to: ${typeInfo.value}s`,
-    };
+    if (typeInfo.check === 'any') return { fn: () => true, desc: 'Applies to: all permanents' };
+    return { fn: (p) => p.types.includes(typeInfo.value), desc: `Applies to: ${typeInfo.value}s` };
   }
 
-  // --- Simple land subtype ---
-  const landSub = LAND_SUBTYPE_WORDS[f] || LAND_SUBTYPE_WORDS[singleWord];
-  if (landSub) {
-    return {
-      fn: (p) => p.subtypes.includes(landSub),
-      desc: `Applies to: ${landSub}s (land subtype)`,
-    };
-  }
-
-  // "[Subtype] creatures" / "[Subtype]s" / "[Subtype] [Subtype] creatures"
-  const subtypeCreatureMatch = f.match(/^(\w+)\s+creatures?$/);
   const knownGenerics = ['creature', 'permanent', 'land', 'artifact', 'enchantment'];
-  if (subtypeCreatureMatch && !knownGenerics.includes(subtypeCreatureMatch[1])) {
-    const sub = subtypeCreatureMatch[1];
-    const maybeLand = LAND_SUBTYPE_WORDS[sub] || LAND_SUBTYPE_WORDS[sub + 's'];
-    if (maybeLand) {
-      return {
-        fn: (p) => p.subtypes.includes(maybeLand),
-        desc: `Applies to: ${maybeLand}s (land subtype)`,
-      };
-    }
-    const subtype = singularizeCreatureType(sub);
-    return {
-      fn: (p) => p.types.includes('Creature') && p.subtypes.includes(subtype),
-      desc: `Applies to: ${subtype} creatures`,
-    };
-  }
-
   // Bare subtype word: "elves", "zombies", "merfolk"
   // Use the full word for singularization (irregular plurals like "elves" need the full form)
   if (f.match(/^\w+$/) && !knownGenerics.includes(f) && !knownGenerics.includes(f.replace(/s$/, ''))) {
-    const maybeLand = LAND_SUBTYPE_WORDS[f] || LAND_SUBTYPE_WORDS[f.replace(/s$/, '')];
-    if (maybeLand) {
-      return {
-        fn: (p) => p.subtypes.includes(maybeLand),
-        desc: `Applies to: ${maybeLand}s (land subtype)`,
-      };
-    }
     // Batches and token-ness are not subtypes: "outlaws you control", "tokens you control"
     if (f === 'outlaws' || f === 'outlaw') {
-      return {
-        fn: (p) => OUTLAW_CREATURE_TYPES.some(t => p.subtypes.includes(t)),
-        desc: 'Applies to: outlaws',
-      };
+      return { fn: (p) => OUTLAW_CREATURE_TYPES.some(t => p.subtypes.includes(t)), desc: 'Applies to: outlaws' };
     }
-    if (f === 'tokens') {
-      return { fn: (p) => !!p.isToken, desc: 'Applies to: tokens' };
-    }
+    if (f === 'tokens') return { fn: (p) => !!p.isToken, desc: 'Applies to: tokens' };
     const subtype = singularizeCreatureType(f);
-    return {
-      fn: (p) => p.types.includes('Creature') && p.subtypes.includes(subtype),
-      desc: `Applies to: ${subtype} creatures`,
-    };
+    return { fn: (p) => p.types.includes('Creature') && p.subtypes.includes(subtype), desc: `Applies to: ${subtype} creatures` };
   }
 
-  return {
-    fn: (p) => p.types.includes('Creature'),
-    desc: 'Applies to: all creatures',
-    isFallback: true,
-  };
+  return { fn: (p) => p.types.includes('Creature'), desc: 'Applies to: all creatures', isFallback: true };
 }
 
 function parseBecomesType(text) {
@@ -2975,7 +2872,7 @@ function parseBecomesType(text) {
     if (/^\d+$/.test(w)) continue;
     if (SUPERTYPE_WORDS[w]) { if (!supertypes.includes(SUPERTYPE_WORDS[w])) supertypes.push(SUPERTYPE_WORDS[w]); continue; }
     const ct = CARD_TYPE_WORDS[w];
-    if (ct && ct.check === 'type') { types.push(ct.value); continue; }
+    if (ct?.check === 'type') { types.push(ct.value); continue; }
     const ls = LAND_SUBTYPE_WORDS[w];
     if (ls) { subtypes.push(ls); isLandSubtype = true; continue; }
     const cap = word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
@@ -2999,9 +2896,7 @@ function parseBecomesType(text) {
       if (!subtypes.includes(singular)) subtypes.push(singular);
     }
   }
-  if (isLandSubtype && !types.includes('Land')) {
-    types.push('Land');
-  }
+  if (isLandSubtype && !types.includes('Land')) types.push('Land');
 
   // Parse abilities from "with [abilities]" portion
   if (withPart) {
@@ -3011,9 +2906,7 @@ function parseBecomesType(text) {
       // Extract quoted abilities (allow apostrophes inside)
       const quotedMatch = withPart.match(/[""\u201c]((?:[^""\u201d]|'(?!(?:\s|$|,)))*)[""\u201d]/g);
       if (quotedMatch) {
-        for (const q of quotedMatch) {
-          grantedAbilities.push(q.replace(/^[""\u201c]|[""\u201d]$/g, '').trim());
-        }
+        for (const q of quotedMatch) grantedAbilities.push(q.replace(/^[""\u201c]|[""\u201d]$/g, '').trim());
       }
       // Keyword abilities: "with flying, vigilance, and first strike"
       const kwText = withPart.replace(/[""\u201c](?:[^""\u201d]|'(?!(?:\s|$|,)))*[""\u201d]/g, '').trim();
@@ -3095,9 +2988,7 @@ function buildAuraRestriction(enchantTarget) {
     const orParts = t.split(/\s+or\s+/).map(s => s.trim()).filter(Boolean);
     if (orParts.length >= 2) {
       const subRestrictions = orParts.map(part => buildAuraRestriction(part)).filter(Boolean);
-      if (subRestrictions.length >= 2) {
-        return (p) => subRestrictions.some(r => r(p));
-      }
+      if (subRestrictions.length >= 2) return (p) => subRestrictions.some(r => r(p));
       if (subRestrictions.length === 1) return subRestrictions[0];
     }
   }
@@ -3154,27 +3045,17 @@ function buildAuraRestriction(enchantTarget) {
     }
     // If the word isn't a known type and isn't in the skip list, treat it as a potential subtype
     // This handles future creature types and edge cases
-    if (!filtered.length && capWord.length > 2 && /^[A-Z][a-z]+$/.test(capWord)) {
-      requiredSubtypes.push(capWord);
-    }
+    if (!filtered.length && capWord.length > 2 && /^[A-Z][a-z]+$/.test(capWord)) requiredSubtypes.push(capWord);
   }
   
   if (!filtered.length && !excludedTypes.length && !excludedColors.length && !requiredSubtypes.length) return null;
   // Build combined restriction
   const checks = [];
-  if (filtered.length === 1) {
-    checks.push((p) => p.types.includes(filtered[0]));
-  } else if (filtered.length > 1) {
-    checks.push((p) => filtered.some(type => p.types.includes(type)));
-  } else if (excludedTypes.length > 0) {
-    checks.push((p) => !excludedTypes.some(ex => p.types.includes(ex)));
-  }
-  if (excludedColors.length > 0) {
-    checks.push((p) => !excludedColors.some(ec => (p.colors || []).includes(ec)));
-  }
-  if (requiredSubtypes.length > 0) {
-    checks.push((p) => requiredSubtypes.every(st => (p.subtypes || []).includes(st)));
-  }
+  if (filtered.length === 1) checks.push((p) => p.types.includes(filtered[0]));
+  else if (filtered.length > 1) checks.push((p) => filtered.some(type => p.types.includes(type)));
+  else if (excludedTypes.length > 0) checks.push((p) => !excludedTypes.some(ex => p.types.includes(ex)));
+  if (excludedColors.length > 0) checks.push((p) => !excludedColors.some(ec => (p.colors || []).includes(ec)));
+  if (requiredSubtypes.length > 0) checks.push((p) => requiredSubtypes.every(st => (p.subtypes || []).includes(st)));
   if (checks.length === 0) return null;
   if (checks.length === 1) return checks[0];
   return (p) => checks.every(check => check(p));

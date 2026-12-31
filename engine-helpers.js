@@ -41,7 +41,7 @@ function _effectDisplayName(effect, allStates) {
     : effect.sourceName;
   if (Battlefield.permanents) {
     const perm = Battlefield.getPermById(effSourceId);
-    if (perm && perm.label) return `${computedName} ${perm.label}`;
+    if (perm?.label) return `${computedName} ${perm.label}`;
   }
   return computedName;
 }
@@ -93,8 +93,7 @@ function _cdaAbilityTexts(abilities, effects) {
   const out = [];
   for (const ab of abilities || []) {
     const t = String(ab || '').replace(/"[^"]*"|“[^”]*”/g, '""').trim();
-    if (_CDA_DEVOID_RE.test(t) ||
-        Object.keys(_CDA_LINE_RE).some(L => (!layers || layers.has(L)) && _CDA_LINE_RE[L].test(t))) out.push(ab);
+    if (_CDA_DEVOID_RE.test(t) || Object.keys(_CDA_LINE_RE).some(L => (!layers || layers.has(L)) && _CDA_LINE_RE[L].test(t))) out.push(ab);
   }
   return out;
 }
@@ -400,8 +399,7 @@ function statesAreDifferent(a, b) {
    on Taiga, but Life-and-Limb still adds exactly Creature + Saproling either way. */
 function additiveDeltaDiffers(before1, after1, before2, after2) {
   const diff = (arrA, arrB) => arrA.filter(x => !arrB.includes(x)).sort().join();
-  if (['types', 'subtypes', 'supertypes', 'colors', 'abilities'].some(k =>
-      diff(after1[k], before1[k]) !== diff(after2[k], before2[k]))) return true;
+  if (['types', 'subtypes', 'supertypes', 'colors', 'abilities'].some(k => diff(after1[k], before1[k]) !== diff(after2[k], before2[k]))) return true;
   // P/T delta (for MODIFY_PT)
   const delta = (before, after, k) => (after[k] ?? 0) - (before[k] ?? 0);
   return delta(before1, after1, 'power') !== delta(before2, after2, 'power') ||
@@ -427,7 +425,7 @@ function _withinChosenObjectBound(st, sourceId, bound) {
   const refId = src && src._chosenRefPermId;
   const ref = refId && src._firedAtStates ? src._firedAtStates.get(refId) : null;
   const v = ref ? ref[bound.refStat] : null, x = st ? st[bound.stat] : null;
-  if (v === null || v === undefined || x === null || x === undefined) return false;
+  if (v == null || x == null) return false;
   return bound.less ? (bound.orEqual ? x <= v : x < v) : (bound.orEqual ? x >= v : x > v);
 }
 
@@ -461,7 +459,7 @@ function _linkedCardsPT(sourceId) {
 function _controllerAtResolution(effect, permId) {
   const snaps = _resolutionStates(effect);
   const snap = snaps && snaps.get ? snaps.get(permId) : null;
-  if (snap && snap.controller) return snap.controller;
+  if (snap?.controller) return snap.controller;
   const perm = Battlefield.getPermById(permId);
   return perm ? (perm.controller || perm.owner || null) : null;
 }
@@ -493,7 +491,7 @@ const _TYPED_BY_HAND_FIRST = [
   [/\bbecomes? the monarch\b/i, /\bmonarch\b/i], [/\btakes? the initiative\b/i, /\binitiative\b/i], [/\bascend\b/i, /\bcity's blessing\b/i],
 ];
 /* And for the graveyards ("Mill four cards, then that creature gets -1/-1 … for each land card in your graveyard", "Discard a card: … if there are
-   four or more creature cards in your graveyard"): the cards it puts there are put there by the player, after casting (Conor, 2026-12-25: they
+   four or more creature cards in your graveyard"): the cards it puts there are put there by the player, after casting (they
    count; Battlefield._noteGraveyards). */
 const _FILLED_BY_HAND_FIRST = [
   [/\b(?:mills?|surveils?|discards?|dredges?|manifests? dread|explores?|connives?|learns?|sacrifices?|destroys?|into (?:your|their|its owner's|that player's|his or her|an?) graveyards?)\b/i, /\bgraveyards?\b/i],
@@ -662,7 +660,7 @@ function _defendingPlayerIds(allStates, ctrl, srcId) {
   return ids;
 }
 
-/* Combat (Conor, 2026-12-05). Only the player whose turn it is attacks, and only with
+/* Combat. Only the player whose turn it is attacks, and only with
    creatures. A creature blocks only on another player's turn, and only if a creature is
    attacking its controller (it must block an attacker, CR 509.1a). Battlefield.syncCombat drops
    what breaks this; the target lists below are read from it. */
@@ -707,7 +705,7 @@ function _targetInCombatWith(target, kind, sourceId, allStates, effectCtrl) {
   const tCtrl = _combatCtrl(target);
   const srcPerm = sourceId ? Battlefield.getPermById(sourceId) : null;
   // (A fired ability is judged on the board it was fired on, as its targets are.)
-  if (srcPerm && srcPerm._firedAtStates) allStates = srcPerm._firedAtStates;
+  if (srcPerm?._firedAtStates) allStates = srcPerm._firedAtStates;
   const get = (id) => (id && allStates && allStates.get && allStates.get(id)) || null;
   if (kind === 'blockingYours') {
     if (!blocking || !effectCtrl) return false;

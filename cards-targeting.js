@@ -121,7 +121,7 @@ function getTargetPickerKind(sourceId, finalState, info) {
 }
 
 /* Who may activate an ability any player, or only its controller's opponents, may activate: { players, ask }, or null for the usual ability (CR 602.2).
-   Asked only where the answer changes what the board shows (Conor, 2026-12-25): "you" in something that lasts (Oft-Nabbed Goat's "Gain control of
+   Asked only where the answer changes what the board shows: "you" in something that lasts (Oft-Nabbed Goat's "Gain control of
    this creature"), or a target while a permanent has hexproof, which stops only its controller's opponents (Sailmonger). */
 function getActivators(permId, fullText, states) {
   const said = /\b(any player|only your opponents) may activate (?:this|the) ability\b[^.]*\.?/i.exec(String(fullText || '').replace(/"[^"]*"/g, ''));
@@ -222,7 +222,7 @@ function getCopyCandidates(sourceId) {
       && (!effect.params.sourceOpponentControls || tCtrl !== srcPermForSnap.controller);
     if (!(mvValid && ctrlValid && (!restriction || restriction(tState))) || t.id === otherThanCard) continue;
     if (effect.params.copyOtherThanTarget && t.id === effect.targetId) continue;
-    if (named && named.attached && effect.params._copyTargetPermId && t.id !== effect.params._copyTargetPermId) continue;
+    if (named?.attached && effect.params._copyTargetPermId && t.id !== effect.params._copyTargetPermId) continue;
     if (namedFn && !namedFn(_restrictionState(tState, fs, t), snapStates || finalStates, copyCtrl)) continue;
     if (effect.params.targetFilter && !effect.params.targetFilter(_restrictionState(tState, fs, t), snapStates || finalStates, copyCtrl)) continue;
     // "A copy of target creature" (params.sourceTargeted): what is copied is a target, so shroud,
@@ -298,7 +298,7 @@ function getRefCandidates(sourceId) {
     if (pick.excludeSource && p.id === (sourcePerm.abilitySourceId || sourcePerm.id)) return false;
     if (!_cameBefore(p, sourcePerm) && p.id !== current) return false;
     const stack = Battlefield.getStack(p.id);
-    if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
+    if (stack?.length >= 2 && stack[0] !== p.id) return false;
     const fs = (snapStates && snapStates.get(p.id)) || finalStates.get(p.id);
     if (!fs) return false;
     const ctrl = fs.controller || p.controller || p.owner || 'player_0';
@@ -531,7 +531,7 @@ function _singleTargetCandidates(sourceId) {
     if (sourcePerm?._excludeAbilitySource && sourcePerm.abilitySourceId && p.id === sourcePerm.abilitySourceId) return false;
     if (_isAttachedOfAbilitySource(sourcePerm, p.id)) return false;
     const stack = Battlefield.getStack(p.id);
-    if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
+    if (stack?.length >= 2 && stack[0] !== p.id) return false;
     // Spell effects only affect permanents that existed before the spell (earlier timestamp),
     // but always include a permanent that is already the current target — targeting persists
     // even if the card is later moved to a timestamp after the spell.
@@ -556,8 +556,7 @@ function _singleTargetCandidates(sourceId) {
   // restriction applies. "Gain control of target creature with power 3 or less … It gains haste"
   // (Smelt-Ward Ignus): the haste effect, found first, only knows "creature".
   const sharedRestrictions = [...new Set(Battlefield.effects
-    .filter(e => e.sourceId === sourceId && e.scope === 'targeted' && !e.selfTarget && !e._isCounterEffect &&
-      !e.disabled && e.targetRestriction)
+    .filter(e => e.sourceId === sourceId && e.scope === 'targeted' && !e.selfTarget && !e._isCounterEffect && !e.disabled && e.targetRestriction)
     .map(e => e.targetRestriction))];
   const spellRestriction = sharedRestrictions.length >= 2
     ? (st, states, ctrl, src) => sharedRestrictions.every(r => r(st, states, ctrl, src))
@@ -607,7 +606,7 @@ function _singleTargetCandidates(sourceId) {
         const m = String(a.effectText || a.fullText || '').match(selfRe);
         if (!m) continue;
         const built = buildAppliesToFromText(m[1].trim());
-        if (built && built.isSpellTarget && built.fn) fns.push(built.fn);
+        if (built?.isSpellTarget && built.fn) fns.push(built.fn);
       }
       if (fns.length) attachRestrictions = fns;
     }
@@ -800,7 +799,7 @@ function _attachManyCandidates(sourceId, slotIndex) {
     const current = t.id === currentTarget;
     if (!_isPermanent(t, sourceId) || (chosen.includes(t.id) && !current)) continue;
     const stack = Battlefield.getStack(t.id);
-    if (stack && stack.length >= 2 && stack[0] !== t.id) continue;
+    if (stack?.length >= 2 && stack[0] !== t.id) continue;
     if (!_cameBefore(t, pseudo) && !current) continue;
     const fs = lookup(t.id), tState = _pickerState(fs, t);
     if (!current) {
@@ -849,7 +848,7 @@ function _multiTargetCandidates(sourceId, slotIndex) {
     if (sourcePerm?._excludeAbilitySource && sourcePerm.abilitySourceId && p.id === sourcePerm.abilitySourceId) return false;
     if (_isAttachedOfAbilitySource(sourcePerm, p.id)) return false;
     const stack = Battlefield.getStack(p.id);
-    if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
+    if (stack?.length >= 2 && stack[0] !== p.id) return false;
     // Spell effects only affect permanents that existed before the spell (earlier timestamp),
     // but always include permanents that are already current targets — targeting persists
     // even if the card is later moved to a timestamp after the spell.
@@ -889,7 +888,7 @@ function _multiTargetCandidates(sourceId, slotIndex) {
   // creature that opponent controls" (Havoc Eater; _onePickPerPlayer): a player whose permanent is picked in another of the pickers has
   // none left to offer in this one.
   const takenBy = new Set();
-  if (sourcePerm && sourcePerm._onePickPerPlayer) {
+  if (sourcePerm?._onePickPerPlayer) {
     currentTargetIds.forEach((id, i) => {
       const p = i !== slotIndex && id ? Battlefield.getPermById(id) : null;
       if (p) takenBy.add(ctrlOf(p));
@@ -933,7 +932,7 @@ function _slottedTargetCandidates(sourceId, slot) {
   const targets = Battlefield.permanents.filter(p => {
     if (!_isPermanent(p, sourceId) || p.id === sourceId) return false;
     const stack = Battlefield.getStack(p.id);
-    if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
+    if (stack?.length >= 2 && stack[0] !== p.id) return false;
     return !(sourcePerm && (sourcePerm.isManualEffect || sourcePerm.isSpell) && !_cameBefore(p, sourcePerm) && p.id !== currentTarget);
   });
 
@@ -951,7 +950,7 @@ function _slottedTargetCandidates(sourceId, slot) {
   const candidates = [];
   for (const t of targets) {
     if (t.id !== currentTarget && (beside.includes(t.id) || seats.includes(seatOf(t.id)))) continue;
-    if (slotEff && slotEff._excludeSourceTarget && t.id === sourcePerm.abilitySourceId) continue;
+    if (slotEff?._excludeSourceTarget && t.id === sourcePerm.abilitySourceId) continue;
     if (trade && !trade.ids.includes(t.id)) continue;
     const fs = lookupState(t.id);
     const tState = _pickerState(fs, t);
@@ -988,14 +987,14 @@ function _modalTargetCandidates(sourceId, modeIdx, slotIndex) {
     if (sourcePerm?._excludeAbilitySource && sourcePerm.abilitySourceId && p.id === sourcePerm.abilitySourceId) return false;
     if (_isAttachedOfAbilitySource(sourcePerm, p.id)) return false;
     const stack = Battlefield.getStack(p.id);
-    if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
+    if (stack?.length >= 2 && stack[0] !== p.id) return false;
     return !sourcePerm || !(sourcePerm.isManualEffect || sourcePerm.isSpell) || _cameBefore(p, sourcePerm) || pickedNow.includes(p.id);
   });
 
   const modeEff = allEffs.find(e => e.modalModeIndex === modeIdx);
   if (!modeEff) return { noEffect: true, candidates: [], currentTarget: '', currentTargets: [], isNonTargeting, isAttached: false };
   // One of the targets of a mode of up to N targets (Battlefield.setModalModeTarget's slotIndex).
-  const multi = slotIndex !== undefined && slotIndex !== null;
+  const multi = slotIndex != null;
   const currentTargetIds = multi ? (modeEff.targetIds || []).filter(Boolean) : [];
   const currentTarget = multi ? ((modeEff.targetIds || [])[slotIndex] || '') : (modeEff.targetId || '');
   const spellRestriction = modeEff.targetRestriction || null;
@@ -1118,7 +1117,7 @@ function getEquipCandidates(permId, abilityIdx) {
     if (onlyTo && !onlyTo(_restrictionState(tState, fs, p), finalStates, sourceCtrl)) continue;
     // A mutated permanent is equipped as its top card.
     const stack = Battlefield.getStack(p.id);
-    if (stack && stack.length >= 2 && stack[0] !== p.id) continue;
+    if (stack?.length >= 2 && stack[0] !== p.id) continue;
     if (_targetStop(p, fs, sourceFs, perm, sourceCtrl, null, 'activated')) continue;
     if (_isProtectedFromSource(fs || tState, sourceFs, perm, p) || _attachStop(fs, sourceFs, permId)) continue;
     out.candidates.push({ id: p.id, perm: p, state: fs || tState, displayName: _targetPickerName(p, fs, true) });
@@ -1127,7 +1126,7 @@ function getEquipCandidates(permId, abilityIdx) {
 }
 
 /* Why a card held over a permanent does nothing to it (ui-card-drag.js), as a sentence: what the board can't be is refused, and the reason
-   said (Conor, 2026-12-28: a creature that is an Equipment is attached to nothing). null for a card that attaches to nothing and has no target. */
+   said (a creature that is an Equipment is attached to nothing). null for a card that attaches to nothing and has no target. */
 function whyNotOnto(srcId, tgtId) {
   const src = Battlefield.getPermById(srcId), tgt = Battlefield.getPermById(tgtId);
   if (!src || !tgt || !_isPermanent(tgt) || tgt.isSpell) return null;
@@ -1201,7 +1200,7 @@ function getBestowCandidates(permId) {
     const types = fs ? fs.types : (p.printedTypes || []);
     if (!types.includes('Creature')) return false;
     const stack = Battlefield.getStack(p.id);
-    if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
+    if (stack?.length >= 2 && stack[0] !== p.id) return false;
     if (_targetStop(p, fs, finalStates.get(permId), perm, you, null, 'spell')) return false;
     return !_isProtectedFromSource(fs, finalStates.get(permId), perm, p) && !_attachStop(fs, null, permId, 'enchanted');
   }).map(p => ({ id: p.id, perm: p }));
@@ -1307,8 +1306,7 @@ function _exchangeControlSlotRestriction(effect, slot) {
   if (!text) return effect.targetRestriction ? { fn: effect.targetRestriction, words: null } : null;
   if (!_exchangeSlotRestrictionCache.has(text)) {
     const built = buildAppliesToFromText(text);
-    _exchangeSlotRestrictionCache.set(text, built && built.fn && !built.isSelf
-      ? { fn: (st) => built.fn(st), words: text } : null);
+    _exchangeSlotRestrictionCache.set(text, built && built.fn && !built.isSelf ? { fn: (st) => built.fn(st), words: text } : null);
   }
   return _exchangeSlotRestrictionCache.get(text);
 }
@@ -1462,7 +1460,7 @@ function getExchangeControlCandidates(sourceId, slot, aId) {
     if (!_isPermanent(t) || t.isSpell) continue;
     if (t.id === otherThan) continue;
     const stack = Battlefield.getStack(t.id);
-    if (stack && stack.length >= 2 && stack[0] !== t.id) continue;
+    if (stack?.length >= 2 && stack[0] !== t.id) continue;
     if (snap && !snap.has(t.id) && t.id !== current && !laterOk) continue;
     const fs = stateOf(t.id);
     const tState = _pickerState(fs, t);

@@ -36,7 +36,7 @@ function toggleLiveText() {
   renderBattlefield();
 }
 
-/* The widest a card can be. On a phone: whole on the screen, between the players and the foot (Conor, 2026-12-25). */
+/* The widest a card can be. On a phone: whole on the screen, between the players and the foot. */
 function _maxCardSize() {
   if (!isPhoneLayout()) return 300;
   let probe = document.getElementById('board-space');      // (as high as that space: styles.css)
@@ -50,7 +50,7 @@ function _maxCardSize() {
   return Math.max(CARD_SIZE_MIN, Math.min(fit, wide > 600 ? 300 : 440));   // (a tablet has room for several beside each other)
 }
 
-/* Two cards beside each other on a phone (Conor, 2026-12-27), more on a tablet or a phone on its side. */
+/* Two cards beside each other on a phone, more on a tablet or a phone on its side. */
 function _phoneCardSize() {
   const room = document.documentElement.clientWidth - 24, across = Math.max(2, Math.round(room / 190));
   return Math.floor((room - 10 * (across - 1)) / across);
@@ -190,7 +190,7 @@ function renderBattlefield() {
     if (attacherIds.has(p.id)) { rendered.add(p.id); continue; }
     const stack = Battlefield.getStack(p.id);
     const stackPerms = stack ? stack.map(id => permById.get(id)).filter(Boolean) : null;
-    if (stackPerms && stackPerms.length >= 2) {
+    if (stackPerms?.length >= 2) {
       // Only render the stack once (at the position of the first stack member we encounter)
       renderItems.push({ type: 'stack', stack, stackPerms });
       for (const sp of stackPerms) rendered.add(sp.id);
@@ -314,11 +314,6 @@ function renderBattlefield() {
   applyLiveBackgrounds();
 }
 
-
-function hasTargetedEffects(permId) {
-  return Battlefield.effects.some(e => e.sourceId === permId && e.scope === 'targeted' && !e.selfTarget && !e._isCounterEffect);
-}
-
 // The counters with a token of their own in SVGs/, written by SVGs/_generate_icons.py (which prints this line). Any other is a text badge.
 const COUNTER_ICON_SET = new Set(["acorn","aegis","age","aim","arrow","arrowhead","awakening","bait","blaze","blessing","blight","blood","bloodline","bloodstain","book","bore","bounty","brain","bribery","brick","burden","cage","carrion","cell","charge","chorus","coin","collection","component","conqueror","contested","contract","corpse","corruption","crank","credit","croak","crystal","cube","currency","death","deathtouch","decayed","defender","defense","delay","depletion","descent","despair","devotion","discovery","divinity","doom","double-strike","dread","dream","duty","echo","egg","elixir","ember","energy","enlightened","eon","eruption","everything","exalted","experience","exposure","eyeball","eyestalk","fade","fate","feather","feeding","fellowship","fetch","filibuster","film","finality","fire","first-strike","flame","flash","flood","flying","foreshadow","fungus","fury","fuse","gem","ghostform","glyph","gold","growth","hack","harmony","haste","hatching","hatchling","healing","hexproof","hexproof-black","hexproof-blue","hexproof-green","hexproof-red","hexproof-white","hit","hone","hoofprint","hope","hour","hourglass","hunger","husk","ice","immunity","impostor","incarnation","incubation","indestructible","infection","influence","ingenuity","ingredient","intel","intervention","invasion","invitation","isolation","javelin","judgment","keyword","ki","kick","knickknack","knowledge","landmark","level","lifelink","loot","lore","loyalty","luck","lure","magnet","manabond","manifestation","mannequin","mask","matrix","memory","menace","midway","mine","mining","mire","music","muster","necrodermis","nest","net","night","odor","oil","omen","ore","page","pain","palliation","paralyzation","pause","peace","petal","petrification","phylactery","phyresis","pin","plague","plan","plot","point","poison","polyp","possession","pressure","prey","promotion","pupa","quest","rad","rally","reach","recording","refine","rejection","reprieve","rev","revival","ribbon","ritual","rope","rust","scream","scroll","shadow","shell","shield","shred","silver","sin","skewer","skull","sleep","sleight","slime","slumber","soot","soul","spark","spite","spooky","spore","stash","storage","story","strife","study","stun","supply","suspect","takeover","task","theft","ticket","tide","time","tower","training","training-swords","trample","trap","treasure","unity","unlock","valor","velocity","verse","vigilance","vitality","void","volatile","vortex","vow","voyage","wage","ward","winch","wind","wish","wreck"]);
 
@@ -411,9 +406,9 @@ function _cardIsSideways(p) {
 // Where the type line is printed. 'line' is the usual place (every normal
 // frame, old and new); anything else gets a bar near the foot of the card.
 /* The smallest print on a real card, in hundredths of its width: the wordiest cards of the card file,
-   planeswalkers, Sagas, Classes and Adventures among them, measured on Scryfall's scans (2026-12-30). Teferi, Who Slows the Sunset and Lukka, Coppercoat Outcast have the smallest: small
+   planeswalkers, Sagas, Classes and Adventures among them, measured on Scryfall's scans. Teferi, Who Slows the Sunset and Lukka, Coppercoat Outcast have the smallest: small
    letters 1.34% of the width high, lines 2.86% apart (5.1 points), which is this size of the fonts used here. Text that does not fit at it is
-   scrolled on the card (_liveScroll, ui-live-bg.js; Conor, 2026-12-30). A card on its side is wider by 680 / 488. */
+   scrolled on the card (_liveScroll, ui-live-bg.js). A card on its side is wider by 680 / 488. */
 const LIVE_FONT_LEAST = 2.9;
 let _liveForce = null;      // { p, kind, spot }: one card built as another kind (see renderLivePatches)
 function _liveTypeSpot(p) {
@@ -516,7 +511,7 @@ function _liveTypeLineHtml(p, fs) {
     subs = subs.filter(t => !every.has(t));
     all.push('<span class="bf-live-new">All creature types</span>');
   }
-  if (fs.isAllLandTypes && cat.landTypes && cat.landTypes.size) {
+  if (fs.isAllLandTypes && cat.landTypes?.size) {
     subs = subs.filter(t => !cat.officialSubtypes.land.has(t));
     all.push('<span class="bf-live-new">All land types</span>');
   }
@@ -832,7 +827,7 @@ function pressCard(event, key) {
   if (!selected) { if (zone) selectZoneCard(key); else selectPermanent(key); }
   if (!isPhoneLayout()) { if (selected) openCardMenu(event, key); return; }
   // On a phone a press only shows the card, in the strip at the top; what can be done with it is in the menu it opens when it is held
-  // (ui-card-drag.js; Conor, 2026-12-27). What still waits for an answer asks for it. Pressed again, a card opens its details.
+  // (ui-card-drag.js). What still waits for an answer asks for it. Pressed again, a card opens its details.
   if (!zone && phoneChoiceItems(key).open && _askNext(key, [])) return;
   if (selected) showPhoneView('layers');
 }
@@ -849,7 +844,7 @@ function selectPermanent(id) {
 
   // Show SBA warnings after render
   const card = document.querySelector(`.bf-card[data-id="${id}"]`);
-  if (card && card.dataset.sba) {
+  if (card?.dataset.sba) {
     const reasons = card.dataset.sba.split(',').filter(Boolean);
     if (reasons.length) {
       const perm = Battlefield.getPermById(id);
@@ -886,22 +881,12 @@ function _showSBAToast(msg, variant) {
   toast._timer = setTimeout(() => toast.classList.remove('sba-toast-visible'), 8000);
 }
 
-function _bfCommit() {
-  Battlefield.evaluate();
-  renderAll();
-}
-
-function removePermanent(id) {
-  Battlefield.removePermanent(id);
-  _bfCommit();
-}
-
 function toggleTapped(id) {
   const against = Battlefield.againstRules(id, 'untap');
-  if (Battlefield.toggleTapped(id)) { _bfCommit(); saidAgainst(against); }
+  if (Battlefield.toggleTapped(id)) { _evaluateAndRender(); saidAgainst(against); }
 }
 
-/* Something was done by hand that the rules don't allow: it is done, and why it would not be is said (Conor, 2026-12-28).
+/* Something was done by hand that the rules don't allow: it is done, and why it would not be is said.
    `against` is what Battlefield.againstRules answered before it was done ('' for nothing). */
 function saidAgainst(against) {
   if (against) _showSBAToast(`Done, but by the rules ${against}.`);
@@ -910,7 +895,7 @@ function saidAgainst(against) {
 function toggleAttacking(id) {
   const against = Battlefield.againstRules(id, 'attack');
   if (Battlefield.toggleAttacking(id) === false) return;
-  _bfCommit();
+  _evaluateAndRender();
   saidAgainst(against);
 }
 
@@ -924,8 +909,7 @@ function renderAttackedPlayerSelect(p) {
     others.map(pl => `<option value="${escapeAttr(pl.id)}"${pl.id === attacked ? ' selected' : ''}>Attacking ${escapeHtml(pl.name)}</option>`).join('')}</select>`;
 }
 
-// Which attacker a blocking creature blocks: the creatures attacking its controller (Conor,
-// 2026-12-05). Several may block the same attacker; "for each creature blocking it" counts them.
+// Which attacker a blocking creature blocks: the creatures attacking its controller. Several may block the same attacker; "for each creature blocking it" counts them.
 function renderBlockedAttackerSelect(p) {
   const states = Battlefield.getAllFinalStates();
   const ids = Battlefield._attackersOnBlocker(p.id, states);
@@ -938,26 +922,16 @@ function renderBlockedAttackerSelect(p) {
     }).join('')}</select>`;
 }
 
-function setBlockedAttacker(id, attackerId) {
-  Battlefield.setBlockedAttacker(id, attackerId);
-  _bfCommit();
-}
-
-function setAttackingPlayer(id, playerId) {
-  Battlefield.setAttackingPlayer(id, playerId);
-  _bfCommit();
-}
-
 function toggleBlocking(id) {
   const against = Battlefield.againstRules(id, 'block');
   if (Battlefield.toggleBlocking(id) === false) return;
-  _bfCommit();
+  _evaluateAndRender();
   saidAgainst(against);
 }
 
 function flipCard(id) {
   const against = Battlefield.againstRules(id, 'transform');
-  if (Battlefield.transform(id)) { _bfCommit(); saidAgainst(against); }
+  if (Battlefield.transform(id)) { _evaluateAndRender(); saidAgainst(against); }
 }
 
 function setFaceDown(permId, mode) {

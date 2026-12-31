@@ -137,10 +137,7 @@ const TypeCatalog = {
       "Vibranium"
     ]),
     // CR 205.3h
-    enchantment: new Set([
-      "Aura", "Background", "Cartouche", "Case", "Class", "Curse", "Plan", "Role", "Room", "Rune",
-      "Saga", "Shard", "Shrine"
-    ]),
+    enchantment: new Set([ "Aura", "Background", "Cartouche", "Case", "Class", "Curse", "Plan", "Role", "Room", "Rune", "Saga", "Shard", "Shrine" ]),
     // CR 205.3i
     land: new Set([
       "Cave", "Desert", "Forest", "Gate", "Island", "Lair", "Locus", "Mine", "Mountain", "Plains",
@@ -160,9 +157,7 @@ const TypeCatalog = {
       "Worzel", "Wrenn", "Xenagos", "Yanggu", "Yanling", "Zariel"
     ]),
     // CR 205.3k
-    spell: new Set([
-      "Adventure", "Arcane", "Lesson", "Omen", "Trap"
-    ]),
+    spell: new Set([ "Adventure", "Arcane", "Lesson", "Omen", "Trap" ]),
     // CR 205.3n
     planar: new Set([
       "Alara", "Alfava Metraxis", "Amonkhet", "Androzani Minor", "Antausia", "Apalapucia",
@@ -179,13 +174,9 @@ const TypeCatalog = {
       "Zendikar", "Zhalfir"
     ]),
     // CR 205.3p
-    dungeon: new Set([
-      "Undercity"
-    ]),
+    dungeon: new Set([ "Undercity" ]),
     // CR 205.3q
-    battle: new Set([
-      "Siege"
-    ]),
+    battle: new Set([ "Siege" ]),
   },
 
   /* Subtypes printed on cards that CR 205.3 does not list: Un-cards, playtest and other cards
@@ -213,10 +204,7 @@ const TypeCatalog = {
 
   /* Every dungeon there is (CR 309), by name: how many different ones a player can have completed. Written with the lists above
      (`run.py --catalog`), and added to by the site itself as they are (cards-types.js). */
-  dungeonNames: new Set([
-    "Baldur's Gate Wilderness", "Dungeon of the Mad Mage", "Lost Mine of Phandelver",
-    "Tomb of Annihilation", "Undercity"
-  ]),
+  dungeonNames: new Set([ "Baldur's Gate Wilderness", "Dungeon of the Mad Mage", "Lost Mine of Phandelver", "Tomb of Annihilation", "Undercity" ]),
   // (They come from the network or storage.) Returns those that were new.
   addDungeons(names) {
     const added = (Array.isArray(names) ? names : []).filter(n => typeof n === 'string' && /^\p{L}[\p{L}\p{N}'’:,\- ]{0,79}$/u.test(n) && !this.dungeonNames.has(n));
@@ -481,32 +469,20 @@ TypeCatalog.loaded = true;
 
 /* [KEY: TEXT-CHANGE-WORDS] — Words that text-changing effects can target */
 const COLOR_WORDS = ['white', 'blue', 'black', 'red', 'green'];
-const BASIC_LAND_TYPE_WORDS = ['plains', 'island', 'swamp', 'mountain', 'forest'];
-
-/* Text-change category constants for changeType param */
-const TEXT_CHANGE_TYPES = {
-  COLOR_OR_LAND: 'color_or_land',
-  LAND_ONLY: 'land_only',
-  COLOR_ONLY: 'color_only',
-  CREATURE_TYPE: 'creature_type',
-  COLOR_GLOBAL: 'color_global',
-  EXCHANGE_TEXT: 'exchange_text',
-  VOLRATH_TEXT: 'volrath_text',
-};
 /* [END: TEXT-CHANGE-WORDS] */
 
 /* [KEY: LAYERS] */
 const LAYERS = [
-  { id: '1',  name: 'Copy/Mutate Effects',    cr: '613.1a', active: true  },
-  { id: '2',  name: 'Control',         cr: '613.1b', active: true  },
-  { id: '3',  name: 'Text',            cr: '613.1c', active: true  },
-  { id: '4',  name: 'Type',            cr: '613.1d', active: true  },
-  { id: '5',  name: 'Color',           cr: '613.1e', active: true  },
-  { id: '6',  name: 'Abilities',       cr: '613.1f', active: true  },
-  { id: '7a', name: 'P/T CDAs',        cr: '613.4a', active: true  },
-  { id: '7b', name: 'P/T Set',         cr: '613.4b', active: true  },
-  { id: '7c', name: 'P/T Modify',      cr: '613.4c', active: true  },
-  { id: '7d', name: 'P/T Switch',      cr: '613.4d', active: true  },
+  { id: '1',  name: 'Copy/Mutate Effects',    cr: '613.1a' },
+  { id: '2',  name: 'Control',         cr: '613.1b' },
+  { id: '3',  name: 'Text',            cr: '613.1c' },
+  { id: '4',  name: 'Type',            cr: '613.1d' },
+  { id: '5',  name: 'Color',           cr: '613.1e' },
+  { id: '6',  name: 'Abilities',       cr: '613.1f' },
+  { id: '7a', name: 'P/T CDAs',        cr: '613.4a' },
+  { id: '7b', name: 'P/T Set',         cr: '613.4b' },
+  { id: '7c', name: 'P/T Modify',      cr: '613.4c' },
+  { id: '7d', name: 'P/T Switch',      cr: '613.4d' },
 ];
 
 const LAYER_MAP = Object.fromEntries(LAYERS.map(l => [l.id, l]));
@@ -549,177 +525,64 @@ const EFFECT_TYPE = {
    `scope: 'global'`   — applies to all matching permanents.
    `affectsSelf: true`  — "all" / "each" wording → source card included.
    `affectsSelf: false` — "other" / "each other" → source card excluded. */
+const _textChange = (params, more) => ({ layer: '3', type: EFFECT_TYPE.TEXT_CHANGE, params, appliesTo: null, scope: 'targeted', ...more });
+const _isWhiteWithoutUpkeep = (p) => (p.types || []).includes('Enchantment') && (p.colors || []).includes('W') &&
+  !(p.abilities || []).some(a => /^cumulative upkeep\b/i.test(String(a)));
+
 const KNOWN_ABILITY_EFFECTS = {
+  // Swirl the Mists. (The choice makes no effect; its line is here so that it counts as read.)
+  'as this enchantment enters, choose a color word.': () => [],
+  'all instances of color words in the text of spells and permanents are changed to the chosen color word.': () => [
+    _textChange({ changeType: 'color_global', replacements: [], chosenColor: null },
+      { appliesTo: () => true, scope: 'global', affectsSelf: false, appliesToSpells: true, appliesToPermanents: true,
+        desc: 'All color words in the text of spells and permanents are changed to the chosen color.' })],
 
-  /* === Text-Changing Effects (Layer 3) ===
-     These use TEXT_CHANGE type. The UI prompts for target and replacement words.
-     params.changeType: 'color_or_land' | 'land_only' | 'color_only' — controls which words are editable.
-     params.replacements: [{from, to}] — filled by UI at add-time. */
+  // Deadpool, Trading Card
+  'as this card enters, you may exchange his text box and another creature\'s.': () => [
+    _textChange({ changeType: 'exchange_text', exchangeTargetId: null }, { desc: 'Exchange this card\'s text box with target creature\'s text box.' })],
 
-  /* Color OR land type text change on permanent — targeted
-     (Mind Bend) */
-  'change the text of target permanent by replacing all instances of one color word with another or one basic land type with another.': [
-    { layer: '3', type: EFFECT_TYPE.TEXT_CHANGE,
-      params: { changeType: 'color_or_land', replacements: [] },
-      appliesTo: null, scope: 'targeted',
-      desc: 'Change one color word or basic land type word in target permanent\'s text to another.' },
-  ],
-  /* Same but "until end of turn" variant (Trait Doctoring, Whim of Volrath) */
-  'change the text of target permanent by replacing all instances of one color word with another or one basic land type with another until end of turn.': [
-    { layer: '3', type: EFFECT_TYPE.TEXT_CHANGE,
-      params: { changeType: 'color_or_land', replacements: [] },
-      appliesTo: null, scope: 'targeted',
-      desc: 'Change one color word or basic land type word in target permanent\'s text to another.' },
-  ],
+  // New Blood
+  'gain control of target creature. change the text of that creature by replacing all instances of one creature type with vampire.': () => [
+    _textChange({ changeType: 'creature_type', replacements: [], toType: 'Vampire', targetRestriction: (p) => p.types.includes('Creature') },
+      { desc: 'Change all instances of a chosen creature type in target creature\'s text to Vampire.' })],
 
-  /* Land-only text change on spell/permanent — targeted (Magical Hack) */
-  'change the text of target spell or permanent by replacing all instances of one basic land type with another.': [
-    { layer: '3', type: EFFECT_TYPE.TEXT_CHANGE,
-      params: { changeType: 'land_only', replacements: [] },
-      appliesTo: null, scope: 'targeted',
-      desc: 'Change one basic land type word in target spell or permanent\'s text to another.' },
-  ],
+  // Volrath's Shapeshifter
+  'as long as the top card of your graveyard is a creature card, this creature has the full text of that card and has the text "{2}: discard a card."': () => [
+    _textChange({ changeType: 'volrath_text', graveyardCard: null },
+      { selfTarget: true, _sourceAbilityText: 'as long as the top card of your graveyard is a creature card',
+        desc: 'This creature has the full text, name, mana cost, color, types, P/T of the top creature card of your graveyard (and adds its own abilities).' })],
 
-  /* Color-only text change on spell/permanent — targeted
-     (Sleight of Mind, Alter Reality, Glamerdye) */
-  'change the text of target spell or permanent by replacing all instances of one color word with another.': [
-    { layer: '3', type: EFFECT_TYPE.TEXT_CHANGE,
-      params: { changeType: 'color_only', replacements: [] },
-      appliesTo: null, scope: 'targeted',
-      desc: 'Change one color word in target spell or permanent\'s text to another.' },
-  ],
+  // Balduvian Shaman, as its fired ability is written (no "{T}: ", "That enchantment" read as its target): until then it does nothing.
+  'change the text of target white enchantment you control that doesn\'t have cumulative upkeep by replacing all instances of one color word with another. target white enchantment you control gains "cumulative upkeep {1}."': () => [
+    _textChange({ changeType: 'color_only', replacements: [] }, { targetRestriction: _isWhiteWithoutUpkeep, youControlRequired: true,
+      desc: 'Change one color word in target white enchantment\'s text to another. (Must not have cumulative upkeep.)' }),
+    { layer: '6', type: EFFECT_TYPE.ADD_ABILITY, params: { ability: 'Cumulative upkeep {1}' }, targetRestriction: _isWhiteWithoutUpkeep,
+      appliesTo: null, scope: 'targeted', youControlRequired: true, desc: 'That enchantment gains "Cumulative upkeep {1}".' }],
 
-  /* Color or land text change on spell/permanent — targeted (Crystal Spray) */
-  'change the text of target spell or permanent by replacing all instances of one color word with another or one basic land type with another until end of turn.': [
-    { layer: '3', type: EFFECT_TYPE.TEXT_CHANGE,
-      params: { changeType: 'color_or_land', replacements: [] },
-      appliesTo: null, scope: 'targeted',
-      desc: 'Change one color word or basic land type word in target spell or permanent\'s text to another.' },
-  ],
-
-  /* === Special text-change abilities === */
-
-  /* Swirl the Mists: global color word replacement */
-  /* ETB instruction — no effect object, just marks the line as handled so the early return fires */
-  'as this enchantment enters, choose a color word.': [],
-  'all instances of color words in the text of spells and permanents are changed to the chosen color word.': [
-    { layer: '3', type: EFFECT_TYPE.TEXT_CHANGE,
-      params: { changeType: 'color_global', replacements: [], chosenColor: null },
-      appliesTo: (p) => true, scope: 'global', affectsSelf: false,
-      appliesToSpells: true, appliesToPermanents: true,
-      desc: 'All color words in the text of spells and permanents are changed to the chosen color.' },
-  ],
-
-  /* Deadpool, Trading Card: exchange text box on ETB */
-  'as this card enters, you may exchange his text box and another creature\'s.': [
-    { layer: '3', type: EFFECT_TYPE.TEXT_CHANGE,
-      params: { changeType: 'exchange_text', exchangeTargetId: null },
-      appliesTo: null, scope: 'targeted',
-      desc: 'Exchange this card\'s text box with target creature\'s text box.' },
-  ],
-
-  /* New Blood: creature type text change to Vampire */
-  'gain control of target creature. change the text of that creature by replacing all instances of one creature type with vampire.': [
-    { layer: '3', type: EFFECT_TYPE.TEXT_CHANGE,
-      params: { changeType: 'creature_type', replacements: [], toType: 'Vampire',
-                targetRestriction: (p) => p.types.includes('Creature') },
-      appliesTo: null, scope: 'targeted',
-      desc: 'Change all instances of a chosen creature type in target creature\'s text to Vampire.' },
-  ],
-
-  /* Exchange of Words: handled entirely via triggered ability pseudo-permanent.
-     No static effect is created when Exchange of Words enters — the exchange_text
-     effect is injected onto the TRIGGER pseudo-permanent when the ETB ability fires.
-     (See fireTriggeredAbility in ui.js.) */
-
-  /* Volrath's Shapeshifter: gets characteristics of top creature card of graveyard */
-  'as long as the top card of your graveyard is a creature card, this creature has the full text of that card and has the text "{2}: discard a card."': [
-    { layer: '3', type: EFFECT_TYPE.TEXT_CHANGE,
-      params: { changeType: 'volrath_text', graveyardCard: null },
+  // Marvin, Murderous Mimic
+  'this card has all activated abilities of creatures you control that don\'t have the same name as this creature.': () => [
+    { layer: '6', type: EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS, params: { requireType: 'Creature', sameController: true, differentName: true },
       appliesTo: null, scope: 'targeted', selfTarget: true,
-      _sourceAbilityText: 'as long as the top card of your graveyard is a creature card',
-      desc: 'This creature has the full text, name, mana cost, color, types, P/T of the top creature card of your graveyard (and adds its own abilities).' },
-  ],
+      desc: 'This creature has all activated abilities of each other permanent that doesn\'t share a name with it.' }],
 
-  /* Balduvian Shaman: color text change on white enchantment + grants cumulative upkeep.
-     The fired ability's text, as _addAbilityPseudo writes it (no "{T}: ", "That enchantment" read as
-     its target): until it is activated it does nothing. */
-  'change the text of target white enchantment you control that doesn\'t have cumulative upkeep by replacing all instances of one color word with another. target white enchantment you control gains "cumulative upkeep {1}."': [
-    // (The restriction on the effects themselves, as the target pickers and _pinAbilityEffectsToSource
-    // read it: unpicked, the cumulative upkeep landed on the Shaman.)
-    { layer: '3', type: EFFECT_TYPE.TEXT_CHANGE,
-      params: { changeType: 'color_only', replacements: [] },
-      targetRestriction: (p) => (p.types || []).includes('Enchantment') && (p.colors || []).includes('W') &&
-        !(p.abilities || []).some(a => /^cumulative upkeep\b/i.test(String(a))),
-      appliesTo: null, scope: 'targeted', youControlRequired: true,
-      desc: 'Change one color word in target white enchantment\'s text to another. (Must not have cumulative upkeep.)' },
-    { layer: '6', type: EFFECT_TYPE.ADD_ABILITY,
-      params: { ability: 'Cumulative upkeep {1}' },
-      targetRestriction: (p) => (p.types || []).includes('Enchantment') && (p.colors || []).includes('W') &&
-        !(p.abilities || []).some(a => /^cumulative upkeep\b/i.test(String(a))),
-      appliesTo: null, scope: 'targeted', youControlRequired: true,
-      desc: 'That enchantment gains "Cumulative upkeep {1}".' },
-  ],
-
-  /* Artificial Evolution: creature type text change */
-  'change the text of target spell or permanent by replacing all instances of one creature type with another. the new creature type can\'t be wall.': [
-    { layer: '3', type: EFFECT_TYPE.TEXT_CHANGE,
-      params: { changeType: 'creature_type', replacements: [], excludeTypes: ['Wall'] },
-      appliesTo: null, scope: 'targeted',
-      desc: 'Change one creature type word in target spell or permanent\'s text to another. (Wall cannot be chosen.)' },
-  ],
-
-  /* === Equipment / Trait Effects === */
-
-  /* === Ability-Granting Effects (Layer 6) === */
-
-  /* Marvin, Murderous Mimic: gains all activated abilities of other creatures
-     that don't share a name with this card. Self-targeted Layer 6 effect. */
-  'this card has all activated abilities of creatures you control that don\'t have the same name as this creature.': [
-    { layer: '6', type: EFFECT_TYPE.GAIN_ACTIVATED_FROM_OTHERS,
-      params: { requireType: 'Creature', sameController: true, differentName: true },
-      appliesTo: null, scope: 'targeted', selfTarget: true,
-      desc: 'This creature has all activated abilities of each other permanent that doesn\'t share a name with it.' },
-  ],
-
-  /* Necrotic Ooze: gains all activated abilities of all creature cards in all graveyards.
-     Two keys: raw oracle text form and the form after "as long as … , it" normalization. */
-  'as long as this creature is on the battlefield, it has all activated abilities of all creature cards in all graveyards.': [
-    { layer: '6', type: EFFECT_TYPE.GAIN_ACTIVATED_FROM_GRAVEYARDS,
-      params: {},
-      appliesTo: null, scope: 'targeted', selfTarget: true,
-      desc: 'This creature has all activated abilities of all creature cards in all graveyards.' },
-  ],
-  'this card has all activated abilities of all creature cards in all graveyards.': [
-    { layer: '6', type: EFFECT_TYPE.GAIN_ACTIVATED_FROM_GRAVEYARDS,
-      params: {},
-      appliesTo: null, scope: 'targeted', selfTarget: true,
-      desc: 'This creature has all activated abilities of all creature cards in all graveyards.' },
-  ],
-
-  /* === Control-Changing Effects (Layer 2) ===
-     params.newController is set at parse time to who controls the spell or ability. */
-
-  'you control enchanted creature.': [
-    { layer: '2', type: EFFECT_TYPE.CONTROL,
-      params: { newController: null, useSourceController: true },
-      appliesTo: null, scope: 'targeted',
-      desc: 'You control enchanted creature.' },
-  ],
-
-  'you control enchanted permanent.': [
-    { layer: '2', type: EFFECT_TYPE.CONTROL,
-      params: { newController: null, useSourceController: true },
-      appliesTo: null, scope: 'targeted',
-      desc: 'You control enchanted permanent.' },
-  ],
-
-  'you control enchanted artifact.': [
-    { layer: '2', type: EFFECT_TYPE.CONTROL,
-      params: { newController: null, useSourceController: true },
-      appliesTo: null, scope: 'targeted',
-      desc: 'You control enchanted artifact.' },
-  ],
-
+  // Necrotic Ooze
+  'as long as this creature is on the battlefield, it has all activated abilities of all creature cards in all graveyards.': () => [
+    { layer: '6', type: EFFECT_TYPE.GAIN_ACTIVATED_FROM_GRAVEYARDS, params: {}, appliesTo: null, scope: 'targeted', selfTarget: true,
+      desc: 'This creature has all activated abilities of all creature cards in all graveyards.' }],
 };
+
+// "Change the text of target [spell or] permanent by replacing all instances of one color word / basic land type / creature type with
+// another": Mind Bend, Magical Hack, Sleight of Mind, Crystal Spray, Artificial Evolution, … The site asks for the target and the words.
+const _TEXT_CHANGE_RE = /^change the text of target (permanent|spell or permanent) by replacing all instances of one (?:(color word) with another or one basic land type|color word|(basic land type)|(creature type)) with another(?: until end of turn)?\.( the new creature type can't be wall\.)?$/;
+
+/* The effects of an ability this file knows, made anew for each card that has it, or null. */
+function knownAbilityEffects(line) {
+  if (Object.hasOwn(KNOWN_ABILITY_EFFECTS, line)) return KNOWN_ABILITY_EFFECTS[line]();
+  const m = line.match(_TEXT_CHANGE_RE);
+  if (!m) return null;
+  const [, target, both, land, creature, noWall] = m;
+  return [_textChange({ changeType: both ? 'color_or_land' : land ? 'land_only' : creature ? 'creature_type' : 'color_only', replacements: [],
+    ...(noWall && { excludeTypes: ['Wall'] }) },
+    { desc: `Change one ${both ? 'color word or basic land type word' : land ? 'basic land type word' : creature ? 'creature type word' : 'color word'} in target ${target}'s text to another.${noWall ? ' (Wall cannot be chosen.)' : ''}` })];
+}
 /* [END: KNOWN-ABILITIES] */

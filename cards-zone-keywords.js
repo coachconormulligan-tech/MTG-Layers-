@@ -105,7 +105,7 @@ function _reachesZoneCard(effect, permanent, state, allStates) {
     const pick = src && src._zoneCardPick;
     return !!pick && pick.name === permanent.name && pick.owner === permanent.owner && permanent.zone === 'graveyard';
   }
-  if (src && src._firedAtGraveyards && permanent.zone === 'graveyard') {
+  if (src?._firedAtGraveyards && permanent.zone === 'graveyard') {
     const then = src._firedAtGraveyards.find(g => g.id === permanent.owner);
     if (!then || !then.graveyard.some(c => c.name === permanent.name)) return false;
   }

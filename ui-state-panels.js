@@ -146,7 +146,7 @@ function _adjustGameStat(key, delta) {
   _gsCommit();
 }
 
-/* A number stops where more of it changes nothing (Conor, 2026-12-27): the Ring has four abilities, ten poison counters lose the game (CR 104.3d),
+/* A number stops where more of it changes nothing: the Ring has four abilities, ten poison counters lose the game (CR 104.3d),
    and what counts completed dungeons counts differently named ones, so no more than there are. */
 const _statMost = (key) => key === 'poisonCounters' ? 10 : key === 'hasCompletedDungeon' ? TypeCatalog.dungeonNames.size : Infinity;
 const RING_MOST = 4;
@@ -218,7 +218,7 @@ function renderGameStatePanel() {
   const panel = document.getElementById('game-state-panel');
   if (!panel) return;
   const gs = Battlefield.gameState;
-  // A counter this player can't get (Solemnity, Melira's poison): the reason is under the rows, and the "+" works all the same (Conor, 2026-12-28).
+  // A counter this player can't get (Solemnity, Melira's poison): the reason is under the rows, and the "+" works all the same.
   const stopText = (key) => {
     const stop = PLAYER_COUNTER_STATS[key] && Battlefield.playerCounterStop(Battlefield.activePlayerId, PLAYER_COUNTER_STATS[key]);
     return stop ? `By the rules this player can't get ${stop.kind === 'all' ? '' : stop.kind + ' '}counters: ${stop.by}.` : '';

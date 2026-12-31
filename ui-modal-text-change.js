@@ -122,7 +122,7 @@ function openSwirlModal(permId, effect) {
 function applySwirlColor(permId, color) {
   Battlefield.setSwirlColor(permId, color);
   closeTextChangeModal();
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 /* --- Exchange of Words / Deadpool modal --- */
@@ -134,7 +134,7 @@ function openExchangeModal(permId, effect) {
     if (p.isManualEffect) return false;
     // Only the top of a mutate stack is selectable
     const stack = Battlefield.getStack(p.id);
-    if (stack && stack.length >= 2 && stack[0] !== p.id) return false;
+    if (stack?.length >= 2 && stack[0] !== p.id) return false;
     const fs = finalStates.get(p.id);
     return fs ? fs.types.includes('Creature') : p.printedTypes.includes('Creature');
   });
@@ -200,7 +200,7 @@ function exchangeTargetChanged() {
 function applyDeadpoolTarget(sourceId, targetId) {
   Battlefield.setDeadpoolTarget(sourceId, targetId);
   closeTextChangeModal();
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 function applyExchangeTargets(sourceId) {
@@ -209,7 +209,7 @@ function applyExchangeTargets(sourceId) {
   if (!a || !b || a === b) return;
   Battlefield.setExchangeTargets(sourceId, a, b);
   closeTextChangeModal();
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 /* ===== Exchange Control Modal ===== */
@@ -343,7 +343,7 @@ function applyExchangeControlSelf(sourceId, selfId, upToOne) {
   if (targetId && exchangeControlPairProblemFor(sourceId, selfId, targetId)) return;
   Battlefield.setExchangeControlTargets(sourceId, selfId, targetId || null);
   closeExchangeControlModal();
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 function applyExchangeControlTwo(sourceId) {
@@ -352,7 +352,7 @@ function applyExchangeControlTwo(sourceId) {
   if (!a || !b || exchangeControlPairProblemFor(sourceId, a, b)) return;
   Battlefield.setExchangeControlTargets(sourceId, a, b);
   closeExchangeControlModal();
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 /* --- Creature type text-change modal (Artificial Evolution, New Blood) --- */
@@ -681,8 +681,7 @@ function renderTextReplacements() {
     if (isCreatureType) {
       const fromPlural = pluralizeCreatureType(r.from);
       const toPlural = pluralizeCreatureType(r.to);
-      if (fromPlural.toLowerCase() !== r.from.toLowerCase() ||
-          toPlural.toLowerCase() !== r.to.toLowerCase()) {
+      if (fromPlural.toLowerCase() !== r.from.toLowerCase() || toPlural.toLowerCase() !== r.to.toLowerCase()) {
         pluralInfo = `<div class="dim" style="font-size:0.85em;margin-left:4px;">(also: ${escapeHtml(fromPlural)} \u2192 ${escapeHtml(toPlural)})</div>`;
       }
     }
@@ -725,7 +724,7 @@ function applyTextChange() {
   if (targetSelect && !targetId) { alert('Please select a target permanent.'); return; }
   Battlefield.setTextChangeConfig(_textModalSourceId, targetId, _textModalReplacements);
   closeTextChangeModal();
-  _evalAndRender();
+  _evaluateAndRender();
 }
 
 function closeTextChangeModal() {

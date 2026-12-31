@@ -1,5 +1,14 @@
 /* cards-helpers.js — small misc helpers used across the cards modules. */
 
+/* Strip MTG reminder text (text in parentheses) from oracle text.
+   Lines that become empty after stripping are removed. */
+function _stripReminderText(text) {
+  return (text || '').split('\n').map(line => line.replace(/\([^)]+\)/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+}
+
+/* Upper-cases the first letter of a sentence that is shown, and nothing else ("+1/+1", "{T}: ..." stay as they are). */
+function capitalizeFirst(str) { return str == null ? str : String(str).charAt(0).toUpperCase() + String(str).slice(1); }
+
 function _parseWordNumber(word) {
   const map = { one: 1, once: 1, two: 2, twice: 2, three: 3, thrice: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
   const n = map[word.toLowerCase()];
@@ -360,7 +369,7 @@ function _keywordTriggers(line, following) {
   });
 }
 // "I, II — Choose one —" (Life of Toshiro Umezawa), "I, II, III — Choose one at random —" (Summon: Magus Sisters): a Saga chapter with
-// modes is fired, its mode and target picked then (Conor, 2026-12-23); every other chapter applies by its lore counter. Returns the
+// modes is fired, its mode and target picked then; every other chapter applies by its lore counter. Returns the
 // chapter's numbers, or null.
 function _modalChapterNumbers(text) {
   const m = String(text || '').trim().match(/^([IVXLC]+(?:\s*,\s*[IVXLC]+)*)\s*\u2014\s*choose\s+(?:one or (?:both|more)|one|two|three|four|any number|up to \w+)(?: at random)?\s*[.\u2014]?$/i);
@@ -858,9 +867,7 @@ function _lockFireTimeBasePT(text, states, sourceId) {
       if (n == null && own) {
         const me = (Battlefield.players || []).find(pl => pl.id === (src.controller || 'player_0'));
         n = ((me && me.graveyard) || []).filter(c => _zoneCardMatchesQualifier(_cardAsThere(c, me.id, 'graveyard'), own[1])).length;
-      } else if (n == null && /^\w+ (?:you control|on the battlefield)$/i.test(desc.trim())) {
-        n = _computeCountClause(desc, states, src);
-      }
+      } else if (n == null && /^\w+ (?:you control|on the battlefield)$/i.test(desc.trim())) n = _computeCountClause(desc, states, src);
     } else if (/^other creatures you control$/i.test(desc.trim())) {
       n = 0;
       for (const [id, st] of states) {
@@ -892,13 +899,10 @@ function _lockFireTimeBasePT(text, states, sourceId) {
 function _fireTimeTargetPowerBound(text, states, sourceId) {
   const src = states && states.get(sourceId);
   if (!src || !/\b(?:lesser power|(?:power|toughness) less than)\b/i.test(text)) return text;
-  if (text.includes('"')) {
-    return text.split('"').map((seg, i) => i % 2 ? seg : _fireTimeTargetPowerBound(seg, states, sourceId)).join('"');
-  }
+  if (text.includes('"')) return text.split('"').map((seg, i) => i % 2 ? seg : _fireTimeTargetPowerBound(seg, states, sourceId)).join('"');
   const p = src.power || 0;
   const bound = (n, stat) => `with ${(stat || 'power').toLowerCase()} ${n} or less`;
-  text = text.replace(/\b(target\b[^.;\n]*?)\bwith (equal or )?lesser power\b/gi,
-    (_, pre, eq) => pre + bound(eq ? p : p - 1));
+  text = text.replace(/\b(target\b[^.;\n]*?)\bwith (equal or )?lesser power\b/gi, (_, pre, eq) => pre + bound(eq ? p : p - 1));
   const name = String(src.name || '').toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const short = name.split(',')[0];
   const self = `this (?:creature|card|permanent|artifact|enchantment)|${name}${short !== name ? '|' + short : ''}`;

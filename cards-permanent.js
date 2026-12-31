@@ -64,9 +64,8 @@ function _cmcFromManaCost(manaCost) {
   let total = 0;
   for (const m of manaCost.matchAll(/\{([^}]+)\}/g)) {
     const sym = m[1];
-    if (/^\d+$/.test(sym)) {
-      total += parseInt(sym);
-    } else if (/^[XYZ]$/.test(sym)) {
+    if (/^\d+$/.test(sym)) total += parseInt(sym);
+    else if (/^[XYZ]$/.test(sym)) {
       // variable mana contributes 0
     } else if (/^\d+\//.test(sym)) {
       total += parseInt(sym.split('/')[0]); // twobrid: {2/W} → 2
@@ -107,7 +106,7 @@ function _roomFacesOf(card) {
 /* A Room as an object has it: { faces, extra, name, colors }. extra: the lines a copy effect's "except" gave the whole permanent; name /
    colors: set by one, whatever is locked. The halves and these are copied (CR 709.5), which doors are open is not (709.5c). */
 function _roomOfCard(card) {
-  if (card && card.room) return card.room;
+  if (card?.room) return card.room;
   const faces = _roomFacesOf(card);
   return faces && { faces, extra: [] };
 }
@@ -161,83 +160,28 @@ function _resolveCardFace(card, faceIndex) {
     };
   }
 
-  if (TRANSFORMABLE_LAYOUTS.has(layout) || layout === 'flip') {
-    // Transform/MDFC: use the specified face's data. Flip cards (Student of Elements //
-    // Tobita) likewise have one face active at a time; both faces share the card's image.
-    const face = faces[faceIndex] || faces[0];
-    return {
-      ...card,
-      name: face.name || card.name,
-      oracle_text: face.oracle_text || '',
-      type_line: face.type_line || card.type_line || '',
-      power: face.power,
-      toughness: face.toughness,
-      colors: face.colors || card.colors || [],
-      mana_cost: face.mana_cost || '',
-      image_uris: face.image_uris || card.image_uris || null,
-      _activeFace: faceIndex,
-      _isFaceResolved: true,
-    };
-  }
-
-  if (layout === 'battle') {
-    // Battles: front face is the battle, back face is what it transforms into
-    const face = faces[faceIndex] || faces[0];
-    return {
-      ...card,
-      name: faceIndex === 0 ? card.name : face.name || card.name,
-      oracle_text: face.oracle_text || '',
-      type_line: face.type_line || card.type_line || '',
-      power: face.power,
-      toughness: face.toughness,
-      colors: face.colors || card.colors || [],
-      mana_cost: face.mana_cost || card.mana_cost || '',
-      image_uris: face.image_uris || card.image_uris || null,
-      _activeFace: faceIndex,
-      _isFaceResolved: true,
-    };
-  }
-
-  // Chooseable-face (split/aftermath): use the specific face's data like transform
-  if (CHOOSEABLE_FACE_LAYOUTS.has(layout)) {
-    const face = faces[faceIndex] || faces[0];
-    return {
-      ...card,
-      name: face.name || card.name,
-      oracle_text: face.oracle_text || '',
-      type_line: face.type_line || card.type_line || '',
-      power: face.power,
-      toughness: face.toughness,
-      colors: face.colors || card.colors || [],
-      mana_cost: face.mana_cost || '',
-      image_uris: card.image_uris || face.image_uris || null,
-      _activeFace: faceIndex,
-      _isFaceResolved: true,
-    };
-  }
+  const asFace = (index, face = faces[index] || faces[0]) => ({
+    ...card,
+    name: face.name || card.name,
+    oracle_text: face.oracle_text || '',
+    type_line: face.type_line || card.type_line || '',
+    power: face.power,
+    toughness: face.toughness,
+    colors: face.colors || card.colors || [],
+    mana_cost: face.mana_cost || '',
+    // (The halves of a split card share the card's picture; the sides of the others have one each, or both the card's: flip cards.)
+    image_uris: (CHOOSEABLE_FACE_LAYOUTS.has(layout) ? card.image_uris || face.image_uris : face.image_uris || card.image_uris) || null,
+    _activeFace: index,
+    _isFaceResolved: true,
+  });
+  if (TRANSFORMABLE_LAYOUTS.has(layout) || CHOOSEABLE_FACE_LAYOUTS.has(layout) || layout === 'flip' || layout === 'battle') return asFace(faceIndex);
 
   // Double-faced tokens: use the requested side, or the playable one when the requested side
   // isn't a permanent ("Angel // Angel" has a bare 'Token' back; "City's Blessing // Elemental"
   // has a 'Card' front). With no playable side (minigame cards) fall through unchanged.
   if (layout === 'double_faced_token') {
     const playable = _playableTokenFaces(card);
-    if (playable.length) {
-      const idx = playable.includes(faceIndex) ? faceIndex : playable[0];
-      const face = faces[idx];
-      return {
-        ...card,
-        name: face.name || card.name,
-        oracle_text: face.oracle_text || '',
-        type_line: face.type_line || '',
-        power: face.power,
-        toughness: face.toughness,
-        colors: face.colors || card.colors || [],
-        mana_cost: face.mana_cost || '',
-        image_uris: face.image_uris || card.image_uris || null,
-        _activeFace: idx,
-        _isFaceResolved: true,
-      };
-    }
+    if (playable.length) return asFace(playable.includes(faceIndex) ? faceIndex : playable[0]);
   }
 
   // Room (and other fallback layouts): combine oracle text from all faces
@@ -304,7 +248,7 @@ function createPermanent(card, timestamp, opts = {}) {
   _addIntrinsicLandMana(perm.printedAbilities, perm.printedSubtypes);
 
   // Store multi-face info for transform/flip support
-  if (card.card_faces && card.card_faces.length >= 2) {
+  if (card.card_faces?.length >= 2) {
     const layout = card.layout || '';
     perm.isMultiFace = true;
     perm.cardLayout = layout;
@@ -562,11 +506,7 @@ function _parseLevelerLevels(abilities, printedPower, printedToughness) {
 
   const brackets = [];
   // Bracket 0: level 0, before any LEVEL line: the printed P/T and the always-active "Level up {cost}" line
-  brackets.push({
-    min: 0, max: 0,
-    power: printedPower, toughness: printedToughness,
-    abilityIndices: [levelUpIdx],
-  });
+  brackets.push({ min: 0, max: 0, power: printedPower, toughness: printedToughness, abilityIndices: [levelUpIdx], });
 
   let currentBracket = null;
   const abilityIndexToBracket = new Map([[levelUpIdx, 0]]);
@@ -578,11 +518,7 @@ function _parseLevelerLevels(abilities, printedPower, printedToughness) {
       const minLevel = parseInt(levelMatch[1], 10);
       const op = levelMatch[2]; // '-' for range, '+' for open-ended
       const maxLevel = op === '+' ? Infinity : parseInt(levelMatch[3], 10);
-      currentBracket = {
-        min: minLevel, max: maxLevel,
-        power: null, toughness: null,
-        abilityIndices: [],
-      };
+      currentBracket = { min: minLevel, max: maxLevel, power: null, toughness: null, abilityIndices: [] };
       brackets.push(currentBracket);
       // The LEVEL line itself maps to this bracket
       abilityIndexToBracket.set(i, brackets.length - 1);
@@ -669,9 +605,9 @@ function _parseSpacecraftStations(abilities, hasPTBox, rawOracleText) {
 function _extractOracleCounterTypes(oracleText, subtypes, types) {
   const found = new Set();
   // Auto-add lore counters for Sagas
-  if (subtypes && subtypes.includes('Saga')) found.add('lore');
+  if (subtypes?.includes('Saga')) found.add('lore');
   // Auto-add loyalty counters for Planeswalkers
-  if (types && types.includes('Planeswalker')) found.add('loyalty');
+  if (types?.includes('Planeswalker')) found.add('loyalty');
   if (!oracleText) return [...found];
   // Match P/T counter patterns: +N/+N, -N/-N, +N/+0, etc.
   const ptRegex = /([+-]\d+\/[+-]\d+)\s+counters?\b/gi;

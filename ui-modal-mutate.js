@@ -106,7 +106,7 @@ function applyMutateModal(mutaterId) {
   Battlefield.applyMutate(mutaterId, _mutateSelectedTargetId, position);
   _mutateSelectedTargetId = null;
   closeMutateModal();
-  _evalAndRender();
+  _evaluateAndRender();
   if (Battlefield.inspectedId) selectPermanent(Battlefield.inspectedId);
 }
 
@@ -116,9 +116,5 @@ function closeMutateModal() {
   _mutateSelectedTargetId = null;
 }
 
-function removeMutate(permId) {
-  Battlefield.removeMutate(permId);
-  _evalAndRender();
-}
 /* [END: MODAL-MUTATE] */
 

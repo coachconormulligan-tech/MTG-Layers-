@@ -1,6 +1,6 @@
 /* ui-phone.js — the phone layout.
 
-   The board is the one place on a phone, and what else there is comes over it (Conor, 2026-12-27, after a weather app he likes):
+   The board is the one place on a phone, and what else there is comes over it (after a weather app he likes):
    - the chosen card in short is a strip at the top of the board (renderLayerStrip). Pulled down, or pressed, it brings the
      Layer Inspector down with it and comes to rest at the foot; pulled up it goes back: "layers";
    - "Timestamps" is a handle at the foot; pulled up, the cards in timestamp order come with it (ui-timestamp-cards.js): "timestamps";

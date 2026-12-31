@@ -45,12 +45,12 @@ const _INSTEAD_RE = /^\s*If [^.]*\bwould\b[^.]*\binstead\b/i;
 function _waysToFire(ab) {
   const finish = (text) => {
     const vote = parseVoteOptions(text), withColor = _colorQuestion(text);
-    if (vote && vote.decidedByMost) return vote.options.map(o => ({ text: resolveVoteText(text, [o]) }));
+    if (vote?.decidedByMost) return vote.options.map(o => ({ text: resolveVoteText(text, [o]) }));
     const colorAsked = !!withColor || _SPELL_COLORS_RE.test(text);
     return [{ text: withColor ? withColor('red') : colorAsked ? _writeSpellColors(text, ['red']) : text, colorAsked }];
   };
   if (ab.severalText) return [{ text: ab.severalText, mode: null, several: true }];
-  if (ab.options && ab.options.length >= 2) return ab.options.flatMap((o, mode) => o === null ? [] : finish(o).map(way => ({ ...way, mode })));
+  if (ab.options?.length >= 2) return ab.options.flatMap((o, mode) => o === null ? [] : finish(o).map(way => ({ ...way, mode })));
   return finish(ab.effectText).map(way => ({ ...way, mode: null }));
 }
 
@@ -181,13 +181,7 @@ function _analyzeAlone(card) {
 /* Fires one ability of the card as the page does (ui-abilities.js): the row it makes, or null. */
 function _fireAlone(card, ab, text, states) {
   if (ab.isRenown || ab.isMonstrosity || ab.isEquip || ab.isReconfigure || ab.isFortify) return null;
-  if (ab.isCrew || ab.isSaddle) return Battlefield[ab.isCrew ? 'applyCrew' : 'applySaddle'](card.id, ab.index, ab.fullText) || null;
-  if (ab.kind === 'activated') return Battlefield.addActivatedAbility(card.id, ab.index, text, ab.fullText, states) || null;
-  const row = Battlefield.addTriggeredAbility(card.id, ab.index, text, ab.fullText, states);
-  if (!row) return null;
-  Battlefield.injectTriggeredExchange(row, card.id, text);
-  Battlefield.injectTriggeredBecomesLand(row, card.id, text);
-  return row;
+  return Battlefield.fire(card.id, ab, ab.kind !== 'activated', text, states) || null;
 }
 
 /* What the emblems a row gives do, under the line that gives them. */
@@ -312,17 +306,17 @@ function _aaDescribed(eff) {
       if (p.notLegendary) ex.push("it isn't legendary");
       if (p.keepLegendary) ex.push("it's still legendary");
       if (p.setPT) ex.push(`it's ${p.setPT.power}/${p.setPT.toughness}`);
-      if (p.setColors && p.setColors.length) ex.push(`it's ${p.setColors.map(_aaColorName).join(' and ')}`);
-      if (p.setTypes && p.setTypes.length) ex.push(`it's ${_aaArticle(p.setTypes.join(' '))}${p.setTypes.join(' ')}`);
-      if (p.addTypes && p.addTypes.length) ex.push(`it's also ${p.addTypes.join(' and ')}`);
-      if (p.addSubtypes && p.addSubtypes.length) ex.push(`it's also ${p.addSubtypes.join(' and ')}`);
-      if (p.addSupertypes && p.addSupertypes.length) ex.push(`it's also ${p.addSupertypes.join(' and ')}`);
-      if (p.removeTypes && p.removeTypes.length) ex.push(`it isn't ${p.removeTypes.join(' or ')}`);
+      if (p.setColors?.length) ex.push(`it's ${p.setColors.map(_aaColorName).join(' and ')}`);
+      if (p.setTypes?.length) ex.push(`it's ${_aaArticle(p.setTypes.join(' '))}${p.setTypes.join(' ')}`);
+      if (p.addTypes?.length) ex.push(`it's also ${p.addTypes.join(' and ')}`);
+      if (p.addSubtypes?.length) ex.push(`it's also ${p.addSubtypes.join(' and ')}`);
+      if (p.addSupertypes?.length) ex.push(`it's also ${p.addSupertypes.join(' and ')}`);
+      if (p.removeTypes?.length) ex.push(`it isn't ${p.removeTypes.join(' or ')}`);
       if (p.keepName) ex.push('it keeps its name');
-      if (p.addAbilities && p.addAbilities.length) ex.push('it gains extra abilities');
+      if (p.addAbilities?.length) ex.push('it gains extra abilities');
       if (p.onlyNamedTypes) ex.push('it loses its other card types');
       if (p.keepColors) ex.push('it keeps its colors');
-      if (p.addColors && p.addColors.length) ex.push(`it's also ${p.addColors.map(_aaColorName).join(' and ')}`);
+      if (p.addColors?.length) ex.push(`it's also ${p.addColors.map(_aaColorName).join(' and ')}`);
       if (p.addColorsOfChoice) ex.push("it's also the chosen colors");
       if (p.noManaCost) ex.push('it has no mana cost');
       const base = 'Becomes a copy of another object';

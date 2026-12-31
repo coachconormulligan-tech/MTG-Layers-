@@ -128,7 +128,6 @@ function renderZoneCardSelect(sourceId) {
     ${options.map(c => `<option value="${escapeAttr(c.value)}" ${c === chosen ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
   </select>`;
 }
-function setZoneCardPick(sourceId, value) { Battlefield.setZoneCardPick(sourceId, value); _evaluateAndRender(); }
 /* Soulbond: the creature this one is paired with. */
 function renderPairSelect(permId) {
   const options = getPairCandidates(permId), perm = Battlefield.getPermById(permId);
@@ -139,7 +138,6 @@ function renderPairSelect(permId) {
     ${options.map(t => `<option value="${t.id}" ${t.id === perm.pairedWith ? 'selected' : ''}>${perm.pairedWith === t.id ? 'Paired with ' : ''}${escapeHtml(_refPermDisplayName(t, states))}</option>`).join('')}
   </select>`;
 }
-function setPaired(permId, otherId) { Battlefield.setPaired(permId, otherId || null); _evaluateAndRender(); }
 
 /* The Ring: whom the player a spell or ability tempted chooses as their Ring-bearer (cards-ring.js). */
 function renderRingSelect(playerId, labelled) {
@@ -151,7 +149,6 @@ function renderRingSelect(playerId, labelled) {
     ${options.map(t => `<option value="${t.id}" ${t.ringBearerOf === playerId ? 'selected' : ''}>${t.ringBearerOf === playerId && !labelled ? 'Ring-bearer: ' : ''}${escapeHtml(_refPermDisplayName(t, states))}</option>`).join('')}
   </select>`;
 }
-function setRingBearer(playerId, permId) { Battlefield.setRingBearer(playerId, permId || null); _evaluateAndRender(); }
 
 /* The card "last chosen" among those exiled with a permanent (Koh, the Face Stealer). */
 function renderChosenExileSelect(permId) {
@@ -173,7 +170,6 @@ function _refPermDisplayName(t, finalStates) {
   if (Battlefield.players.length > 1 && t.owner) name += ` [${Battlefield.getPlayerName(t.controller || t.owner)}]`;
   return name;
 }
-function setRefPerm(sourceId, permId) { Battlefield.setRefPerm(sourceId, permId || null); _evaluateAndRender(); }
 
 /* A player picker: a select of getPlayerCandidates(sourceId, kind), the source's current pick in
    perm[prop]; none when there are no candidates. */
@@ -191,11 +187,8 @@ function _playerPickSelect(sourceId, kind, prop, cls, setFn, label) {
 /* "Target opponent": any player who is not the controller of the source (Curious Colossus,
    "each creature target opponent controls..."). */
 function renderTargetOpponentSelect(sourceId) {
-  return _playerPickSelect(sourceId, 'opponent', '_targetOpponentPlayerId', 'ts-target-opponent', 'setTargetOpponent',
-    () => 'Target opponent\u2026');
+  return _playerPickSelect(sourceId, 'opponent', '_targetOpponentPlayerId', 'ts-target-opponent', 'setTargetOpponent', () => 'Target opponent\u2026');
 }
-
-function setTargetOpponent(sourceId, playerId) { Battlefield.setTargetOpponent(sourceId, playerId || null); _evaluateAndRender(); }
 
 /* "Target player": any player, you included (Bazaar Trader: "target player gains control of target ... you control"). */
 function renderTargetPlayerSelect(sourceId) {
@@ -203,15 +196,10 @@ function renderTargetPlayerSelect(sourceId) {
     p => `${capitalizeFirst(p._chosenPlayerNotYou || p._playerPickLabel || 'target player')}\u2026`);
 }
 
-function setTargetPlayer(sourceId, playerId) { Battlefield.setTargetPlayer(sourceId, playerId || null); _evaluateAndRender(); }
-
 /* "Enchant player": which player this curse/aura enchants (Curse of Conformity). */
 function renderEnchantedPlayerSelect(sourceId) {
-  return _playerPickSelect(sourceId, 'enchanted', '_enchantedPlayerId', 'ts-target-player', 'setEnchantedPlayer',
-    () => 'Enchanted player\u2026');
+  return _playerPickSelect(sourceId, 'enchanted', '_enchantedPlayerId', 'ts-target-player', 'setEnchantedPlayer', () => 'Enchanted player\u2026');
 }
-
-function setEnchantedPlayer(sourceId, playerId) { Battlefield.setEnchantedPlayer(sourceId, playerId || null); _evaluateAndRender(); }
 
 /* One dropdown per target of an "up to N target" effect */
 function renderMultiTargetSelect(sourceId, maxTargets) {
@@ -232,14 +220,6 @@ function setEffectTarget(sourceId, targetId) {
   const gy = /^gy:(.+):(\d+)$/.exec(targetId || '');
   if (gy) Battlefield.setGraveyardEnchant(sourceId, gy[1], Number(gy[2]));
   else Battlefield.setTarget(sourceId, targetId || null);
-  _evaluateAndRender();
-}
-
-function setMultiTarget(sourceId, slotIndex, targetId) { Battlefield.setMultiTarget(sourceId, slotIndex, targetId || null); _evaluateAndRender(); }
-
-/* One independently-addressed target slot of a multi-sentence spell (Seeds of Strength) */
-function setSlottedTarget(sourceId, slot, targetId) {
-  Battlefield.setSlottedTarget(sourceId, parseInt(slot), targetId || null);
   _evaluateAndRender();
 }
 
@@ -279,10 +259,6 @@ function renderModalModeTargets(sourceId, activeModeIndices) {
   return html;
 }
 
-function setModalModeTarget(sourceId, modeIndex, targetId, slotIndex) {
-  Battlefield.setModalModeTarget(sourceId, modeIndex, targetId || null, slotIndex);
-  _evaluateAndRender();
-}
 /* [END: TIMESTAMP-UI] */
 
 /* [KEY: PICK-ON-BOARD]
@@ -305,7 +281,7 @@ function _pickList() {
 /* The "Pick" button beside each target list in `root` (for the timestamp list, in its HTML before it is drawn). */
 function addPickButtons(root) {
   root.querySelectorAll('select.ts-target-select:not([data-no-pick])').forEach(sel => {
-    if (sel.nextElementSibling && sel.nextElementSibling.classList.contains('ts-pick-btn')) return;
+    if (sel.nextElementSibling?.classList.contains('ts-pick-btn')) return;
     if (!_pickKeys(sel).length) return;
     const btn = document.createElement('button');
     btn.type = 'button';

@@ -121,7 +121,7 @@ function _bindTimestampCards(box) {
       const all = Battlefield.permanents.slice().sort((a, b) => a.timestamp - b.timestamp).map(p => p.id);
       let next = 0;
       Battlefield.reorderTimestamps(all.map(one => now.includes(one) ? now[next++] : one));
-      _bfCommit();
+      _evaluateAndRender();
     };
     const timer = e.pointerType === 'mouse' ? 0 : setTimeout(take, _TS_HOLD_MS);
     // (On the document: the card is moved in the page while it is held, which would end a pointer capture.)

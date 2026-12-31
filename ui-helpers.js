@@ -157,14 +157,6 @@ function simplifyReason(reason) {
 }
 
 /* [KEY: HELPERS] */
-/* Strip MTG reminder text (text in parentheses) from oracle text.
-   Lines that become empty after stripping are removed. */
-function _stripReminderText(text) {
-  return (text || '').split('\n').map(line =>
-    line.replace(/\([^)]+\)/g, '').replace(/\s+/g, ' ').trim()
-  ).filter(Boolean).join('\n');
-}
-
 /* The knob and track of a switch, drawn from the aria-checked of the button it is in. */
 const SWITCH_HTML = '<span class="switch" aria-hidden="true"></span>';
 
@@ -234,9 +226,8 @@ function _renderPermItem(perm, finalStates, { onClick, selectedId, selectedClass
   const fs = finalStates.get(perm.id);
   const name = _stateName(fs, perm);
   let typeLineHtml;
-  if (fs && typeof _buildTypeLineHtml === 'function') {
-    typeLineHtml = _buildTypeLineHtml(fs);
-  } else {
+  if (fs && typeof _buildTypeLineHtml === 'function') typeLineHtml = _buildTypeLineHtml(fs);
+  else {
     const sups = [...(perm.printedSupertypes || []), ...(perm.printedTypes || [])];
     const subs = perm.printedSubtypes || [];
     typeLineHtml = escapeHtml(subs.length ? sups.join(' ') + ' — ' + subs.join(' ') : sups.join(' '));
@@ -257,17 +248,6 @@ function escapeHtml(str) {
   const el = document.createElement('span');
   el.textContent = str;
   return el.innerHTML;
-}
-/* Capitalize the first letter of a user-facing string (UI style rule: every
-   sentence presented to the user starts with a capital). Only the leading
-   character is touched, and only if it's a lowercase letter — strings that
-   begin with a symbol/number (e.g. "+1/+1", "{T}: ...") are left untouched so
-   we never wrongly uppercase a mid-phrase word. Apply at render boundaries,
-   after any _replaceThisCard / _replaceYouControl / simplifyReason substitution. */
-function capitalizeFirst(str) {
-  if (str == null) return str;
-  const s = String(str);
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 function escapeAttr(str) {
   return (str || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

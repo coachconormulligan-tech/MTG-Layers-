@@ -146,8 +146,8 @@ def new_types(engine):
 def _ask(engine, script, mark):
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     scripts = re.findall(r'<script src="([^"?]+)', html)
-    # As tests/harness.js: every non-UI script, and ui-helpers.js.
-    scripts = [s for s in scripts if not s.startswith('http') and (not s.startswith('ui-') or s == 'ui-helpers.js')]
+    # As tests/harness.js: every non-UI script.
+    scripts = [s for s in scripts if not s.startswith('http') and not s.startswith('ui-')]
     with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as tf:
         json.dump(scripts, tf)
     try:
@@ -289,6 +289,7 @@ SELECTIONS = [
     ('engine-compute.js', "'allies':", 'irregular plurals'),
     ('engine-compute.js', "'valkyries':", 'irregular plurals'),
     ('cards-types.js', 'const SELF_WORD_SUBTYPES', 'the subtypes with rules of their own, whose word the parser keeps'),
+    ('engine-layer.js', "mark('Fortified'", 'the mark each kind of attachment leaves on what it is attached to'),
     ('cards-battlefield.js', 'const _isAttachmentSource', 'the subtypes that attach (CR 301.5, 301.6, 303.4)'),
     ('cards-sba.js', 'const ATTACHING_SUBTYPES', 'the subtypes that attach (CR 301.5, 301.6, 303.4)'),
     ('ui-battlefield.js', "t === 'Saga' || t === 'Class'", 'the subtypes with a card frame of their own'),

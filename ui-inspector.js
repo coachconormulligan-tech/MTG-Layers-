@@ -38,7 +38,7 @@ function toggleAllLayers() {
 }
 
 /* [KEY: FIRE-BUTTONS]
-   On a phone an ability that can be fired is itself the button that fires it, in the card's details (Conor, 2026-12-27: no button
+   On a phone an ability that can be fired is itself the button that fires it, in the card's details (no button
    beside it, and none in the menu with Tap and Counters): [{ text: the ability as the state has it, verb, off: why it can't be used, note, run }]. */
 function _firesOf(key) {
   const ref = zoneRef(key), perm = ref ? null : Battlefield.getPermById(key);
@@ -232,7 +232,7 @@ function _inspectorHtml() {
 
   const inspPerm = Battlefield.inspectedId ? Battlefield.getPermById(Battlefield.inspectedId) : null;
   // A triggered/activated ability pseudo-perm gets a simplified view, no layer inspector
-  if (inspPerm && inspPerm.isManualEffect && !inspPerm.isSpell) {
+  if (inspPerm?.isManualEffect && !inspPerm.isSpell) {
     const spellEffects = Battlefield.effects.filter(e => e.sourceId === inspPerm.id);
     const detailLabel = inspPerm.isTriggeredAbility ? 'Triggered Ability'
       : inspPerm.isActivatedAbility ? 'Activated Ability' : inspPerm.isEmblem ? _emblemWord(inspPerm) : 'Spell Details';
@@ -247,9 +247,7 @@ function _inspectorHtml() {
       </div>
       <div class="insp-section-body">
         <div class="state-block">`;
-    if (sourcePerm) {
-      html += `<div class="state-row"><span class="state-label">Source:</span> ${escapeHtml(sourcePerm.name)}</div>`;
-    }
+    if (sourcePerm) html += `<div class="state-row"><span class="state-label">Source:</span> ${escapeHtml(sourcePerm.name)}</div>`;
     if (inspPerm.abilityFullText) {
       html += `<div class="state-row"><span class="state-label">Full Ability:</span></div>
         <div class="state-oracle">${escapeHtml(_replaceYouControl(inspPerm.abilityFullText, inspPerm.abilitySourceId || inspPerm.id))}</div>`;
@@ -270,7 +268,7 @@ function _inspectorHtml() {
   // A real spell (isSpell, not isManualEffect) gets a Spell Details prefix above the full layer inspector
   const result = Battlefield.evaluate();
   let spellPrefix = '';
-  if (inspPerm && inspPerm.isSpell) {
+  if (inspPerm?.isSpell) {
     const spellEffects = Battlefield.effects.filter(e => e.sourceId === inspPerm.id);
     spellPrefix += _pseudoHeaderHtml(inspPerm);
     if (result) {
@@ -376,14 +374,13 @@ function _layerSectionsHtml(result, isRulesMode) {
     const hasChanges = layer.applicationLog.some(a => a.changes.length > 0);
     // An effect can apply with no visible delta ("gain control" of a creature you control): still green
     const appliesToInspected = layer.applicationLog.some(a => a.changes.length > 0 || a.appliedToInspected);
-    const statusClass = !layer.active ? 'layer-inactive' : appliesToInspected ? 'layer-changed' : 'layer-unchanged';
+    const statusClass = appliesToInspected ? 'layer-changed' : 'layer-unchanged';
     return `<div class="insp-section ${statusClass}${_openLayers.has(String(layer.id)) ? '' : ' collapsed'}" data-layer="${layer.id}">
       <div class="insp-section-head" role="button" tabindex="0" aria-expanded="${_openLayers.has(String(layer.id))}" onclick="toggleInspLayer(this)">
         <span class="insp-section-arrow">${uiIcon('chevron')}</span>
         <h3>
           <span class="layer-badge">${layer.id}</span>
           ${escapeHtml(layer.name)}
-          ${!layer.active ? '<span class="layer-tag inactive">inactive</span>' : ''}
           ${_layerTagHtml(hasChanges, appliesToInspected, layer)}
         </h3>
         <span class="layer-cr">${layer.cr}</span>
@@ -401,8 +398,7 @@ function _layerSectionsHtml(result, isRulesMode) {
   if (seventh.length) {
     const grpApplies = seventh.some(l => l.applicationLog.some(a => a.changes.length > 0 || a.appliedToInspected));
     const grpChanges = seventh.some(l => l.applicationLog.some(a => a.changes.length > 0));
-    const grpActive = seventh.some(l => l.active);
-    const grpStatus = !grpActive ? 'layer-inactive' : grpApplies ? 'layer-changed' : 'layer-unchanged';
+    const grpStatus = grpApplies ? 'layer-changed' : 'layer-unchanged';
     html += `<div class="insp-section insp-layer-group ${grpStatus}${_openLayers.has('7') ? '' : ' collapsed'}" data-layer="7">
       <div class="insp-section-head" role="button" tabindex="0" aria-expanded="${_openLayers.has('7')}" onclick="toggleInspLayer(this)">
         <span class="insp-section-arrow">${uiIcon('chevron')}</span>
@@ -440,7 +436,7 @@ function _layerSectionsHtml(result, isRulesMode) {
 
 /* A card of a zone other than the battlefield (ui-zones.js): what applies to it there, layer by layer. */
 function _zoneInspectorHtml(ref) {
-  if (ref.entry && ref.entry.isFaceDown) return '<div class="insp-header"><div class="insp-title-block"><h2 class="insp-title">Face-down card</h2></div></div>';
+  if (ref.entry?.isFaceDown) return '<div class="insp-header"><div class="insp-title-block"><h2 class="insp-title">Face-down card</h2></div></div>';
   const result = zoneCardState(ref), { base, final } = result;
   const isRulesMode = Battlefield.explanationMode === 'rules';
   const face = (ref.card.card_faces || [])[0] || {};
@@ -471,12 +467,6 @@ function _layerTagHtml(hasChanges, applies, layers) {
 }
 
 function renderLayerBody(layer, isRulesMode, cardName, baseState, permId) {
-  if (!layer.active) {
-    return `<div class="layer-note">${isRulesMode
-      ? `Layer ${layer.id} (${layer.cr}) is not active in the current MVP build.`
-      : 'This layer is not yet active  —  planned for a future update.'}</div>`;
-  }
-
   let html = '';
   const isRelevant = a => a.changes.length > 0 || a.appliedToInspected || a.reason.includes('lost its abilities');
   const sourceLabel = _logSourceName;
@@ -737,10 +727,6 @@ function openAllNamesPopup(quality) {
     </div>`;
 }
 
-function openAllCreatureTypesPopup(subsList, excludedList) {
-  openAllTypesPopup('creature', subsList, excludedList);
-}
-
 // The lists are joined by "|": a silver-bordered type has commas in it (B.F.M.).
 function openAllTypesPopup(kind, subsList, excludedList) {
   const subs = (subsList || '').split('|').filter(Boolean);
@@ -754,7 +740,7 @@ function openAllTypesPopup(kind, subsList, excludedList) {
   let subsHtml = subs.length ? grid(subs) : '<div class="dim">(none)</div>';
   // CR 205.3m's creature types are black-bordered, all others silver-bordered (counted only with "Silver border" on)
   const silverSet = kind === 'creature' && TypeCatalog.silverTypes();
-  if (silverSet && silverSet.size) {
+  if (silverSet?.size) {
     const black = subs.filter(s => !silverSet.has(s));
     const silver = subs.filter(s => silverSet.has(s));
     const on = !!Battlefield.silverBorder;
@@ -792,7 +778,7 @@ function _displayTraits(state) {
   for (const t of state.traits || []) if (!traits.includes(t)) traits.push(t);
   // Modified: a creature that is enchanted, equipped, or has any counter (CR 701.52)
   const hasCounter = Object.values(state.counters || {}).some(v => v > 0);
-  if (state.types && state.types.includes('Creature')
+  if (state.types?.includes('Creature')
       && (hasCounter || (state.traits || []).includes('Enchanted') || (state.traits || []).includes('Equipped'))) traits.push('Modified');
   return traits;
 }
@@ -846,7 +832,7 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow, fi
   const _cdaTag = (ab) => _cdaSet.has(ab) ? _cdaTagHtml(isRulesMode) : '';
   const _abRender = (ab) => {
     const disp = _repAb(ab);
-    if (!highlight || (baseAbSet && baseAbSet.has(ab))) return { html: escapeHtml(disp), cls: '' };
+    if (!highlight || (baseAbSet?.has(ab))) return { html: escapeHtml(disp), cls: '' };
     const toks = _tokenizeForDiff(disp);
     const isWord = (t) => /[A-Za-z0-9']/.test(t);
     const wordTotal = toks.filter(isWord).length;
@@ -859,8 +845,7 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow, fi
     }
     // A same-length origin sharing more than half its words is a text-changed variant.
     if (best && bestMatch >= wordTotal / 2 && bestMatch < wordTotal) {
-      const html = toks.map((t, i) => (isWord(t) && t !== best[i])
-        ? `<span class="state-new">${escapeHtml(t)}</span>` : escapeHtml(t)).join('');
+      const html = toks.map((t, i) => (isWord(t) && t !== best[i]) ? `<span class="state-new">${escapeHtml(t)}</span>` : escapeHtml(t)).join('');
       return { html, cls: '' };
     }
     if (best && bestMatch === wordTotal) return { html: escapeHtml(disp), cls: '' };
@@ -897,7 +882,7 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow, fi
     const lit = (on, ab, title) => line(ab, on ? 'state-ability-saga-active' : 'state-ability-saga-inactive', title);
     for (let i = 0; i < state.allPrintedAbilities.length; i++) {
       const ab = state.allPrintedAbilities[i];
-      if (levelerData && levelerData.abilityIndexToBracket && levelerData.abilityIndexToBracket.has(i)) {
+      if (levelerData?.abilityIndexToBracket && levelerData.abilityIndexToBracket.has(i)) {
         // Leveler ability: active while the level counter is in this bracket's range
         const bracket = levelerData.brackets[levelerData.abilityIndexToBracket.get(i)];
         if (bracket) {
@@ -908,25 +893,25 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow, fi
             ? (isLevelUpLine ? 'Level up ability (always active)' : `${range} (active, ${levelCount} level counters)`)
             : `${range} (inactive, ${levelCount} level counters)`);
         } else line(ab);
-      } else if (classThresholds && classThresholds.has(i)) {
+      } else if (classThresholds?.has(i)) {
         const threshold = classThresholds.get(i);
         lit(classLevel >= threshold, ab, classLevel >= threshold ? `Level ${threshold} ability (active)`
           : `Level ${threshold} ability (needs level ${threshold}, currently ${classLevel})`);
-      } else if (spacecraftData && spacecraftData.abilityIndexToBracket && spacecraftData.abilityIndexToBracket.has(i)) {
+      } else if (spacecraftData?.abilityIndexToBracket && spacecraftData.abilityIndexToBracket.has(i)) {
         // Spacecraft station ability: active with charge counters >= threshold (-1: the Station keyword line)
         const minCharge = spacecraftData.abilityIndexToBracket.get(i);
         if (minCharge === -1) lit(true, ab, 'Station keyword (always active)');
         else if (chargeCount >= minCharge) lit(true, ab, `Station ${minCharge}+ (active, ${chargeCount} charge counters)`);
         else lit(false, ab, `Station ${minCharge}+ (inactive, needs ${minCharge} charge counters, currently ${chargeCount})`);
-      } else if (sideData && sideData.lines.has(i)) {
+      } else if (sideData?.lines.has(i)) {
         const word = escapeAttr(sideData.lines.get(i)), on = sideData.lines.get(i) === state.chosenSide;
         lit(on, ab, on ? `${word} was chosen` : `${word} was not chosen`);
-      } else if (state.conditionalAbilityIndices && state.conditionalAbilityIndices.has(i)) {
+      } else if (state.conditionalAbilityIndices?.has(i)) {
         if (!state.allAbilitiesRemoved) {
-          if (state.conditionalAbilitiesMet && state.conditionalAbilitiesMet.has(i)) line(ab, 'state-ability-conditional-active', 'Conditional (condition met)');
+          if (state.conditionalAbilitiesMet?.has(i)) line(ab, 'state-ability-conditional-active', 'Conditional (condition met)');
           else line(ab, 'state-ability-conditional', 'Conditional (inactive — condition not met)');
         }
-      } else if (sagaThresholds && sagaThresholds.has(i)) {
+      } else if (sagaThresholds?.has(i)) {
         const threshold = sagaThresholds.get(i), its = _chapterNumbersOf(ab).filter(n => n <= loreCount);
         if (its.length && its.every(n => Battlefield.chapterMissed(state.permId, n))) lit(false, ab, 'Chapter skipped');
         else lit(loreCount >= threshold, ab, loreCount >= threshold ? `Chapter active (lore \u2265 ${threshold})`

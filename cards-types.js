@@ -250,7 +250,7 @@ function _typePhraseAt(words, i) {
   const { map, longest } = _subtypeForms();
   for (let n = Math.min(longest, words.length - i); n > 1; n--) {
     const type = map.get(words.slice(i, i + n).join(' ').replace(/[,.;:]$/, '').toLowerCase());
-    if (type && type.includes(' ')) return { type, length: n };
+    if (type?.includes(' ')) return { type, length: n };
   }
   return null;
 }

@@ -11,7 +11,7 @@
    ("for as long as it has a flood counter on it"), else null; on: false once it has ended; why: what ended it, for the row;
    you: who controlled a Saga as its chapter resolved; by: { id, name } of the Aura a duration is about (Eriette, the Beguiler).
    syncDurations() records it, after every change to the board and as the board is drawn, never inside an evaluation: some evaluate
-   a board with an effect lifted out for a moment. Conor, 2026-12-22: the ended row stays, dimmed, with the reason; only Undo takes
+   a board with an effect lifted out for a moment. The ended row stays, dimmed, with the reason; only Undo takes
    it back; a duration about a counter on the target, or the target being tapped, which the player does by hand, waits for it. */
 
 Object.assign(Battlefield, {

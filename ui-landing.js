@@ -284,9 +284,8 @@ function examineFinalState(forceContinue) {
     Battlefield.evaluate();
     renderAll();
     _landingStaged = [];
-  } else if (_boardHasContent(Battlefield.serialize())) {
-    renderAll();
-  } else {
+  } else if (_boardHasContent(Battlefield.serialize())) renderAll();
+  else {
     _zoneView = 'battlefield';
     // No staged cards (or "Continue"): no #board= here, so autosave-else-default. Both paths render on
     // their own, but renderAll() covers the synchronous autosave restore.

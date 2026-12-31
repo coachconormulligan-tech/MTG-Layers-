@@ -127,9 +127,7 @@ function _applyLayer(effects, allStates, allPermanents, tracedIds, appliedSource
     applyEffectGlobally(first.effect, allStates, realPerms, tr, appliedSourceIds, abilityGroupAffectedPerms, abilityGroupRejectedPerms);
   }
 
-  if (remaining.length === 0 && tr.lines === 0) {
-    _traceBoardLine(tr, 'No dependencies detected. Applied in timestamp order.');
-  }
+  if (remaining.length === 0 && tr.lines === 0) _traceBoardLine(tr, 'No dependencies detected. Applied in timestamp order.');
 
   return { logs: tr.logs, logReasons, applicationLogs: tr.apps };
 }
@@ -176,17 +174,14 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
     if (!state) continue;
 
     // CR 613: if an earlier layer of this ability rejected this permanent, the rest of it does not apply either.
-    if (abilityGroupRejectedPerms && effect.abilityGroupId &&
-        abilityGroupRejectedPerms.get(effect.abilityGroupId)?.has(perm.id)) continue;
+    if (abilityGroupRejectedPerms && effect.abilityGroupId && abilityGroupRejectedPerms.get(effect.abilityGroupId)?.has(perm.id)) continue;
 
     if (!effectAppliesToPerm(effect, state, perm, perm.id, allStates, abilityGroupAffectedPerms)) {
       // Record the rejection so subsequent layers of this ability also skip this permanent.
       if (abilityGroupRejectedPerms && effect.abilityGroupId) {
         const alreadyAffected = abilityGroupAffectedPerms?.get(effect.abilityGroupId)?.has(perm.id);
         if (!alreadyAffected) {
-          if (!abilityGroupRejectedPerms.has(effect.abilityGroupId)) {
-            abilityGroupRejectedPerms.set(effect.abilityGroupId, new Set());
-          }
+          if (!abilityGroupRejectedPerms.has(effect.abilityGroupId)) abilityGroupRejectedPerms.set(effect.abilityGroupId, new Set());
           abilityGroupRejectedPerms.get(effect.abilityGroupId).add(perm.id);
         }
       }
@@ -208,9 +203,7 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
         (effect.type === EFFECT_TYPE.MODIFY_PT && (p.forEachDesc !== undefined || effect._applyCount)) ||
         (effect.type === EFFECT_TYPE.ADD_ABILITY && (p.xSource || p.xCount || p.zoneKeyword || p.traitOnly || p.variantsFromExile || /^protection from each\b/i.test(p.ability || ''))) ||
         (effect.type === EFFECT_TYPE.REMOVE_ABILITIES && p.cantHave) ||
-        effect._isEquipTargetEff) {
-      effect._allStates = allStates;
-    }
+        effect._isEquipTargetEff) effect._allStates = allStates;
     // A user-supplied CDA / for-each value lives on the permanent's stored data.
     if (effect.type === EFFECT_TYPE.CDA_PT || (effect.type === EFFECT_TYPE.MODIFY_PT && p.forEachDesc !== undefined)) {
       // A count entered by hand is kept on the row it was typed on: the effect's source.
@@ -230,14 +223,12 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
     // represents one permanent and must be controlled by the same player.
     if (effect.type === EFFECT_TYPE.CONTROL && !effect.params.exchangeControl) {
       const permStack = Battlefield.getStack(perm.id);
-      if (permStack && permStack.length > 1) {
+      if (permStack?.length > 1) {
         const newController = state.controller;
         for (const stackMemberId of permStack) {
           if (stackMemberId === perm.id) continue;
           const memberState = allStates.get(stackMemberId);
-          if (memberState && memberState.controller !== newController) {
-            memberState.controller = newController;
-          }
+          if (memberState && memberState.controller !== newController) memberState.controller = newController;
         }
       }
     }
@@ -254,9 +245,7 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
 
     // CR 613: track which permanents this ability group has affected; later effects in the group bypass appliesTo for them.
     if (abilityGroupAffectedPerms && effect.abilityGroupId) {
-      if (!abilityGroupAffectedPerms.has(effect.abilityGroupId)) {
-        abilityGroupAffectedPerms.set(effect.abilityGroupId, new Set());
-      }
+      if (!abilityGroupAffectedPerms.has(effect.abilityGroupId)) abilityGroupAffectedPerms.set(effect.abilityGroupId, new Set());
       abilityGroupAffectedPerms.get(effect.abilityGroupId).add(perm.id);
     }
 
@@ -278,7 +267,7 @@ function applyEffectGlobally(effect, allStates, realPerms, tr, appliedSourceIds,
       effect, reason, ...extra,
     });
     const applied = `Applied "${displayName}" (ts:${effect.timestamp})`;
-    if (changes && changes.length > 0) {
+    if (changes?.length > 0) {
       entry(effect.desc || `Effect from "${displayName}"`, { changes });
       log.push(applied);
     } else if (changes) {
@@ -395,7 +384,7 @@ function _switchedOnEffects(effects, allPermanents) {
     if (e.disabled) continue;
     if (e.modalModeIndex !== undefined) {
       const srcPerm = allPermanents.find(p => p.id === e.sourceId);
-      if (srcPerm && srcPerm.modalRepeatable && srcPerm.modalModeCounts) {
+      if (srcPerm?.modalRepeatable && srcPerm.modalModeCounts) {
         const count = srcPerm.modalModeCounts[e.modalModeIndex] ?? 0;
         for (let i = 0; i < count; i++) on.push({ ...e });
         continue;
@@ -433,10 +422,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
 
   const results = new Map();
   for (const id of tracedIds) {
-    results.set(id, {
-      base: allStates.has(id) ? snapshotState(allStates.get(id)) : createBaseState(permanent),
-      layers: [],
-    });
+    results.set(id, { base: allStates.has(id) ? snapshotState(allStates.get(id)) : createBaseState(permanent), layers: [], });
   }
 
   // Working copy of effects (replaced after Layer 3 text changes): shallow-copied so mutations (bestow
@@ -445,7 +431,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
   let workingEffects = _switchedOnEffects(allEffects, allPermanents);
   // Stickers (CR 123): effects of the permanent they are on, built here (engine-stickers.js).
   for (const p of allPermanents) {
-    if (p.stickers && p.stickers.length && !p.isManualEffect) workingEffects.push(...stickerEffectsFor(p));
+    if (p.stickers?.length && !p.isManualEffect) workingEffects.push(...stickerEffectsFor(p));
     if (p.enteredWith && !p.isManualEffect) workingEffects.push(..._entryChoiceEffects(p));
   }
   // A group a spell fixes as it resolves is judged on the board it resolved against (computed
@@ -461,7 +447,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
 
   // BESTOW (CR 702.103): a bestow card's effects were parsed as creature effects (selfTarget: true, no
   // targetId); when bestowed they apply to the enchanted creature, like an Aura's.
-  if (Battlefield.bestowTargets && Battlefield.bestowTargets.size) {
+  if (Battlefield.bestowTargets?.size) {
     for (const [bestowPermId, targetPermId] of Battlefield.bestowTargets) {
       if (!permById.get(targetPermId)) continue;
       const targetState = allStates.get(targetPermId);
@@ -536,31 +522,18 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     if (!sourcePerm) continue;
     const targetState = allStates.get(eff.targetId);
     if (!targetState) continue;
-    const srcSubs = sourcePerm.printedSubtypes || [];
-    if (srcSubs.includes('Equipment') && !targetState.traits.includes('Equipped')) {
-      targetState.traits.push('Equipped');
-    }
-    if (srcSubs.includes('Aura') && !targetState.traits.includes('Enchanted')) {
-      targetState.traits.push('Enchanted');
-    }
-    // A Fortification's land is fortified, not equipped ("Fortified land has indestructible" -
-    // Darksteel Garrison).
-    if (srcSubs.includes('Fortification') && !targetState.traits.includes('Fortified')) {
-      targetState.traits.push('Fortified');
-    }
-    // Equip-tracking effects (_isEquipTargetEff) come from an activated equip / reconfigure / fortify; the
-    // source may have gained Equipment via a Layer 4 effect (Armed with Proof making Clues Equipment), so
-    // printedSubtypes alone is not enough.
-    if (eff._isEquipTargetEff && !srcSubs.includes('Fortification') && !targetState.traits.includes('Equipped')) {
-      targetState.traits.push('Equipped');
-    }
+    const { traits } = targetState, is = (sub) => (sourcePerm.printedSubtypes || []).includes(sub);
+    const mark = (trait, when) => { if (when && !traits.includes(trait)) traits.push(trait); };
+    mark('Equipped', is('Equipment'));
+    mark('Enchanted', is('Aura'));
+    mark('Fortified', is('Fortification'));   // (not equipped: "Fortified land has indestructible", Darksteel Garrison)
+    // An activated equip or reconfigure: the source may be an Equipment only through a layer 4 effect (Armed with Proof).
+    mark('Equipped', eff._isEquipTargetEff && !is('Fortification'));
   }
   // Also update result.base if the inspected perm is targeted
   for (const [id, result] of results) {
     const inspectedBase = allStates.get(id);
-    if (inspectedBase) {
-      result.base.traits = [...inspectedBase.traits];
-    }
+    if (inspectedBase) result.base.traits = [...inspectedBase.traits];
   }
 
   // Source IDs that applied effects in earlier layers: all effects from that ability keep applying even if
@@ -596,7 +569,6 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
         id: layerDef.id,
         name: layerDef.name,
         cr: layerDef.cr,
-        active: layerDef.active,
         effects: [],
         orderLog: [],
         orderLogReasons: {},
@@ -604,12 +576,6 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
         stateBefore: snapshotState(allStates.get(id)),
         stateAfter: null,
       });
-    }
-
-    if (!layerDef.active) {
-      for (const layerResult of layerResults.values()) layerResult.orderLog.push('(Layer not yet active in MVP)');
-      closeLayer(layerResults);
-      continue;
     }
 
     // ALL effects in this layer, not pre-filtered by applicability. Aura attachment trackers only record
@@ -626,9 +592,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
     // At the start of Layer 4, sync hasChangeling from the current abilities (isAllCreatureTypes comes
     // from the Changeling ADD_TYPE effect parseCardEffects generates).
     if (layerDef.id === '4') {
-      for (const [pid, st] of allStates) {
-        st.hasChangeling = st.abilities.some(a => /\bchangeling\b/i.test(a));
-      }
+      for (const [pid, st] of allStates) st.hasChangeling = st.abilities.some(a => /\bchangeling\b/i.test(a));
     }
     // A creature with no power or toughness (a planeswalker Luxior, Giada's Gift makes a creature,
     // CR 208.3: a noncreature card's P/T is not a characteristic it has) is 0/0 until a layer 7
@@ -659,9 +623,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
       }
       if (layerDef.id === '4') _reStampAttachmentTraits(workingEffects, allStates);
       for (const layerResult of layerResults.values()) {
-        if (!layerResult.applicationLog.length) {
-          layerResult.orderLog.push('No effects exist in this layer.');
-        }
+        if (!layerResult.applicationLog.length) layerResult.orderLog.push('No effects exist in this layer.');
       }
       // (No control effect any more: a permanent someone had taken is its own controller's again.)
       if (layerDef.id === '2') _writeControllersBack(allStates);
@@ -692,9 +654,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
 
     // After Layer 3 (Text), re-parse effects from permanents whose text was modified (changed text, changed effects). Before the layer's
     // "after" state is taken: the lines of that text under a condition are none of its abilities there either.
-    if (layerDef.id === '3') {
-      workingEffects = _reParseAfterTextChange(allStates, allPermanents, workingEffects, allEffects);
-    }
+    if (layerDef.id === '3') workingEffects = _reParseAfterTextChange(allStates, allPermanents, workingEffects, allEffects);
 
     closeLayer(layerResults);
   }
@@ -745,9 +705,7 @@ function _evaluateBoard(allPermanents, allEffects, tracedIds, permanent) {
 
   // Snapshot every permanent's final state so callers can avoid re-running the pipeline.
   const finalStates = new Map();
-  for (const [pid, st] of allStates) {
-    finalStates.set(pid, snapshotState(st));
-  }
+  for (const [pid, st] of allStates) finalStates.set(pid, snapshotState(st));
   for (const p of phasedTraced) {
     const snap = snapshotState(createBaseState(p));
     snap.phasedOut = true;
@@ -796,7 +754,7 @@ function computeZoneCardState(card, zone, ownerId) {
     // (A Room has both halves there, whatever doors: CR 709.4.)
     if (perm.isRoom && perm.roomFaces) perm.printedAbilities = extractAbilities(_stripReminderText(perm.roomFaces.map(f => f.oracle_text).join('\n')));
     // Its stickers (CR 123.5): _evaluateBoard makes their effects, as for a permanent.
-    if (card && card.stickers && card.stickers.length) perm.stickers = card.stickers;
+    if (card?.stickers && card.stickers.length) perm.stickers = card.stickers;
     let selfEffects = [];
     try {
       selfEffects = (parseCardEffects(perm, card) || [])

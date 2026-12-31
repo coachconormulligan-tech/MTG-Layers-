@@ -142,7 +142,7 @@ def engine_cmd():
 def app_scripts():
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     srcs = re.findall(r'<script src="([^"?]+)', html)
-    return [s for s in srcs if not s.startswith('ui-')] + ['ui-helpers.js']
+    return [s for s in srcs if not s.startswith('ui-')]
 
 
 def slim(card, fields=CARD_FIELDS):

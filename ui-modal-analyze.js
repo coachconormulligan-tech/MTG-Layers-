@@ -84,7 +84,7 @@ function _aaLocateFragments(text, eff) {
 
   const pushRe = (re) => {
     const m = re.exec(text);
-    if (m && m[0].length) { ranges.push([m.index, m.index + m[0].length]); return true; }
+    if (m?.[0].length) { ranges.push([m.index, m.index + m[0].length]); return true; }
     return false;
   };
   const pushWord = (word) => {
@@ -125,7 +125,7 @@ function _aaLocateFragments(text, eff) {
       if (maxI !== -1) {
         // Extend through a trailing "in addition to its other types"
         const m = /in addition to its other types/i.exec(text.slice(maxI));
-        if (m && m.index <= 6) maxI = maxI + m.index + m[0].length;
+        if (m?.index <= 6) maxI = maxI + m.index + m[0].length;
         ranges.push([minI, maxI]);
       }
       break;

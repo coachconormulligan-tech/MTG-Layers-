@@ -1,4 +1,4 @@
-/* ui-modal-printing.js: "Change version" in a card's menu: which printing of the card is shown (Conor, 2026-12-30). Only the
+/* ui-modal-printing.js: "Change version" in a card's menu: which printing of the card is shown. Only the
    picture changes: Battlefield.setPrinting (cards-share.js). The printings come from Scryfall (printingsOf, cards-scryfall.js). */
 
 /* [KEY: MODAL-PRINTING] */

@@ -1,6 +1,6 @@
 /* cards-against.js: what the rules say against something the player does by hand. No DOM. Extends Battlefield.
 
-   The site lets it be done all the same and says why the rules would not (Conor, 2026-12-28): the board is a sandbox, and someone may have a
+   The site lets it be done all the same and says why the rules would not: the board is a sandbox, and someone may have a
    reason the site does not know of. So a control asks againstRules(id, act, what) before it does what was pressed, and says what comes back; a new
    control of this kind asks here too and refuses nothing. What a spell or a fired ability does is not the player's own doing: where a rule stops
    it, it does nothing (_applyFiredFace, unpaid {Q} costs).
@@ -122,9 +122,7 @@ Object.assign(Battlefield, {
         if (!m || (/dies/i.test(when[2]) && !m[2]) || (m[3] && s.controller === st.controller)) continue;
         const kinds = m[1].toLowerCase().split(/ and |, /).map(k => k.replace(/s$/, ''));
         const isKind = (w) => kinds.some(k => k === 'permanent' || (own(w) ? (st.types || []).some(x => x.toLowerCase() === k) : new RegExp(`\\b(?<!non)${k}s?\\b`, 'i').test(w)));
-        if (whom.every(isKind)) {
-          return `it doesn't trigger: ${_stateName(s, by)}`;
-        }
+        if (whom.every(isKind)) return `it doesn't trigger: ${_stateName(s, by)}`;
       }
     }
     return '';

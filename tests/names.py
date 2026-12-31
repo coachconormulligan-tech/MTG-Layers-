@@ -1,7 +1,7 @@
 """No two scripts of the site may give a top-level name twice.
 
 The scripts share one set of names, so of two functions called alike the one loaded later
-silently replaces the other. The headless tests load no ui-* file but ui-helpers.js, so they
+silently replaces the other. The headless tests load no ui-* file, so they
 cannot see a ui function replacing one the engine or the parser calls: on 2026-12-23
 `_counterHolder` did that, and every card with a condition about counters stopped the page
 while every test passed. Nor can they see a control whose handler does not exist: until 2026-12-26
@@ -21,6 +21,9 @@ def names_of(text):
     found = [(m.group(1), m.start()) for m in DECLARED.finditer(text)]
     for m in UNPACKED.finditer(text):
         found += [(re.split(r'\s*[:=]\s*', part.strip())[-1], m.start()) for part in m.group(1).split(',') if part.strip()]
+    # (The controls made from a list of their names, ui-abilities.js.)
+    for m in re.finditer(r'^const BOARD_CONTROLS = \[([^\]]*)\]', text, re.M):
+        found += [(name, m.start()) for name in re.findall(r"'(\w+)'", m.group(1))]
     return [(name, text.count('\n', 0, at) + 1) for name, at in found]
 
 
@@ -47,6 +50,13 @@ def missing_handlers(texts):
     return ['%s is called by a control at %s, but no script declares it' % x for x in sorted(out.items())]
 
 
+def module_files(root, html):
+    """layer-engine.mjs loads the rules scripts itself: they must be those of the page, in its order."""
+    listed = re.search(r'FILES = `([^`]*)`', open(os.path.join(root, 'layer-engine.mjs'), encoding='utf-8').read()).group(1).split()
+    page = [src[:-3] for src in re.findall(r'<script src="([^"?:]+\.js)', html) if not src.startswith('ui-')]
+    return [] if listed == page else ['layer-engine.mjs does not load the scripts index.html does: %s' % ', '.join(sorted(set(listed) ^ set(page)) or ['another order'])]
+
+
 def check(root=ROOT):
     """The names given twice and the handlers nobody wrote, one sentence each."""
     html = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
@@ -56,5 +66,5 @@ def check(root=ROOT):
         texts[src] = text
         for name, line in names_of(text):
             places.setdefault(name, []).append('%s:%d' % (src, line))
-    return missing_handlers(texts) + ['%s is declared %d times, the last one replaces the others on the page: %s' % (name, len(at), ', '.join(at))
+    return module_files(root, html) + missing_handlers(texts) + ['%s is declared %d times, the last one replaces the others on the page: %s' % (name, len(at), ', '.join(at))
             for name, at in sorted(places.items()) if len(at) > 1]

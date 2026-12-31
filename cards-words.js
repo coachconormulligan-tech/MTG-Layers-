@@ -1,5 +1,5 @@
 /* ─── The card's own words for an effect ───
-   What an opened layer says of an effect is the sentence the card prints, not one put together from what the parser read (Conor, 2026-12-26).
+   What an opened layer says of an effect is the sentence the card prints, not one put together from what the parser read.
    effectWords(effect, states): that sentence, or null for an effect no printed sentence makes (a counter, a sticker, a rule), which keeps its
    own description. The line is the effect's own (_tellLines) where that is known; the sentence is the one that calls for the effect's layer and
    says what it does. One that points back ("It gains …", "If you do, …") comes with the sentence before it. */

@@ -66,8 +66,7 @@ function selectSnapshotCard(permId) {
   _snapshotPopupState.selectedId = permId;
   const board = document.getElementById('snapshot-board-container');
   if (board) {
-    board.querySelectorAll('.bf-card.bf-card-snapshot-selected').forEach(el =>
-      el.classList.remove('bf-card-snapshot-selected'));
+    board.querySelectorAll('.bf-card.bf-card-snapshot-selected').forEach(el => el.classList.remove('bf-card-snapshot-selected'));
     const sel = board.querySelector(`.bf-card[data-snap-id="${permId}"]`);
     if (sel) sel.classList.add('bf-card-snapshot-selected');
   }
@@ -197,16 +196,6 @@ function renderSnapshotBoard(container, snap) {
       stackTopById.set(stack[0], stack);
       for (const id of stack) inAnyStack.add(id);
     }
-  }
-
-  function renderSnapPT(p) {
-    const fs = finalStates.get(p.id);
-    if (!fs) return '';
-    if (!(fs.types || []).includes('Creature')) return '';
-    const pw = fs.power ?? p.printedPower;
-    const tg = fs.toughness ?? p.printedToughness;
-    if (pw == null) return '';
-    return `<div class="snapshot-card-pt">${escapeHtml(String(pw))}/${escapeHtml(String(tg))}</div>`;
   }
 
   function renderSnapBadges(p) {

@@ -36,7 +36,7 @@ function _legendRuleExceptions(states) {
       }
       if (!who) { out.push(() => true); continue; }
       const built = buildAppliesToFromText(who);
-      if (built && built.fn) out.push(s => built.fn(s, states, ctrl, p.id));
+      if (built?.fn) out.push(s => built.fn(s, states, ctrl, p.id));
     }
   }
   return out;
@@ -65,7 +65,7 @@ function _whyFallsOff(what, to, states) {
     if (!types.includes('Creature') && !_equipMayBeOnNonCreature(what, types)) return `"${name}" was attached to "${toName}", which is not a creature (rule 704.5n). ${off}`;
     const only = /\bcan be attached only to an? ([^.\n]+?)\.?(?:\n|$|\.)/i.exec(String(what.oracleText || ''));
     const built = only && buildAppliesToFromText('target ' + only[1].trim());
-    if (built && built.fn && !built.fn(own, states, ctrl, what.id)) return `"${name}" can be attached only to a ${only[1].trim()}, and "${toName}" is not one (rule 704.5n). ${off}`;
+    if (built?.fn && !built.fn(own, states, ctrl, what.id)) return `"${name}" can be attached only to a ${only[1].trim()}, and "${toName}" is not one (rule 704.5n). ${off}`;
   } else if (!asAura && isAura) return `"${name}" can't enchant "${toName}" any more (rule 704.5m). ${off}`;
   if (!isAura && !isEquipment && !types.includes('Land')) return `"${name}" was attached to "${toName}", which is not a land (rule 704.5n). ${off}`;
   // (Attachment is a continuous linkage, not a one-time effect: no timestamp bypass here.)

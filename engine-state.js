@@ -16,13 +16,13 @@ function createBaseState(permanent) {
   const condIndices = permanent._conditionalAbilityIndices;
   const levelerData = own._levelerData, sideData = own._sideData;
   const abilities = allPrinted.filter((_, i) => {
-    if (condIndices && condIndices.has(i)) return false;
-    if (levelerData && levelerData.abilityIndexToBracket) {
+    if (condIndices?.has(i)) return false;
+    if (levelerData?.abilityIndexToBracket) {
       const bracketIdx = levelerData.abilityIndexToBracket.get(i);
       if (bracketIdx !== undefined && bracketIdx > 0) return false;
     }
     // (An anchor word's ability is the permanent's only if that word was chosen, CR 614.12c.)
-    if (sideData && sideData.lines.has(i) && sideData.lines.get(i) !== own.chosenSide) return false;
+    if (sideData?.lines.has(i) && sideData.lines.get(i) !== own.chosenSide) return false;
     return true;
   });
   const room = _roomPermValues(permanent);   // (a Room has the name, mana cost and color of its open doors)

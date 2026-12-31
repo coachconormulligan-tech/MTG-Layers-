@@ -12,9 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (_getBoardPayloadFromUrl()) {
     _restoreFromUrlOrAutosave();
     renderAll();
-  } else {
-    showLandingPage();
-  }
+  } else showLandingPage();
 
   // Global Escape dismissal: the topmost open overlay or floating popup.
   document.addEventListener('keydown', (e) => {
@@ -382,9 +380,7 @@ function _undoGo(from, to, nothing) {
     from.push(entry);
     const cur = JSON.parse(back.json); cur.inspectedId = back.sel;
     _restoreFromData(cur);
-  } else {
-    to.push(back);
-  }
+  } else to.push(back);
   // Restoring renumbers the permanents: read the board again so this state is not taken for a new change.
   try { _undoNow = _undoRead(); } catch (e) { _undoNow = entry; }
   _renderUndoButtons();
@@ -708,9 +704,7 @@ window.addEventListener('hashchange', () => {
 
 /* Copy text to the clipboard, resolving true/false (async Clipboard API, else execCommand). */
 function _copyToClipboard(text) {
-  if (navigator.clipboard?.writeText) {
-    return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
-  }
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
   try {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -1024,11 +1018,7 @@ function _doAddCardToBattlefield(card, opts, done) {
     : card;
   const typeLine = (resolvedFace.type_line || card.type_line || '').toLowerCase();
   if (/\b(instant|sorcery)\b/.test(typeLine)) {
-    const spell = Battlefield.addSpell(card, {
-      ...opts,
-      controller: Battlefield.activePlayerId,
-      owner: Battlefield.activePlayerId,
-    });
+    const spell = Battlefield.addSpell(card, { ...opts, controller: Battlefield.activePlayerId, owner: Battlefield.activePlayerId, });
     closeSearch();
     Battlefield.inspectedId = spell.id;
     if (done) done(spell);
@@ -1047,9 +1037,7 @@ function _doAddCardToBattlefield(card, opts, done) {
   noteNewCard(perm.id);
   // (On a phone the strip over the board is about one card: a new one, where none is chosen.)
   const none = isPhoneLayout() && !Battlefield.inspectedId && !zoneSelection();
-  if (none || Battlefield.permanents.filter(p => !p.isManualEffect).length === 1) {
-    selectPermanent(perm.id);
-  }
+  if (none || Battlefield.permanents.filter(p => !p.isManualEffect).length === 1) selectPermanent(perm.id);
   if ((perm.printedSubtypes || []).includes('Aura')) askChoices(perm.id);
 }
 

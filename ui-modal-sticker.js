@@ -1,6 +1,6 @@
 /* ui-modal-sticker.js — Stickers pop-up (CR 123, Unfinity): the stickers on a card, and placing
    one from a sticker sheet. Only real sheets' stickers are offered and ticket costs are not
-   modelled (Conor, 2026-11-26: "just focus on stickers being placed").
+   modelled ("just focus on stickers being placed").
    No game logic: Battlefield.addSticker / removeSticker and engine-stickers.js do the work. */
 
 /* [KEY: MODAL-STICKER] */
@@ -117,11 +117,8 @@ function _stkRender() {
         sheetHtml += `<div class="sticker-group-title">${title}</div><div class="sticker-sheet-buttons">${btns}</div>`;
       }
     }
-  } else if (_stickerSheetsFailed) {
-    sheetHtml = '<div class="dim">Sticker sheets could not be loaded.</div>';
-  } else {
-    sheetHtml = '<div class="dim">Loading sticker sheets.</div>';
-  }
+  } else if (_stickerSheetsFailed) sheetHtml = '<div class="dim">Sticker sheets could not be loaded.</div>';
+  else sheetHtml = '<div class="dim">Loading sticker sheets.</div>';
 
   // A name sticker's word goes where its controller chooses (123.6b): each choice is the name it makes.
   let placeHtml = '';

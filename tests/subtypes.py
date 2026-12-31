@@ -81,7 +81,7 @@ def _catalogs():
 def derive(engine, cards, catalogs, known, today):
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     scripts = [s for s in re.findall(r'<script src="([^"?]+)', html)
-               if not s.startswith('http') and (not s.startswith('ui-') or s == 'ui-helpers.js')]
+               if not s.startswith('http') and not s.startswith('ui-')]
     names = []
     try:
         for content in (scripts, {'cards': cards, 'catalogs': catalogs, 'known': known, 'today': today}):

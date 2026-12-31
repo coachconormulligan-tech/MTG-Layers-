@@ -42,7 +42,7 @@ function openBestowModal(permId) {
 function applyBestowModal(bestowPermId, targetId) {
   Battlefield.applyBestow(bestowPermId, targetId);
   closeBestowModal();
-  _evalAndRender();
+  _evaluateAndRender();
   if (Battlefield.inspectedId) selectPermanent(Battlefield.inspectedId);
 }
 
@@ -51,9 +51,5 @@ function closeBestowModal() {
   if (overlay) overlay.remove();
 }
 
-function removeBestow(permId) {
-  Battlefield.removeBestow(permId);
-  _evalAndRender();
-}
 /* [END: MODAL-BESTOW] */
 

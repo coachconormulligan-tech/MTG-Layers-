@@ -1,5 +1,5 @@
 /* ─── The order of a card's text box ───
-   Where an ability a permanent has gained stands among its own, as a printed card would have it (Conor, 2026-12-29: Purphoros's haste belongs beside
+   Where an ability a permanent has gained stands among its own, as a printed card would have it (Purphoros's haste belongs beside
    his indestructible, not under his activated ability). No rule gives the order; it is counted off the printed cards. Of 954 lines of two or more of
    the keywords below, on cards since 2015, 940 have them in the order of _KEYWORD_ORDER. From the top a card prints: what is read as it is cast
    (Flash, devoid, "This spell costs …", Enchant), its keywords, its static abilities, its triggered ones, its mana abilities, its other activated

@@ -76,7 +76,7 @@ function _copiedChoices(copied) {
     asked.push('\n');
   }
   // (The "• word — …" lines and "the chosen player" tell what a choice is for, so the whole text goes with the sentence.)
-  const flags = (text) => { const o = {}; Battlefield._setFaceChoices(o, null, text.replace(/\x01/g, '.'), copied.oracleText); if (o.formChoices && o.formChoices[0].cast) { delete o.needsChosenForm; delete o.formChoices; } return o; };   // (Prototype is part of what is copied.)
+  const flags = (text) => { const o = {}; Battlefield._setFaceChoices(o, null, text.replace(/\x01/g, '.'), copied.oracleText); if (o.formChoices?.[0].cast) { delete o.needsChosenForm; delete o.formChoices; } return o; };   // (Prototype is part of what is copied.)
   const choices = flags(asked.join('')), not = flags(missed.join('\n'));
   return { choices, unchosen: FACE_CHOICE_KEYS.filter(([needs]) => not[needs] && !choices[needs]).map(([, value]) => CHOICE_WORDS[value] || not.optionChoice.label.toLowerCase()) };
 }
@@ -204,8 +204,7 @@ Object.assign(Battlefield, {
   },
 
   /* The fired ability a permanent is a copy through ("{2}: This artifact becomes a copy of target …" - Mirage Mirror), or null: its row
-     has the "copy…" picker, so the pickers of the copied card are shown there too, though the picks are the permanent's (Conor,
-     2026-12-22). Not a copy made by a spell or ability of another permanent: that one shows its own. */
+     has the "copy…" picker, so the pickers of the copied card are shown there too, though the picks are the permanent's. Not a copy made by a spell or ability of another permanent: that one shows its own. */
   copyRowOf(permId) {
     const perm = this.getPermById(permId);
     if (!perm || !perm._copied) return null;
@@ -355,7 +354,7 @@ Object.assign(Battlefield, {
     if (choices.originalOracleText !== undefined) perm.originalOracleText = copied.oracleText;
     for (const k of ['_classLevelThresholds', '_levelerData', '_spacecraftData', '_sideData']) if (levels[k]) perm[k] = levels[k];
     perm.oracleCounterTypes = [...new Set([...rec.face.oracleCounterTypes || [], ..._extractOracleCounterTypes(copied.oracleText, copied.subtypes, copied.types), ...levels.oracleCounterTypes])];
-    for (const [needs, value] of FACE_CHOICE_KEYS) if (perm[needs] && mine && mine[value]) perm[value] = mine[value];
+    for (const [needs, value] of FACE_CHOICE_KEYS) if (perm[needs] && mine?.[value]) perm[value] = mine[value];
     rec.made[copied.by] = { key, values: this._choiceValues(perm), room: _copiedRoom(copied) };
     perm._copied = Object.assign(rec, { key, card: copied, by: copied.by, entered: copied.entered, unchosen });
     const gone = new Set([...own, ...old]);

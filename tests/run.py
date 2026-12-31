@@ -136,12 +136,10 @@ def rules_engine():
 
 
 def app_scripts():
-    """Every non-UI script from index.html, in load order, plus ui-helpers.js
-    (cards-permanent.js uses its _stripReminderText)."""
+    """Every non-UI script from index.html, in load order: the rules code works without the page."""
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     srcs = re.findall(r'<script src="([^"?]+)', html)
-    scripts = [s for s in srcs if not s.startswith('ui-')]
-    return scripts + ['ui-helpers.js']
+    return [s for s in srcs if not s.startswith('ui-')]
 
 
 def run_harness(paths, build=False):
@@ -211,6 +209,14 @@ def short(v, limit=160):
 
 def slugify(name):
     return re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
+
+
+def module_check():
+    """layer-engine.mjs, used as another project would (tests/module.js): nothing, or what went wrong."""
+    if not os.path.exists(JSC):
+        return []
+    r = subprocess.run([JSC, '-m', 'tests/module.js'], cwd=ROOT, capture_output=True, text=True)
+    return [] if r.stdout.startswith('OK') else ['layer-engine.mjs: ' + (r.stdout + r.stderr).strip()[:600]]
 
 
 def fixture_paths(filters):
@@ -702,7 +708,7 @@ def main():
 
     # A full run also holds every subtype list to the rules (tests/rules.py).
     rules_failed = report_rules(*rules.check(rules_engine())) if not args.filters else 0
-    twice = names.check() if not args.filters else []
+    twice = names.check() + module_check() if not args.filters else []
     for line in twice:
         print('FAIL   ' + line)
     paths = fixture_paths(args.filters)
