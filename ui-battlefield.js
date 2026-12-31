@@ -420,7 +420,7 @@ function _liveTypeSpot(p) {
   if (_liveForce && _liveForce.p === p) return _liveForce.spot;
   const c = p.scryfallData || {};
   if (p.isFaceDown || p.isToken || c.full_art || c.textless || c.border_color === 'borderless') return 'foot';
-  if ((c.frame_effects || []).includes('showcase')) return 'foot';
+  if ((c.frame_effects || []).includes('showcase') && c.frame !== '1997') return 'foot';
   if (!['normal', 'transform', 'modal_dfc', 'meld', 'adventure', 'prepare', 'mutate', 'prototype', 'leveler'].includes(c.layout || 'normal')) return 'foot';
   if ((p.printedSubtypes || []).some(t => t === 'Saga' || t === 'Class' || t === 'Case' || t === 'Room')) return 'foot';
   if ((p.printedTypes || []).includes('Battle')) return 'foot';
@@ -436,9 +436,10 @@ function _liveKind(p) {
   if (p.isFaceDown) return 'foot';
   const plain = !c.full_art && !c.textless && c.border_color !== 'borderless' && !(c.frame_effects || []).includes('showcase');
   // (A borderless planeswalker prints the usual loyalty shields and boxes, over the art: tried as one.)
-  if (!plain && c.frame === '2015' && !c.textless && !p.isToken && (p.printedTypes || []).includes('Planeswalker')
+  if (!plain && !['future', '1997'].includes(c.frame) && !c.textless && !p.isToken && (p.printedTypes || []).includes('Planeswalker')
       && ['normal', 'transform', 'modal_dfc', 'meld'].includes(c.layout || 'normal')) return 'showpw';
-  if (_liveTypeSpot(p) === 'line') return (p.printedTypes || []).includes('Planeswalker') ? ((c.frame === '2015' || c.frame === '2003') ? 'showpw' : 'foot') : 'line';
+  // (On the 1997 frame it prints its abilities as any card does.)
+  if (_liveTypeSpot(p) === 'line') return (p.printedTypes || []).includes('Planeswalker') && c.frame !== '1997' ? 'showpw' : 'line';
   // The token frame of 2004 to 2014 (Scryfall calls some of them full-art)
   if (p.isToken && c.frame === '2003' && c.layout === 'token' && !c.textless && c.border_color !== 'borderless') return 'token03';
   // The promo tokens of 2001 to 2003: the lower part of the 1997 card frame
@@ -447,12 +448,12 @@ function _liveKind(p) {
   // usual frame once its image is read ('show'), the drawn boxes kept as fallback. (An Adventure, Omen or
   // prepare card is tried with only its own page of the book: the showcase frames of eld, woe, tdm and hob
   // keep the book in the usual place.)
-  if (!plain && c.frame === '2015' && !c.textless && !p.isToken
+  if (!plain && c.frame !== 'future' && !c.textless && !p.isToken
       && ['normal', 'transform', 'modal_dfc', 'meld', 'mutate', 'prototype', 'leveler', 'adventure', 'prepare'].includes(c.layout || 'normal')
       && !(p.printedSubtypes || []).some(t => t === 'Saga' || t === 'Class' || t === 'Case' || t === 'Room')
       && !(p.printedTypes || []).some(t => t === 'Battle' || t === 'Planeswalker')) return 'show';
   // (The same for a Saga: tried as the Saga frame.)
-  if (!plain && c.frame === '2015' && !c.textless && !p.isToken && !p.isFaceDown && c.layout === 'saga') return 'showsaga';
+  if (!plain && c.frame === '2015' && !c.textless && !p.isToken && (c.layout === 'saga' || (c.layout === 'transform' && (p.printedSubtypes || []).includes('Saga')))) return 'showsaga';
   // (And for a token: Scryfall calls most vanilla tokens of 2019 to 2021 full-art, and a few textless.)
   if (!plain && c.frame === '2015' && p.isToken && (c.layout === 'token' || !c.layout)) return 'showtoken';
   // (A double-faced token's side is a token frame too, or the dark back of a card that transforms.)
@@ -485,6 +486,12 @@ function _liveFlipped(p) {
 function _livePage(p) {
   const lay = (p.scryfallData || {}).layout;
   return lay === 'adventure' ? 'r' : lay === 'prepare' ? 'l' : lay === 'mutate' ? 'm' : '';   // ('m': one page, in two shades)
+}
+
+// Printings with their words in a place of their own (the pages of _liveBgAnalyzeOwn).
+function _liveOwnPlace(p) {
+  const c = p.scryfallData || {};
+  return c.set === 'eos' || (c.set === 'eoe' && c.border_color === 'borderless' && (p.printedSubtypes || []).includes('Planet')) ? 'low' : { slz: 'zine', trk: 'trek' }[c.set] || (c.layout === 'modal_dfc' ? 'two' : '');
 }
 
 // The 1993 and 1997 frames print the type line and P/T in white straight on the frame, and their text box is narrower.
@@ -788,7 +795,7 @@ function renderLivePatches(p, fs) {
     if (!asLine && !asFoot) return '';
     if (!p.imageUri) return asFoot ? `<div class="bf-live">${asFoot}</div>` : '';
     const pt = p.printedPower != null;
-    return `<div class="bf-live bf-live-try" data-src="${escapeAttr(p.imageUri.replace('/small/', '/normal/'))}" data-frame="${tried}" data-ind="${tried === 'showbare' ? ((p.printedTypes || []).includes('Land') ? 1 : 0) : ind}" data-pt="${pt ? 1 : 0}" data-text="${(p.printedAbilities || []).length && !sc.textless ? 1 : 0}" data-page="${tried === 'show' ? _livePage(p) : ''}">${asLine}</div>`
+    return `<div class="bf-live bf-live-try" data-src="${escapeAttr(p.imageUri.replace('/small/', '/normal/'))}" data-frame="${tried}" data-ind="${tried === 'showbare' ? ((p.printedTypes || []).includes('Land') ? 1 : 0) : ind}" data-pt="${pt ? 1 : 0}" data-text="${(p.printedAbilities || []).length && !sc.textless ? 1 : 0}" data-page="${tried === 'show' ? _livePage(p) || _liveOwnPlace(p) : tried === 'showbare' && sc.set === 'trk' ? 'panel' : ''}" data-line="${escapeAttr(face.type_line || sc.type_line || '')}">${asLine}</div>`
       + `<div class="bf-live bf-live-fallback">${asFoot}</div>`;
   }
   const html = build();

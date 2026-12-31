@@ -808,7 +808,7 @@ function _lbTypeShift(d, W, H, f, light) {
   return null;
 }
 
-function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
+function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost, line) {
   const show = frame === 'show';
   let fr = LB_FRAME[show ? '2015' : frame];
   // An Adventure, Omen or prepare card: the text box is an open book and the card's own rules are on one
@@ -836,14 +836,14 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
   // at its height and a plain, pale text column.
   if (frame === 'showsaga') {
     const bar = _lbFindBar(d, W, H), col = _lbRegion(d, W, H, [0.08, 0.14, 0.47, 0.80]);
-    if (!bar || Math.abs(bar[0] / H - 0.848) > 0.02 || col.plain < 0.5 || col.light) return null;
+    if (!bar || Math.abs(bar[0] / H - 0.848) > 0.02 || col.plain < 0.5 || col.light) return _liveBgAnalyzeOwn(d, W, H, line, hasPt, hasText, false, 'saga');
     return _liveBgAnalyzeBar(d, W, H, 'saga', hasPt, hasText);
   }
   // A planeswalker ('showpw') has its box rewritten when its type bar and loyalty shields are found, on any of its frames.
   if (frame === 'showpw') {
     const bar = _lbPwBar(d, W, H);
     const res = _liveBgAnalyzeBar(d, W, H, 'pw', hasPt, hasText, bar);
-    return res.ground ? res : null;
+    return res.ground ? res : _liveBgAnalyzeOwn(d, W, H, line, false, hasText, true);
   }
   // A full-art, textless or borderless token ('showtoken') is read as a token when it has the token frame:
   // a pale type bar with dark words, and its power and toughness on a plate in the usual corner.
@@ -880,6 +880,12 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
         res.light.pt = rp.light; res.dim.pt = !rp.light && rp.med < 115;
       }
     }
+    // (A land of trk has its type line, white on black, in the panel at the foot.)
+    if (page === 'panel') {
+      res.type = _lbFill(d, W, H, new Uint8Array(W * H), px(.14, W), px(.848, H), px(.86, W), px(.897, H), null, () => true).rect;
+      res.light.type = true;
+      return res;
+    }
     // The dark bar is the pale bar of the image's negative, its top looked for between 80% and 88% of the
     // height only (lower, the collector line's black band has "words" too; higher is art).
     const neg = new Uint8ClampedArray(d.length);
@@ -913,6 +919,7 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
     const dim = r => !r.light && r.med < 115;
     res.dim = { text: dim(rt), type: dim(ry), pt: dim(rp) };
   };
+  if (show && (page === 'low' || page === 'zine')) return _liveBgAnalyzeOwn(d, W, H, line, hasPt, hasText, false, page);
   if (show) {
     const t = fr.text, rg = px(0.022, W);
     const edge = (s, g, a, b) => _lbEdge(d, W, H, s, g, rg, a, b) !== null;
@@ -925,13 +932,14 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
     const barPlain = ry.plain >= 0.38;
     const ok = top && (barPlain ? (rt.plain >= 0.55 || (all && rt.plain >= 0.33 && (!hasPt || rp.plain >= 0.6)))
       : (all && ry.plain >= 0.30 && rt.plain >= 0.55));
-    if (!ok) return null;
+    const own = () => _liveBgAnalyzeOwn(d, W, H, page === 'l' || page === 'r' ? '' : line, hasPt, hasText, false, page);
+    if (!ok) return own();
     // (A see-through box or bar must have a type line too: a poster-like printing can have lines and plain ground.)
     typeDy = _lbTypeShift(d, W, H, fr.type, ry.light);
-    if ((rt.plain < 0.55 || !barPlain) && typeDy === null) return null;
+    if ((rt.plain < 0.55 || !barPlain) && typeDy === null) return own();
     // (A type line far from its place, or no digits on the P/T plate: a frame of its own.)
-    if (typeDy !== null && Math.abs(typeDy) > 0.022 * H) return null;
-    if (hasPt && rp.thin < 30) return null;
+    if (typeDy !== null && Math.abs(typeDy) > 0.022 * H) return own();
+    if (hasPt && rp.thin < 30) return own();
     setLight(rt, ry, rp);
   }
   if (fr.fixed) {
@@ -969,7 +977,7 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
   // that line was found, only a shape there taller than a line of print is frame, 'v'. Thespian's Stage 2xm.)
   const rightFound = found('r', px(t[2], W), midY0, midY1);
   const x0 = fr.fixed ? px(t[0], W) : side('l', px(t[0], W), midY0, midY1, 2, 8), x1 = fr.fixed ? px(t[2], W) : side('r', px(t[2], W), midY0, midY1, 4, 8) + 1;
-  const y0 = fr.fixed ? px(t[1], H) : side('t', px(t[1], H), midX0, midX1, 2, 8), y1 = fr.fixed ? px(t[3], H) : side('b', px(t[3], H), midX0, lowX1, page && page !== 'm' ? 2 : 4, 8) + 1;
+  const y0 = fr.fixed ? px(t[1], H) : side('t', px(t[1], H), midX0, midX1, 2, 8), y1 = fr.fixed ? px(t[3], H) : side('b', px(t[3], H), midX0, lowX1, /^[lrv]/.test(page) ? 2 : 4, 8) + 1;
   // (A page's reminder text often fills it: the tail of a "p" in its last line ends 3 px above the page's
   // foot and a patch that stopped there took it for frame, so a page's patch runs 2 px further down.)
   const keep = (hasPt && fr.cut) ? [px(fr.cut[0], W), px(fr.cut[1], H)] : null;
@@ -1009,6 +1017,200 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
   return res;
 }
 
+/* ---- Printings with a frame of their own: words straight on the art, on a dark or see-through box, on a box a little off its place. The type
+   line is found by its own width (its words are known), and what is under the words is filled in from what shows around them. ---- */
+
+/* Where a line of print is: 1 light print, 2 dark print (thinner than 10 px of 488, and 50 off what is on both sides of it). */
+function _lbPrint(d, W, H, y0, y1) {
+  const m = new Uint8Array(W * H);
+  for (let y = Math.max(0, y0); y < Math.min(H, y1); y++) {
+    for (let x = 6; x < W - 6; x++) {
+      const at = (y * W + x) * 4, l = _lbLum(d, at), a = _lbLum(d, at - 12), b = _lbLum(d, at - 20), c = _lbLum(d, at + 12), e = _lbLum(d, at + 20);
+      if (l > 165 && l - Math.max(Math.min(a, b), Math.min(c, e)) > 50) m[y * W + x] = 1;
+      else if (l < 110 && Math.min(Math.max(a, b), Math.max(c, e)) - l > 50) m[y * W + x] = 2;
+    }
+  }
+  return m;
+}
+
+/* The type line, whose printed words are `line`: { y, h, x0, x1, light } in pixels, or null. Each height is judged by how well a run of print from the
+   left margin has the width those words need, by the empty rows over and under it, and by how near the usual place it is. A poster has none. */
+let _lbRuler = null;
+function _lbFindLine(d, W, H, m, line, low) {
+  if (!line) return null;
+  const walker = /Planeswalker/.test(line);
+  _lbRuler = _lbRuler || document.createElement('canvas').getContext('2d');
+  _lbRuler.font = '700 100px Palatino, Georgia, serif';
+  const ems = _lbRuler.measureText(line).width / 100, h = Math.round(.024 * H), gap = (/\u2014/.test(line) ? .075 : .035) * W, found = [];
+  for (const sliver of [false, true]) if (!found.length) for (let y = Math.round((low === 'saga' ? .75 : low ? .645 : .47) * H); y < (low === 'saga' ? .89 : low ? .72 : /\bLand\b/.test(line) ? .73 : .67) * H; y++) for (const k of [1, 2]) {
+    let start = -1, last = -1, n = 0;
+    for (let x = Math.round(.055 * W); x < .95 * W; x++) {
+      let c = 0;
+      for (let q = y; q < y + h; q++) if (m[q * W + x] === k) c++;
+      if (c < 2) continue;
+      // (If nothing was found: a sliver of print with nothing right after it is the frame's own line.)
+      if (sliver && start >= 0 && last - start < 5 && x - last > 4) { start = -1; n = 0; }
+      if (start < 0) { if (x > (low === 'low' ? .2 : .13) * W) break; start = x; } else if (x - last > gap) break;
+      last = x; n++;
+    }
+    if (start < 0 || n < 8) continue;
+    const row = (q) => { let c = 0; for (let x = start; x <= last; x++) if (m[q * W + x] === k) c++; return c / (last - start + 1); };
+    let mid = 0;
+    for (let q = y + 4; q < y + h - 4; q++) mid += row(q) / (h - 8);
+    const off = (row(y - 2) + row(y - 1) + row(y + h) + row(y + h + 1)) / 4;
+    const score = (mid - 1.2 * off) * 1.5 + n / (last - start + 1) * .5 - Math.abs(Math.log((last - start) / ems / W / .0425)) * 1.6 - Math.abs(y / H - .575) * .6;
+    if (score > (low === 'saga' ? .4 : low ? .15 : /\bLand$/.test(line) && y > .56 * H ? .27 : walker && y > .505 * H && y < .535 * H ? .2 : y > .555 * H && y < .645 * H ? .33 : .45)) found.push({ y, h, x0: start, x1: last, light: k === 1, score });
+  }
+  if (!found.length) return null;
+  // (The lines of the rules under it can have its width too: it is the uppermost that fits nearly as well as the best, and the best of the heights around that one.)
+  const least = Math.max(...found.map(f => f.score)) - (walker ? .4 : .3), top = found.find(f => f.score >= least);
+  return found.filter(f => f.y < top.y + h * .6).reduce((a, b) => (b.score > a.score ? b : a));
+}
+
+/* The part x0..x1, y0..y1 of the image with its print filled in from what is around it, each gap from the nearest things that show (a pyramid of
+   halved images). in(x, y): may this pixel be print at all; solid(x, y): it is to be filled whatever it is. { url, lum: how bright what is left is }. */
+function _lbFill(d, W, H, m, x0, y0, x1, y1, may, solid, reach = 20) {
+  const w = x1 - x0, h = y1 - y0, hide = new Uint8Array(w * h);
+  const grow = (from, rx, ry) => {
+    const out = new Uint8Array(from);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (from[y * w + x]) {
+      for (let b = Math.max(0, y - ry); b <= Math.min(h - 1, y + ry); b++) out.fill(1, b * w + Math.max(0, x - rx), b * w + Math.min(w - 1, x + rx) + 1);
+    }
+    return out;
+  };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[(y + y0) * W + x + x0] && (!may || may(x + x0, y + y0))) hide[y * w + x] = 1;
+  const fill = (mask) => {
+    let cur = { w, h, v: new Float32Array(w * h * 4) };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const k = y * w + x, at = ((y + y0) * W + x + x0) * 4;
+      if (!mask[k]) { cur.v[k * 4] = d[at]; cur.v[k * 4 + 1] = d[at + 1]; cur.v[k * 4 + 2] = d[at + 2]; cur.v[k * 4 + 3] = 1; }
+    }
+    const down = [cur];
+    while (cur.w > 1 || cur.h > 1) {
+      const nw = (cur.w + 1) >> 1, nh = (cur.h + 1) >> 1, v = new Float32Array(nw * nh * 4);
+      for (let y = 0; y < cur.h; y++) for (let x = 0; x < cur.w; x++) {
+        const a = (y * cur.w + x) * 4, b = ((y >> 1) * nw + (x >> 1)) * 4, t = cur.v[a + 3];
+        for (let c = 0; c < 3; c++) v[b + c] += cur.v[a + c] * t;
+        v[b + 3] += t;
+      }
+      for (let k = 0; k < v.length; k += 4) if (v[k + 3]) { for (let c = 0; c < 3; c++) v[k + c] /= v[k + 3]; v[k + 3] = Math.min(1, v[k + 3] / 2); }
+      down.push(cur = { w: nw, h: nh, v });
+    }
+    for (let i = down.length - 2; i >= 0; i--) {
+      const a = down[i], b = down[i + 1];
+      for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) {
+        const k = (y * a.w + x) * 4, t = a.v[k + 3];
+        if (t >= 1) continue;
+        const u = Math.max(0, Math.min(b.w - 1, x / 2 - .25)), q = Math.max(0, Math.min(b.h - 1, y / 2 - .25)), ux = Math.floor(u), qy = Math.floor(q), fx = u - ux, fy = q - qy;
+        const ux2 = Math.min(b.w - 1, ux + 1), qy2 = Math.min(b.h - 1, qy + 1);
+        for (let c = 0; c < 3; c++) {
+          const under = (b.v[(qy * b.w + ux) * 4 + c] * (1 - fx) + b.v[(qy * b.w + ux2) * 4 + c] * fx) * (1 - fy) + (b.v[(qy2 * b.w + ux) * 4 + c] * (1 - fx) + b.v[(qy2 * b.w + ux2) * 4 + c] * fx) * fy;
+          a.v[k + c] = a.v[k + c] * t + under * (1 - t);
+        }
+        a.v[k + 3] = 1;
+      }
+    }
+    return down[0].v;
+  };
+  // Twice: what stands out from the first filling near the print is print too (the disc of a mana symbol, a shadow).
+  let mask = grow(hide, 3, 3);
+  if (solid) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (solid(x + x0, y + y0)) mask[y * w + x] = 1;
+  let v = fill(mask);
+  const near = grow(hide, reach, 4), more = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = y * w + x, at = ((y + y0) * W + x + x0) * 4;
+    if (near[k] && !mask[k] && (!may || may(x + x0, y + y0)) && (Math.abs(_lbLum(d, at) - (v[k * 4] * 77 + v[k * 4 + 1] * 150 + v[k * 4 + 2] * 29) / 256) > 38 || Math.abs(d[at + 2] - v[k * 4 + 2]) > 55)) more[k] = 1;
+  }
+  const wider = grow(more, 2, 2);
+  mask = mask.map((b, k) => b | wider[k]);
+  v = fill(mask);
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'), img = g.createImageData(w, h), lums = [];
+  // (Its edge is soft: a pixel beside what was filled is half of each.)
+  for (let k = 0; k < w * h; k++) {
+    if (!(k % 7)) lums.push((v[k * 4] * 77 + v[k * 4 + 1] * 150 + v[k * 4 + 2] * 29) / 256);
+    if (!mask[k]) continue;
+    const x = k % w, soft = (x && !mask[k - 1]) || (x < w - 1 && !mask[k + 1]) || (k >= w && !mask[k - w]) || (k < w * (h - 1) && !mask[k + w]);
+    for (let c = 0; c < 3; c++) img.data[k * 4 + c] = v[k * 4 + c];
+    img.data[k * 4 + 3] = soft ? 150 : 255;
+  }
+  g.putImageData(img, 0, 0);
+  return { rect: _lbRect(x0, y0, x1, y1, W, H, cv.toDataURL()), lum: _lbMedian2(lums, .5) };
+}
+
+/* Such a printing. line: the type line as printed; walker: a planeswalker, whose loyalty shields are drawn anew; page: 'low', the lands of eos and the planets of eoe, whose type line is under
+   the name in a panel at the foot; 'saga'; 'two', a land with another side, named under the box; 'trek'; 'zine', the cards of slz, which print words at the foot on paper, or white on black, and the type line by the name:
+   a new one is written over the words. */
+function _liveBgAnalyzeOwn(d, W, H, line, hasPt, hasText, walker, page) {
+  const px = (v, dim) => Math.round(v * dim), m = _lbPrint(d, W, H, px(page === 'saga' ? .1 : .45, H), px(.95, H));
+  if (page === 'zine') {
+    const res = { aspect: H / W, light: {}, dim: {}, ptBelow: true };
+    // (Each row in the colour of its margins: some are printed over with stripes.)
+    const put = (k, x0, y0, x1, y1) => {
+      const cv = document.createElement('canvas'), top = px(y0, H), h = px(y1, H) - top;
+      cv.width = 1; cv.height = h;
+      const g = cv.getContext('2d'), img = g.createImageData(1, h), lums = [];
+      for (let y = 0; y < h; y++) {
+        const at = [...Array(12).keys()].flatMap(i => [i + px(.025, W), i + px(.95, W)]).map(x => ((y + top) * W + x) * 4).sort((a, b) => _lbLum(d, a) - _lbLum(d, b))[12];
+        for (let c = 0; c < 3; c++) img.data[y * 4 + c] = d[at + c];
+        img.data[y * 4 + 3] = 255;
+        lums.push(_lbLum(d, at));
+      }
+      g.putImageData(img, 0, 0);
+      res[k] = _lbRect(px(x0, W), top, px(x1, W), top + h, W, H, cv.toDataURL());
+      res.light[k] = _lbMedian2(lums, .5) < 128;
+    };
+    put('type', .05, .648, .95, .69);
+    if (hasText) put('text', .05, .69, hasPt ? .75 : .95, .905);
+    if (hasPt) put('pt', .75, .69, .97, .905);
+    return res;
+  }
+  const at = _lbFindLine(d, W, H, m, line, page === 'low' || page === 'saga' ? page : '');
+  if (!at) return null;
+  // (The panels of Star Trek have their place; the words are after the bend on their left.)
+  const trek = page === 'trek' && at.y > .55 * H && at.y < .6 * H;
+  if (trek) Object.assign(at, { y: px(.567, H), h: px(.031, H), x0: px(.155, W) });
+  const res = { aspect: H / W, barTop: (at.y - 3) / H, light: {}, dim: {} };
+  // (On a ground neither dark nor pale the ink is the print's own: white with a black outline on the art, black on a grey box.)
+  const inkLight = (lum, y0, y1, x0 = .07) => {
+    if (lum < 105 || lum > 175) return lum < 105;
+    let white = 0, black = 0;
+    for (let y = y0; y < y1; y++) for (let x = px(x0, W); x < .93 * W; x++) if (m[y * W + x]) { const l = _lbLum(d, (y * W + x) * 4); if (l > 205) white++; else if (l < 40) black++; }
+    return white > black * .4;
+  };
+  const put = (k, got, y0, y1, x0) => { res[k] = got.rect; res.light[k] = inkLight(got.lum, y0, y1, x0); };
+  // (Where the bar ends right under its words, what is under it is no part of it.)
+  const rowLum = (y) => { const all = []; for (let x = at.x0; x < at.x1; x++) all.push(_lbLum(d, (y * W + x) * 4)); return _lbMedian2(all, .5); };
+  const under = Math.abs(rowLum(at.y - 3) - rowLum(at.y + at.h + 4)) > 60 ? 0 : 5;
+  put('type', _lbFill(d, W, H, m, px(trek ? .145 : .06, W), at.y - 4, px(.87, W), at.y + at.h + under, () => false, (x, y) => x > at.x0 - 6 && x < at.x1 + 6 && y > at.y - 3 && y < at.y + at.h + 3), at.y, at.y + at.h);
+  if (page === 'saga') {
+    // (The chapters are in a column over the type line; their badges, on its left side, stay.)
+    if (hasText) put('text', _lbFill(d, W, H, m, px(.128, W), px(.112, H), px(.49, W), at.y - px(.02, H)), px(.12, H), at.y - 10);
+    return res;
+  }
+  const foot = at.y + at.h + px(walker ? .02 : .012, H);
+  if (walker) {
+    // The strip where the shields are is filled whole, from the first row with one to the last; not the loyalty at the foot.
+    const y1 = px(.905, H), strip = px(.155, W), corner = (x, y) => x > .83 * W && y > .88 * H, rows = [];
+    for (let y = foot; y < y1; y++) { let n = 0; for (let x = px(.055, W); x < px(.125, W); x++) if (m[y * W + x]) n++; if (n > 3) rows.push(y); }
+    if (rows.length < 8) return null;
+    const from = rows[0] - px(.022, H), to = rows[rows.length - 1] + px(.022, H), x0 = px(.036, W), x1 = px(.93, W);
+    const got = _lbFill(d, W, H, m, x0, foot, x1, y1, (x, y) => !corner(x, y), (x, y) => x > .04 * W && x < strip && y >= from && y <= to, 70);
+    res.ground = got.rect;
+    res.light.text = inkLight(got.lum, foot, y1);
+    res.text = { x: .043, y: foot / H, w: .879, h: .882 - foot / H, url: '' };
+    return res;
+  }
+  // (A two-faced land prints what its other side makes under the box.)
+  const y1 = px(page === 'two' ? .855 : .925, H), corner = (x, y) => hasPt && x > .765 * W && y > .885 * H;
+  // (The stamp at the foot, in the middle, is no print.)
+  const stamp = (x, y) => y > .898 * H && Math.abs(x / W - .5) < .055;
+  if (hasText) put('text', _lbFill(d, W, H, m, page === 'low' ? at.x0 - 8 : px(trek ? .135 : .065, W), foot, px(.935, W), y1, (x, y) => !corner(x, y) && !stamp(x, y)), foot, y1);
+  if (hasPt) put('pt', _lbFill(d, W, H, m, px(.785, W), px(.893, H), px(.935, W), px(.943, H)), px(.893, H), px(.943, H), .79);
+  return res;
+}
+
 function _liveBgPump() {
   if (_liveBgBusy || !_liveBgQueue.length) return;
   _liveBgBusy = true;
@@ -1023,7 +1225,7 @@ function _liveBgPump() {
   img.crossOrigin = 'anonymous';
   img.onload = () => {
     let result = null;
-    try { result = _liveBgAnalyze(img, job.frame, job.hasPt, job.hasText, job.ind, job.page, job.cost); } catch (e) {}
+    try { result = _liveBgAnalyze(img, job.frame, job.hasPt, job.hasText, job.ind, job.page, job.cost, job.line); } catch (e) {}
     finish(result);
   };
   img.onerror = () => finish(null);
@@ -1165,7 +1367,7 @@ function applyLiveBackgrounds() {
   document.querySelectorAll('.bf-card:not(.bf-drag-ghost) .bf-live[data-src]').forEach(box => {
     const src = box.dataset.src, frame = box.dataset.frame, hasPt = box.dataset.pt === '1', hasText = box.dataset.text === '1', ind = box.dataset.ind === '1';
     const page = box.dataset.page || '';
-    const cost = box.dataset.cost ? +box.dataset.cost : -1;
+    const cost = box.dataset.cost ? +box.dataset.cost : -1, line = box.dataset.line || '';
     const key = src + '|' + frame + (hasPt ? 1 : 0) + (hasText ? 1 : 0) + (ind ? 1 : 0) + page + '|' + cost;
     const hit = _liveBg.get(key);
     if (hit) {
@@ -1180,7 +1382,7 @@ function applyLiveBackgrounds() {
       return;
     }
     _liveBg.set(key, { done: false });
-    _liveBgQueue.push({ key, src, frame, hasPt, hasText, ind, page, cost });
+    _liveBgQueue.push({ key, src, frame, hasPt, hasText, ind, page, cost, line });
   });
   document.querySelectorAll('.bf-card:not(.bf-drag-ghost) .bf-live:not([data-src])').forEach(fitDrawn);
   // (Reading an image holds the page up for a moment: only once the cards themselves are on the screen.)

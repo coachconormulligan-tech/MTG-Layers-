@@ -72,6 +72,8 @@ function buildCardMenuItems(permId) {
     items.push({ label: 'Class level', value: at, min: 1, max: top, step: (by) => modifyClassLevel(permId, by) });
   }
 
+  if (p.imageUri && !p.isFaceDown) items.push({ label: 'Change version', run: () => openPrintingModal(permId) });
+
   // What the timestamp panel offers for this card, offered here too.
   const eff = getEffectInfo(permId, fs);
   if (eff.hasCopyToken) items.push({ label: 'Choose what it copies', run: () => openCopyModal(permId) });

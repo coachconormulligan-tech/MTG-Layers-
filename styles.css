@@ -2942,6 +2942,14 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
 .sticker-sheet-select { display: block; width: 100%; padding: var(--sp-2) var(--sp-3); background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); box-sizing: border-box; }
 #sticker-modal-overlay.stk-shown, #sticker-modal-overlay.stk-shown .modal { animation: none; }
 
+/* [KEY: MODAL-PRINTING] */
+#printing-modal-overlay .modal { width: min(760px, 94vw); max-width: 94vw; max-height: 88vh; }
+.print-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: var(--sp-2); margin-bottom: 10px; }
+.print-pick { padding: 5px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--text); font-size: var(--fs-sm); line-height: 1.3; text-align: left; }
+.print-pick img { display: block; width: 100%; aspect-ratio: 488 / 680; object-fit: contain; margin-bottom: 4px; border-radius: 4.5% / 3.3%; }
+@media (hover: hover) { .print-pick:hover { border-color: var(--border-hl); } }
+.print-pick.active { border-color: var(--accent); }
+
 /* [KEY: TOUCH] No hover on a touch screen: a card's buttons show on the selected card instead (on a tablet;
    a phone has them in the bar above the tabs). Showing them on :hover would also eat the first tap. */
 @media (hover: none) {

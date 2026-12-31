@@ -9,7 +9,40 @@ const CARD_PRINT_KEYS = new Set(['object', 'id', 'oracle_id', 'multiverse_ids', 
   'oversized', 'promo', 'promo_types', 'reprint', 'variation', 'variation_of', 'set_id', 'set', 'set_name', 'set_type', 'set_uri', 'set_search_uri', 'scryfall_set_uri', 'rulings_uri',
   'prints_search_uri', 'collector_number', 'digital', 'rarity', 'watermark', 'flavor_text', 'flavor_name', 'card_back_id', 'artist', 'artist_ids', 'illustration_id', 'border_color', 'frame',
   'frame_effects', 'security_stamp', 'full_art', 'textless', 'booster', 'story_spotlight', 'edhrec_rank', 'penny_rank', 'prices', 'related_uris', 'purchase_uris', 'preview', 'attraction_lights',
-  'content_warning', 'all_parts', 'produced_mana', 'printed_name', 'printed_text', 'printed_type_line']);
+  'content_warning', 'chosen_print', 'all_parts', 'produced_mana', 'printed_name', 'printed_text', 'printed_type_line']);
+
+/* The card as another printing shows it: its picture, set, frame and artist, nothing of its rules (print: a card from printingsOf). */
+const FACE_PRINT_KEYS = ['image_uris', 'artist', 'artist_id', 'illustration_id', 'flavor_text', 'flavor_name', 'watermark'];
+function cardInPrinting(card, print) {
+  const out = {}, take = (to, from, keys) => { for (const k of keys) if (from[k] !== undefined) to[k] = from[k]; else delete to[k]; return to; };
+  for (const k of Object.keys(card)) if (!CARD_PRINT_KEYS.has(k)) out[k] = card[k];
+  take(out, print, CARD_PRINT_KEYS);
+  const faces = print.card_faces || [];
+  if (card.card_faces) out.card_faces = card.card_faces.map((f, i) => (faces[i] ? take({ ...f }, faces[i], FACE_PRINT_KEYS) : f));
+  out.chosen_print = true;      // (a share link then names the printing: _cardForLink)
+  return out;
+}
+
+Object.assign(Battlefield, {
+  /* Another printing of a permanent's card. Its abilities fired before show it too, and so does the command zone. */
+  setPrinting(permId, print) {
+    const perm = this.getPermById(permId);
+    if (!perm || !perm.scryfallData) return;
+    const was = perm.scryfallData, card = cardInPrinting(was, print);
+    for (const p of this.permanents) {
+      if (p !== perm && !(p.abilitySourceId === permId && p.scryfallData === was)) continue;
+      const face = _resolveCardFace(card, p.activeFaceIndex || 0);
+      p.scryfallData = card;
+      p.imageUri = face.image_uris?.small || face.image_uris?.normal || null;
+      p.illustrator = face.artist || card.artist || '';
+      if (p.faceImages) p.faceImages = card.card_faces.map(f => f.image_uris?.small || f.image_uris?.normal || null);
+    }
+    const own = _ownFace(perm);
+    if (own.originalCard) own.originalCard = cardInPrinting(own.originalCard, print);
+    for (const pl of this.players) for (const c of pl.commanders || []) if (c.linkedPermId === permId) Object.assign(c, { card: cardInPrinting(c.card, print), imageUri: perm.imageUri.replace('/small/', '/normal/') });
+    this._invalidate();
+  },
+});
 
 const _isStoredCard = (o) => !!o && typeof o === 'object' && !Array.isArray(o) && typeof o.name === 'string' && typeof o.type_line === 'string';
 
@@ -140,7 +173,7 @@ function _boardCardsById(data) {
 
 function _cardForLink(card, byId) {
   const base = card.id && byId.get(card.id), out = {};
-  if (base) { out.$c = base.name; if (_isTokenCard(base)) out.$t = 1; }
+  if (base) { out.$c = base.name; if (_isTokenCard(base)) out.$t = 1; if (base.chosen_print) out.$p = base.id; }
   // (A card no longer on the board, which a Clone still copies: all of it, and the pictures of the card of its name. One made for a copy has no pictures.)
   else if (card.id) { out.$c = card.name; out.$own = 1; }
   for (const k of new Set([...Object.keys(card), ...Object.keys(base || {})])) {
@@ -233,12 +266,12 @@ function boardForLink(data) {
   return packPictures(lite);   // (Last: a picture like the one before is an empty object, which _stripDefaults would drop.)
 }
 
-/* The board a link held, its cards fetched again: getCard(name, isToken) gives a promise of the card. A card that can't be fetched is left
+/* The board a link held, its cards fetched again: getCard(name, isToken, print) gives a promise of the card (print: the id of the printing chosen, if one was). A card that can't be fetched is left
    out. Links made before 2026-12-24 name some cards in keys of their own (cardName, libraryTopName, linkedCardNames). */
 async function boardFromLink(lite, getCard) {
   lite = unpackPictures(lite);
-  const found = new Map(), key = (name, token) => (token ? 'T:' : 'C:') + name, wanted = [];
-  const want = (name, token) => { if (name && !found.has(key(name, token))) { found.set(key(name, token), null); wanted.push([name, token]); } };
+  const found = new Map(), key = (name, token, print) => (token ? 'T:' : 'C:') + name + (print ? '|' + print : ''), wanted = [];
+  const want = (...of) => { if (of[0] && !found.has(key(...of))) { found.set(key(...of), null); wanted.push(of); } };
   // The old keys, written the new way.
   const ref = (name, token) => (name ? { $c: name, ...(token ? { $t: 1 } : {}) } : null);
   const old = (o, from, to, token) => { if (o && o[from]) { o[to] = ref(o[from], token); delete o[from]; } };
@@ -254,18 +287,18 @@ async function boardFromLink(lite, getCard) {
   }
   const look = (o) => {
     if (!o || typeof o !== 'object') return;
-    if (o.$c) want(o.$c, !!o.$t); else Object.values(o).forEach(look);
+    if (o.$c) want(o.$c, !!o.$t, o.$p); else Object.values(o).forEach(look);
   };
   look(lite);
-  await Promise.all(wanted.map(async ([name, token]) => { found.set(key(name, token), (await getCard(name, token)) || null); }));
+  await Promise.all(wanted.map(async (of) => { found.set(key(...of), (await getCard(...of)) || null); }));
   const MISSING = {};
   const put = (o) => {
     if (Array.isArray(o)) return o.map(put).filter(x => x !== MISSING);
     if (!o || typeof o !== 'object') return o;
     if (o.$c) {
-      const card = found.get(key(o.$c, !!o.$t));
+      const card = found.get(key(o.$c, !!o.$t, o.$p));
       if (!card && !o.$own) return MISSING;
-      const { $c, $t, $x, $own, ...own } = o, out = { ...card, ...own };
+      const { $c, $t, $p, $x, $own, ...own } = o, out = { ...card, ...own };
       if ($own) for (const k of Object.keys(out)) if (!(k in own) && !CARD_PRINT_KEYS.has(k)) delete out[k];
       for (const k of $x || []) delete out[k];
       return out;

@@ -638,7 +638,7 @@ async function openSharedBoard(payload, onLoad) {
     _showProcessingBar();
     try {
       const failed = [], unknown = [], asked = new Set();
-      const data = await boardFromLink(await _decodeBoardFromPayload(payload), async (name, isToken) => {
+      const data = await boardFromLink(await _decodeBoardFromPayload(payload), async (name, isToken, print) => {
         const k = key(name, isToken);
         asked.add(k);
         if (!found.has(k)) {
@@ -646,7 +646,7 @@ async function openSharedBoard(payload, onLoad) {
           catch (e) { failed.push(name); return null; }
         }
         if (!found.get(k)) unknown.push(name);
-        return found.get(k);
+        return inPrinting(found.get(k), print);
       });
       if (no !== _linkNo) return;   // (another link was opened meanwhile)
       if (!failed.length) { open(data, unknown); return; }

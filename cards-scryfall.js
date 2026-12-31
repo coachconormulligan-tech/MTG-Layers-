@@ -110,3 +110,27 @@ async function lookUpToken(name) {
   }
   return results[0] || null;
 }
+
+/* Every printing of a card, newest first, a page at a time: { prints, next }. A card printed on both sides of itself (Secret Lair's reversible cards) is
+   two printings, each with an id of its own ("<id>/1"). It throws when Scryfall can't be reached. */
+async function printingsOf(card, next) {
+  const id = card.oracle_id || (card.card_faces || [{}])[0].oracle_id;
+  const res = await _askScryfall(next || `https://api.scryfall.com/cards/search?q=${encodeURIComponent((id ? 'oracleid:' + id : `!"${card.name}"`) + ' include:extras')}&unique=prints&order=released`);
+  if (!res.ok) throw new Error('Scryfall ' + res.status);
+  return { prints: (res.data.data || []).flatMap(p => _printsOn(p, card)), next: res.data.has_more ? res.data.next_page : null };
+}
+function _printsOn(print, card) {
+  if (print.layout === 'reversible_card') return print.card_faces.filter(f => f.image_uris).map((f, i) => ({ ...print, ...f, layout: undefined, card_faces: undefined, id: print.id + (i ? '/' + i : '') }));
+  if (print.image_uris) return [print];
+  const face = (print.card_faces || []).find(f => f.name === card.name && f.image_uris);      // (a token on one side of another)
+  return card.card_faces || !face ? ((print.card_faces || [])[0] || {}).image_uris ? [print] : [] : [{ ...print, image_uris: face.image_uris }];
+}
+/* A card in the printing with that id, as it is where there is no answer. */
+async function inPrinting(card, id) {
+  if (!card || !id) return card;
+  try {
+    const [real, side] = id.split('/'), res = await _askScryfall('https://api.scryfall.com/cards/' + encodeURIComponent(real));
+    const print = res.ok && _printsOn(res.data, card)[+side || 0];
+    return print ? cardInPrinting(card, print) : card;
+  } catch (e) { return card; }
+}
