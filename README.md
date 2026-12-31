@@ -53,4 +53,8 @@ show ("if you cast it from your hand") is a yes or no question on it (`board.que
 
 `python3 tests/run.py` checks some 2,000 boards against the rules. It needs Python 3 and Node, or a Mac, which has its own JavaScript engine.
 
-Card text and symbols are © Wizards of the Coast. This is unofficial fan content, not approved or endorsed by Wizards.
+## License
+
+The code is under the [MIT License](LICENSE): use it, change it and share it, as long as the notice stays with it.
+
+The license covers the code only. Card text and symbols, also those in `tests/`, are © Wizards of the Coast. This is unofficial fan content, not approved or endorsed by Wizards.
