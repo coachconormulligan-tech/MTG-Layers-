@@ -106,3 +106,92 @@ function _wordsOf(effect, states) {
   }
   return null;
 }
+
+/* ─── Which of those words do it ───
+   causeSpans(text, effects): the parts of the sentence that make these effects of one layer, as [from, to] pairs: of "becomes a 4/4 green Lizard
+   creature" the "4/4" in layer 7, "green" in layer 5, "Lizard creature" in layer 4. What an effect gives is looked for by name (_effectTokens),
+   after the verb, as "Enchanted creature is an artifact creature" names whom it is about first; else by how its layer is worded. */
+const _VERB = /\b(?:is|are|it's|they're|becomes?|be|gains?|has|have|gets?|loses?|isn't|aren't|enters?|can't|don't|doesn't|must|attacks?|blocks?|switch|double|triple)\b/i;
+const _CAUSE_WORDS = {
+  1: [/\b(?:cop(?:y|ies) of|copies|copy)\b(?:(?! until | and (?:gains?|has|have) )[^.,"])*/i, /\bmutate\b[^.,"]*/i],
+  2: [/\b(?:gains?|exchanges?|have|has|keeps?|under)\b[^.,"]*?\bcontrol\b(?: of)?/i, /\bcontrols?\b/i],
+  3: [/\b(?:text(?: box(?:es)?)?|loses? (?:its|their) names?|named [^.,"]*|names?)\b/i],
+  4: [/\b(?:loses?|isn't|aren't|is no longer|are no longer|not)\b[^.,"]*\b(?:types?|creatures?|artifacts?|lands?|legendary|enchantments?|planeswalkers?)\b/i,
+    /\b(?:every|all|each|other|the chosen|that|chosen|their|its|card|creature|land)\b[^.,"]{0,40}\btypes?(?: of your choice)?\b/i, /\bchangeling\b|\bbestow\b/i, /\btypes?\b/i],
+  5: [/\b(?:all colors|colorless|devoid|(?:the |that |every |each )?(?:chosen )?colors?(?: or colors)?(?: of (?:your|their) choice)?)\b/i],
+  6: [/\b(?:loses?|has|have) (?:all|no|its|their|other)\b[^.,"]*\babilit(?:y|ies)\b/i, /\bcan't have or gain\b[^."]*/i, /"[^"]*"/, /\bloses? [^.,"]*/i,
+    /\b(?:can't|must|doesn't|don't|attacks?|blocks?|goad(?:ed)?|suspect(?:ed)?|detain(?:ed)?)\b[^.,"]*/i, /\b(?:has|have|gains?)\b[^.,"]*/i],
+  7: [/[+-][\dXYZ]+\/[+-][\dXYZ]+/, /(?:^|\s)[\dXYZ*]+\/[\dXYZ*]+(?![\w/])/, /\bbase power(?: and(?: base)? toughness)?[^.,"]*/i, /\bbase toughness[^.,"]*/i,
+    /\b(?:switch|double|triple|exchange)\b[^.,"]*\b(?:power|toughness)\b(?: and toughness)?/i, /\b(?:power and toughness|power|toughness)\b[^."]*?\b(?:equal to|is|are|becomes?)\b[^."]*/i, /\b(?:power|toughness)\b/i],
+};
+const _asWritten = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// (A keyword that does it, and no sentence: "Dash {1}{R}", "Impending 4—{1}{G}{G}", "II — Earthbend X".)
+const _CAUSE_KEYWORD = /^(?:[^—"]* — )?([a-z]+(?: [a-z]+)*)/i;
+
+function causeSpans(text, effects) {
+  const spans = [], open = text.replace(/"[^"]*"/g, q => '"' + '\u0001'.repeat(Math.max(0, q.length - 2)) + '"');   // (what it says outside quotes)
+  const lead = (/^(?:as long as|if|during|until|when|whenever|at|while|for as long as)\b[^,"]*, */i.exec(open) || [''])[0].length;
+  const verb = _VERB.exec(open.slice(lead)), after = verb ? lead + verb.index : lead;
+  // The first place of a word (in any of its forms) at or after `at`, outside quotes; inside one if it is nowhere else.
+  const find = (forms, at, only) => {
+    const re = new RegExp(`(?<![\\w'/+-])(?:${forms.map(_asWritten).join('|')})(?![\\w/]|'(?!s\\b)| types?\\b)`, 'gi');
+    for (const [where, from] of [[open, at], [open, lead], [text, lead], [text, 0]].slice(0, only ? 1 : 4)) {
+      re.lastIndex = from;
+      const m = re.exec(where);
+      if (m) return [m.index, m.index + m[0].length];
+    }
+    return null;
+  };
+  for (const e of effects) {
+    const p = e.params || {}, layer = parseInt(e.layer, 10), found = [];
+    const say = (words, forms = (w) => [w], only) => { for (const w of words) { const at = w && find(forms(String(w)), after, only); if (at) found.push(at); } };
+    // (A type that only names whom it is about is not what does it: "Enchanted land is a Forest".)
+    if (layer === 4) say([...(p.supertypes || []), ...(p.types || []), ...(p.addTypes || []), ...(p.subtypes || [])], w => [pluralizeCreatureType(w), w + 'es', w + 's', w].filter(Boolean), true);
+    else if (layer === 5) say((p.colors || []).map(c => _COLOR_NAMES[c] || c));
+    else if (layer === 6) {
+      for (const a of [p.ability, ...(p.replaceWith || []), ...(p.specificAbilities || [])]) {
+        if (typeof a !== 'string') continue;
+        const at = find([a.replace(/^"|"$/g, '').replace(/\.$/, '')], after);
+        if (at) { const quoted = text[at[0] - 1] === '"' && /^\.?"/.test(text.slice(at[1])); found.push(quoted ? [at[0] - 1, text.indexOf('"', at[1]) + 1] : at); continue; }
+        // (A quoted ability reads "this card" where the card has its own word: the quote that shares the most with it.)
+        const words = new Set(a.toLowerCase().match(/[a-z]{3,}|\d+/g) || []);
+        let best = null;
+        if (words.size > 3) for (const q of text.matchAll(/"[^"]*"/g)) {
+          const n = (q[0].toLowerCase().match(/[a-z]{3,}|\d+/g) || []).filter(w => words.has(w)).length;
+          if (n > words.size / 2 && (!best || n > best.n)) best = { n, at: [q.index, q.index + q[0].length] };
+        }
+        // ("Protection from black and from red", "ward {2}": by its first word, with the quality.)
+        const [, kind, of] = /^(protection|hexproof) (from .+)$/i.exec(a) || [];
+        const part = best ? best.at : kind ? find([of, kind], after) : words.size <= 3 && /^[a-z]+/i.test(a) && !p.traitOnly ? find([a.match(/^[a-z]+(?: strike)?/i)[0]], after) : null;
+        if (part) found.push(part);
+      }
+      // ("Has indestructible, and it loses all other abilities": both.)
+      const loses = e.type === EFFECT_TYPE.REMOVE_ABILITIES && found.length && !(p.specificAbilities || []).length && _CAUSE_WORDS[6][0].exec(open);
+      if (loses) found.push([loses.index, loses.index + loses[0].length]);
+    } else if (layer === 7 && (e.type === EFFECT_TYPE.MODIFY_PT || e.type === EFFECT_TYPE.SET_PT)) {
+      const pt = _effectTokens(e).find(t => /^[+-]?[\dxyz]+\/[+-]?[\dxyz]+$/i.test(t)), at = pt && find([pt], after);
+      if (at) found.push(at);
+    }
+    if (!found.length) for (const re of _CAUSE_WORDS[layer] || []) {
+      const from = layer === 6 || layer === 7 ? lead : after;
+      let m = re.exec(open.slice(from)), base = from;
+      if (!m) { m = re.exec(open); base = 0; }
+      if (!m) { m = re.exec(text); base = 0; }
+      if (!m) continue;
+      const pad = m[0].length - m[0].trimStart().length;
+      found.push([base + m.index + pad, base + m.index + m[0].trimEnd().length]);
+      break;
+    }
+    const keyword = !found.length && _CAUSE_KEYWORD.exec(text);
+    if (keyword) found.push([keyword[0].length - keyword[1].length, keyword[0].length]);
+    spans.push(...found);
+  }
+  // Those that touch, or with only a space between ("artifact creature"), are one.
+  const out = [];
+  for (const s of spans.sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+    const last = out[out.length - 1];
+    if (last && (s[0] <= last[1] || /^\s+$/.test(text.slice(last[1], s[0])))) last[1] = Math.max(last[1], s[1]);
+    else out.push([...s]);
+  }
+  return out;
+}

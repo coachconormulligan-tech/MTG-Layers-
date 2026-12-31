@@ -31,6 +31,7 @@ tests/probes/common.js. No output is what a probe should give; exit code 1 when 
   itself    Where a condition or cost names only the card itself, "it" is the card: no list, and nothing left without its target.
   types     "Is a green Elk creature" leaves no other card type (CR 205.1a), "becomes an artifact creature" leaves them all (CR 205.1b).
   except    A copy "except it's 7/7" or "except it's black" does not take the ability that defines that (CR 707.9d).
+  cause     An opened layer marks, in the sentence of every effect, the words that make it: the "4/4" in layer 7, "green" in layer 5.
   textbox   What a permanent gains stands in its text box where cards print it, and its own lines never move.
 """
 import json

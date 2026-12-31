@@ -176,6 +176,7 @@ function closeCardMenu() {
   if (menu._close) {
     document.removeEventListener('click', menu._close, true);
     document.removeEventListener('contextmenu', menu._close, true);
+    menu._close = null;
   }
   _sheetOut(menu, { transform: 'translateY(100%)' });
   const backdrop = document.getElementById('card-menu-backdrop');
@@ -247,7 +248,7 @@ function _openMenu({ title, head, build, x, y, owns, blur }) {
     if (isPhoneLayout() || (owns && owns(e.target))) { e.preventDefault(); e.stopPropagation(); }
   };
   setTimeout(() => {
-    if (!menu.isConnected) return;
+    if (!menu.isConnected || !menu._close) return;   // (closed already, and only sliding out: it would swallow every press from here on)
     document.addEventListener('click', menu._close, true);
     document.addEventListener('contextmenu', menu._close, true);
   }, 0);

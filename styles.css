@@ -1204,9 +1204,18 @@ input:placeholder-shown ~ .search-clear { display: none; }
 .layer-app-source { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
 .layer-app-source strong { font-size: 12px; }
 .layer-app-ts { font-size: 10px; color: var(--text-dim); font-family: var(--mono); }
-.layer-app-reason { font-size: 11px; color: var(--text-dim); }
-.layer-app-change { font-size: 11px; color: var(--green); margin-top: 2px; font-family: var(--mono); }
-.layer-app-change.dim { color: var(--text-dim); }
+.layer-app-reason { font-size: 12px; line-height: 1.5; color: var(--text); }
+/* The words of the sentence that make this layer's change (_causeHtml, ui-inspector.js) */
+.layer-cause { background: transparent; color: var(--gold); font-weight: 700; }
+/* What came of it (_changeHtml): green for what it gives, red for what it takes away */
+.layer-app-change { --change: var(--green); margin-top: 6px; padding-left: 8px; border-left: 2px solid var(--change); font-size: 12px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.layer-app-change.change-lost { --change: var(--red); }
+.layer-app-change.change-same, .layer-app-change.dim { --change: var(--border-hl); }
+.layer-app-change.dim, .change-was { color: var(--text-dim); }
+.change-did { color: var(--change); font-weight: 600; }
+.change-same .change-did { color: var(--text-dim); }
+span.change-what { font-weight: 600; }
+div.change-what + div.change-what { margin-top: 3px; }
 
 .layer-state-after { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
 .layer-state-after-title { font-size: 10px; font-weight: 700; color: var(--text-dim); margin-bottom: 4px; }
@@ -3192,7 +3201,8 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .state-row { font-size: 15px; }
   .state-label { min-width: 94px; }
   .state-ability-line, .state-oracle, .layer-note { font-size: 14px; }
-  .layer-order-line, .layer-app-reason, .layer-app-change, .layer-cr { font-size: 13px; }
+  .layer-order-line, .layer-cr { font-size: 13px; }
+  .layer-app-reason, .layer-app-change { font-size: 14px; }
   .layer-app-source strong { font-size: 14px; }
   .layer-badge { min-width: 26px; height: 24px; font-size: 13px; }
   .layer-tag, .layer-order-title, .layer-state-after-title { font-size: 12px; }

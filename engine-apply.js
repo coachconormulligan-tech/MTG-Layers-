@@ -620,7 +620,7 @@ function applyEffect(state, effect, context) {
           const kept = _abilitiesOnLine(a).filter(p => !named(p));
           return kept.length ? [kept.map((p, i) => i ? p.charAt(0).toLowerCase() + p.slice(1) : p).join(', ')] : [];
         });
-        if (removed.length > 0) changes.push(`Removed specific abilities: [${removed.join(', ')}]`);
+        if (removed.length > 0) changes.push(`Removed specific abilities: [${removed.join('; ')}]`);
         noteCantHave();
         break;
       }
@@ -628,15 +628,15 @@ function applyEffect(state, effect, context) {
       if (P.exceptManaAbilities) {
         const kept = state.abilities.filter(a => /\badd\s/i.test(a) && !/\btarget\b/i.test(a));
         const removed = state.abilities.filter(a => !kept.includes(a));
-        if (removed.length > 0) changes.push(`Removed non-mana abilities: [${removed.join(', ')}]`);
-        if (kept.length > 0) changes.push(`Kept mana abilities: [${kept.join(', ')}]`);
+        if (removed.length > 0) changes.push(`Removed non-mana abilities: [${removed.join('; ')}]`);
+        if (kept.length > 0) changes.push(`Kept mana abilities: [${kept.join('; ')}]`);
         state.abilities = kept;
         state.hasChangeling = false;
         state.allAbilitiesRemoved = true;
         _noteAbilitiesGone(state, effect);
         break;
       }
-      if (state.abilities.length > 0) changes.push(`Removed abilities: [${state.abilities.join(', ')}]`);
+      if (state.abilities.length > 0) changes.push(`Removed abilities: [${state.abilities.join('; ')}]`);
       state.abilities = [];
       state.hasChangeling = false;
       // Effects from this permanent's rules text are now dead.
@@ -648,7 +648,7 @@ function applyEffect(state, effect, context) {
       if (P.replaceWith) {
         for (const ab of P.replaceWith) _grantAbility(state, ab, changes, '', effect);
         state.hasChangeling = _hasChangeling(state.abilities);
-        if (state.abilities.length) changes.push(`Granted: [${state.abilities.join(', ')}]`);
+        if (state.abilities.length) changes.push(`Granted abilities: [${state.abilities.join('; ')}]`);
       }
       noteCantHave();
       break;

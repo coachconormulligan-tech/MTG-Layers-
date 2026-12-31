@@ -466,6 +466,54 @@ function _layerTagHtml(hasChanges, applies, layers) {
   return `<span class="layer-tag changed" title="${escapeAttr(`${hasChanges ? 'Modified' : 'Applied'} by ${_layerSources(layers).join(', ')}`)}">${_effectCount(layers)}</span>`;
 }
 
+/* The sentence of an effect, with the words that make this layer's change marked in it (causeSpans, cards-words.js). */
+function _causeHtml(text, effects) {
+  let html = '', at = 0;
+  for (const [from, to] of causeSpans(text, effects)) {
+    html += `${escapeHtml(text.slice(at, from))}<mark class="layer-cause">${escapeHtml(text.slice(from, to))}</mark>`;
+    at = to;
+  }
+  return html + escapeHtml(text.slice(at));
+}
+
+const _abilityList = (text) => (text.match(/(?:"[^"]*"|(?!; )[\s\S])+/g) || []).map(t => t.replace(/^; /, '').trim()).filter(Boolean);
+const _LISTED = /^(.*\babilities): \[([\s\S]*)\]$/;
+/* The changes of one effect to say: an ability it takes away and gives back at once ("has indestructible, and it loses all other abilities") is no change. */
+function _changesToSay(changes) {
+  const of = (how) => _abilityList((changes.map(c => _LISTED.exec(c)).find(m => m && m[1] === how) || [])[2] || '');
+  const given = of('Granted abilities'), both = of('Removed abilities').filter(a => given.includes(a));
+  if (!both.length) return changes;
+  const out = changes.flatMap(c => {
+    const m = _LISTED.exec(c);
+    if (!m || !/^(?:Granted|Removed) abilities$/.test(m[1])) return [c];
+    const left = _abilityList(m[2]).filter(a => !both.includes(a));
+    return left.length ? [`${m[1]}: [${left.join('; ')}]`] : [];
+  });
+  return out.length ? out : changes;
+}
+
+/* What an effect did to the card: what was done in color (given green, taken away red), then what it was done to. Several abilities have a line each. */
+function _changeHtml(said) {
+  const text = said.replace(/^(Set|Added) color (?:to )?"?([WUBRG](?:, [WUBRG])*)"?/, (m, how, list) => `${how} color ${how === 'Set' ? 'to ' : ''}[${list.split(', ').map(c => capitalizeFirst(_COLOR_NAMES[c])).join(', ')}]`)
+    .replace(/\(was ([WUBRG](?:, [WUBRG])*)\)$/, (m, list) => `(was ${list.split(', ').map(c => capitalizeFirst(_COLOR_NAMES[c])).join(', ')})`);
+  const kind = /^(?:Kept|\(|Not suspected|Top card)|no P\/T effect/.test(text) ? 'same'
+    : /^(?:Rule 305\.7: )?(?:Removed|Lost|Can't|Is only)\b|" not added: |: not a creature|by [^\u2192]*-[1-9]/i.test(text) ? 'lost' : 'gained';
+  const line = (did, what) => `<span class="change-did">${escapeHtml(did)}</span>${what}`;
+  let html;
+  const list = _LISTED.exec(text), one = /^((?:Added|Removed) ability|(?:Gained|Lost) trait) "([\s\S]*)"((?: \([^"]*\))?)$/.exec(text);
+  if (list) {
+    html = line(list[1].replace(' specific', ''), _abilityList(list[2]).map(t => `<div class="change-what">${escapeHtml(capitalizeFirst(t))}</div>`).join(''));
+  } else if (one) html = line(one[1], ` <span class="change-what">${escapeHtml(one[2])}</span>${one[3] ? `<span class="change-was">${escapeHtml(one[3])}</span>` : ''}`);
+  else {
+    // (What it was before is said quietly; a name, a list and a power and toughness stand out.)
+    const [, now, was] = /^([\s\S]*?)( \(was [\s\S]*\))?$/.exec(text), plain = (t) => t.replace(/\[([^\]]*)\]/g, (m, x) => x || 'none').replace(/"([^"]*)"/g, '$1');
+    const parts = now.split(/("[^"]*"|\[[^\]]*\]|[+-]?\d+\/[+-]?\d+)/);
+    html = line(parts[0].trimEnd(), parts.slice(1).map((t, i) => i % 2 ? escapeHtml(t) : `${i ? '' : ' '}<span class="change-what">${escapeHtml(plain(t))}</span>`).join('')
+      + (was ? `<span class="change-was">${escapeHtml(plain(was))}</span>` : ''));
+  }
+  return { kind, html };
+}
+
 function renderLayerBody(layer, isRulesMode, cardName, baseState, permId) {
   let html = '';
   const isRelevant = a => a.changes.length > 0 || a.appliedToInspected || a.reason.includes('lost its abilities');
@@ -518,15 +566,19 @@ function renderLayerBody(layer, isRulesMode, cardName, baseState, permId) {
     const effects = [...new Set(logEntries.map(_effectKey))];
     const states = Battlefield.getAllFinalStates();
     const changed = new Set(logEntries.filter(a => a.changes.length).map(_effectKey));
+    // The card's own sentence, once for all it does here; what no sentence says (a counter, an attachment) in the site's words.
+    const reasonOf = (entry) => {
+      const words = entry.effect && effectWords(entry.effect, states);
+      const of = entry.effect ? entry.source.replace(/ \((?:trigger|activated|chapter \w+)\)$/, '') || cardName : cardName;
+      return words ? _replaceThisCard(words, of) : _replaceYouControl(_replaceThisCard(entry.reason.split(/\.? Applies to: /)[0], of), entry.sourceId);
+    };
+    const reasons = new Map(logEntries.map(entry => [entry, reasonOf(entry)]));
     let last = -1, said = '';
     for (const entry of logEntries) {
       const at = effects.indexOf(_effectKey(entry)), more = at === last;   // (more of the effect just above: under its name)
       last = at;
       const isOther = !isRelevant(entry);
-      // The card's own sentence, once for all it does here; what no sentence says (a counter, an attachment) in the site's words.
-      const words = entry.effect && effectWords(entry.effect, states);
-      const of = entry.effect ? entry.source.replace(/ \((?:trigger|activated|chapter \w+)\)$/, '') || cardName : cardName;
-      const reason = words ? _replaceThisCard(words, of) : _replaceYouControl(_replaceThisCard(entry.reason.split(/\.? Applies to: /)[0], of), entry.sourceId);
+      const reason = reasons.get(entry), sameWords = logEntries.filter(a => a.effect && _effectKey(a) === _effectKey(entry) && reasons.get(a) === reason).map(a => a.effect);
       const again = more && reason === said;
       said = reason;
       html += `<div class="layer-app-entry${isOther ? ' layer-app-entry-other' : ''}${more ? ' layer-app-more' : ''}">
@@ -535,8 +587,8 @@ function renderLayerBody(layer, isRulesMode, cardName, baseState, permId) {
           <strong>${escapeHtml(sourceLabel(entry))}</strong>
           <span class="layer-app-ts">ts:${entry.timestamp}</span>${entry.isCDA ? _cdaTagHtml(isRulesMode) : ''}
         </div>`}
-        ${again ? '' : `<div class="layer-app-reason">${escapeHtml(capitalizeFirst(isRulesMode ? reason : simplifyReason(reason)))}</div>`}
-        ${entry.changes.length ? entry.changes.map(c => {
+        ${again ? '' : `<div class="layer-app-reason">${_causeHtml(capitalizeFirst(isRulesMode ? reason : simplifyReason(reason)), sameWords)}</div>`}
+        ${entry.changes.length ? _changesToSay(entry.changes).map(c => {
           const isSubtypeLoss = /associated with lost type/i.test(c);
           const ruleBtn = isSubtypeLoss
             ? ` <button class="dep-reason-btn" onclick="showDepReasonPopup(this)" data-reason="${escapeAttr(isRulesMode ? 'CR 205.1a: When a permanent loses a card type, it also loses all subtypes associated with that type.' : 'When a permanent loses a card type, it also loses all the subtypes of that type.')}" data-title="Why did this subtype disappear?" title="Why did this subtype disappear?">?</button>`
@@ -544,9 +596,10 @@ function renderLayerBody(layer, isRulesMode, cardName, baseState, permId) {
             ? ` <button class="dep-reason-btn" onclick="showDepReasonPopup(this)" data-reason="${escapeAttr((isRulesMode ? 'CR 113.11: ' : '') + "No effect or keyword counter can add an ability to something that can't have it, whichever came first. The other parts of the effect still apply." +
                 (/couldn't have/.test(c) ? " A spell or ability that resolved while it couldn't have the ability never adds it, even later." : ''))}" data-title="Why was this ability not added?" title="Why was this ability not added?">?</button>`
             : '';
-          return `<div class="layer-app-change">\u2192 ${escapeHtml(capitalizeFirst(_changeSaid(_replaceThisCard(c, cardName), entry.sourceId, permId)))}${ruleBtn}</div>`;
+          const { kind, html: what } = _changeHtml(capitalizeFirst(_changeSaid(_replaceThisCard(c, cardName), entry.sourceId, permId)));
+          return `<div class="layer-app-change change-${kind}">${what}${ruleBtn}</div>`;
         }).join('') :
-          again || (!isOther && changed.has(_effectKey(entry))) ? '' : `<div class="layer-app-change dim">\u2192 ${entry.nobody ? '(Applies to nothing)' : isOther ? '(Applied to other permanents)' : '(No change)'}</div>`}
+          again || (!isOther && changed.has(_effectKey(entry))) ? '' : `<div class="layer-app-change dim">${entry.nobody ? '(Applies to nothing)' : isOther ? '(Applied to other permanents)' : '(No change)'}</div>`}
       </div>`;
     }
     html += `</div>`;
@@ -858,6 +911,10 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow, fi
     ? `<div class="state-row"><span class="state-label">Counters:</span> <span class="state-traits">${counterEntries.map(([t,c]) => _hl(baseCounters && (baseCounters[t] || 0) !== c, c + 'x ' + escapeHtml(t))).join(', ')}</span></div>`
     : '';
 
+  // (None left of those it had is a change like any other.)
+  const noAbilities = _hl(baseState && ((baseState.abilities || []).length || (baseState.allPrintedAbilities || []).length), '(none)');
+  const noneHtml = noAbilities === '(none)' ? '<span class="dim">(none)</span>' : noAbilities;
+
   // Abilities: active ones normally; dimmed when a saga chapter's lore, a class level, a leveler bracket,
   // a station threshold or a condition is not reached. Printed ones show only while in state.abilities.
   // What it has gained stands among its own lines where a card prints it, as on the card (cards-textbox.js).
@@ -930,20 +987,21 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow, fi
       }
     }
     const ordered = inOrder(texts, lines);
-    abilitiesHtml = lines.length > 0 ? _groupAbilityLines(fires ? _joinFireLines(ordered) : ordered).join('') : '<span class="dim">(none)</span>';
+    abilitiesHtml = lines.length > 0 ? _groupAbilityLines(fires ? _joinFireLines(ordered) : ordered).join('') : noneHtml;
   } else {
     abilitiesHtml = state.abilities.length
       ? _groupAbilityLines((fires ? _joinFireLines : (l) => l)(inOrder(state.abilities, state.abilities.map(a => {
           const r = _abRender(a), f = _withFire(a, r.html + _cdaTag(a));
           return `<div class="state-ability-line${r.cls}${f.cls}">${f.html}</div>`;
         })))).join('')
-      : '<span class="dim">(none)</span>';
+      : noneHtml;
   }
 
   // (One that is on none of the lines: a delayed trigger of a Saga.)
   if (fires) abilitiesHtml += fires.rest(_repAb).join('');
 
-  const ptHtml = (state.types.includes('Creature') && !omitPtRow)
+  // (A land that has just become a creature has no power or toughness before layer 7.)
+  const ptHtml = (state.types.includes('Creature') && !omitPtRow && state.power != null)
     ? `<div class="state-row"><span class="state-label">P/T:</span> <span class="state-pt">${_hl(highlight && String(state.power) !== String(baseState.power), escapeHtml(String(state.power)))}/${_hl(highlight && String(state.toughness) !== String(baseState.toughness), escapeHtml(String(state.toughness)))}</span></div>`
     : '';
   const traitsHtml = traits.length

@@ -41,8 +41,10 @@ const TOUR_STEPS = [
   { sel: '.right-panel', on: 'wide', text: 'Examine the layer-by-layer changes here. Each CR 613 layer is shown in order, ending with the final characteristics.' },
   { sel: '#timestamp-head', on: 'phone', text: 'Pull this up for the timestamps. Move a card to change which effect applies first: the board updates at once.' },
   { sel: '#timestamp-section', on: 'wide', text: 'Drag cards in Timestamp order to change which effect applies first. The board updates automatically.' },
-  { sel: '#zone-picker', text: "Choose the zone to look at here: the battlefield, graveyard, exile, command zone or library. The tabs below it choose the player." },
-  { sel: '.board-actions', text: 'Undo a change, or open Options to save, open and share your board and to change how it is shown.' },
+  { sel: '#zone-picker', text: "Choose the zone to look at here: the battlefield, graveyard, exile, command zone or library." },
+  { sel: '.player-tab.active', on: 'phone', text: "Life total, cards in hand, whose turn it is, poison counters, the monarch and more are behind the player's name. Press it to change them. Press another player's name to look at their side." },
+  { sel: '.player-tab.active', on: 'wide', text: "Life total, cards in hand, whose turn it is, poison counters, the monarch and more are behind the player's name. Click it to change them. Click another player's name to look at their side." },
+  { sel: '.board-actions', text: 'Undo a change, or press the gear for the options: save, open and share your board, and change how it is shown.' },
   { sel: 'a.header-icon-button[href="#tutorial"]', on: 'wide', text: 'Open the full written tutorial and practice scenarios any time from here.' },
 ];
 

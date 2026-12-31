@@ -114,16 +114,36 @@ function renderSnapshotDetail() {
   applyLiveBackgrounds();
 }
 
+/* What a picture taken before cards were noted in it (_textThen) would say of one, from its state then: a card with another name has another
+   text, and of its own text what the state no longer has is gone, but for the lines that wait for a condition, a level or a chapter. */
+function _shownFromState(p, fs, base, face) {
+  const out = face ? { face } : {}, abilities = fs.abilities || [], printed = (base && base.printedAbilities) || abilities;
+  const many = (kind, n) => (fs.subtypes || []).filter(t => TypeCatalog.officialList(kind).has(t)).length > n;
+  if (many('creature', 100)) out.isAllCreatureTypes = true;
+  if (many('land', 10)) out.isAllLandTypes = true;
+  const mana = _typeLineMana(fs.subtypes || [], '').filter(a => abilities.includes(a));
+  if (mana.length) out.landLines = mana;
+  if (p.isFaceDown) { if (abilities.length) out.lines = [...abilities]; }
+  else if (fs.name && fs.name !== p.name && !p.isRoom) out.own = [...abilities];
+  else if (!p.isRoom && base) {
+    const waits = base._sagaChapterThresholds || base._classLevelThresholds || base._spacecraftData, under = base._conditionalAbilityIndices;
+    const kept = printed.filter((line, i) => abilities.includes(line) || waits || (under && under.has(i)));
+    const lines = [...kept, ...abilities.filter(a => !printed.includes(a))];
+    if (lines.length !== printed.length || lines.some((l, i) => l !== printed[i])) out.lines = lines;
+  }
+  return out;
+}
+
 /* A card of the snapshot as the live text needs it (renderLivePatches): what the picture noted of it, and for the rest the card as it is
    printed, which is the permanent still there or, if it has left or was turned over since, one made of its card. */
 function _snapPermAndState(p, fs) {
-  const then = p.shown;
-  if (!then || !fs) return null;                // (a board saved before 2026-12-30)
-  const live = Battlefield.getPermById(p.id), face = then.face || 0;
-  const card = p._card || (live && live.scryfallData);
+  if (!fs || p.isManualEffect || p.isSpell || p.isEmblem) return null;
+  const live = Battlefield.getPermById(p.id), card = p._card || (live && live.scryfallData);
+  const face = p.shown ? p.shown.face || 0 : Math.max(0, ((card && card.card_faces) || []).findIndex(f => f.name === p.name));
   let base = live && live.name === p.name && (live.activeFaceIndex || 0) === face && !live.isFaceDown && !p.isFaceDown ? live : null;
   if (!base && card) base = createPermanent(card, p.timestamp, { faceIndex: face, isToken: !!p.isToken, suppressPrompt: true });
-  if (!base) base = { scryfallData: {}, printedAbilities: then.own || then.lines || fs.abilities || [], printedColors: [] };
+  const then = p.shown || _shownFromState(p, fs, base, face);
+  if (!base) base = { scryfallData: {}, printedAbilities: !p.shown && then.own ? [] : then.own || then.lines || fs.abilities || [], printedColors: [] };
   const perm = Object.assign(Object.create(base), p);
   if (p.isRoom || then.room) perm._snapRoom = { faces: then.room || p.roomFaces, locked: p.roomLocked || (then.room || p.roomFaces).map(() => true) };
   // (Its lines under a condition are among those noted, whether or not it was met.)

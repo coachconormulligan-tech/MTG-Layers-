@@ -223,10 +223,13 @@ function tutorialPageHtml() {
         ${_tutorialVideoButtons('order')}`),
     section('Zones and players', `
         <p>The button above the players names the zone you are looking at. Press it to choose another, and any card you add goes there. Commanders, emblems and dungeons go in the command zone. Exile shows every player's cards. To move a card, hold it over that button and drop it on a zone.</p>
-        <p>Press the plus to add a player. Press the open player's own tab for life, cards in hand and whose turn it is.</p>
+        <p>Press the plus to add a player.</p>
         ${_tutorialVideoButtons('zone', 'commander')}`),
+    section('Life totals and other game state', `
+        <p>Press the player's name above the board, the one with the life total and the small arrow beside it. There you can change life, cards in hand, whose turn it is, poison and experience counters, the monarch, the initiative and more.</p>
+        <p>With more than one player, the first press on a name shows that player's side of the board, and the next one opens their life total and the rest.</p>`),
     section('Save, share and start again', `
-        <p>Undo and Redo are above the board. Options can save the board to a file, copy a link to it, hide fired abilities, or start a new board.</p>`),
+        <p>Undo and Redo are above the board. The gear beside them opens the options, which can save the board to a file, copy a link to it, hide fired abilities, or start a new board.</p>`),
     section('Keyboard shortcuts', `
         <p>These work while you are not typing and no pop-up is open. Press the question-mark key to see them at any time.</p>
         <table class="shortcuts-help-table tutorial-shortcuts-table">
