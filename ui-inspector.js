@@ -243,7 +243,7 @@ function _inspectorHtml() {
     html += `<div class="insp-section">
       <div class="insp-section-head insp-section-head-row">
         <h3>${detailLabel}</h3>
-        ${inspPerm._firedAtSnapshot ? _renderSnapshotCameraBtn(inspPerm.id) : ''}
+        ${inspPerm._firedAtSnapshot && !isPhoneLayout() ? _renderSnapshotCameraBtn(inspPerm.id) : ''}
       </div>
       <div class="insp-section-body">
         <div class="state-block">`;
@@ -278,7 +278,7 @@ function _inspectorHtml() {
       spellPrefix += `<div class="insp-section insp-final">
         <div class="insp-section-head insp-section-head-row">
           <h3>Final State on the Stack</h3>
-          <span class="insp-head-actions">${_renderHighlightToggleBtn()}${inspPerm._firedAtSnapshot ? _renderSnapshotCameraBtn(inspPerm.id) : ''}</span>
+          <span class="insp-head-actions">${_renderHighlightToggleBtn()}${inspPerm._firedAtSnapshot && !isPhoneLayout() ? _renderSnapshotCameraBtn(inspPerm.id) : ''}</span>
         </div>
         <div class="insp-section-body">
           ${renderStateBlock(result.final, isRulesMode, result.final.name, result.base, true)}

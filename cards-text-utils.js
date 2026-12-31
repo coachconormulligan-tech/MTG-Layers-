@@ -1781,7 +1781,8 @@ function _isUnknownTypeWord(s) {
 const _KEYWORD_WORDS = KEYWORD_LIST.join('|') + '|(?:snow )?[a-z]+walk';
 const _hasKeyword = (st, kw) => (st.abilities || []).some(a => _abilitiesOnLine(a).some(p => p.toLowerCase().trim().replace(/\s+until\b.*$/, '') === kw));
 const _isManaAbilityLine = (l) => /^(?:[^"]*?)\S:\s[^"]*\badds?\b[^."]*(?:\{[^}]+\}|\bmana\b)/i.test(l) && !/\btarget\b/i.test(l) && !_isLoyaltyLine(l);
-const _isLoyaltyLine = (l) => /^[+\-\u2212\u2013]?(?:\d+|X)\s*:/.test(String(l).trim());
+// (A loyalty ability given by another card has its cost in brackets: "[0]: Proliferate", Ichormoon Gauntlet.)
+const _isLoyaltyLine = (l) => /^(?:\[[+\-\u2212\u2013]?(?:\d+|X)\]|[+\-\u2212\u2013]?(?:\d+|X))\s*:/.test(String(l).trim());
 const _isActivatedLine = (l) => /^(?:[^"]*?)\S:\s/.test(l) || /^(?:equip|crew|saddle|cycling|[a-z]+cycling|level up|reconfigure|fortify|outlast|boast|ninjutsu|unearth|adapt|monstrosity|embalm|eternalize|scavenge|transfigure|transmute|reinforce)\b[^.]*(?:\{|\d)/i.test(l);
 const _hasStat = (st, stat) => stat === 'mana value' ? (st.manaValue || 0) : st[stat];
 const _isBlocked = (st, all) => {

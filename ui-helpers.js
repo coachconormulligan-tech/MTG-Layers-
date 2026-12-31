@@ -304,25 +304,41 @@ function _symbolUrl(code) {
   const c = code.toUpperCase().replace(/\//g, '').replace('\u221E', 'INFINITY').replace('\u00BD', 'HALF');
   return 'https://svgs.scryfall.io/card-symbols/' + encodeURIComponent(c) + '.svg';
 }
+/* The cost of a loyalty ability as a planeswalker prints it: a shield that points up for plus, down for minus, and is level at 0. */
+const LOYALTY_SHAPE = {
+  '+': ['M32 3 58 11Q55 24 62 38 32 31 2 38 9 24 6 11Z', 30],
+  '\u2212': ['M2 6Q32 13 62 6 55 20 58 33L32 41 6 33Q9 20 2 6Z', 27],
+  '': ['M3 8Q32 3 61 8 54 22 61 36 32 41 3 36 10 22 3 8Z', 29.5],
+};
+function loyaltyHtml(sign, n) {
+  const kind = !sign || sign === '+' ? sign || '' : '\u2212', [path, y] = LOYALTY_SHAPE[kind];
+  return `<svg class="loyalty-cost" viewBox="0 0 64 44" role="img" aria-label="${kind}${n}"><path d="${path}"></path><text x="32" y="${y}">${kind}${n}</text></svg>`;
+}
+/* "[0]: …" anywhere, "+2: …" where a line or a quote begins. */
+const LOYALTY_RE = /\[([+\-\u2212\u2013]?)(\d+|X)\](?=:)|(^\s*|["\u201C])(?:([+\-\u2212\u2013])(\d+|X)|(0))(?=: )/g;
+function _loyaltyCosts(html) {
+  return html.replace(LOYALTY_RE, (m, sign, n, before = '', sign2, n2, zero) => before + (n ? loyaltyHtml(sign, n) : zero ? loyaltyHtml('', 0) : loyaltyHtml(sign2, n2)));
+}
+
 /* For text that is already HTML-escaped. */
 function symbolsHtml(html) {
-  return String(html || '').replace(SYMBOL_RE, (m, code) =>
+  return _loyaltyCosts(String(html || '')).replace(SYMBOL_RE, (m, code) =>
     `<img class="card-symbol" src="${_symbolUrl(code)}" alt="${m}" title="${m}" onerror="this.replaceWith(this.alt)">`);
 }
-/* For a part of the page that is already drawn: every "{...}" in its text. */
+/* For a part of the page that is already drawn: every "{...}" and loyalty cost in its text. */
 function drawSymbols(root) {
   if (!root) return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) {
     const n = walker.currentNode;
-    if (n.nodeValue.indexOf('{') < 0) continue;
+    if (n.nodeValue.indexOf('{') < 0 && n.nodeValue.search(LOYALTY_RE) < 0) continue;
     if (n.parentElement?.closest('textarea, select, option, script, style, input, [contenteditable]')) continue;
     nodes.push(n);
   }
   for (const n of nodes) {
     const html = symbolsHtml(escapeHtml(n.nodeValue));
-    if (html.indexOf('<img') < 0) continue;
+    if (!/<(?:img|svg)/.test(html)) continue;
     const span = document.createElement('span');
     span.innerHTML = html;
     n.replaceWith(...span.childNodes);

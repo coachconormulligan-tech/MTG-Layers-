@@ -1,0 +1,45 @@
+{
+ "name": "Gained loyalty abilities stand among a planeswalker's own by their cost",
+ "notes": "Conor, 2026-12-30: under Ichormoon Gauntlet, Will Kenrith's text ended with [0] and [−12], below Partner and \"can be your commander\". Loyalty abilities are together and go from plus to minus, as 331 of the 335 planeswalkers with two or more print them; Partner and the commander line stay at the foot. Nicol Bolas, Dragon-God has the loyalty abilities others gained too (\"[0]:\" was not read as one).",
+ "steps": [
+  {
+   "add": "Will Kenrith"
+  },
+  {
+   "add": "Nicol Bolas, Dragon-God"
+  },
+  {
+   "add": "Ichormoon Gauntlet"
+  }
+ ],
+ "asserts": [
+  {
+   "textBox": "Will Kenrith",
+   "are": [
+    "+2: Until your next turn, up to two target creatures each have base power and toughness 0/3 and lose all abilities.",
+    "[0]: Proliferate",
+    "−2: Target player draws two cards. Until your next turn, instant, sorcery, and planeswalker spells that player casts cost {2} less to cast.",
+    "−8: Target player gets an emblem with \"Whenever you cast an instant or sorcery spell, copy it. You may choose new targets for the copy.\"",
+    "[−12]: Take an extra turn after this one.",
+    "Partner with Rowan Kenrith",
+    "this card can be your commander."
+   ]
+  },
+  {
+   "textBox": "Nicol Bolas, Dragon-God",
+   "are": [
+    "This card has all loyalty abilities of all other planeswalkers on the battlefield.",
+    "+2: Until your next turn, up to two target creatures each have base power and toughness 0/3 and lose all abilities.",
+    "+1: You draw a card. Each opponent exiles a card from their hand or a permanent they control.",
+    "[0]: Proliferate",
+    "[0]: Proliferate",
+    "−2: Target player draws two cards. Until your next turn, instant, sorcery, and planeswalker spells that player casts cost {2} less to cast.",
+    "−3: Destroy target creature or planeswalker.",
+    "−8: Each opponent who doesn't control a legendary creature or planeswalker loses the game.",
+    "−8: Target player gets an emblem with \"Whenever you cast an instant or sorcery spell, copy it. You may choose new targets for the copy.\"",
+    "[−12]: Take an extra turn after this one.",
+    "[−12]: Take an extra turn after this one."
+   ]
+  }
+ ]
+}

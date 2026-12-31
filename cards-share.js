@@ -38,6 +38,7 @@ function _boardCardsById(data) {
   for (const o of [...(data.perms || []), ...(data.firedAbilities || [])]) {
     for (const c of o.linkedCards || []) note(c);
     if (o.leftSource) note(o.leftSource.card);
+    for (const p of (o.firedAtSnapshot && o.firedAtSnapshot.perms) || []) if (p.card) note(p.card);
   }
   return byId;
 }

@@ -545,16 +545,40 @@ const Battlefield = {
       'printedToughness','isTransformable','isChooseableFace','isToken','isRoom','roomFaces',
       'roomLocked','isSideways','_isCrewEffect','_isSaddleEffect','_isEnchantPlayer',
       '_enchantedPlayerId','timestamp','hasBestow','classLevel'];
+    // (Not while a board is restored: the saved picture takes this one's place. Nor in the sweeps over every card, which show none.)
+    const shown = this._restoringBoard || this._noTapCosts ? null : this.getAllFinalStates();
     const perms = this.permanents.map(p => {
       const copy = {};
       for (const f of fields) copy[f] = p[f];
       copy.traits = Array.isArray(p.traits) ? p.traits.slice() : [];
       copy.counters = p.counters ? { ...p.counters } : {};
-      return copy;
+      const fs = shown && shown.get(p.id);
+      if (fs && !p.isManualEffect && !p.isSpell && !p.isEmblem) copy.shown = this._textThen(p, fs);
+      return this._withCard(copy, p.scryfallData);
     });
     const mutateStacks = (this.mutateStacks || []).map(s => s.slice());
     const bestowTargets = this.bestowTargets instanceof Map ? Object.fromEntries(this.bestowTargets) : { ...this.bestowTargets };
     return { perms, mutateStacks, bestowTargets };
+  },
+
+  /* The picture of a card keeps the card itself, for its text once the permanent has left: only in memory while it is still on the board, as a
+     saved board has it already (`card` in a save). */
+  _withCard(copy, card) { return Object.defineProperty(copy, '_card', { value: card, enumerable: false }); },
+  _picturePermsToSave(perms) {
+    return (perms || []).map(p => p.shown && p._card && !this.getPermById(p.id) ? { ...p, card: p._card } : p);
+  },
+
+  /* What a card's live text is written from that the picture's states leave out (_restrictionState has only what a rule asks for): the lines it
+     shows, and what of the rest is not as printed. */
+  _textThen(p, fs) {
+    const out = {}, lines = _abilityLinesOnCard(p, fs), same = (a, b) => JSON.stringify(a || []) === JSON.stringify(b || []);
+    if (fs.allPrintedAbilities && !same(fs.allPrintedAbilities, p.printedAbilities)) out.own = [...fs.allPrintedAbilities];
+    if (!same(lines, out.own || p.printedAbilities)) out.lines = [...lines];
+    if (p.activeFaceIndex) out.face = p.activeFaceIndex;
+    for (const k of ['copySource', 'isAllCreatureTypes', 'isAllLandTypes', 'allAbilitiesRemoved', 'abilitiesRemovedBy305_7']) if (fs[k]) out[k] = true;
+    const room = this.roomOf(p.id);
+    if (room && fs.copySource) out.room = room.faces;
+    return out;
   },
 
   /* Build the full snapshot object stamped onto every spell/ability pseudo-perm. */
@@ -5477,7 +5501,7 @@ const Battlefield = {
           states: p._firedAtSnapshot.states instanceof Map
             ? [...p._firedAtSnapshot.states.entries()]
             : Object.entries(p._firedAtSnapshot.states || {}),
-          perms: p._firedAtSnapshot.perms,
+          perms: this._picturePermsToSave(p._firedAtSnapshot.perms),
           mutateStacks: p._firedAtSnapshot.mutateStacks,
           bestowTargets: p._firedAtSnapshot.bestowTargets,
           activePlayerId: p._firedAtSnapshot.activePlayerId,
@@ -5575,7 +5599,7 @@ const Battlefield = {
         // Camera/board-snapshot popup: the rest of the fire-time board picture (perms, mutate stacks, bestow links, players). Persisted like
         // firedAtStates; .states is omitted (same data as firedAtStates, rebuilt from it verbatim on restore).
         firedAtSnapshot: p._firedAtSnapshot ? {
-          perms: p._firedAtSnapshot.perms,
+          perms: this._picturePermsToSave(p._firedAtSnapshot.perms),
           mutateStacks: p._firedAtSnapshot.mutateStacks,
           bestowTargets: p._firedAtSnapshot.bestowTargets,
           activePlayerId: p._firedAtSnapshot.activePlayerId,
@@ -5826,8 +5850,12 @@ const Battlefield = {
       const kept = (snap && snap.perms) || [];
       const states = new Map((entries || []).map(([id, st]) => [ids[id],
         Object.assign({ counters: { ...((kept.find(p => p.id === id) || {}).counters || {}) } }, walk(st), { permId: ids[id] })]));
-      const { states: _s, ...rest } = snap || {};
-      return { perms: [], mutateStacks: [], bestowTargets: {}, players: [], ...walk(rest), states };
+      const { states: _s, perms: _p, ...rest } = snap || {};
+      const perms = kept.map(({ card, ...p }) => {
+        const now = idMap[p.id] && this.getPermById(idMap[p.id]);
+        return this._withCard(walk(p), card || (now && now.scryfallData));
+      });
+      return { mutateStacks: [], bestowTargets: {}, players: [], ...walk(rest), perms, states };
     };
     // Replay fired abilities in timestamp order. Their sources now exist (real perms, emblems, commanders), so each pseudo-perm is recreated
     // through the code path the live UI uses, then slotted back to its saved timestamp. Targets and choices are re-applied in the final pass.

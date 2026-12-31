@@ -93,7 +93,7 @@ function renderLayerStrip() {
 
 function _layerStripHtml() {
   const zone = zoneSelection(), perm = zone ? null : Battlefield.getPermById(Battlefield.inspectedId);
-  const pull = '<span class="strip-pull"></span>';
+  const pull = `${perm && perm._firedAtSnapshot ? _renderSnapshotCameraBtn(perm.id) : ''}<span class="strip-pull"></span>`;
   if (!zone && !perm) return `<span class="strip-none">${Battlefield.permanents.some(p => !p.isEmblem) ? 'Choose a card to see its layers' : 'No card on the board'}</span>${pull}`;
   const pseudo = perm && (perm.isEmblem || (perm.isManualEffect && !perm.isSpell));
   const result = pseudo ? null : zone ? zoneCardState(zone) : Battlefield.evaluate();
@@ -124,7 +124,7 @@ function _bindPull(handle, sheet, view, way) {
   };
   handle.addEventListener('pointerdown', (e) => {
     dragged = false;
-    if (!isPhoneLayout() || !e.isPrimary || e.button !== 0 || d || e.target.closest('.seg')) return;
+    if (!isPhoneLayout() || !e.isPrimary || e.button !== 0 || d || e.target.closest('.seg, .insp-snapshot-btn')) return;
     const own = parseFloat(getComputedStyle(handle).height);
     d = { id: e.pointerId, y: e.clientY, from: _phoneView === view ? 1 : 0, p: 0, room: sheet.offsetHeight - own, on: false, last: [[e.timeStamp, e.clientY]] };
   });
@@ -159,12 +159,12 @@ function _bindPull(handle, sheet, view, way) {
   document.addEventListener('pointerup', end);
   document.addEventListener('pointercancel', end);
   const press = (e) => {
-    if (!isPhoneLayout() || dragged || e.target.closest('.seg, .bf-card-alltypes-chip')) { dragged = false; return; }
+    if (!isPhoneLayout() || dragged || e.target.closest('.seg, .bf-card-alltypes-chip, .insp-snapshot-btn')) { dragged = false; return; }
     showPhoneView(_phoneView === view ? 'board' : view);
   };
   handle.addEventListener('click', press);
   if (handle.getAttribute('role') === 'button') handle.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(e); }
+    if (e.target === handle && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); press(e); }
   });
 }
 /* [END: PULL] */

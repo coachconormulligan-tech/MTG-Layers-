@@ -369,7 +369,9 @@ function abilitiesToFire(permId) {
   const perm = Battlefield.getPermById(permId), fState = Battlefield.getAllFinalStates().get(permId);
   if (!perm || !fState) return [];
   const has = (trait) => (perm.traits || []).includes(trait);
-  return [
+  // (In the order they stand on the card, what it has gained among its own: cards-textbox.js.)
+  const place = textBoxOrder(fState.abilities || [], fState.allPrintedAbilities), at = (x) => { const i = place.indexOf(x.ab.index); return i < 0 ? 1e6 : i; };
+  const all = [
     ...Battlefield.triggersOf(permId, fState.abilities).map(ab => {
       const count = Battlefield.getTriggerCount(permId, ab.index), limit = ab.triggerLimit;
       return { ab, isTrigger: true, verb: 'Trigger', count, limit, atLimit: limit !== null && count >= limit, off: ab.isRenown && has('Renowned') ? 'It is renowned already.' : '', run: () => fireTriggeredAbility(permId, ab.index) };
@@ -380,6 +382,7 @@ function abilitiesToFire(permId) {
       return { ab, isTrigger: false, verb, count, limit, atLimit: limit !== null && count >= limit, off: ab.isMonstrosity && has('Monstrous') ? 'It is monstrous already.' : '', run: () => fireActivatedAbility(permId, ab.index) };
     }),
   ];
+  return all.sort((a, b) => b.isTrigger - a.isTrigger || at(a) - at(b));
 }
 
 /* One row of the ability popup: its text, a count badge when limited, and the fire button. */

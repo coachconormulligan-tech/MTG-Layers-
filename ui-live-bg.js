@@ -479,11 +479,6 @@ function _lbFindBar(d, W, H, bold, from, to) {
 /* Frames whose type bar is found in the image. text: a Saga's (left) or a Class's (right) text column. */
 const LB_BAR_FRAME = {
   'pw':    {},
-  // A planeswalker on the 2003 frame: its bar's top is at 58% of the height, or 50% on the tall frame of
-  // one with four abilities. (Looked for over the whole card, a pale band between two abilities was
-  // taken for it: Liliana of the Dark Realms m14, Sarkhan Vol mma.)
-  // (bold: the type line's ink darkens the band's rows on a dim scan. Sarkhan Vol mma.)
-  'pw03':  { from: 0.47, to: 0.61, bold: true },
   // under: a token's text box, when it prints one, sits under its type bar (left, gap below the bar,
   // right, bottom); bar: where the bar's words are.
   'token': { plate: [0.791, 0.903, 0.930, 0.937], cut: [0.766, 0.889], under: [0.076, 0.014, 0.924, 0.922] },
@@ -492,16 +487,144 @@ const LB_BAR_FRAME = {
   'class': { text: [0.498, 0.112, 0.925, 0.836], tight: true },
 };
 
+/* A planeswalker's type bar. A pale row of its text can stand out more (Ashiok, Wicked Manipulator, borderless): the bar goes on to the left over
+   the strip where the loyalty shields are, a row of the text box does not. */
+function _lbPwBar(d, W, H) {
+  const upper = (bar, x0, x1, q) => {
+    const at = [];
+    for (let y = bar[0] + 4; y < bar[1] - 3; y++) for (let x = Math.round(x0 * W); x < x1 * W; x++) at.push(_lbLum(d, (y * W + x) * 4));
+    return _lbMedian2(at, q);
+  };
+  for (const bold of [false, true]) {
+    for (let to = .66, n = 0; n < 4 && to > .49; n++) {
+      const bar = _lbFindBar(d, W, H, bold, .47, to);
+      if (!bar) break;
+      if (upper(bar, .065, .105, .55) > upper(bar, .3, .7, .75) * .82) {
+        // (On a white frame that strip is pale beside the text too: a second such row right above this one, at one of the heights a bar has, is the bar. Niko Aris khm 289.)
+        const above = _lbFindBar(d, W, H, bold, .47, bar[0] / H - .004);
+        return above && above[1] < bar[0] && bar[0] - above[1] < .035 * H && [.495, .562].some(at => Math.abs(above[0] / H - at) < .011) && upper(above, .065, .105, .55) > upper(above, .3, .7, .75) * .82 ? above : bar;
+      }
+      to = bar[0] / H - .004;
+    }
+  }
+  return null;
+}
+
+/* Its type bar's foot where that bar is dark, with white words (the back of a card that transforms, Ashiok woe 297): the box under it is pale over its
+   whole width, from one row to the next. */
+function _lbPwFoot(d, W, H) {
+  const pale = (y) => {
+    const at = [];
+    for (let x = Math.round(.17 * W); x < .9 * W; x += 2) at.push(_lbLum(d, (y * W + x) * 4));
+    return _lbMedian2(at, .3);
+  };
+  const rows = new Map(), row = (y) => { if (!rows.has(y)) rows.set(y, pale(y)); return rows.get(y); };
+  let best = null, most = 55;
+  for (let y = Math.round(.5 * H); y < .66 * H; y++) {
+    const under = Math.min(row(y + 3), row(y + 4), row(y + 5)), jump = under - Math.max(row(y - 1), row(y - 2), row(y - 3));
+    if (under > 110 && jump > most) { most = jump; best = y; }
+  }
+  return best === null ? null : best - Math.round(.008 * H);
+}
+
+/* A planeswalker's text box without its print: bar is the last row of the type bar. All its frames since 2009 are measured alike: the box from 12.35% to
+   92.2% of the width, the loyalty shields over its left side from 4.3%, the starting loyalty from 77.5% on and below 88.2% of the height.
+   The box is see-through, with a darker band behind every second ability: its ground is the pale part of each of 16 by 10 cells, the
+   bands evened out, and ui-battlefield.js draws them anew behind its own rows. The frame beside it is filled in, where a shield was, from the rows
+   above and below. Null if no shield is found or the box is dark. */
+function _lbPwGround(d, W, H, bar) {
+  const X0 = Math.round(.043 * W), XL = Math.round(.1235 * W), X1 = Math.round(.922 * W), y0 = bar + Math.round(.010 * H), y1 = Math.round(.902 * H);
+  const yIn = Math.round(.882 * H), sx = Math.round(.16 * W), NX = 16, NY = 10;
+  const cw = (X1 - sx) / NX, ch = (yIn - y0 - 2) / NY, cells = [], rowLum = [], whole = [];
+  for (let j = 0; j < NY; j++) {
+    let sum = 0;
+    for (let i = 0; i < NX; i++) {
+      const at = [];
+      for (let y = Math.round(y0 + 2 + j * ch); y < y0 + 2 + (j + 1) * ch; y++) for (let x = Math.round(sx + i * cw); x < sx + (i + 1) * cw; x++) at.push((y * W + x) * 4);
+      const lums = at.map(k => _lbLum(d, k)), from = _lbMedian2(lums, .6);
+      const c = [0, 0, 0];
+      let n = 0;
+      for (const k of at) if (_lbLum(d, k) >= from) { c[0] += d[k]; c[1] += d[k + 1]; c[2] += d[k + 2]; n++; }
+      cells.push(c.map(v => v / n));
+      const lum = (c[0] * 77 + c[1] * 150 + c[2] * 29) / 256 / n;
+      whole.push(_lbMedian2(lums, .5) / lum);
+      sum += lum;
+    }
+    rowLum.push(sum / NX);
+  }
+  const pale = _lbMedian2(rowLum, .7);
+  // (White words on a dark box, or straight on the art: not this frame.)
+  if (pale < 130 || _lbMedian2(whole, .3) < .76) return null;
+  cells.forEach((c, k) => { const by = Math.max(.9, Math.min(1.4, pale / rowLum[Math.floor(k / NX)])); cells[k] = c.map(v => Math.min(255, v * by)); });
+  // The rows with a shield: solid black where only the box's own margin is otherwise.
+  // (The box starts a little further right on the 2003 frame: a column dark nearly all the way down is its edge, and what is left of that the frame.)
+  const shield = new Uint8Array(H), at = [], isDark = (x, y) => _lbLum(d, (y * W + x) * 4) < pale * .45;
+  let cols = [];
+  for (let x = Math.round(.120 * W); x < Math.round(.147 * W); x++) {
+    let n = 0;
+    for (let y = y0; y < yIn; y++) if (isDark(x, y)) n++;
+    if (n < .8 * (yIn - y0)) cols.push(x); else cols = [];
+  }
+  if (cols.length < 3) return null;
+  let dark = 0, most = 0;
+  for (let y = y0; y < y1; y++) {
+    dark = cols.filter(x => isDark(x, y)).length / cols.length > .36 ? dark + 1 : 0;
+    most = Math.max(most, dark);
+    if (dark) at.push(y);
+  }
+  // (Four shields or more stand close together: less is taken around each, so that rows of the frame alone are left between them.)
+  for (const by of [.022, .014, .009]) {
+    const pad = Math.round(by * H);
+    shield.fill(0);
+    for (const y of at) for (let k = y - pad; k <= y + pad; k++) if (k >= 0 && k < H) shield[k] = 1;
+    if (shield.subarray(y0, yIn).filter(v => !v).length > .15 * (yIn - y0)) break;
+  }
+  if (most < .02 * H) return null;
+  if (!shield.subarray(y0, yIn).includes(0)) return null;
+  const above = new Int32Array(H).fill(-1), below = new Int32Array(H).fill(-1);
+  for (let y = y0, last = -1; y < y1; y++) { if (!shield[y]) last = y; above[y] = last; }
+  for (let y = y1 - 1, last = -1; y >= y0; y--) { if (!shield[y]) last = y; below[y] = last; }
+  const w = X1 - X0, h = y1 - y0, cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'), out = g.createImageData(w, h), o = out.data;
+  for (let y = y0; y < y1; y++) {
+    const v = Math.max(0, Math.min(NY - 1, (y - y0 - 2) / ch - .5)), j = Math.min(NY - 2, Math.floor(v)), fy = v - j;
+    for (let x = X0; x < X1; x++) {
+      const k = ((y - y0) * w + x - X0) * 4;
+      if (x < XL) {
+        const p = above[y] < 0 ? below[y] : above[y], q = below[y] < 0 ? p : below[y];
+        if (!shield[y] || p < 0) continue;
+        const f = q > p ? (y - p) / (q - p) : 0, m = (p * W + x) * 4, n = (q * W + x) * 4;
+        for (let c = 0; c < 3; c++) o[k + c] = d[m + c] * (1 - f) + d[n + c] * f;
+      } else {
+        // (Not the box's rounded corner, nor the loyalty at its foot.)
+        if ((x < .18 * W && y > .893 * H) || (x > .775 * W && y > yIn)) continue;
+        const u = Math.max(0, Math.min(NX - 1, (x - sx) / cw - .5)), i = Math.min(NX - 2, Math.floor(u)), fx = u - i, at = j * NX + i;
+        for (let c = 0; c < 3; c++) {
+          o[k + c] = (cells[at][c] * (1 - fx) + cells[at + 1][c] * fx) * (1 - fy) + (cells[at + NX][c] * (1 - fx) + cells[at + NX + 1][c] * fx) * fy;
+        }
+      }
+      o[k + 3] = 255;
+    }
+  }
+  g.putImageData(out, 0, 0);
+  return { ground: _lbRect(X0, y0, X1, y1, W, H, cv.toDataURL()), text: { x: X0 / W, y: y0 / H, w: w / W, h: (yIn - y0) / H, url: '' } };
+}
+// The value a share q of the numbers are below
+function _lbMedian2(list, q) { return list.slice().sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * q))]; }
+
 function _liveBgAnalyzeBar(d, W, H, frame, hasPt, hasText, found) {
   const fr = LB_BAR_FRAME[frame];
   const px = (f, dim) => Math.round(f * dim);
   const res = { aspect: H / W };
-  const bar = found || _lbFindBar(d, W, H, !!fr.bold, fr.from, fr.to);
+  const bar = found || (frame === 'pw' ? _lbPwBar(d, W, H) : _lbFindBar(d, W, H, !!fr.bold, fr.from, fr.to));
   if (bar) {
     res.barTop = bar[0] / H;
     const a = px((fr.bar || [0.075])[0], W), c = px((fr.bar || [0, 0.86])[1], W), b = bar[0] + 2, e = bar[1] - 1;
     res.type = _lbRect(a, b, c, e, W, H, _lbErase(d, W, H, a, b, c, e, px(0.05, W), 3, 2, null, true));
   }
+  const foot = frame === 'pw' ? (bar ? bar[1] : _lbPwFoot(d, W, H)) : null;
+  if (foot) Object.assign(res, _lbPwGround(d, W, H, foot));
   const range = px(0.022, W);
   const side = (s, guess, a, b) => {
     const edge = _lbEdge(d, W, H, s, guess, range, a, b);
@@ -697,7 +820,7 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
   if (fr && fr.levels && /^v\d$/.test(page)) fr = { ...fr, plate: fr.levels[+page[1]] || fr.levels[0], cut: null };
   const measured = LB_SIDE_FRAME[frame];
   const turned = !!measured && !measured.upright;
-  if (!fr && !LB_BAR_FRAME[frame] && !measured && frame !== 'showsaga' && frame !== 'showtoken' && frame !== 'showbare') return null;
+  if (!fr && !LB_BAR_FRAME[frame] && !measured && frame !== 'showsaga' && frame !== 'showtoken' && frame !== 'showbare' && frame !== 'showpw') return null;
   // A card printed on its side is read turned upright, as the battlefield shows it
   const W = turned ? img.naturalHeight : img.naturalWidth, H = turned ? img.naturalWidth : img.naturalHeight;
   const cv = document.createElement('canvas');
@@ -715,6 +838,12 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost) {
     const bar = _lbFindBar(d, W, H), col = _lbRegion(d, W, H, [0.08, 0.14, 0.47, 0.80]);
     if (!bar || Math.abs(bar[0] / H - 0.848) > 0.02 || col.plain < 0.5 || col.light) return null;
     return _liveBgAnalyzeBar(d, W, H, 'saga', hasPt, hasText);
+  }
+  // A planeswalker ('showpw') has its box rewritten when its type bar and loyalty shields are found, on any of its frames.
+  if (frame === 'showpw') {
+    const bar = _lbPwBar(d, W, H);
+    const res = _liveBgAnalyzeBar(d, W, H, 'pw', hasPt, hasText, bar);
+    return res.ground ? res : null;
   }
   // A full-art, textless or borderless token ('showtoken') is read as a token when it has the token frame:
   // a pale type bar with dark words, and its power and toughness on a plate in the usual corner.
@@ -907,7 +1036,7 @@ function _liveBgPlace(el, r) {
   el.style.width = pct(r.w); el.style.height = pct(r.h);
   el.style.right = 'auto'; el.style.bottom = 'auto';
   el.style.maxWidth = 'none'; el.style.minWidth = '0';
-  el.style.backgroundImage = `url(${r.url})`;
+  el.style.backgroundImage = r.url ? `url(${r.url})` : 'none';
   el.classList.add('bf-live-exact');
   el.classList.remove('bf-live-drawn', 'bf-live-wait');
 }
@@ -961,27 +1090,79 @@ function _liveBgApply(box, res) {
   if (gain) {
     if (res.barTop) gain.style.bottom = ((1 - res.barTop) * 100 + 0.9).toFixed(2) + '%';
     gain.classList.remove('bf-live-wait');
+    _liveFit(gain);
   }
+  const ground = box.querySelector('.bf-live-ground');
+  if (ground && res.ground) _liveBgPlace(ground, res.ground);
   // (A Room has a text box for each door.)
   box.querySelectorAll('.bf-live-text').forEach(text => {
     const rect = res.texts ? res.texts[+(text.dataset.half || 0)] : res.text;
-    if (!rect) { text.classList.remove('bf-live-wait'); return; }
+    if (!rect) { text.classList.remove('bf-live-wait'); _liveFit(text); return; }
     _liveBgPlace(text, rect);
     if (res.ptBelow) text.classList.remove('bf-live-haspt');
-    // The font was estimated for the usual box: take the largest size that fits the real one
-    let size = parseFloat(text.style.fontSize) || 4;
-    const max = parseFloat(text.dataset.max) || 4.8, min = parseFloat(text.dataset.min) || 2;
-    const fits = () => text.scrollHeight <= text.clientHeight + 1;
-    const set = (v) => { size = v; text.style.fontSize = v.toFixed(1) + 'cqw'; };
-    while (fits() && size < max) set(size + 0.2);
-    while (!fits() && size > min) set(size - 0.2);
+    _liveFit(text);
   });
+}
+
+/* The largest size at which the words fit their box, never smaller than the smallest print of a real card (LIVE_FONT_LEAST): what does
+   not fit then is scrolled, on the card itself. */
+function _liveFit(text) {
+  _liveUnscroll(text);
+  const fits = () => text.scrollHeight <= text.clientHeight + 1;
+  let size = parseFloat(text.style.fontSize) || 4;
+  const max = parseFloat(text.dataset.max) || 4.8, min = LIVE_FONT_LEAST * (text.closest('.bf-card-sideways') ? 488 / 680 : 1);
+  const set = (v) => { size = v; text.style.fontSize = v.toFixed(2) + 'cqw'; };
+  while (fits() && size < max) set(Math.min(max, size + 0.2));
+  while (!fits() && size > min) set(Math.max(min, size - 0.2));
+  if (!fits()) _liveScroll(text);
+}
+
+function _liveUnscroll(el) {
+  el.classList.remove('bf-live-scrolls');
+  el.querySelector(':scope > .bf-live-thumb')?.remove();
+  const was = el.querySelector(':scope > .bf-live-scroll');
+  if (was) was.replaceWith(...was.childNodes);
+}
+
+/* A finger or the wheel moves the words; the bar beside them, which says that there are more, is always shown (a phone's own is not) and can be pulled. */
+function _liveScroll(el) {
+  const words = document.createElement('div'), bar = document.createElement('i');
+  words.className = 'bf-live-scroll';
+  words.tabIndex = -1;                      // (the arrow keys go from card to card: ui-keys.js)
+  words.append(...el.childNodes);
+  bar.className = 'bf-live-thumb';
+  el.append(words, bar);
+  el.classList.add('bf-live-scrolls');
+  const place = () => {
+    const room = words.clientHeight, all = words.scrollHeight, high = Math.max(room * .14, room * room / all);
+    bar.style.height = high + 'px';
+    bar.style.top = words.offsetTop + (room - high) * Math.min(1, words.scrollTop / Math.max(1, all - room)) + 'px';
+  };
+  words.addEventListener('scroll', place, { passive: true });
+  bar.addEventListener('click', (e) => e.stopPropagation());
+  bar.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();                    // (it is not the card that is picked up)
+    e.preventDefault();
+    const from = words.scrollTop, r = words.getBoundingClientRect(), turned = !!el.closest('.bf-card-tapped');
+    const by = (words.scrollHeight - words.clientHeight) / ((turned ? r.width : r.height) * (1 - bar.offsetHeight / words.clientHeight));
+    bar.setPointerCapture(e.pointerId);
+    bar.onpointermove = (ev) => { words.scrollTop = from + (turned ? e.clientX - ev.clientX : ev.clientY - e.clientY) * by; };
+    bar.onpointerup = bar.onpointercancel = () => { bar.onpointermove = null; };
+  });
+  place();
 }
 
 /* Called after the battlefield is drawn: every card's patches get the card's own image with the print
    erased, at once when the image has been read before, else when its reading is done. */
 function applyLiveBackgrounds() {
-  document.querySelectorAll('#battlefield .bf-live[data-src]').forEach(box => {
+  // (Boxes whose image is not read: the drawn ones of a face-down card, or beside a frame that is still tried.)
+  const fitDrawn = (box) => {
+    const width = box.parentElement.clientWidth;
+    if (!width || box._fitted === width || !box.offsetParent) return;
+    box._fitted = width;
+    box.querySelectorAll('.bf-live-text, .bf-live-gain').forEach(_liveFit);
+  };
+  document.querySelectorAll('.bf-card:not(.bf-drag-ghost) .bf-live[data-src]').forEach(box => {
     const src = box.dataset.src, frame = box.dataset.frame, hasPt = box.dataset.pt === '1', hasText = box.dataset.text === '1', ind = box.dataset.ind === '1';
     const page = box.dataset.page || '';
     const cost = box.dataset.cost ? +box.dataset.cost : -1;
@@ -995,12 +1176,13 @@ function applyLiveBackgrounds() {
         _liveBgApply(box, hit.result);
         box._fitted = width;
       }
-      else if (hit.done) { box.querySelectorAll('.bf-live-name').forEach(n => n.classList.add('bf-live-drawn')); box.classList.add('bf-live-failed'); box.querySelectorAll('.bf-live-wait').forEach(g => g.classList.remove('bf-live-wait')); }   // unreadable image: the first-guess place
+      else if (hit.done) { box.querySelectorAll('.bf-live-name').forEach(n => n.classList.add('bf-live-drawn')); box.classList.add('bf-live-failed'); box.querySelectorAll('.bf-live-wait').forEach(g => g.classList.remove('bf-live-wait')); fitDrawn(box); }   // unreadable image: the first-guess place
       return;
     }
     _liveBg.set(key, { done: false });
     _liveBgQueue.push({ key, src, frame, hasPt, hasText, ind, page, cost });
   });
+  document.querySelectorAll('.bf-card:not(.bf-drag-ghost) .bf-live:not([data-src])').forEach(fitDrawn);
   // (Reading an image holds the page up for a moment: only once the cards themselves are on the screen.)
   if (_liveBgQueue.length) setTimeout(_liveBgPump, 80);
 }

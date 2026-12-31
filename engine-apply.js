@@ -1273,7 +1273,6 @@ function applyEffect(state, effect, context) {
       // Activated (and optionally triggered) abilities of other permanents: Marvin, Murderous
       // Mimic (creatures you control with another name), Manascape Refractor (all lands).
       const selfController = state.controller;
-      const _isLoyaltyLine = (ab) => /^[+\-−–]?(?:\d+|X)\s*:/.test(ab.trim());
       // CR 605.1a: a mana ability has no target and could add mana.
       const _isManaLine = (ab) => /:.*\badd\b[^.]*(?:\{[^}]+\}|\bmana\b)/i.test(ab) && !/\btarget\b/i.test(ab) && !_isLoyaltyLine(ab);
       // Abilities of one picked target (Quicksilver Elemental, Grell Philosopher): read from the

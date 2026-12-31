@@ -3,7 +3,9 @@
    his indestructible, not under his activated ability). No rule gives the order; it is counted off the printed cards. Of 954 lines of two or more of
    the keywords below, on cards since 2015, 940 have them in the order of _KEYWORD_ORDER. From the top a card prints: what is read as it is cast
    (Flash, devoid, "This spell costs …", Enchant), its keywords, its static abilities, its triggered ones, its mana abilities, its other activated
-   ones, then the keywords that stand at the foot (Equip, Crew, Cycling, Persist, Partner). The card's own lines are never moved. */
+   ones, then the keywords that stand at the foot (Equip, Crew, Cycling, Persist, Partner) and "… can be your commander". What is gained stands
+   with the card's own lines of its kind, a loyalty ability by its cost: from plus to minus, as 331 of the 335 planeswalkers with two or more
+   print them. The card's own lines are never moved. */
 const _KEYWORD_ORDER = ['defender', 'flying', 'first strike', 'double strike', 'reach', 'vigilance', 'menace', 'trample', 'deathtouch', 'lifelink',
   'hexproof', 'shroud', 'indestructible', 'ward', 'haste', 'protection', 'prowess'];
 const _HEAD_KEYWORD_RE = /^(?:flash|enchant|devoid|changeling|convoke|delve|improvise|affinity|assist|bargain|(?:multi)?kicker|offspring|squad|mutate|bestow|prototype|emerge|surge|spectacle|prowl|sneak|web-slinging|(?:commander )?ninjutsu|level up|more than meets the eye|living (?:metal|weapon)|for mirrodin!|job select)(?![\w'-])/i;
@@ -15,7 +17,16 @@ const _isKeywordLine = (line) => !/[.:"—|]/.test(line) && (line.length <= 40 |
 // A symbol that rules the lines after it: a level, a station threshold, a Class's level.
 const _isSymbolLine = (line) => /^(?:LEVEL\b|\d+\+\s*\|)|^[^".]*: Level \d/.test(line);
 
+// What a loyalty ability adds or takes away; null for any other line. (-X is less than most costs with a number, and no last ability.)
+function _loyaltyCost(line) {
+  if (!_isLoyaltyLine(line)) return null;
+  const [, sign, n] = /^\[?([^\dX]?)(\d+|X)/.exec(line.trim()), by = n === 'X' ? 5 : +n;
+  return !sign ? 0 : sign === '+' ? by : -by;
+}
+
 function _textPlace(line) {
+  if (_isLoyaltyLine(line)) return _TEXT_PLACE.activated;
+  if (/ can be your commander\.$/.test(line)) return _TEXT_PLACE.foot;
   // (A sentence about a keyword is none: "Equip abilities you activate cost {1} less to activate.")
   const keyword = !/\.$/.test(line) || /^[A-Za-z' -]+\u2014\S/.test(line);
   if (keyword && _FOOT_KEYWORD_RE.test(line)) return _TEXT_PLACE.foot;
@@ -25,7 +36,7 @@ function _textPlace(line) {
   // ("Whenever …, choose one —", "{G}: Choose one —": the dash of a trigger or after a cost is no ability word's.)
   const opens = /^(?:when|whenever|at)\b/i, text = opens.test(line) || /^[^".\u2014]*: /.test(line) ? line : _stripAbilityWord(line).trim();
   if (opens.test(text)) return _TEXT_PLACE.triggered;
-  if (/^[^".]*: /.test(text)) return /: [^"]*\badds?\b/i.test(text) && !/\btarget\b/i.test(text) && !/^[+\u2212-]?[\dX]+:/.test(text) ? _TEXT_PLACE.mana : _TEXT_PLACE.activated;
+  if (/^[^".]*: /.test(text)) return /: [^"]*\badds?\b/i.test(text) && !/\btarget\b/i.test(text) ? _TEXT_PLACE.mana : _TEXT_PLACE.activated;
   return keyword && _opensWithKeyword(_abilitiesOnLine(line)[0]) ? _TEXT_PLACE.keyword : _TEXT_PLACE.static;
 }
 // Where a keyword stands in its line; one that is not in the order comes after those that are.
@@ -82,10 +93,19 @@ function textBoxParagraphs(lines, ownLines) {
         continue;
       }
     }
-    // Under the last line that comes before it, or on top; a line of keywords goes above "Ward—Pay 3 life."
-    const most = shared(g) ? _TEXT_PLACE.head : g.place;
+    // Triggered and activated abilities stand with the card's own of their kind. Else, and where there are none, under the last line that comes
+    // before it, or on top. A line of keywords goes above "Ward—Pay 3 life."
+    const most = shared(g) ? _TEXT_PLACE.head : g.place, cost = _loyaltyCost(g.paras[0][0].line), costOf = (b) => _loyaltyCost(b.paras[0][0].line);
     let k = out.length;
     while (k > 0 && out[k - 1].place > most) k--;
+    if ([_TEXT_PLACE.triggered, _TEXT_PLACE.mana, _TEXT_PLACE.activated].includes(g.place)) {
+      const kin = out.findLastIndex(b => b.place === g.place);
+      if (kin >= 0) k = kin + 1;
+    }
+    if (cost !== null && out.some(b => costOf(b) !== null)) {
+      const next = out.findIndex(b => costOf(b) !== null && costOf(b) < cost);
+      k = next >= 0 ? next : out.findLastIndex(b => costOf(b) !== null) + 1;
+    }
     out.splice(k, 0, g);
   }
   return out.flatMap(b => b.paras);

@@ -94,23 +94,55 @@ function renderSnapshotDetail() {
   const stateHtml = (typeof renderStateBlock === 'function')
     ? renderStateBlock(state, isRulesMode, state.name || perm.name)
     : `<pre>${escapeHtml(JSON.stringify(state, null, 2))}</pre>`;
+  const picture = _snapCardHtml(perm, state, '');
   const ptHtml = (state.types || []).includes('Creature')
     ? `<div class="insp-final-pt">${escapeHtml(String(state.power))} / ${escapeHtml(String(state.toughness))}</div>`
     : '';
   detail.innerHTML = `
     <div class="snapshot-detail-header">
-      ${perm.imageUri ? `<img src="${escapeAttr(perm.imageUri)}" class="snapshot-detail-thumb" alt="">` : ''}
       <div class="snapshot-detail-title">
         <h3>${escapeHtml(state.name || perm.name)}</h3>
         <div class="snapshot-detail-sub">Final computed state at this moment</div>
       </div>
     </div>
+    <div class="snapshot-detail-card">${picture}</div>
     <div class="snapshot-detail-body">
       ${stateHtml}
       ${ptHtml}
     </div>
   `;
   drawSymbols(detail);
+  applyLiveBackgrounds();
+}
+
+/* A card of the snapshot as the live text needs it (renderLivePatches): what the picture noted of it, and for the rest the card as it is
+   printed, which is the permanent still there or, if it has left or was turned over since, one made of its card. */
+function _snapPermAndState(p, fs) {
+  const then = p.shown;
+  if (!then || !fs) return null;                // (a board saved before 2026-12-30)
+  const live = Battlefield.getPermById(p.id), face = then.face || 0;
+  const card = p._card || (live && live.scryfallData);
+  let base = live && live.name === p.name && (live.activeFaceIndex || 0) === face && !live.isFaceDown && !p.isFaceDown ? live : null;
+  if (!base && card) base = createPermanent(card, p.timestamp, { faceIndex: face, isToken: !!p.isToken, suppressPrompt: true });
+  if (!base) base = { scryfallData: {}, printedAbilities: then.own || then.lines || fs.abilities || [], printedColors: [] };
+  const perm = Object.assign(Object.create(base), p);
+  if (p.isRoom || then.room) perm._snapRoom = { faces: then.room || p.roomFaces, locked: p.roomLocked || (then.room || p.roomFaces).map(() => true) };
+  // (Its lines under a condition are among those noted, whether or not it was met.)
+  const own = then.own || base.printedAbilities;
+  const state = { ...fs, ...then, abilities: then.lines || own, allPrintedAbilities: own, conditionalAbilityIndices: null };
+  return { perm, state };
+}
+
+/* The card with its text as it was then. `inner`: what else is drawn on it. */
+function _snapCardHtml(p, fs, inner, cls = '', attrs = '') {
+  const then = _snapPermAndState(p, fs), live = then ? renderLivePatches(then.perm, then.state) : '';
+  const src = p.imageUri && live.includes('data-src=') ? p.imageUri.replace('/small/', '/normal/') : _bfCardImage(p.imageUri);
+  const turned = then && _liveFlipped(then.perm) ? ' bf-card-img-turned' : '';
+  return `<div class="bf-card${cls}${_cardIsSideways(p) ? ' bf-card-sideways' : ''}"${attrs}>
+      ${p.imageUri ? `<img src="${escapeAttr(src)}" alt="${escapeAttr(p.name)}" class="bf-card-img${turned}">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
+      <div class="bf-card-overlay">${live}</div>
+      ${inner}
+    </div>`;
 }
 
 /* Read-only board renderer for a captured _firedAtSnapshot: like renderBattlefield but no handlers or SBA detection. */
@@ -196,21 +228,12 @@ function renderSnapshotBoard(container, snap) {
   function renderSnapCard(p) {
     const tapped = p.tapped ? ' bf-card-tapped' : '';
     const faceDown = p.isFaceDown ? ' bf-card-facedown' : '';
-    const sideways = _cardIsSideways(p) ? ' bf-card-sideways' : '';
     const spellish = (p.isManualEffect || p.isSpell) ? ' bf-card-spell' : '';
     const selected = (_snapshotPopupState && _snapshotPopupState.selectedId === p.id) ? ' bf-card-snapshot-selected' : '';
-    const img = p.imageUri
-      ? `<img src="${escapeAttr(p.imageUri)}" alt="${escapeAttr(p.name)}" class="bf-card-img">`
-      : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`;
-    return `<div class="bf-card bf-card-snapshot${tapped}${faceDown}${sideways}${spellish}${selected}"
-        data-snap-id="${escapeAttr(p.id)}" role="button" tabindex="0" aria-label="${escapeAttr(p.name)}"
-        onclick="selectSnapshotCard('${escapeAttr(p.id)}')">
-      ${img}
-      ${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
-      <div class="bf-card-overlay"></div>
+    return _snapCardHtml(p, finalStates.get(p.id), `${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
       ${renderSnapBadges(p)}
-      ${renderBfCounterBadges(p)}
-    </div>`;
+      ${renderBfCounterBadges(p)}`, ` bf-card-snapshot${tapped}${faceDown}${spellish}${selected}`,
+      ` data-snap-id="${escapeAttr(p.id)}" role="button" tabindex="0" aria-label="${escapeAttr(p.name)}" onclick="selectSnapshotCard('${escapeAttr(p.id)}')"`);
   }
 
   function renderSnapAttached(targetPerm, innerHtml) {

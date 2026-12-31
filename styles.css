@@ -1642,6 +1642,8 @@ body:not(.no-highlight) .state-new, body:not(.no-highlight) .state-ability-new {
 .counter-type { flex: 1; }
 .bf-card-counters-left  { position: absolute; top: 24px; bottom: 58px; left: 4px; display: flex; flex-flow: column wrap; justify-content: flex-end; align-content: flex-start; gap: 3px; align-items: flex-start; pointer-events: none; }
 .bf-card-counters-right { position: absolute; top: 24px; bottom: 58px; right: 4px; display: flex; flex-flow: column wrap-reverse; justify-content: flex-end; align-content: flex-start; gap: 3px; align-items: flex-end; pointer-events: none; }
+/* (A planeswalker's stand over the art, clear of the costs of its abilities.) */
+.bf-card .bf-card-counters-high.bf-card-counters-high { bottom: 53%; }
 .bf-card-counters-left > *, .bf-card-counters-right > * { pointer-events: auto; }
 .bf-counter-badge { display: inline-flex; align-items: center; justify-content: center; font-size: 7px; font-weight: 700; padding: 1px 4px; border-radius: 3px; line-height: 1.2; text-transform: capitalize; letter-spacing: 0.2px; }
 .bf-counter-default { background: rgba(170,140,30,0.82); color: #fff5b0; border: 1px solid rgba(220,200,60,0.9); }
@@ -2214,13 +2216,10 @@ body:not(.no-highlight) .state-new, body:not(.no-highlight) .state-ability-new {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
-.snapshot-detail-thumb {
-  width: 44px;
-  height: 60px;
-  object-fit: cover;
-  border-radius: 4px;
-  flex-shrink: 0;
-}
+/* The chosen card, large enough to read as it was then */
+.snapshot-detail-card { --bf-card-w: min(250px, 100%); padding: 12px 12px 0; }
+.snapshot-detail-card .bf-card { cursor: default; margin: 0 auto; }
+.snapshot-detail-card .bf-card-sideways { width: 100%; }
 .snapshot-detail-title { flex: 1; min-width: 0; }
 .snapshot-detail-title h3 {
   font-size: 14px;
@@ -2266,8 +2265,7 @@ body:not(.no-highlight) .state-new, body:not(.no-highlight) .state-ability-new {
 .bf-card-snapshot { cursor: pointer; }
 @media (hover: hover) { .bf-card-snapshot:hover { border-color: var(--border-hl); } }
 .bf-card-snapshot-selected { border-color: var(--accent) !important; box-shadow: 0 0 0 1px var(--accent); }
-/* Slightly smaller cards in the snapshot popup so a full board fits */
-.snapshot-player-cards .bf-card { width: 96px; }
+.snapshot-player-cards { --bf-card-w: 150px; }
 .snapshot-card-pt {
   position: absolute;
   bottom: 4px;
@@ -2805,6 +2803,9 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   border-radius: 1.2cqw;
   box-shadow: inset 0 0 0 .25cqw rgba(255,255,255,.45), -.3cqw .4cqw .15cqw rgba(0,0,0,.6);
 }
+/* (Never over the whole art: what is more is scrolled.) */
+.bf-live-gain { display: flex; flex-direction: column; max-height: 33%; overflow: hidden; }
+.bf-live-gain > * { flex: none; }
 .bf-live-gain p { margin: 0 0 .35em; }
 .bf-live-gain p:last-child { margin-bottom: 0; }
 .bf-live-gain .card-symbol { width: .86em; height: .86em; vertical-align: -.08em; }
@@ -2817,10 +2818,42 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
 .bf-live-try.bf-live-failed + .bf-live-fallback { display: block; }
 /* (A frame that is not read from the image: across the art, above the usual type line.) */
 .bf-live-gain-foot { bottom: 45%; }
+.bf-live-gain-foot.bf-live-gain-pw { left: 19%; }       /* beside its loyalty counter */
+.bf-live-gain-foot.bf-live-gain-high { bottom: 52%; }
 .bf-card-sideways .bf-live-gain-foot { left: 30%; right: 30%; bottom: 52%; }
 .bf-live-gain-token { bottom: 21%; }
 .bf-live-gain-saga { left: 51.5%; right: 7.5%; bottom: 16.5%; }     /* under the art, which is the right half */
 .bf-live-gain-class { left: 7.5%; right: 51.5%; bottom: 16.5%; }    /* the art is the left half */
+/* Words that do not fit at the smallest print of a real card are scrolled on the card; the bar says that there are more (ui-live-bg.js) */
+.bf-live-scrolls { display: flex; flex-direction: column; justify-content: flex-start; }
+.bf-live-scrolls.bf-live-text, .bf-live-scrolls.bf-live-gain { padding-right: 3cqw; }
+.bf-live-scroll { flex: 1 1 0; min-height: 0; overflow: hidden auto; pointer-events: auto; scrollbar-width: none; touch-action: pan-y; }
+.bf-live-gain > .bf-live-scroll { flex: 0 1 auto; }
+.bf-live-scroll::-webkit-scrollbar { display: none; }
+.bf-live-thumb { position: absolute; right: .7cqw; width: 1.1cqw; min-width: 2px; border-radius: 1cqw; background: currentColor; opacity: .5; pointer-events: auto; touch-action: none; cursor: default; }
+.bf-live-thumb::before { content: ''; position: absolute; inset: 0 -1.5cqw 0 -2.5cqw; }
+@media (hover: hover) { .bf-live-thumb:hover { opacity: .8; } }
+/* The cost of a loyalty ability, a shield that points up or down (loyaltyHtml, ui-helpers.js) */
+.loyalty-cost { width: 2.5em; height: 1.72em; vertical-align: -.5em; overflow: visible; }
+.loyalty-cost path { fill: #17161a; stroke: #c6c8ce; stroke-width: 2.6; stroke-linejoin: round; paint-order: stroke; }
+.loyalty-cost text { fill: #fff; font: 700 22px "Beleren", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; text-anchor: middle; }
+/* A planeswalker's text box drawn anew: a row an ability, each second one on a darker band, the shields over the box's side. (The places
+   are the first guess, on a plain ground, if the image cannot be read.) */
+.bf-live-ground { position: absolute; left: 4.3%; top: 62.8%; width: 87.9%; height: 27.4%; background: #ece8e4 0 0 / 100% 100% no-repeat; }
+.bf-live-ground.bf-live-exact { background-color: transparent; }
+.bf-live-text.bf-live-text-pw { left: 4.3%; right: 7.8%; top: 62.8%; bottom: 11.8%; padding: 0; background-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; clip-path: none; display: flex; flex-direction: column; border-radius: 0; line-height: 1.08; }
+.bf-live-text.bf-live-text-pw.bf-live-exact { padding: 0; }
+.bf-live-row { position: relative; flex: 1 0 auto; display: flex; align-items: center; padding: .55cqw 1cqw .55cqw 9.8cqw; }
+.bf-live-row.bf-live-loyal { padding-left: 14.2cqw; min-height: 7.6cqw; }
+.bf-live-row:nth-child(even)::before { content: ''; position: absolute; inset: 0 0 0 8.05cqw; background: rgba(46, 42, 62, .13); }
+.bf-live-row > .loyalty-cost { position: absolute; left: .4cqw; top: 50%; width: 10.6cqw; height: 7.3cqw; margin-top: -3.65cqw; filter: drop-shadow(-.2cqw .4cqw .2cqw rgba(0, 0, 0, .45)); }
+.bf-live-loyal::after { content: ':'; position: absolute; left: 11.9cqw; top: 50%; margin-top: -.62em; font-size: 4.4cqw; font-weight: 700; line-height: 1; }
+.bf-live-words { position: relative; min-width: 0; }
+.bf-live-text .bf-live-words p { margin: 0 0 .2em; }
+.bf-live-text .bf-live-words p:last-child { margin: 0; }
+.bf-live-text-pw.bf-live-scrolls { padding-right: 0 !important; }
+.bf-live-text-pw .bf-live-scroll { display: flex; flex-direction: column; }
+.bf-live-text-pw.bf-live-scrolls .bf-live-row { padding-right: 3cqw; }
 /* On a planeswalker the box sits on the loyalty shield and covers it */
 .bf-live-pt.bf-live-drawn.bf-live-pt-pw { right: 4.8%; bottom: 3.9%; min-width: 19.2%; height: 7.9%; font-size: 5.8cqw; }
 /* (The loyalty shield of the 2003 frame is narrower.) */
@@ -3010,6 +3043,9 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .strip-pt { font-size: 16px; color: var(--gold); text-align: right; white-space: nowrap; grid-column: 2; }
   .strip-layers { display: flex; gap: 3px; justify-content: flex-end; grid-column: 2; }
   .strip-layers .layer-badge { min-width: 20px; height: 19px; font-size: 12px; color: var(--green); border-color: var(--green); }
+  /* The board as it was when the chosen spell or ability was put there: at hand without pulling the strip down (Conor, 2026-12-30) */
+  .layer-strip > .insp-snapshot-btn { grid-column: 3; grid-row: 1 / span 2; margin: -4px -6px -4px 0; width: 44px; height: 44px; color: var(--text); }
+  .layer-strip > .insp-snapshot-btn svg { width: 24px; height: 24px; }
   .strip-none { grid-column: 1 / -1; color: var(--text-dim); font-size: 15px; }
   /* The handle is at the edge the strip is drawn by */
   .strip-pull, .sheet-head::before { content: ''; position: absolute; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--border-hl); }
@@ -3237,6 +3273,8 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .ability-popup-ability-text, .modal-popup-mode-text { font-size: 14px; }
   .exile-remove-btn { min-width: 42px; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; }
   .snapshot-split { flex-direction: column; }
+  .snapshot-player-cards { --bf-card-w: max(130px, min(190px, calc((100vw - 74px) / 2))); gap: 10px; }
+  .snapshot-detail-card { --bf-card-w: min(340px, 100%); }
   .snapshot-board, .snapshot-detail { width: 100%; max-width: none; max-height: none; position: static; flex: none; }
   .aa-split { grid-template-columns: 1fr; }
   .sticker-pick { min-height: 44px; }
@@ -3309,6 +3347,7 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .strip-type { order: 1; }
   .strip-layers { order: 2; }
   .strip-pt { order: 3; }
+  .layer-strip > .insp-snapshot-btn { grid-column: auto; grid-row: auto; order: 4; margin-block: -8px; }
   .sheet-head { height: 42px; padding-block: 8px 2px; }
   .seg button { height: 26px; }
 }

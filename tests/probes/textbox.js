@@ -15,10 +15,12 @@ function probe(card, fi, out) {
   if (paras.some((p, i) => gained.includes(p[0].line) && /^\u2022/.test(((paras[i + 1] || [])[0] || {}).line || ''))) out({ w: 'stands between an ability and its modes', a: say() });
   const order2 = textBoxOrder([...own, ...gained], own);
   if ([...order2].sort((a, b) => a - b).join() !== [...own, ...gained].map((_, i) => i).join() || order2.filter(i => i < own.length).some((x, i) => x !== i)) out({ w: 'the inspector would lose or move a line', a: order2.join() + ' ' + say() });
-  const at = (t) => all.findIndex(w => w.text === t), order = [4, 3, 2, 1, 0].map(i => at(gained[i]));
-  if (order.some((x, i) => x < 0 || (i && x < order[i - 1] && !printed.some(l => /^(?:LEVEL|\d+\+ \||[IVX]+(?:, [IVX]+)* \u2014)/.test(l))))) out({ w: 'gained out of order', a: say() });
-  // The card's own line right above each of these is none that cards print below it (read here by its first words alone).
   const kind = (l) => /^(?:Equip|Crew|Cycling|Reconfigure|Unearth)\b(?!.*\.$)/.test(l) ? 4 : /^(?:When|Whenever|At the)\b(?! you cast this)/.test(l) ? 2 : /^[^".:\u2014]*: .*\badds?\b(?!.*\btarget\b)/i.test(l) ? 3 : /^[^".:\u2014]*: /.test(l) ? 3.5 : 0;
+  const at = (t) => all.findIndex(w => w.text === t), order = [4, 3, 2, 1, 0].map(i => at(gained[i]));
+  // (Out of that order only to stand right under the card's own ability of its kind, on a card that prints its lines in another.)
+  const grouped = (x) => x > 0 && kind(all[x].line) >= 2 && (() => { let k = x - 1; while (k > 0 && /^\u2022/.test(all[k].line)) k--; return !gained.includes(all[k].line) && kind(all[k].line.replace(/^[^".:]*? \u2014 /, '').replace('you cast this', '')) === kind(all[x].line); })();
+  if (order.some((x, i) => x < 0 || (i && x < order[i - 1] && !grouped(x) && !grouped(order[i - 1]) && !printed.some(l => /^(?:LEVEL|\d+\+ \||[IVX]+(?:, [IVX]+)* \u2014)/.test(l))))) out({ w: 'gained out of order', a: say() });
+  // The card's own line right above each of these is none that cards print below it (read here by its first words alone).
   if (!own.some(l => /^(?:LEVEL|\d+\+ \||[IVX]+(?:, [IVX]+)* \u2014)|^[^".]*: Level \d/.test(l))) [4, 3, 2, 1].forEach((g, i) => {
     let k = at(gained[g]) - 1;
     while (k >= 0 && (gained.includes(all[k].line) || /^\u2022/.test(all[k].line))) k--;   // (A mode goes with the line it is a mode of.)
