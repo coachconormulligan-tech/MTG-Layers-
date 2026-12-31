@@ -667,7 +667,7 @@ function _liveTextBoxHtml(p, fs) {
   if (kind !== 'room' && !namesItself && abilities.every(asPrinted) && printed.every(a => own.band.has(a) || abilities.includes(a))) return '';
   // Paragraphs in the order a card prints them, what it has gained among its own (cards-textbox.js). A keyword is new unless the print has it.
   const words = new Set(printed.filter(a => _isKeywordLine(a) && !(bands && own.band.has(a))).flatMap(_abilitiesOnLine).map(w => w.toLowerCase()));
-  const parasOf = (list, ownLines = fs.allPrintedAbilities) => textBoxParagraphs(list, ownLines).map(para => para.map((x, i) => {
+  const parasOf = (list, ownLines = fs.allPrintedAbilities) => textBoxParagraphs(list, ownLines, ownLines === fs.allPrintedAbilities ? fs : null).map(para => para.map((x, i) => {
     const text = _replaceThisCard(x.text, name).replace(/\s+([.,;])/g, '$1');
     return { text: i ? text.charAt(0).toLowerCase() + text.slice(1) : text, line: x.line, isNew: !asPrinted(x.line) && !words.has(x.text.toLowerCase()) };
   }));

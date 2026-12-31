@@ -1,19 +1,5 @@
 [
  {
-  "name": "Airtight Alibi",
-  "face": 0,
-  "unit": "trigger 2",
-  "code": "rt-field",
-  "diffs": [
-   {
-    "path": "fields.oracleText",
-    "before": "\"Untap enchanted creature. Target creature gains hexproof until end of turn. If it's suspected, it's no longer suspected.\"",
-    "after": "\"Untap enchanted creature. Target creature gains hexproof until end of turn. If it's suspected, target creature's no longer suspected.\""
-   }
-  ],
-  "error": null
- },
- {
   "name": "Sunfrill Imitator",
   "face": 0,
   "unit": "trigger 0",
@@ -21,8 +7,22 @@
   "diffs": [
    {
     "path": "fields.oracleText",
-    "before": "\"You may have this creature become a copy of another target Dinosaur you control, except its name is this card and target creature has this ability.\"",
-    "after": "\"This creature becomes a copy of another target Dinosaur you control, except its name is this card and target creature has this ability.\""
+    "before": "\"You may have this creature become a copy of another target Dinosaur you control, except its name is this card and it has this ability.\"",
+    "after": "\"This creature becomes a copy of another target Dinosaur you control, except its name is this card and it has this ability.\""
+   }
+  ],
+  "error": null
+ },
+ {
+  "name": "Sunfrill Imitator",
+  "face": 0,
+  "unit": "stolen 0 (trigger)",
+  "code": "rt-field",
+  "diffs": [
+   {
+    "path": "fields.oracleText",
+    "before": "\"You may have this creature become a copy of another target Dinosaur you control, except its name is this card and it has this ability.\"",
+    "after": "\"This creature becomes a copy of another target Dinosaur you control, except its name is this card and it has this ability.\""
    }
   ],
   "error": null

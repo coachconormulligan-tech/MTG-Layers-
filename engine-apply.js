@@ -217,6 +217,7 @@ function _cardOfCopy(st) {
     cmc: st.manaValue || 0,
     mana_cost: st.manaCost || '',
     loyalty: st.copySource.loyalty,
+    ...((st.addedLines || []).length ? { addedLines: [...st.addedLines] } : {}),
     form: _formAfter(_chosenFormOf(Battlefield.getPermById(st.permId)), st.form || st.formBefore),
     ...(st.room ? _roomCard(st.room) : {}),
     ...(st.flipFaces ? { flipFaces: st.flipFaces } : {}),
@@ -943,6 +944,7 @@ function applyEffect(state, effect, context) {
       if (P.keepPT) { state.power = own.power; state.toughness = own.toughness; }
       if (P.addColorsOfChoice) for (const c of _colorCodesOf((Battlefield.getPermById(effect.sourceId) || {}).copyColors)) _pushNew(state.colors, c, changes, `Added color "${c}" (copy exception)`);
       if (P.setPT) { state.power = P.setPT.power; state.toughness = P.setPT.toughness; }
+      state.addedLines = opened ? [] : [...(src.addedLines || []), ...(P.addAbilities || []).filter(l => !copyLines.includes(l))];
       if (P.addAbilities && !opened) {
         // (Ahead of a Class's, leveler's or station card's lines: after them it would be a line of the last level.)
         if (/^(?:LEVEL \d+[+-]|\d+\+ \||\{[^\n]*: Level \d+$)/m.test(copyLines.join('\n'))) copyLines.unshift(...P.addAbilities);
@@ -966,6 +968,7 @@ function applyEffect(state, effect, context) {
       }
       // The mana abilities of its basic land types (CR 305.6), as on the card itself: no part of the text.
       _addIntrinsicLandMana(state.abilities, state.subtypes);
+      state.landLines = _typeLineMana(state.subtypes, state.copiableText);
       // The copied abilities become its printed ones for display, and the metadata indexed into
       // the original's printed abilities goes (else the inspector shows a stale line, such as
       // its own "enter as a copy of …", flagged conditional).
@@ -1027,6 +1030,8 @@ function applyEffect(state, effect, context) {
         state.abilities = _textLines(_replaceProperNounSelfRef(gCard.name, gCard.oracle_text || '', false, _hasShortName(gCard)));
         _pushNew(state.abilities, '{2}: Discard a card.');
         state.oracleText = state.abilities.join('\n');
+        state.landLines = _typeLineMana(state.subtypes, state.oracleText);
+        state.addedLines = [];
         // So the inspector never shows the stale Volrath ability in a later layer.
         state.allPrintedAbilities = [...state.abilities];
         state.cdaAbilities = _cdaAbilityTexts(state.abilities, null);
@@ -1082,7 +1087,9 @@ function applyEffect(state, effect, context) {
 
         // textExchangedTo: effects from A's original text show B as their source in the inspector.
         // A mutate stack exchanges as one permanent, so every card in it is marked.
-        for (const [st, text, abs, other] of [[stA, textForA, abilitiesForA, idB], [stB, textForB, abilitiesForB, idA]]) {
+        const placed = [stA, stB].map(st => ({ landLines: st.landLines || [], addedLines: st.addedLines || [] }));
+        for (const [st, text, abs, other, its] of [[stA, textForA, abilitiesForA, idB, placed[1]], [stB, textForB, abilitiesForB, idA, placed[0]]]) {
+          Object.assign(st, its);
           st.oracleText = text;
           st.abilities = [...abs];
           st.hasChangeling = _hasChangeling(abs);
@@ -1168,6 +1175,7 @@ function applyEffect(state, effect, context) {
       if (state.copySource && !part) (state.allPrintedAbilities || []).forEach((line, i) => { if (_isCopyEnablingAbility(line)) tcAbilities.splice(i, 0, line); });
       for (const subtype of state.subtypes) if (BASIC_LAND_MANA[subtype]) _pushNew(tcAbilities, BASIC_LAND_MANA[subtype]);
       state.abilities = tcAbilities;
+      state.landLines = _typeLineMana(state.subtypes, text);
       // (Only the type line of a copy changed: its text is not read again, so its lines under a condition are left out here.)
       if (state.copySource && !part && text === before) {
         state.allPrintedAbilities = [...tcAbilities];

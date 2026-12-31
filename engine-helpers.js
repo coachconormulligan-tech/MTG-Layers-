@@ -196,6 +196,8 @@ function snapshotState(state) {
     permId: state.permId,
     timesAttackedThisTurn: state.timesAttackedThisTurn || 0,
     allPrintedAbilities: state.allPrintedAbilities ? [...state.allPrintedAbilities] : null,
+    landLines: state.landLines ? [...state.landLines] : [],
+    addedLines: state.addedLines ? [...state.addedLines] : [],
     cdaAbilities: state.cdaAbilities ? [...state.cdaAbilities] : [],
     conditionalAbilityIndices: state.conditionalAbilityIndices || null,
     conditionalAbilityConditions: state.conditionalAbilityConditions || null,

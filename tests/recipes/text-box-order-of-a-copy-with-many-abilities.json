@@ -1,0 +1,99 @@
+{
+ "name": "A copy's text box has its gained abilities in the order cards print them",
+ "notes": "Conor, 2026-12-30: the 402/401 Mindlink Mech, a copy of The Royal Scions, had its keywords under the loyalty abilities, other activated abilities between them and the mana of its land types in the order the types were gained. Counted off the printed cards: keywords, static, triggered, mana ({W}, {U}, {B}, {R}, {G}), other activated, loyalty (plus to minus), Equip. \"Flying\" of the copy's \"except\" is placed as a gained ability is, and the mana of a land's own types goes on top.",
+ "steps": [
+  {
+   "add": "Shivan Dragon"
+  },
+  {
+   "add": "Dack's Duplicate"
+  },
+  {
+   "copy": [
+    "@Dack's Duplicate",
+    "@Shivan Dragon"
+   ]
+  },
+  {
+   "add": "Gideon Blackblade"
+  },
+  {
+   "add": "Dryad Arbor"
+  },
+  {
+   "add": "Ketria Triome"
+  },
+  {
+   "add": "Ashaya, Soul of the Wild"
+  },
+  {
+   "add": "Dryad of the Ilysian Grove"
+  },
+  {
+   "add": "Hermetic Study"
+  },
+  {
+   "call": [
+    "setTarget",
+    "@Hermetic Study",
+    "@Gideon Blackblade"
+   ]
+  },
+  {
+   "add": "Fervor"
+  }
+ ],
+ "asserts": [
+  {
+   "textBox": "Dack's Duplicate",
+   "are": [
+    "Flying | Haste | Dethrone",
+    "{T}: Add {W}.",
+    "{T}: Add {U}.",
+    "{T}: Add {B}.",
+    "{T}: Add {R}.",
+    "{T}: Add {G}.",
+    "{R}: This creature gets +1/+0 until end of turn."
+   ]
+  },
+  {
+   "textBox": "Gideon Blackblade",
+   "are": [
+    "Indestructible | Haste",
+    "During your turn, this card is a 4/4 Human Soldier creature with indestructible that's still a planeswalker.",
+    "Prevent all damage that would be dealt to this card during your turn.",
+    "{T}: Add {W}.",
+    "{T}: Add {U}.",
+    "{T}: Add {B}.",
+    "{T}: Add {R}.",
+    "{T}: Add {G}.",
+    "{T}: This creature deals 1 damage to any target",
+    "+1: Up to one other target creature you control gains your choice of vigilance, lifelink, or indestructible until end of turn.",
+    "−6: Exile target nonland permanent."
+   ]
+  },
+  {
+   "textBox": "Dryad Arbor",
+   "are": [
+    "{T}: Add {G}.",
+    "Haste",
+    "{T}: Add {W}.",
+    "{T}: Add {U}.",
+    "{T}: Add {B}.",
+    "{T}: Add {R}."
+   ]
+  },
+  {
+   "textBox": "Ketria Triome",
+   "are": [
+    "{T}: Add {G}.",
+    "{T}: Add {U}.",
+    "{T}: Add {R}.",
+    "This land enters tapped.",
+    "{T}: Add {W}.",
+    "{T}: Add {B}.",
+    "Cycling {3}"
+   ]
+  }
+ ]
+}

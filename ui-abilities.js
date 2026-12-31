@@ -370,7 +370,7 @@ function abilitiesToFire(permId) {
   if (!perm || !fState) return [];
   const has = (trait) => (perm.traits || []).includes(trait);
   // (In the order they stand on the card, what it has gained among its own: cards-textbox.js.)
-  const place = textBoxOrder(fState.abilities || [], fState.allPrintedAbilities), at = (x) => { const i = place.indexOf(x.ab.index); return i < 0 ? 1e6 : i; };
+  const place = textBoxOrder(fState.abilities || [], fState.allPrintedAbilities, fState), at = (x) => { const i = place.indexOf(x.ab.index); return i < 0 ? 1e6 : i; };
   const all = [
     ...Battlefield.triggersOf(permId, fState.abilities).map(ab => {
       const count = Battlefield.getTriggerCount(permId, ab.index), limit = ab.triggerLimit;

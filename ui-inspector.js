@@ -877,7 +877,7 @@ function renderStateBlock(state, isRulesMode, cardName, baseState, omitPtRow, fi
   // a station threshold or a condition is not reached. Printed ones show only while in state.abilities.
   // What it has gained stands among its own lines where a card prints it, as on the card (cards-textbox.js).
   let abilitiesHtml;
-  const inOrder = (texts, htmls) => state.allPrintedAbilities ? textBoxOrder(texts, state.allPrintedAbilities).map(i => htmls[i]) : htmls;
+  const inOrder = (texts, htmls) => state.allPrintedAbilities ? textBoxOrder(texts, state.allPrintedAbilities, state).map(i => htmls[i]) : htmls;
   const loreCount = (state.counters && state.counters['lore']) || 0;
   const sagaThresholds = state.sagaChapterThresholds;
   const classThresholds = state.classLevelThresholds;

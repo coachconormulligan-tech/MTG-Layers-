@@ -539,6 +539,19 @@ function buildFromRecipe(recipe, cards) {
   return Battlefield.serialize();
 }
 
+/* The pictures of the board are saved as what differs from the one before (packPictures, cards-share.js): put together again, they are what they
+   were. Null, or what is wrong. (A live recipe is asked too: a restored board has been through unpackPictures already.) */
+function savedPicturesDiffer() {
+  const sorted = (o) => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v));
+  const saved = JSON.parse(JSON.stringify(Battlefield.serialize())), pack = packPictures;
+  let whole;
+  packPictures = (data) => data;
+  try { whole = JSON.parse(JSON.stringify(Battlefield.serialize())); } finally { packPictures = pack; }
+  if (sorted(unpackPictures(saved)) !== sorted(whole)) return 'saved: a picture of the board is not what it was';
+  if (saved.firedAbilities.length > 50 && JSON.stringify(saved).length * 3 > JSON.stringify(whole).length) return 'saved: the pictures of the board are written whole';
+  return null;
+}
+
 /* The board must come back the same from a file saved a second time and from a share link (cards-share.js), the link's cards being
    fetched by name. Null, or which of the two changed it and where. */
 function sharedBoardDiffers() {
@@ -586,7 +599,7 @@ function record(out, asserts) {
   out.against = againstRules(asserts);
   if ((asserts || []).some(a => a.manaValue)) out.manaValues = Battlefield.permanents.map(p => [p.name + (p.label ? ' ' + p.label : ''), (Battlefield.getAllFinalStates().get(p.id) || {}).manaValue]);
   if ((asserts || []).some(a => a.textBox)) out.textBoxes = Battlefield.permanents.map(p => ({ perm: p.name + (p.label ? ' ' + p.label : ''), fs: Battlefield.getAllFinalStates().get(p.id), p })).filter(x => x.fs)
-    .map(x => ({ perm: x.perm, are: textBoxParagraphs(_abilityLinesOnCard(x.p, x.fs), x.fs.allPrintedAbilities).map(para => para.map(w => w.text).join(' | ')) }));
+    .map(x => ({ perm: x.perm, are: textBoxParagraphs(_abilityLinesOnCard(x.p, x.fs), x.fs.allPrintedAbilities, x.fs).map(para => para.map(w => w.text).join(' | ')) }));
   out.actual = summarizeBoard();
   out.triggerConditions = triggerConditions();
   out.zoneCards = zoneCardStates();
@@ -629,11 +642,11 @@ function record(out, asserts) {
       }
       if (!Battlefield.restore(board)) throw new Error('Battlefield.restore() rejected the board');
       record(out, building ? fx.recipe.asserts : fx.asserts);
-      out.shared = sharedBoardDiffers();
+      out.shared = savedPicturesDiffer() || sharedBoardDiffers();
       // A recipe marked "live" is also played again step by step and judged as it then stands, never saved: what a live action leaves
       // behind is hidden by a restore, which reads every card afresh (a choice lost as the card is turned face down and up).
       const live = building ? fx.recipe.live && fx.cards : fx.live;
-      if (live) { buildFromRecipe(fx.recipe, live); out.live = {}; record(out.live, building ? fx.recipe.asserts : fx.asserts); }
+      if (live) { buildFromRecipe(fx.recipe, live); out.shared = out.shared || savedPicturesDiffer(); out.live = {}; record(out.live, building ? fx.recipe.asserts : fx.asserts); }
     } catch (e) {
       out.error = String(e) + (e && e.stack ? '\n' + String(e.stack).split('\n').slice(0, 6).join('\n') : '');
     }

@@ -1,0 +1,105 @@
+{
+ "name": "Saved pictures of the board — each as what differs from the one before",
+ "notes": "Conor's biggest Embiggen combo (2026-12-30): 366 activations made a save of 55 MB, as each kept a whole picture of the board. packPictures (cards-share.js) writes a picture as what differs from the one before. Here the type list grows, a permanent gets counters and then leaves between the activations; the harness compares the pictures put together again with the whole ones.",
+ "steps": [
+  {
+   "add": "Mistform Sliver",
+   "as": "sliver"
+  },
+  {
+   "add": "Grizzly Bears",
+   "as": "bears"
+  },
+  {
+   "fire": "@sliver",
+   "activated": 1,
+   "as": "a0"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@a0",
+    "Advisor"
+   ]
+  },
+  {
+   "fire": "@sliver",
+   "activated": 1,
+   "as": "a1"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@a1",
+    "Goblin"
+   ]
+  },
+  {
+   "call": [
+    "addCounter",
+    "@bears",
+    "+1/+1",
+    2
+   ]
+  },
+  {
+   "fire": "@sliver",
+   "activated": 1,
+   "as": "a2"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@a2",
+    "Elf"
+   ]
+  },
+  {
+   "call": [
+    "removePermanent",
+    "@bears"
+   ]
+  },
+  {
+   "fire": "@sliver",
+   "activated": 1,
+   "as": "a3"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@a3",
+    "Wizard"
+   ]
+  },
+  {
+   "fire": "@sliver",
+   "activated": 1,
+   "as": "a4"
+  },
+  {
+   "call": [
+    "setChosenCreatureType",
+    "@a4",
+    "Zombie"
+   ]
+  }
+ ],
+ "asserts": [
+  {
+   "perm": "Mistform Sliver",
+   "final": {
+    "subtypes": {
+     "$includes": [
+      "Advisor",
+      "Goblin",
+      "Elf",
+      "Wizard",
+      "Zombie"
+     ]
+    }
+   }
+  }
+ ],
+ "live": true
+}

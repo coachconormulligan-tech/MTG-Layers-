@@ -130,6 +130,7 @@ function _setStackLines(st, merged) {
   st.conditionalAbilityIndices = merged.conditions.size ? new Set(merged.conditions.keys()) : null;
   st.conditionalAbilityConditions = merged.conditions.size ? merged.conditions : null;
   st.cdaAbilities = [...merged.cda];
+  for (const k of ['landLines', 'addedLines']) st[k] = [...(merged.top[k] || [])];
   for (const k of ['sagaChapterThresholds', 'classLevelThresholds', 'levelerData', 'spacecraftData', 'sideData', 'chosenSide']) st[k] = merged.top[k] || null;
 }
 

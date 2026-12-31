@@ -479,7 +479,11 @@ function _applyForm(state, form) {
   if (form.manaCost) { state.manaCost = form.manaCost; state.manaValue = form.manaValue; state.colors = form.colors.slice(); }
   for (const t of form.types) _pushNew(state.types, t);
   for (const t of form.subtypes) _pushNew(state.subtypes, t);
-  if (form.ability) { _pushNew(state.abilities, form.ability); if (state.allPrintedAbilities) state.allPrintedAbilities = [...state.allPrintedAbilities, form.ability]; }
+  if (form.ability) {
+    _pushNew(state.abilities, form.ability);
+    if (state.allPrintedAbilities) state.allPrintedAbilities = [...state.allPrintedAbilities, form.ability];
+    state.addedLines = [...(state.addedLines || []), form.ability];
+  }
 }
 
 /* "As this creature enters, (secretly) choose a player / an opponent" ("a color and an opponent": Jihad), or a choice made by a trigger that another ability reads as "the

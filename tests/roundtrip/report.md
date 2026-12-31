@@ -1,9 +1,9 @@
 # Save-and-restore check (whole pool)
 
-34740 faces, 65372 units round-tripped, 2 findings, 0 card errors.
+34740 faces, 152469 units round-tripped, 2 findings, 0 card errors.
 
 ## fields.oracleText (2)
 
-- **Sunfrill Imitator** trigger 0 [rt-field]: fields.oracleText: "You may have this creature become a copy of another target Dinosaur you control, except its name is this card and target creature has this ability." -> "This creature becomes a copy of another target Dinosaur you control, except its name is this card and target creature has this ability."
-- **Airtight Alibi** trigger 2 [rt-field]: fields.oracleText: "Untap enchanted creature. Target creature gains hexproof until end of turn. If it's suspected, it's no longer suspected." -> "Untap enchanted creature. Target creature gains hexproof until end of turn. If it's suspected, target creature's no longer suspected."
+- **Sunfrill Imitator** trigger 0 [rt-field]: fields.oracleText: "You may have this creature become a copy of another target Dinosaur you control, except its name is this card and it has this ability." -> "This creature becomes a copy of another target Dinosaur you control, except its name is this card and it has this ability."
+- **Sunfrill Imitator** stolen 0 (trigger) [rt-field]: fields.oracleText: "You may have this creature become a copy of another target Dinosaur you control, except its name is this card and it has this ability." -> "This creature becomes a copy of another target Dinosaur you control, except its name is this card and it has this ability."
 

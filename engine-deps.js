@@ -40,6 +40,10 @@ function effectAppliesToPerm(effect, permState, permanent, permId, allStates, ab
   // is the player's) only mark what is acted on.
   // A rule about players ("Players can't get counters", _playerRule) reaches no permanent either.
   if (effect._attachMarker || effect._faceMarker || effect._phaseMarker || effect._tapMarker || effect._ringMarker || effect._emblemMarker || effect._playerRule) return false;
+  // An effect of one permanent (its own source, or its targets) reaches no other, whatever else is so. (Asked first for speed: a board may have
+  // hundreds of these. What changes control or a text has ways of its own, below.)
+  if (effect.scope === 'targeted' && !effect.zoneCards && effect.type !== EFFECT_TYPE.CONTROL && effect.type !== EFFECT_TYPE.TEXT_CHANGE &&
+      !(effect.selfTarget ? effect.sourceId === permId : effect.targetIds && effect.targetIds.length ? effect.targetIds.includes(permId) : effect.targetId === permId)) return false;
   // Zone-card / spell / permanent scope gate. A zone card (exile / graveyard / command zone) is neither
   // a permanent nor a spell: it only receives effects flagged to reach cards outside the battlefield
   // (Mycosynth Lattice's colorless clause), never "All permanents are artifacts".
@@ -648,8 +652,10 @@ function _missesPermanents(B, sourceId, realPerms) { return !!B.zoneCardsOnly &&
 
 /* bReach and aReach, when given, are the sets of permanent ids B and A apply to on allStates
    (see detectDependenciesGlobal): a permanent B does not reach is the same with B and without it.
-   withB gives the whole board with B applied and aNow what A applies to, for an A whose condition reads the board. */
-function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bReach, aReach, withB, aNow) {
+   withB gives the whole board with B applied and aNow what A applies to, for an A whose condition reads the board. `one`: a permanent as it is
+   (without) and with B alone applied to it (withB, for one B reaches; source, null where B does not reach A's source), worked out once for every A
+   that B is compared with. All of these are only read here. */
+function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bReach, aReach, withB, aNow, one) {
   // A GAIN_ACTIVATED_FROM_* effect reads the abilities of cards in a hidden zone (Necrotic Ooze:
   // graveyards; Mairsil, Agatha's Soul Cauldron: exile). If B removes all abilities from cards in that
   // zone (Yixlid Jailer), applying B first leaves nothing to gain, so A depends on B. The general
@@ -700,10 +706,12 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
     const baseState = allStates.get(perm.id);
     if (!baseState) continue;
 
-    const stateWithoutB = snapshotState(baseState);
+    const stateWithoutB = one ? one.without(perm.id) : snapshotState(baseState);
     let stateWithB;
     if (isGlobalB) {
       stateWithB = statesWithB.get(perm.id) || snapshotState(baseState);
+    } else if (one) {
+      stateWithB = one.withB(perm.id);
     } else {
       stateWithB = snapshotState(baseState);
       if (bReach || _wouldApply(B, stateWithB, perm, perm.id, allStates)) {
@@ -788,9 +796,9 @@ function doesBInfluenceA_global(A, B, allStates, realPerms, appliedSourceIds, bR
     if (srcState) {
       const srcWithout = srcState;   // (only read, never changed)
       const srcWith = isGlobalB && statesWithB && statesWithB.has(A.sourceId)
-        ? snapshotState(statesWithB.get(A.sourceId))
-        : snapshotState(srcState);
-      if (!isGlobalB && !_missesPermanents(B, A.sourceId, realPerms) && _wouldApply(B, srcWith, null, A.sourceId, allStates)) {
+        ? statesWithB.get(A.sourceId)
+        : one && !isGlobalB ? one.source(A.sourceId) || srcState : snapshotState(srcState);
+      if (!isGlobalB && !one && !_missesPermanents(B, A.sourceId, realPerms) && _wouldApply(B, srcWith, null, A.sourceId, allStates)) {
         applyEffect(srcWith, B);
       }
       // A "lose all abilities" B that strips A's source (Frogify; Humility on Lord of Atlantis) kills the
@@ -939,19 +947,36 @@ function detectDependenciesGlobal(effects, allStates, realPerms, appliedSourceId
   // a board of 32 creatures with a +1/+1 counter each and "Each creature you control gets
   // +1/+1 for each +1/+1 counter on it" (Clamavus) is 35 effects in layer 7c, and testing
   // every pair on every permanent after each effect applied took half a second a board.
+  // (Tested on copies of their states, one for all: nothing here changes them.)
+  const copies = new Map();
+  const copyOf = (id) => copies.get(id) || (copies.set(id, snapshotState(allStates.get(id))), copies.get(id));
   const reach = new Array(effects.length);
   const reachOf = (j) => {
     if (!reach[j]) {
       reach[j] = new Set();
       for (const p of realPerms) {
-        const st = allStates.get(p.id);
-        if (st && _wouldApply(effects[j], snapshotState(st), p, p.id, allStates)) reach[j].add(p.id);
+        if (allStates.get(p.id) && _wouldApply(effects[j], copyOf(p.id), p, p.id, allStates)) reach[j].add(p.id);
       }
     }
     return reach[j];
   };
   const boards = new Array(effects.length);
   const boardWith = (j) => boards[j] || (boards[j] = _statesWithGlobalB(effects[j], allStates, realPerms, reachOf(j)));
+  // One permanent with one effect applied, for all the effects that one is compared with.
+  const ones = new Array(effects.length);
+  const oneOf = (j) => {
+    if (ones[j]) return ones[j];
+    const B = effects[j], after = new Map(), sources = new Map();
+    const applied = (id) => { const st = snapshotState(allStates.get(id)); applyEffect(st, B); return st; };
+    return ones[j] = {
+      without: copyOf,
+      withB: (id) => after.get(id) || (after.set(id, applied(id)), after.get(id)),
+      source: (id) => {
+        if (!sources.has(id)) sources.set(id, !_missesPermanents(B, id, realPerms) && _wouldApply(B, copyOf(id), null, id, allStates) ? applied(id) : null);
+        return sources.get(id);
+      },
+    };
+  };
   const now = new Array(effects.length);
   const appliesNow = (i) => now[i] || (now[i] = new Set(realPerms.filter(p => allStates.has(p.id) && _wouldApply(effects[i], allStates.get(p.id), p, p.id, allStates)).map(p => p.id)));
   const deps = [];
@@ -959,7 +984,7 @@ function detectDependenciesGlobal(effects, allStates, realPerms, appliedSourceId
     if (effects[i].isSpellEffect) continue;
     for (let j = 0; j < effects.length; j++) {
       if (i === j || (effects[i].abilityGroupId && effects[i].abilityGroupId === effects[j].abilityGroupId)) continue;   // (the parts of one effect come at once)
-      if (doesBInfluenceA_global(effects[i], effects[j], allStates, realPerms, appliedSourceIds, reachOf(j), reachOf(i), () => boardWith(j), () => appliesNow(i))) {
+      if (doesBInfluenceA_global(effects[i], effects[j], allStates, realPerms, appliedSourceIds, reachOf(j), reachOf(i), () => boardWith(j), () => appliesNow(i), oneOf(j))) {
         deps.push({ dependent: i, dependsOn: j });
       }
     }

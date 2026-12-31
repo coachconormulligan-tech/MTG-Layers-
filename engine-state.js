@@ -84,6 +84,8 @@ function createBaseState(permanent) {
     permId: permanent.id,
     timesAttackedThisTurn: permanent.timesAttackedThisTurn || 0, // typed by hand (Moraug)
     allPrintedAbilities: allPrinted, // full list including conditional for display
+    landLines: _typeLineMana(permanent.printedSubtypes || [], permanent.oracleText), // of those, the mana abilities of its land types (cards-textbox.js)
+    addedLines: [], // and those a copy's "except" or a choice as it entered added at the end
     cdaAbilities: [...(permanent._cdaAbilities || [])], // printed lines that are characteristic-defining abilities (label only)
     conditionalAbilityIndices: condIndices || null,
     conditionalAbilityConditions: permanent._conditionalAbilityConditions || null,

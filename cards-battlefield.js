@@ -574,6 +574,7 @@ const Battlefield = {
     const out = {}, lines = _abilityLinesOnCard(p, fs), same = (a, b) => JSON.stringify(a || []) === JSON.stringify(b || []);
     if (fs.allPrintedAbilities && !same(fs.allPrintedAbilities, p.printedAbilities)) out.own = [...fs.allPrintedAbilities];
     if (!same(lines, out.own || p.printedAbilities)) out.lines = [...lines];
+    for (const k of ['landLines', 'addedLines']) if ((fs[k] || []).length) out[k] = [...fs[k]];
     if (p.activeFaceIndex) out.face = p.activeFaceIndex;
     for (const k of ['copySource', 'isAllCreatureTypes', 'isAllLandTypes', 'allAbilitiesRemoved', 'abilitiesRemovedBy305_7']) if (fs[k]) out[k] = true;
     const room = this.roomOf(p.id);
@@ -4117,6 +4118,7 @@ const Battlefield = {
       cmc: layer1State.manaValue || 0,
       mana_cost: layer1State.manaCost || '',
       loyalty: (layer1State.copySource || {}).loyalty,
+      ...((layer1State.addedLines || []).length ? { addedLines: [...layer1State.addedLines] } : {}),
       form: layer1State.form || undefined,
       ...(layer1State.room ? _roomCard(layer1State.room) : {}),
     };
@@ -5636,7 +5638,7 @@ const Battlefield = {
       counters: { ...(e.counters || {}) }, isFaceDown: !!e.isFaceDown,
     }));
 
-    return {
+    return packPictures({
       version: 1,
       perms, firedAbilities, players, exile, mutateStacks, bestowTargets,
       activePlayerId: this.activePlayerId,
@@ -5645,7 +5647,7 @@ const Battlefield = {
       explanationMode: this.explanationMode,
       ...(this.silverBorder ? { silverBorder: true } : {}),
       inspectedId: this.inspectedId,
-    };
+    });
   },
 
   /* (While a board is restored nothing is phased by its spells and abilities as they are added
@@ -5666,6 +5668,7 @@ const Battlefield = {
 
   _restoreBoard(data) {
     if (!data || data.version !== 1) return false;
+    data = unpackPictures(data);   // (cards-share.js)
     this.clear();
     // Every card's types before any card's text is read: a lord saved ahead of the only card
     // of a new type still knows it.
@@ -5860,6 +5863,7 @@ const Battlefield = {
     // Replay fired abilities in timestamp order. Their sources now exist (real perms, emblems, commanders), so each pseudo-perm is recreated
     // through the code path the live UI uses, then slotted back to its saved timestamp. Targets and choices are re-applied in the final pass.
     const sortedFired = (data.firedAbilities || []).slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    if (sortedFired.length) this.getAllFinalStates();   // (Who controls what, for the abilities below.)
     for (const f of sortedFired) {
       this.activePlayerId = f.owner;   // command-zone fire reads activePlayerId for its commander list + owner
       let srcId = f.isCommandZone ? f.sourceId : idMap[f.sourceId];
@@ -5869,13 +5873,14 @@ const Battlefield = {
       if (stand) srcId = stand.id;
       // Fired on the board it was fired on, not on the board of now: X, its "if" and whom it means are read off that (the amount a stolen
       // creature's ability counted was its owner's while the theft was not yet put back).
-      const now = this.getAllFinalStates();
-      let states = now;
-      if (f.firedAtStates) {
+      // (The board of now is worked out only where it is asked for: a board may have hundreds of these, and each would be a whole evaluation.)
+      let states;
+      if (!f.firedAtStates) states = this.getAllFinalStates();
+      else {
         if (stand) idMap[f.sourceId] = stand.id;
         states = pictureUnderNewIds(f.firedAtStates, f.firedAtSnapshot).states;
         if (stand) delete idMap[f.sourceId];
-        if (srcId && !states.has(srcId) && now.has(srcId)) states.set(srcId, now.get(srcId));
+        if (srcId && !states.has(srcId) && this.getAllFinalStates().has(srcId)) states.set(srcId, this.getAllFinalStates().get(srcId));
       }
       let pseudo;
       if (f.pseudoKind === 'crew') {

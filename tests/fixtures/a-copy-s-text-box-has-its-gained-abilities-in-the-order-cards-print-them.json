@@ -1,0 +1,2701 @@
+{
+ "name": "A copy's text box has its gained abilities in the order cards print them",
+ "notes": "Conor, 2026-12-30: the 402/401 Mindlink Mech, a copy of The Royal Scions, had its keywords under the loyalty abilities, other activated abilities between them and the mana of its land types in the order the types were gained. Counted off the printed cards: keywords, static, triggered, mana ({W}, {U}, {B}, {R}, {G}), other activated, loyalty (plus to minus), Equip. \"Flying\" of the copy's \"except\" is placed as a gained ability is, and the mana of a land's own types goes on top.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Shivan Dragon"
+   },
+   {
+    "add": "Dack's Duplicate"
+   },
+   {
+    "copy": [
+     "@Dack's Duplicate",
+     "@Shivan Dragon"
+    ]
+   },
+   {
+    "add": "Gideon Blackblade"
+   },
+   {
+    "add": "Dryad Arbor"
+   },
+   {
+    "add": "Ketria Triome"
+   },
+   {
+    "add": "Ashaya, Soul of the Wild"
+   },
+   {
+    "add": "Dryad of the Ilysian Grove"
+   },
+   {
+    "add": "Hermetic Study"
+   },
+   {
+    "call": [
+     "setTarget",
+     "@Hermetic Study",
+     "@Gideon Blackblade"
+    ]
+   },
+   {
+    "add": "Fervor"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "textBox": "Dack's Duplicate",
+   "are": [
+    "Flying | Haste | Dethrone",
+    "{T}: Add {W}.",
+    "{T}: Add {U}.",
+    "{T}: Add {B}.",
+    "{T}: Add {R}.",
+    "{T}: Add {G}.",
+    "{R}: This creature gets +1/+0 until end of turn."
+   ]
+  },
+  {
+   "textBox": "Gideon Blackblade",
+   "are": [
+    "Indestructible | Haste",
+    "During your turn, this card is a 4/4 Human Soldier creature with indestructible that's still a planeswalker.",
+    "Prevent all damage that would be dealt to this card during your turn.",
+    "{T}: Add {W}.",
+    "{T}: Add {U}.",
+    "{T}: Add {B}.",
+    "{T}: Add {R}.",
+    "{T}: Add {G}.",
+    "{T}: This creature deals 1 damage to any target",
+    "+1: Up to one other target creature you control gains your choice of vigilance, lifelink, or indestructible until end of turn.",
+    "−6: Exile target nonland permanent."
+   ]
+  },
+  {
+   "textBox": "Dryad Arbor",
+   "are": [
+    "{T}: Add {G}.",
+    "Haste",
+    "{T}: Add {W}.",
+    "{T}: Add {U}.",
+    "{T}: Add {B}.",
+    "{T}: Add {R}."
+   ]
+  },
+  {
+   "textBox": "Ketria Triome",
+   "are": [
+    "{T}: Add {G}.",
+    "{T}: Add {U}.",
+    "{T}: Add {R}.",
+    "This land enters tapped.",
+    "{T}: Add {W}.",
+    "{T}: Add {B}.",
+    "Cycling {3}"
+   ]
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "scryfallData": {
+     "object": "card",
+     "id": "702c4781-670b-49ae-b511-90ed119841b0",
+     "oracle_id": "711eea87-0fa3-46e0-a42b-fa5a86455f04",
+     "multiverse_ids": [],
+     "resource_id": "6AB5B37F4592D3BC562B8D6B258F9348B3100781185D2EC172E89A166A7F94F3",
+     "tcgplayer_id": 695547,
+     "cardmarket_id": 904216,
+     "name": "Shivan Dragon",
+     "lang": "en",
+     "released_at": "2026-04-24",
+     "uri": "https://api.scryfall.com/cards/702c4781-670b-49ae-b511-90ed119841b0",
+     "scryfall_uri": "https://scryfall.com/card/fdn/763/shivan-dragon?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-08-24T09:08:39Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+      "normal": "https://cards.scryfall.io/normal/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+      "large": "https://cards.scryfall.io/large/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+      "png": "https://cards.scryfall.io/png/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.png?1787562519",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+      "grid": "https://cards.scryfall.io/grid/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+      "display": "https://cards.scryfall.io/display/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+      "art": "https://cards.scryfall.io/art/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+      "crop": "https://cards.scryfall.io/crop/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519"
+     },
+     "mana_cost": "{4}{R}{R}",
+     "cmc": 6,
+     "type_line": "Creature — Dragon",
+     "oracle_text": "Flying\n{R}: This creature gets +1/+0 until end of turn.",
+     "power": "5",
+     "toughness": "5",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Flying"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "702c4781-670b-49ae-b511-90ed119841b0",
+       "component": "combo_piece",
+       "name": "Shivan Dragon",
+       "type_line": "Creature — Dragon",
+       "uri": "https://api.scryfall.com/cards/702c4781-670b-49ae-b511-90ed119841b0"
+      },
+      {
+       "object": "related_card",
+       "id": "2a43b352-d84b-4714-bbcd-3ad282c8aa9d",
+       "component": "combo_piece",
+       "name": "Sarkhan, Wanderer to Shiv",
+       "type_line": "Legendary Planeswalker — Sarkhan",
+       "uri": "https://api.scryfall.com/cards/2a43b352-d84b-4714-bbcd-3ad282c8aa9d"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/702c4781-670b-49ae-b511-90ed119841b0/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A711eea87-0fa3-46e0-a42b-fa5a86455f04&unique=prints",
+     "collector_number": "763",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "The undisputed master of the mountains of Shiv.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Donato Giancola",
+     "artist_ids": [
+      "90332db2-aecb-4d79-917b-95cbeb8d0cb6"
+     ],
+     "illustration_id": "2f2cebbc-9458-47b8-b3d4-b2ddb06ad6a6",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "setextension"
+     ],
+     "edhrec_rank": 11250,
+     "penny_rank": 11552,
+     "prices": {
+      "usd": "0.52",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.60",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DShivan%2BDragon",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DShivan%2BDragon",
+      "edhrec": "https://edhrec.com/route/?cc=Shivan+Dragon"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F695547%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=904216&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Shivan+Dragon&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 1,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "scryfallData": {
+     "object": "card",
+     "id": "439ad8e0-575b-43cc-95fd-53ddd14e65c2",
+     "oracle_id": "724767ca-bd84-4137-9133-4ad2e96b8428",
+     "multiverse_ids": [
+      571531
+     ],
+     "mtgo_id": 101880,
+     "tcgplayer_id": 276467,
+     "cardmarket_id": 664304,
+     "name": "Dack's Duplicate",
+     "lang": "en",
+     "released_at": "2022-07-08",
+     "uri": "https://api.scryfall.com/cards/439ad8e0-575b-43cc-95fd-53ddd14e65c2",
+     "scryfall_uri": "https://scryfall.com/card/2x2/198/dacks-duplicate?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T05:50:41Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/3/439ad8e0-575b-43cc-95fd-53ddd14e65c2.jpg?1783921841",
+      "normal": "https://cards.scryfall.io/normal/front/4/3/439ad8e0-575b-43cc-95fd-53ddd14e65c2.jpg?1783921841",
+      "large": "https://cards.scryfall.io/large/front/4/3/439ad8e0-575b-43cc-95fd-53ddd14e65c2.jpg?1783921841",
+      "png": "https://cards.scryfall.io/png/front/4/3/439ad8e0-575b-43cc-95fd-53ddd14e65c2.png?1783921841",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/3/439ad8e0-575b-43cc-95fd-53ddd14e65c2.jpg?1783921841",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/3/439ad8e0-575b-43cc-95fd-53ddd14e65c2.jpg?1783921841",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/3/439ad8e0-575b-43cc-95fd-53ddd14e65c2.webp?1783921841",
+      "grid": "https://cards.scryfall.io/grid/front/4/3/439ad8e0-575b-43cc-95fd-53ddd14e65c2.webp?1783921841",
+      "display": "https://cards.scryfall.io/display/front/4/3/439ad8e0-575b-43cc-95fd-53ddd14e65c2.webp?1783921841",
+      "art": "https://cards.scryfall.io/art/front/4/3/439ad8e0-575b-43cc-95fd-53ddd14e65c2.webp?1783921841",
+      "crop": "https://cards.scryfall.io/crop/front/4/3/439ad8e0-575b-43cc-95fd-53ddd14e65c2.webp?1783921841",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/3/439ad8e0-575b-43cc-95fd-53ddd14e65c2.jpg?1783921841"
+     },
+     "mana_cost": "{2}{U}{R}",
+     "cmc": 4,
+     "type_line": "Creature — Shapeshifter",
+     "oracle_text": "You may have this creature enter as a copy of any creature on the battlefield, except it has haste and dethrone. (Whenever it attacks the player with the most life or tied for most life, put a +1/+1 counter on it.)",
+     "power": "0",
+     "toughness": "0",
+     "colors": [
+      "R",
+      "U"
+     ],
+     "color_identity": [
+      "R",
+      "U"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "5a645837-b050-449f-ac90-1e7ccbf45031",
+     "set": "2x2",
+     "set_name": "Double Masters 2022",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/5a645837-b050-449f-ac90-1e7ccbf45031",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3A2x2&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/2x2?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/439ad8e0-575b-43cc-95fd-53ddd14e65c2/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A724767ca-bd84-4137-9133-4ad2e96b8428&unique=prints",
+     "collector_number": "198",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Karl Kopinski",
+     "artist_ids": [
+      "0fad2c48-a56e-4a0b-b512-224f6f238f20"
+     ],
+     "illustration_id": "154cfb00-88d7-4c66-bb3e-8f0a315ec96f",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 11639,
+     "penny_rank": 7427,
+     "preview": {
+      "source": "Dea Pecuniae",
+      "source_uri": "https://twitter.com/dea_pecuniae/status/1538242439982497793",
+      "previewed_at": "2022-06-18"
+     },
+     "prices": {
+      "usd": "0.36",
+      "usd_foil": "0.46",
+      "usd_etched": null,
+      "eur": "0.20",
+      "eur_foil": "0.52",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=571531&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDack%2527s%2BDuplicate",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDack%2527s%2BDuplicate",
+      "edhrec": "https://edhrec.com/route/?cc=Dack%27s+Duplicate"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F276467%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=664304&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/101880?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 2,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": {
+     "object": "card",
+     "id": "702c4781-670b-49ae-b511-90ed119841b0",
+     "oracle_id": "711eea87-0fa3-46e0-a42b-fa5a86455f04",
+     "multiverse_ids": [],
+     "resource_id": "6AB5B37F4592D3BC562B8D6B258F9348B3100781185D2EC172E89A166A7F94F3",
+     "tcgplayer_id": 695547,
+     "cardmarket_id": 904216,
+     "name": "Shivan Dragon",
+     "lang": "en",
+     "released_at": "2026-04-24",
+     "uri": "https://api.scryfall.com/cards/702c4781-670b-49ae-b511-90ed119841b0",
+     "scryfall_uri": "https://scryfall.com/card/fdn/763/shivan-dragon?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-08-24T09:08:39Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+      "normal": "https://cards.scryfall.io/normal/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+      "large": "https://cards.scryfall.io/large/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+      "png": "https://cards.scryfall.io/png/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.png?1787562519",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+      "thumb": "https://cards.scryfall.io/thumb/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+      "grid": "https://cards.scryfall.io/grid/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+      "display": "https://cards.scryfall.io/display/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+      "art": "https://cards.scryfall.io/art/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+      "crop": "https://cards.scryfall.io/crop/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+      "jpeg": "https://cards.scryfall.io/normal/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519"
+     },
+     "mana_cost": "{4}{R}{R}",
+     "cmc": 6,
+     "type_line": "Creature — Dragon",
+     "oracle_text": "Flying\n{R}: This creature gets +1/+0 until end of turn.",
+     "power": "5",
+     "toughness": "5",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [
+      "Flying"
+     ],
+     "all_parts": [
+      {
+       "object": "related_card",
+       "id": "702c4781-670b-49ae-b511-90ed119841b0",
+       "component": "combo_piece",
+       "name": "Shivan Dragon",
+       "type_line": "Creature — Dragon",
+       "uri": "https://api.scryfall.com/cards/702c4781-670b-49ae-b511-90ed119841b0"
+      },
+      {
+       "object": "related_card",
+       "id": "2a43b352-d84b-4714-bbcd-3ad282c8aa9d",
+       "component": "combo_piece",
+       "name": "Sarkhan, Wanderer to Shiv",
+       "type_line": "Legendary Planeswalker — Sarkhan",
+       "uri": "https://api.scryfall.com/cards/2a43b352-d84b-4714-bbcd-3ad282c8aa9d"
+      }
+     ],
+     "legalities": {
+      "standard": "legal",
+      "future": "legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "arena",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set": "fdn",
+     "set_name": "Foundations",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/702c4781-670b-49ae-b511-90ed119841b0/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A711eea87-0fa3-46e0-a42b-fa5a86455f04&unique=prints",
+     "collector_number": "763",
+     "digital": false,
+     "rarity": "uncommon",
+     "flavor_text": "The undisputed master of the mountains of Shiv.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Donato Giancola",
+     "artist_ids": [
+      "90332db2-aecb-4d79-917b-95cbeb8d0cb6"
+     ],
+     "illustration_id": "2f2cebbc-9458-47b8-b3d4-b2ddb06ad6a6",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "promo_types": [
+      "setextension"
+     ],
+     "edhrec_rank": 11250,
+     "penny_rank": 11552,
+     "prices": {
+      "usd": "0.52",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "1.60",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DShivan%2BDragon",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DShivan%2BDragon",
+      "edhrec": "https://edhrec.com/route/?cc=Shivan+Dragon"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F695547%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=904216&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Shivan+Dragon&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "copyTargetPermId": "perm_1",
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_3",
+    "scryfallData": {
+     "object": "card",
+     "id": "41326ca6-f815-4af7-b022-67db127bc125",
+     "oracle_id": "813c19f5-3580-488d-9eee-c7a563def532",
+     "multiverse_ids": [
+      643027
+     ],
+     "mtgo_id": 120567,
+     "tcgplayer_id": 530817,
+     "cardmarket_id": 748368,
+     "name": "Gideon Blackblade",
+     "lang": "en",
+     "released_at": "2024-01-12",
+     "uri": "https://api.scryfall.com/cards/41326ca6-f815-4af7-b022-67db127bc125",
+     "scryfall_uri": "https://scryfall.com/card/rvr/20/gideon-blackblade?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T03:29:07Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/1/41326ca6-f815-4af7-b022-67db127bc125.jpg?1783913347",
+      "normal": "https://cards.scryfall.io/normal/front/4/1/41326ca6-f815-4af7-b022-67db127bc125.jpg?1783913347",
+      "large": "https://cards.scryfall.io/large/front/4/1/41326ca6-f815-4af7-b022-67db127bc125.jpg?1783913347",
+      "png": "https://cards.scryfall.io/png/front/4/1/41326ca6-f815-4af7-b022-67db127bc125.png?1783913347",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/1/41326ca6-f815-4af7-b022-67db127bc125.jpg?1783913347",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/1/41326ca6-f815-4af7-b022-67db127bc125.jpg?1783913347",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/1/41326ca6-f815-4af7-b022-67db127bc125.webp?1783913347",
+      "grid": "https://cards.scryfall.io/grid/front/4/1/41326ca6-f815-4af7-b022-67db127bc125.webp?1783913347",
+      "display": "https://cards.scryfall.io/display/front/4/1/41326ca6-f815-4af7-b022-67db127bc125.webp?1783913347",
+      "art": "https://cards.scryfall.io/art/front/4/1/41326ca6-f815-4af7-b022-67db127bc125.webp?1783913347",
+      "crop": "https://cards.scryfall.io/crop/front/4/1/41326ca6-f815-4af7-b022-67db127bc125.webp?1783913347",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/1/41326ca6-f815-4af7-b022-67db127bc125.jpg?1783913347"
+     },
+     "mana_cost": "{1}{W}{W}",
+     "cmc": 3,
+     "type_line": "Legendary Planeswalker — Gideon",
+     "oracle_text": "During your turn, Gideon Blackblade is a 4/4 Human Soldier creature with indestructible that's still a planeswalker.\nPrevent all damage that would be dealt to Gideon Blackblade during your turn.\n+1: Up to one other target creature you control gains your choice of vigilance, lifelink, or indestructible until end of turn.\n−6: Exile target nonland permanent.",
+     "loyalty": "4",
+     "colors": [
+      "W"
+     ],
+     "color_identity": [
+      "W"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "fed2c8cd-ab92-44f6-808a-41e7809bcfe2",
+     "set": "rvr",
+     "set_name": "Ravnica Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/fed2c8cd-ab92-44f6-808a-41e7809bcfe2",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Arvr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/rvr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/41326ca6-f815-4af7-b022-67db127bc125/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A813c19f5-3580-488d-9eee-c7a563def532&unique=prints",
+     "collector_number": "20",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Viktor Titov",
+     "artist_ids": [
+      "2270c0b0-afb4-42b0-bcb6-25fe4ad6eef2"
+     ],
+     "illustration_id": "488761fd-5755-469c-b039-1f849876bf3c",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 8808,
+     "penny_rank": 2973,
+     "prices": {
+      "usd": "1.13",
+      "usd_foil": "1.18",
+      "usd_etched": null,
+      "eur": "1.06",
+      "eur_foil": "1.48",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=643027&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGideon%2BBlackblade",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGideon%2BBlackblade",
+      "edhrec": "https://edhrec.com/route/?cc=Gideon+Blackblade"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F530817%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=748368&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/120567?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 3,
+    "tapped": false,
+    "traits": [],
+    "counters": {
+     "loyalty": 4
+    },
+    "counterTimestamps": {
+     "loyalty": 3
+    },
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_4",
+    "scryfallData": {
+     "object": "card",
+     "id": "e3ddbebf-72cd-4d1b-ba0d-d94934654ab7",
+     "oracle_id": "e996cd67-739c-40f4-b276-0042acf26c71",
+     "multiverse_ids": [
+      676146
+     ],
+     "mtgo_id": 131171,
+     "tcgplayer_id": 579308,
+     "cardmarket_id": 789011,
+     "name": "Dryad Arbor",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7",
+     "scryfall_uri": "https://scryfall.com/card/dsc/273/dryad-arbor?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:26:17Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.jpg?1783909577",
+      "normal": "https://cards.scryfall.io/normal/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.jpg?1783909577",
+      "large": "https://cards.scryfall.io/large/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.jpg?1783909577",
+      "png": "https://cards.scryfall.io/png/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.png?1783909577",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.jpg?1783909577",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.jpg?1783909577",
+      "thumb": "https://cards.scryfall.io/thumb/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.webp?1783909577",
+      "grid": "https://cards.scryfall.io/grid/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.webp?1783909577",
+      "display": "https://cards.scryfall.io/display/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.webp?1783909577",
+      "art": "https://cards.scryfall.io/art/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.webp?1783909577",
+      "crop": "https://cards.scryfall.io/crop/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.webp?1783909577",
+      "jpeg": "https://cards.scryfall.io/normal/front/e/3/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7.jpg?1783909577"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land Creature — Forest Dryad",
+     "oracle_text": "(This land isn't a spell, it's affected by summoning sickness, and it has \"{T}: Add {G}.\")",
+     "power": "1",
+     "toughness": "1",
+     "colors": [
+      "G"
+     ],
+     "color_indicator": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "produced_mana": [
+      "G"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "4c822528-83c3-42c7-8708-dd1d37166819",
+     "set": "dsc",
+     "set_name": "Duskmourn: House of Horror Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/4c822528-83c3-42c7-8708-dd1d37166819",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/e3ddbebf-72cd-4d1b-ba0d-d94934654ab7/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae996cd67-739c-40f4-b276-0042acf26c71&unique=prints",
+     "collector_number": "273",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"Touch no tree, break no branch, and speak only the question you wish answered.\"\n—Von Yomm, elder druid, to her initiates",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Eric Fortune",
+     "artist_ids": [
+      "c5562592-3387-495a-96fb-618a6a424a45"
+     ],
+     "illustration_id": "80a2053e-3199-4ff4-968c-a3d30b419afa",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 795,
+     "prices": {
+      "usd": "4.08",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "3.59",
+      "eur_foil": null,
+      "tix": "6.77"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=676146&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDryad%2BArbor",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDryad%2BArbor",
+      "edhrec": "https://edhrec.com/route/?cc=Dryad+Arbor"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F579308%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=789011&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/131171?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 4,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_5",
+    "scryfallData": {
+     "object": "card",
+     "id": "a249b1f4-2b22-4b67-a207-e0c4ae95d2e1",
+     "oracle_id": "6bae00e8-06cf-4ac4-a1cc-757e454109fe",
+     "multiverse_ids": [
+      479770
+     ],
+     "mtgo_id": 80509,
+     "arena_id": 71317,
+     "tcgplayer_id": 212697,
+     "cardmarket_id": 454998,
+     "name": "Ketria Triome",
+     "lang": "en",
+     "released_at": "2020-04-24",
+     "uri": "https://api.scryfall.com/cards/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1",
+     "scryfall_uri": "https://scryfall.com/card/iko/250/ketria-triome?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:23:21Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.jpg?1783931001",
+      "normal": "https://cards.scryfall.io/normal/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.jpg?1783931001",
+      "large": "https://cards.scryfall.io/large/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.jpg?1783931001",
+      "png": "https://cards.scryfall.io/png/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.png?1783931001",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.jpg?1783931001",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.jpg?1783931001",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.webp?1783931001",
+      "grid": "https://cards.scryfall.io/grid/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.webp?1783931001",
+      "display": "https://cards.scryfall.io/display/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.webp?1783931001",
+      "art": "https://cards.scryfall.io/art/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.webp?1783931001",
+      "crop": "https://cards.scryfall.io/crop/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.webp?1783931001",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/2/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1.jpg?1783931001"
+     },
+     "mana_cost": "",
+     "cmc": 0,
+     "type_line": "Land — Forest Island Mountain",
+     "oracle_text": "({T}: Add {G}, {U}, or {R}.)\nThis land enters tapped.\nCycling {3} ({3}, Discard this card: Draw a card.)",
+     "colors": [],
+     "color_identity": [
+      "G",
+      "R",
+      "U"
+     ],
+     "keywords": [
+      "Cycling"
+     ],
+     "produced_mana": [
+      "G",
+      "R",
+      "U"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "19feda43-15ab-427e-a0e4-148a4bf2b03a",
+     "set": "iko",
+     "set_name": "Ikoria: Lair of Behemoths",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/19feda43-15ab-427e-a0e4-148a4bf2b03a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aiko&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/iko?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a249b1f4-2b22-4b67-a207-e0c4ae95d2e1/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6bae00e8-06cf-4ac4-a1cc-757e454109fe&unique=prints",
+     "collector_number": "250",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "Nowhere on Ikoria are monsters more integral to the landscape than Ketria, where the river itself will stand up and roar.",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Sam Burley",
+     "artist_ids": [
+      "f89f4b78-cefb-41f7-b7cb-4f4d28de0c4f"
+     ],
+     "illustration_id": "79b30853-3e97-4c18-bd8e-e7f5495c11a1",
+     "border_color": "black",
+     "frame": "2015",
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 362,
+     "preview": {
+      "source": "Wizards of the Coast",
+      "source_uri": "",
+      "previewed_at": "2020-04-09"
+     },
+     "prices": {
+      "usd": "16.02",
+      "usd_foil": "18.52",
+      "usd_etched": null,
+      "eur": "13.11",
+      "eur_foil": "14.95",
+      "tix": "0.13"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=479770&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DKetria%2BTriome",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DKetria%2BTriome",
+      "edhrec": "https://edhrec.com/route/?cc=Ketria+Triome"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F212697%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=454998&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/80509?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 5,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_6",
+    "scryfallData": {
+     "object": "card",
+     "id": "0a74b4e6-f6c9-4fef-a83c-a285a541e720",
+     "oracle_id": "162572f2-1757-42e9-bd97-e6bd9a762c0e",
+     "multiverse_ids": [
+      676043
+     ],
+     "mtgo_id": 130963,
+     "tcgplayer_id": 577808,
+     "cardmarket_id": 788832,
+     "name": "Ashaya, Soul of the Wild",
+     "lang": "en",
+     "released_at": "2024-09-27",
+     "uri": "https://api.scryfall.com/cards/0a74b4e6-f6c9-4fef-a83c-a285a541e720",
+     "scryfall_uri": "https://scryfall.com/card/dsc/170/ashaya-soul-of-the-wild?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T02:26:49Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.jpg?1783909609",
+      "normal": "https://cards.scryfall.io/normal/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.jpg?1783909609",
+      "large": "https://cards.scryfall.io/large/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.jpg?1783909609",
+      "png": "https://cards.scryfall.io/png/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.png?1783909609",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.jpg?1783909609",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.jpg?1783909609",
+      "thumb": "https://cards.scryfall.io/thumb/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.webp?1783909609",
+      "grid": "https://cards.scryfall.io/grid/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.webp?1783909609",
+      "display": "https://cards.scryfall.io/display/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.webp?1783909609",
+      "art": "https://cards.scryfall.io/art/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.webp?1783909609",
+      "crop": "https://cards.scryfall.io/crop/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.webp?1783909609",
+      "jpeg": "https://cards.scryfall.io/normal/front/0/a/0a74b4e6-f6c9-4fef-a83c-a285a541e720.jpg?1783909609"
+     },
+     "mana_cost": "{3}{G}{G}",
+     "cmc": 5,
+     "type_line": "Legendary Creature — Elemental",
+     "oracle_text": "Ashaya's power and toughness are each equal to the number of lands you control.\nNontoken creatures you control are Forest lands in addition to their other types. (They're still affected by summoning sickness.)",
+     "power": "*",
+     "toughness": "*",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "4c822528-83c3-42c7-8708-dd1d37166819",
+     "set": "dsc",
+     "set_name": "Duskmourn: House of Horror Commander",
+     "set_type": "commander",
+     "set_uri": "https://api.scryfall.com/sets/4c822528-83c3-42c7-8708-dd1d37166819",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adsc&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dsc?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/0a74b4e6-f6c9-4fef-a83c-a285a541e720/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A162572f2-1757-42e9-bd97-e6bd9a762c0e&unique=prints",
+     "collector_number": "170",
+     "digital": false,
+     "rarity": "mythic",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Chase Stone",
+     "artist_ids": [
+      "2d753f61-5f5b-468e-97ea-8e0fdd347340"
+     ],
+     "illustration_id": "2b4588ac-af0a-4c2b-8697-45731e59e0b7",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "legendary"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 853,
+     "penny_rank": 6142,
+     "prices": {
+      "usd": "12.32",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "15.67",
+      "eur_foil": null,
+      "tix": "0.24"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=676043&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAshaya%252C%2BSoul%2Bof%2Bthe%2BWild",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAshaya%252C%2BSoul%2Bof%2Bthe%2BWild",
+      "edhrec": "https://edhrec.com/route/?cc=Ashaya%2C+Soul+of+the+Wild"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F577808%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=788832&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/130963?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 6,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_7",
+    "scryfallData": {
+     "object": "card",
+     "id": "43be1363-7e73-4862-b45f-07f490ab46be",
+     "oracle_id": "bdbde5d0-f5e4-44da-b27c-b4ad6f374cc9",
+     "multiverse_ids": [
+      625296
+     ],
+     "resource_id": "037E29410B8EE6D7997633F6ED8D347D4E9015C7FE8192C73BA391F74B5F9422",
+     "mtgo_id": 114123,
+     "tcgplayer_id": 505970,
+     "cardmarket_id": 723082,
+     "name": "Dryad of the Ilysian Grove",
+     "lang": "en",
+     "released_at": "2023-08-04",
+     "uri": "https://api.scryfall.com/cards/43be1363-7e73-4862-b45f-07f490ab46be",
+     "scryfall_uri": "https://scryfall.com/card/cmm/891/dryad-of-the-ilysian-grove?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:03:47Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/4/3/43be1363-7e73-4862-b45f-07f490ab46be.jpg?1783915427",
+      "normal": "https://cards.scryfall.io/normal/front/4/3/43be1363-7e73-4862-b45f-07f490ab46be.jpg?1783915427",
+      "large": "https://cards.scryfall.io/large/front/4/3/43be1363-7e73-4862-b45f-07f490ab46be.jpg?1783915427",
+      "png": "https://cards.scryfall.io/png/front/4/3/43be1363-7e73-4862-b45f-07f490ab46be.png?1783915427",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/4/3/43be1363-7e73-4862-b45f-07f490ab46be.jpg?1783915427",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/4/3/43be1363-7e73-4862-b45f-07f490ab46be.jpg?1783915427",
+      "thumb": "https://cards.scryfall.io/thumb/front/4/3/43be1363-7e73-4862-b45f-07f490ab46be.webp?1783915427",
+      "grid": "https://cards.scryfall.io/grid/front/4/3/43be1363-7e73-4862-b45f-07f490ab46be.webp?1783915427",
+      "display": "https://cards.scryfall.io/display/front/4/3/43be1363-7e73-4862-b45f-07f490ab46be.webp?1783915427",
+      "art": "https://cards.scryfall.io/art/front/4/3/43be1363-7e73-4862-b45f-07f490ab46be.webp?1783915427",
+      "crop": "https://cards.scryfall.io/crop/front/4/3/43be1363-7e73-4862-b45f-07f490ab46be.webp?1783915427",
+      "jpeg": "https://cards.scryfall.io/normal/front/4/3/43be1363-7e73-4862-b45f-07f490ab46be.jpg?1783915427"
+     },
+     "mana_cost": "{2}{G}",
+     "cmc": 3,
+     "type_line": "Enchantment Creature — Nymph Dryad",
+     "oracle_text": "You may play an additional land on each of your turns.\nLands you control are every basic land type in addition to their other types.",
+     "power": "2",
+     "toughness": "4",
+     "colors": [
+      "G"
+     ],
+     "color_identity": [
+      "G"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "cd05036f-2698-43e6-a48e-5c8d82f0a551",
+     "set": "cmm",
+     "set_name": "Commander Masters",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/cd05036f-2698-43e6-a48e-5c8d82f0a551",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Acmm&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/cmm?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/43be1363-7e73-4862-b45f-07f490ab46be/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Abdbde5d0-f5e4-44da-b27c-b4ad6f374cc9&unique=prints",
+     "collector_number": "891",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"Vine-wreathed, he nurtures life among the dead.\"\n—Psemilla, Meletian poet",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Scott Murphy",
+     "artist_ids": [
+      "07c7ac65-dfa6-4273-9c66-ec9d8f3e2226"
+     ],
+     "illustration_id": "7962ce0e-1c51-4f24-9c74-4d878adbed34",
+     "border_color": "black",
+     "frame": "2015",
+     "frame_effects": [
+      "enchantment"
+     ],
+     "security_stamp": "oval",
+     "full_art": false,
+     "textless": false,
+     "booster": false,
+     "story_spotlight": false,
+     "edhrec_rank": 314,
+     "penny_rank": 3448,
+     "prices": {
+      "usd": "10.47",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "7.86",
+      "eur_foil": null,
+      "tix": "1.21"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=625296&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DDryad%2Bof%2Bthe%2BIlysian%2BGrove",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DDryad%2Bof%2Bthe%2BIlysian%2BGrove",
+      "edhrec": "https://edhrec.com/route/?cc=Dryad+of+the+Ilysian+Grove"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F505970%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=723082&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/114123?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 7,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_8",
+    "scryfallData": {
+     "object": "card",
+     "id": "b50762ad-494a-46fa-811f-4e472de8cebd",
+     "oracle_id": "792d7818-ee5c-4254-b969-7b50f475c629",
+     "multiverse_ids": [
+      598927
+     ],
+     "mtgo_id": 107595,
+     "tcgplayer_id": 457978,
+     "cardmarket_id": 688681,
+     "name": "Hermetic Study",
+     "lang": "en",
+     "released_at": "2023-01-13",
+     "uri": "https://api.scryfall.com/cards/b50762ad-494a-46fa-811f-4e472de8cebd",
+     "scryfall_uri": "https://scryfall.com/card/dmr/53/hermetic-study?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T04:54:53Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/b/5/b50762ad-494a-46fa-811f-4e472de8cebd.jpg?1783918493",
+      "normal": "https://cards.scryfall.io/normal/front/b/5/b50762ad-494a-46fa-811f-4e472de8cebd.jpg?1783918493",
+      "large": "https://cards.scryfall.io/large/front/b/5/b50762ad-494a-46fa-811f-4e472de8cebd.jpg?1783918493",
+      "png": "https://cards.scryfall.io/png/front/b/5/b50762ad-494a-46fa-811f-4e472de8cebd.png?1783918493",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/b/5/b50762ad-494a-46fa-811f-4e472de8cebd.jpg?1783918493",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/b/5/b50762ad-494a-46fa-811f-4e472de8cebd.jpg?1783918493",
+      "thumb": "https://cards.scryfall.io/thumb/front/b/5/b50762ad-494a-46fa-811f-4e472de8cebd.webp?1783918493",
+      "grid": "https://cards.scryfall.io/grid/front/b/5/b50762ad-494a-46fa-811f-4e472de8cebd.webp?1783918493",
+      "display": "https://cards.scryfall.io/display/front/b/5/b50762ad-494a-46fa-811f-4e472de8cebd.webp?1783918493",
+      "art": "https://cards.scryfall.io/art/front/b/5/b50762ad-494a-46fa-811f-4e472de8cebd.webp?1783918493",
+      "crop": "https://cards.scryfall.io/crop/front/b/5/b50762ad-494a-46fa-811f-4e472de8cebd.webp?1783918493",
+      "jpeg": "https://cards.scryfall.io/normal/front/b/5/b50762ad-494a-46fa-811f-4e472de8cebd.jpg?1783918493"
+     },
+     "mana_cost": "{1}{U}",
+     "cmc": 2,
+     "type_line": "Enchantment — Aura",
+     "oracle_text": "Enchant creature\nEnchanted creature has \"{T}: This creature deals 1 damage to any target.\"",
+     "colors": [
+      "U"
+     ],
+     "color_identity": [
+      "U"
+     ],
+     "keywords": [
+      "Enchant"
+     ],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "ca4c2884-e539-4b7f-980d-5d6a50220f2a",
+     "set": "dmr",
+     "set_name": "Dominaria Remastered",
+     "set_type": "masters",
+     "set_uri": "https://api.scryfall.com/sets/ca4c2884-e539-4b7f-980d-5d6a50220f2a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Admr&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/dmr?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/b50762ad-494a-46fa-811f-4e472de8cebd/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A792d7818-ee5c-4254-b969-7b50f475c629&unique=prints",
+     "collector_number": "53",
+     "digital": false,
+     "rarity": "common",
+     "flavor_text": "\"At last! I have discovered a way to weaponize one of Tolaria's most abundant resources: horseshoe crabs.\"",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Filipe Pagliuso",
+     "artist_ids": [
+      "64c537b4-a864-4051-9a24-fbdd22cb40b4"
+     ],
+     "illustration_id": "4ed6a394-627a-4b05-9fdd-6c92bd48ac2b",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 16436,
+     "penny_rank": 14438,
+     "prices": {
+      "usd": "0.15",
+      "usd_foil": "0.20",
+      "usd_etched": null,
+      "eur": "0.09",
+      "eur_foil": "0.19",
+      "tix": "0.04"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=598927&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DHermetic%2BStudy",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DHermetic%2BStudy",
+      "edhrec": "https://edhrec.com/route/?cc=Hermetic+Study"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F457978%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=688681&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/107595?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 8,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": "perm_3",
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_9",
+    "scryfallData": {
+     "object": "card",
+     "id": "a88515c2-4b4f-4d16-9f50-149ef012e961",
+     "oracle_id": "8e0cea9c-3110-4728-9378-76849e33bb90",
+     "multiverse_ids": [
+      279709
+     ],
+     "mtgo_id": 45372,
+     "mtgo_foil_id": 45373,
+     "tcgplayer_id": 59989,
+     "cardmarket_id": 257088,
+     "name": "Fervor",
+     "lang": "en",
+     "released_at": "2012-07-13",
+     "uri": "https://api.scryfall.com/cards/a88515c2-4b4f-4d16-9f50-149ef012e961",
+     "scryfall_uri": "https://scryfall.com/card/m13/129/fervor?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T11:01:24Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/a/8/a88515c2-4b4f-4d16-9f50-149ef012e961.jpg?1783940484",
+      "normal": "https://cards.scryfall.io/normal/front/a/8/a88515c2-4b4f-4d16-9f50-149ef012e961.jpg?1783940484",
+      "large": "https://cards.scryfall.io/large/front/a/8/a88515c2-4b4f-4d16-9f50-149ef012e961.jpg?1783940484",
+      "png": "https://cards.scryfall.io/png/front/a/8/a88515c2-4b4f-4d16-9f50-149ef012e961.png?1783940484",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/a/8/a88515c2-4b4f-4d16-9f50-149ef012e961.jpg?1783940484",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/a/8/a88515c2-4b4f-4d16-9f50-149ef012e961.jpg?1783940484",
+      "thumb": "https://cards.scryfall.io/thumb/front/a/8/a88515c2-4b4f-4d16-9f50-149ef012e961.webp?1783940484",
+      "grid": "https://cards.scryfall.io/grid/front/a/8/a88515c2-4b4f-4d16-9f50-149ef012e961.webp?1783940484",
+      "display": "https://cards.scryfall.io/display/front/a/8/a88515c2-4b4f-4d16-9f50-149ef012e961.webp?1783940484",
+      "art": "https://cards.scryfall.io/art/front/a/8/a88515c2-4b4f-4d16-9f50-149ef012e961.webp?1783940484",
+      "crop": "https://cards.scryfall.io/crop/front/a/8/a88515c2-4b4f-4d16-9f50-149ef012e961.webp?1783940484",
+      "jpeg": "https://cards.scryfall.io/normal/front/a/8/a88515c2-4b4f-4d16-9f50-149ef012e961.jpg?1783940484"
+     },
+     "mana_cost": "{2}{R}",
+     "cmc": 3,
+     "type_line": "Enchantment",
+     "oracle_text": "Creatures you control have haste. (They can attack and {T} as soon as they come under your control.)",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "not_legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": true,
+     "variation": false,
+     "set_id": "f9b0c6f4-8a4f-4f36-ad3c-e1e16fb8535d",
+     "set": "m13",
+     "set_name": "Magic 2013",
+     "set_type": "core",
+     "set_uri": "https://api.scryfall.com/sets/f9b0c6f4-8a4f-4f36-ad3c-e1e16fb8535d",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Am13&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/m13?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/a88515c2-4b4f-4d16-9f50-149ef012e961/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8e0cea9c-3110-4728-9378-76849e33bb90&unique=prints",
+     "collector_number": "129",
+     "digital": false,
+     "rarity": "rare",
+     "flavor_text": "\"We won't sit like lazy gob-slugs waiting for death to come to us. We'll bring death, shiny sharp, to our enemies.\"\n—Krenko, mob boss",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Wayne England",
+     "artist_ids": [
+      "62dc90c0-4bc2-4d42-ad76-59cad9243566"
+     ],
+     "illustration_id": "11ca2bda-ec9e-402d-a286-d8facc059c73",
+     "border_color": "black",
+     "frame": "2003",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 3573,
+     "penny_rank": 10140,
+     "prices": {
+      "usd": "4.23",
+      "usd_foil": "10.28",
+      "usd_etched": null,
+      "eur": "2.68",
+      "eur_foil": "7.00",
+      "tix": "0.02"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=279709&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFervor",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFervor",
+      "edhrec": "https://edhrec.com/route/?cc=Fervor"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F59989%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=257088&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/45372?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "faceIndex": 0,
+    "isToken": false,
+    "owner": "player_0",
+    "controller": "player_0",
+    "timestamp": 9,
+    "tapped": false,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "isFaceDown": false,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "face": null,
+    "roomLocked": null,
+    "cdaUserValue": null,
+    "classLevel": null,
+    "hasXValue": false,
+    "xValue": null,
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenExileIndex": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "linkedCards": null,
+    "graveyardEnchant": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "modalModeCounts": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Shivan Dragon",
+    "final": {
+     "name": "Shivan Dragon",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature",
+      "Land"
+     ],
+     "subtypes": [
+      "Dragon",
+      "Forest",
+      "Plains",
+      "Island",
+      "Swamp",
+      "Mountain"
+     ],
+     "power": 5,
+     "toughness": 5,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Flying",
+      "{R}: This creature gets +1/+0 until end of turn.",
+      "{T}: Add {G}.",
+      "{T}: Add {W}.",
+      "{T}: Add {U}.",
+      "{T}: Add {B}.",
+      "{T}: Add {R}.",
+      "Haste"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Ashaya, Soul of the Wild",
+      "Dryad of the Ilysian Grove"
+     ],
+     "6": [
+      "Fervor"
+     ]
+    }
+   },
+   {
+    "perm": "Dack's Duplicate",
+    "final": {
+     "name": "Shivan Dragon",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature",
+      "Land"
+     ],
+     "subtypes": [
+      "Dragon",
+      "Forest",
+      "Plains",
+      "Island",
+      "Swamp",
+      "Mountain"
+     ],
+     "power": 5,
+     "toughness": 5,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Flying",
+      "{R}: This creature gets +1/+0 until end of turn.",
+      "Haste",
+      "Dethrone",
+      "{T}: Add {G}.",
+      "{T}: Add {W}.",
+      "{T}: Add {U}.",
+      "{T}: Add {B}.",
+      "{T}: Add {R}."
+     ],
+     "oracleTextModified": true
+    },
+    "changedBy": {
+     "1": [
+      "Shivan Dragon"
+     ],
+     "4": [
+      "Ashaya, Soul of the Wild",
+      "Dryad of the Ilysian Grove"
+     ]
+    }
+   },
+   {
+    "perm": "Gideon Blackblade",
+    "final": {
+     "name": "Gideon Blackblade",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Planeswalker",
+      "Creature",
+      "Land"
+     ],
+     "subtypes": [
+      "Gideon",
+      "Human",
+      "Soldier",
+      "Forest",
+      "Plains",
+      "Island",
+      "Swamp",
+      "Mountain"
+     ],
+     "power": 4,
+     "toughness": 4,
+     "colors": [
+      "W"
+     ],
+     "abilities": [
+      "Prevent all damage that would be dealt to this card during your turn.",
+      "+1: Up to one other target creature you control gains your choice of vigilance, lifelink, or indestructible until end of turn.",
+      "−6: Exile target nonland permanent.",
+      "{T}: Add {G}.",
+      "{T}: Add {W}.",
+      "{T}: Add {U}.",
+      "{T}: Add {B}.",
+      "{T}: Add {R}.",
+      "Indestructible",
+      "{T}: This creature deals 1 damage to any target",
+      "Haste"
+     ],
+     "counters": {
+      "loyalty": 4
+     },
+     "traits": [
+      "Enchanted"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Gideon Blackblade",
+      "Ashaya, Soul of the Wild",
+      "Dryad of the Ilysian Grove"
+     ],
+     "6": [
+      "Gideon Blackblade",
+      "Hermetic Study",
+      "Fervor"
+     ],
+     "7b": [
+      "Gideon Blackblade"
+     ]
+    }
+   },
+   {
+    "perm": "Dryad Arbor",
+    "final": {
+     "name": "Dryad Arbor",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Land",
+      "Creature"
+     ],
+     "subtypes": [
+      "Forest",
+      "Dryad",
+      "Plains",
+      "Island",
+      "Swamp",
+      "Mountain"
+     ],
+     "power": 1,
+     "toughness": 1,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "{T}: Add {G}.",
+      "{T}: Add {W}.",
+      "{T}: Add {U}.",
+      "{T}: Add {B}.",
+      "{T}: Add {R}.",
+      "Haste"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Dryad of the Ilysian Grove"
+     ],
+     "6": [
+      "Fervor"
+     ]
+    }
+   },
+   {
+    "perm": "Ketria Triome",
+    "final": {
+     "name": "Ketria Triome",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Land"
+     ],
+     "subtypes": [
+      "Forest",
+      "Island",
+      "Mountain",
+      "Plains",
+      "Swamp"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [],
+     "abilities": [
+      "This land enters tapped.",
+      "Cycling {3}",
+      "{T}: Add {G}.",
+      "{T}: Add {U}.",
+      "{T}: Add {R}.",
+      "{T}: Add {W}.",
+      "{T}: Add {B}."
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Dryad of the Ilysian Grove"
+     ]
+    }
+   },
+   {
+    "perm": "Ashaya, Soul of the Wild",
+    "final": {
+     "name": "Ashaya, Soul of the Wild",
+     "controller": "player_0",
+     "supertypes": [
+      "Legendary"
+     ],
+     "types": [
+      "Creature",
+      "Land"
+     ],
+     "subtypes": [
+      "Elemental",
+      "Forest",
+      "Plains",
+      "Island",
+      "Swamp",
+      "Mountain"
+     ],
+     "power": 7,
+     "toughness": 7,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "This card's power and toughness are each equal to the number of lands you control.",
+      "Nontoken creatures you control are Forest lands in addition to their other types.",
+      "{T}: Add {G}.",
+      "{T}: Add {W}.",
+      "{T}: Add {U}.",
+      "{T}: Add {B}.",
+      "{T}: Add {R}.",
+      "Haste"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Ashaya, Soul of the Wild",
+      "Dryad of the Ilysian Grove"
+     ],
+     "6": [
+      "Fervor"
+     ],
+     "7a": [
+      "Ashaya, Soul of the Wild"
+     ]
+    }
+   },
+   {
+    "perm": "Dryad of the Ilysian Grove",
+    "final": {
+     "name": "Dryad of the Ilysian Grove",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment",
+      "Creature",
+      "Land"
+     ],
+     "subtypes": [
+      "Nymph",
+      "Dryad",
+      "Forest",
+      "Plains",
+      "Island",
+      "Swamp",
+      "Mountain"
+     ],
+     "power": 2,
+     "toughness": 4,
+     "colors": [
+      "G"
+     ],
+     "abilities": [
+      "You may play an additional land on each of your turns.",
+      "Lands you control are every basic land type in addition to their other types.",
+      "{T}: Add {G}.",
+      "{T}: Add {W}.",
+      "{T}: Add {U}.",
+      "{T}: Add {B}.",
+      "{T}: Add {R}.",
+      "Haste"
+     ]
+    },
+    "changedBy": {
+     "4": [
+      "Ashaya, Soul of the Wild",
+      "Dryad of the Ilysian Grove"
+     ],
+     "6": [
+      "Fervor"
+     ]
+    }
+   },
+   {
+    "perm": "Hermetic Study",
+    "final": {
+     "name": "Hermetic Study",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [
+      "Aura"
+     ],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "U"
+     ],
+     "abilities": [
+      "Enchant creature",
+      "Enchanted creature has \"{T}: This creature deals 1 damage to any target.\""
+     ]
+    },
+    "changedBy": {}
+   },
+   {
+    "perm": "Fervor",
+    "final": {
+     "name": "Fervor",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Enchantment"
+     ],
+     "subtypes": [],
+     "power": null,
+     "toughness": null,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Creatures you control have haste."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "1": [
+    "Shivan Dragon"
+   ],
+   "4": [
+    "Gideon Blackblade",
+    "Ashaya, Soul of the Wild",
+    "Dryad of the Ilysian Grove"
+   ],
+   "6": [
+    "Gideon Blackblade",
+    "Hermetic Study",
+    "Fervor"
+   ],
+   "7a": [
+    "Ashaya, Soul of the Wild"
+   ],
+   "7b": [
+    "Gideon Blackblade"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Dack's Duplicate",
+    "layer": "1",
+    "type": "copy",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "_copyTargetPermId": "@Shivan Dragon",
+     "addAbilities": [
+      "Haste",
+      "Dethrone"
+     ],
+     "copySource": {
+      "all_parts": [
+       {
+        "component": "combo_piece",
+        "id": "702c4781-670b-49ae-b511-90ed119841b0",
+        "name": "Shivan Dragon",
+        "object": "related_card",
+        "type_line": "Creature — Dragon",
+        "uri": "https://api.scryfall.com/cards/702c4781-670b-49ae-b511-90ed119841b0"
+       },
+       {
+        "component": "combo_piece",
+        "id": "2a43b352-d84b-4714-bbcd-3ad282c8aa9d",
+        "name": "Sarkhan, Wanderer to Shiv",
+        "object": "related_card",
+        "type_line": "Legendary Planeswalker — Sarkhan",
+        "uri": "https://api.scryfall.com/cards/2a43b352-d84b-4714-bbcd-3ad282c8aa9d"
+       }
+      ],
+      "artist": "Donato Giancola",
+      "artist_ids": [
+       "90332db2-aecb-4d79-917b-95cbeb8d0cb6"
+      ],
+      "booster": false,
+      "border_color": "black",
+      "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+      "cardmarket_id": 904216,
+      "cmc": 6,
+      "collector_number": "763",
+      "color_identity": [
+       "R"
+      ],
+      "colors": [
+       "R"
+      ],
+      "digital": false,
+      "edhrec_rank": 11250,
+      "finishes": [
+       "nonfoil"
+      ],
+      "flavor_text": "The undisputed master of the mountains of Shiv.",
+      "foil": false,
+      "frame": "2015",
+      "full_art": false,
+      "game_changer": false,
+      "games": [
+       "paper",
+       "arena",
+       "mtgo"
+      ],
+      "highres_image": true,
+      "id": "702c4781-670b-49ae-b511-90ed119841b0",
+      "illustration_id": "2f2cebbc-9458-47b8-b3d4-b2ddb06ad6a6",
+      "image_status": "highres_scan",
+      "image_updated_at": "2026-08-24T09:08:39Z",
+      "image_uris": {
+       "art": "https://cards.scryfall.io/art/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+       "art_crop": "https://cards.scryfall.io/art_crop/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+       "border_crop": "https://cards.scryfall.io/border_crop/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+       "crop": "https://cards.scryfall.io/crop/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+       "display": "https://cards.scryfall.io/display/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+       "grid": "https://cards.scryfall.io/grid/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519",
+       "jpeg": "https://cards.scryfall.io/normal/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+       "large": "https://cards.scryfall.io/large/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+       "normal": "https://cards.scryfall.io/normal/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+       "png": "https://cards.scryfall.io/png/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.png?1787562519",
+       "small": "https://cards.scryfall.io/small/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.jpg?1787562519",
+       "thumb": "https://cards.scryfall.io/thumb/front/7/0/702c4781-670b-49ae-b511-90ed119841b0.webp?1787562519"
+      },
+      "keywords": [
+       "Flying"
+      ],
+      "lang": "en",
+      "layout": "normal",
+      "legalities": {
+       "alchemy": "legal",
+       "brawl": "legal",
+       "commander": "legal",
+       "competitivebrawl": "legal",
+       "duel": "legal",
+       "future": "legal",
+       "gladiator": "legal",
+       "historic": "legal",
+       "legacy": "legal",
+       "modern": "legal",
+       "oathbreaker": "legal",
+       "oldschool": "not_legal",
+       "pauper": "not_legal",
+       "paupercommander": "not_legal",
+       "penny": "legal",
+       "pioneer": "legal",
+       "predh": "legal",
+       "premodern": "legal",
+       "standard": "legal",
+       "standardbrawl": "legal",
+       "timeless": "legal",
+       "tlr": "not_legal",
+       "vintage": "legal"
+      },
+      "mana_cost": "{4}{R}{R}",
+      "multiverse_ids": [],
+      "name": "Shivan Dragon",
+      "nonfoil": true,
+      "object": "card",
+      "oracle_id": "711eea87-0fa3-46e0-a42b-fa5a86455f04",
+      "oracle_text": "Flying\n{R}: This creature gets +1/+0 until end of turn.",
+      "oversized": false,
+      "penny_rank": 11552,
+      "power": "5",
+      "prices": {
+       "eur": "1.60",
+       "eur_foil": null,
+       "tix": null,
+       "usd": "0.52",
+       "usd_etched": null,
+       "usd_foil": null
+      },
+      "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A711eea87-0fa3-46e0-a42b-fa5a86455f04&unique=prints",
+      "promo": false,
+      "promo_types": [
+       "setextension"
+      ],
+      "purchase_uris": {
+       "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Shivan+Dragon&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall",
+       "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=904216&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+       "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F695547%3Fpage%3D1"
+      },
+      "rarity": "uncommon",
+      "related_uris": {
+       "edhrec": "https://edhrec.com/route/?cc=Shivan+Dragon",
+       "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DShivan%2BDragon",
+       "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DShivan%2BDragon"
+      },
+      "released_at": "2026-04-24",
+      "reprint": true,
+      "reserved": false,
+      "resource_id": "6AB5B37F4592D3BC562B8D6B258F9348B3100781185D2EC172E89A166A7F94F3",
+      "rulings_uri": "https://api.scryfall.com/cards/702c4781-670b-49ae-b511-90ed119841b0/rulings",
+      "scryfall_set_uri": "https://scryfall.com/sets/fdn?utm_source=api",
+      "scryfall_uri": "https://scryfall.com/card/fdn/763/shivan-dragon?utm_source=api",
+      "set": "fdn",
+      "set_id": "a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+      "set_name": "Foundations",
+      "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Afdn&unique=prints",
+      "set_type": "core",
+      "set_uri": "https://api.scryfall.com/sets/a7ecb771-d1b6-4dec-8cf5-8d45179f21e0",
+      "story_spotlight": false,
+      "tcgplayer_id": 695547,
+      "textless": false,
+      "toughness": "5",
+      "type_line": "Creature — Dragon",
+      "uri": "https://api.scryfall.com/cards/702c4781-670b-49ae-b511-90ed119841b0",
+      "variation": false
+     },
+     "maxManaValue": null,
+     "restriction": "[fn]"
+    }
+   },
+   {
+    "source": "Gideon Blackblade",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "subtypes": [
+      "Human",
+      "Soldier"
+     ],
+     "types": [
+      "Creature"
+     ]
+    }
+   },
+   {
+    "source": "Gideon Blackblade",
+    "layer": "7b",
+    "type": "set_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "power": 4,
+     "toughness": 4
+    }
+   },
+   {
+    "source": "Gideon Blackblade",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "ability": "Indestructible"
+    }
+   },
+   {
+    "source": "Ashaya, Soul of the Wild",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "global",
+    "params": {
+     "subtypes": [
+      "Forest"
+     ],
+     "supertypes": [],
+     "types": [
+      "Land"
+     ]
+    }
+   },
+   {
+    "source": "Ashaya, Soul of the Wild",
+    "layer": "7a",
+    "type": "cda_pt",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "compute": null,
+     "forEachDesc": "lands you control",
+     "isExileCount": false,
+     "isGraveyardCount": false,
+     "userAdjustable": false
+    }
+   },
+   {
+    "source": "Dryad of the Ilysian Grove",
+    "layer": "4",
+    "type": "add_type",
+    "scope": "global",
+    "params": {
+     "subtypes": [
+      "Plains",
+      "Island",
+      "Swamp",
+      "Mountain",
+      "Forest"
+     ],
+     "supertypes": [],
+     "types": [
+      "Land"
+     ]
+    }
+   },
+   {
+    "source": "Hermetic Study",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "targeted",
+    "target": "Gideon Blackblade",
+    "params": {
+     "ability": "{T}: This creature deals 1 damage to any target"
+    }
+   },
+   {
+    "source": "Fervor",
+    "layer": "6",
+    "type": "add_ability",
+    "scope": "global",
+    "params": {
+     "ability": "Haste"
+    }
+   }
+  ]
+ }
+}

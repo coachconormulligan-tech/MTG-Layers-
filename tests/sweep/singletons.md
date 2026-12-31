@@ -16,9 +16,9 @@ Sentences that read like a continuous effect, produced no effect, and whose word
 | Emrakul, the Promised End | gain control | triggered | When you cast this spell, you gain control of target opponent during that player's next turn. |
 | Invert Polarity | gain control | spell | If you win the flip, gain control of that spell and you may choose new targets for it. |
 | Midnight Crusader Shuttle | gain control | triggered | If you gain control of a creature this way, tap it, and it's attacking that player. |
+| Order of Succession | gain control | spell | Each player gains control of the creature they chose. |
 | Misunderstood Trapeze Elf | gets +N/+N | static | {TK}{TK} — Whenever you cast a spell, this creature gets +X/+X until end of turn, where X is the amount of generic mana in that spell's mana cost. |
 | Mystic Doom Sandwich | gets +N/+N | static | Whenever this creature becomes blocked, it gets +1/+1 until end of turn for each creature blocking it. |
-| Tamiyo Meets the Story Circle | gets +N/+N | static | I — Until your next turn, whenever a creature attacks you or a planeswalker you control, it gets -2/-0 until end of turn. |
 | Aminatou, Veil Piercer | has / gains | static | Each enchantment card in your hand has miracle. |
 | Bicycle Elemental | has / gains | static | Each card in your hand with the chosen word in its name, type line, and/or rules text has cycling {2}. |
 | Gandalf of the Secret Fire | has / gains | triggered | Then if the exiled card doesn't have suspend, it gains suspend. |

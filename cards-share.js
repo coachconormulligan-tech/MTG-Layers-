@@ -25,8 +25,103 @@ function _stripDefaults(obj) {
   return obj;
 }
 
+/* The pictures of the board that spells, fired abilities and Saga chapters keep are nearly the same from one to the next, and each holds every row
+   there was: 366 activations of one ability made a save of 55 MB. So a saved board has the first picture of each kind whole, as a list, and every later
+   one as what differs from the one before: { gone: [ids], order: [ids], set: [what is new, or the changed keys of what was there] }, each key only
+   where there is any. A board saved before 2026-12-30 has only lists. Neither function changes the board it is given. */
+const _pictureId = (x) => (Array.isArray(x) ? x[0] : x.id);
+const _pictureBody = (x) => (Array.isArray(x) ? x[1] : x);
+
+/* Are the two the same once written as JSON? */
+function _sameSaved(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) return a.length === b.length && a.every((x, i) => _sameSaved(x, b[i]));
+  for (const k in a) if (!_sameSaved(a[k], b[k])) return false;
+  for (const k in b) if (b[k] !== undefined && a[k] === undefined) return false;
+  return true;
+}
+
+/* The keys of `now` that differ from `was`, or null. A list that goes on from the old one is { $keep: how many, add: the rest }. */
+function _pictureChange(was, now) {
+  let out = null;
+  for (const k in now) {
+    const a = was[k], b = now[k];
+    if (b === undefined || _sameSaved(a, b)) continue;
+    let keep = 0;
+    if (Array.isArray(a) && Array.isArray(b)) while (keep < a.length && keep < b.length && _sameSaved(a[keep], b[keep])) keep++;
+    (out = out || {})[k] = keep > 2 ? { $keep: keep, add: b.slice(keep) } : b;
+  }
+  const gone = Object.keys(was).filter(k => was[k] !== undefined && now[k] === undefined);
+  if (gone.length) (out = out || {}).$gone = gone;
+  return out;
+}
+
+/* Every list of a picture, written anew by fn(kind, list), in the order they are saved. */
+function _mapPictures(data, fn) {
+  const one = (o) => {
+    const out = { ...o };
+    if (o.firedAtStates) out.firedAtStates = fn('states', o.firedAtStates);
+    if (o.chapters) out.chapters = o.chapters.map(c => (c.states ? { ...c, states: fn('chapter', c.states) } : c));
+    const snap = o.firedAtSnapshot;
+    if (snap) {
+      out.firedAtSnapshot = { ...snap };
+      if (snap.states) out.firedAtSnapshot.states = fn('cast', snap.states);
+      if (snap.perms) out.firedAtSnapshot.perms = fn('perms', snap.perms);
+    }
+    return out;
+  };
+  const out = { ...data };
+  for (const k of ['perms', 'firedAbilities']) if (data[k]) out[k] = data[k].map(one);
+  return out;
+}
+
+function packPictures(data) {
+  const last = {};   // (kind -> { list, byId } of the picture before)
+  return _mapPictures(data, (kind, list) => {
+    const was = last[kind], byId = new Map(list.map(x => [_pictureId(x), x]));
+    if (byId.size !== list.length) return delete last[kind], list;   // (two of one id: never seen, left whole, and unpackPictures starts anew with it)
+    last[kind] = { list, byId };
+    if (!was) return list;
+    const out = {}, set = [], fresh = [];
+    for (const [id, x] of byId) {
+      const old = was.byId.get(id);
+      if (!old) { fresh.push(id); set.push(x); continue; }
+      const change = _pictureChange(_pictureBody(old), _pictureBody(x));
+      if (change) set.push(Array.isArray(x) ? [id, change] : { id, ...change });
+    }
+    const gone = [], stay = [];
+    for (const id of was.byId.keys()) (byId.has(id) ? stay : gone).push(id);
+    const ids = [...byId.keys()];
+    if (gone.length) out.gone = gone;
+    if (![...stay, ...fresh].every((id, i) => id === ids[i])) out.order = ids;
+    if (set.length) out.set = set;
+    return out;
+  });
+}
+
+function unpackPictures(data) {
+  const last = {};
+  return _mapPictures(data, (kind, saved) => {
+    if (Array.isArray(saved)) { last[kind] = new Map(saved.map(x => [_pictureId(x), x])); return saved; }
+    const byId = new Map(last[kind]);
+    for (const id of saved.gone || []) byId.delete(id);
+    for (const x of saved.set || []) {
+      const id = _pictureId(x), old = byId.get(id);
+      if (!old) { byId.set(id, x); continue; }
+      const { $gone, ...change } = _pictureBody(x), was = _pictureBody(old), now = { ...was };
+      for (const k of Object.keys(change)) { const v = change[k]; now[k] = v && v.$keep ? [...was[k].slice(0, v.$keep), ...v.add] : v; }
+      for (const k of $gone || []) delete now[k];
+      byId.set(id, Array.isArray(x) ? [id, now] : now);
+    }
+    last[kind] = saved.order ? new Map(saved.order.map(id => [id, byId.get(id)])) : byId;
+    return [...last[kind].values()];
+  });
+}
+
 /* The board's own cards by Scryfall id: what a link's name brings back. */
 function _boardCardsById(data) {
+  data = unpackPictures(data);
   const byId = new Map(), note = (card) => { if (_isStoredCard(card) && card.id && !byId.has(card.id)) byId.set(card.id, card); };
   for (const p of data.perms || []) note(p.scryfallData);
   for (const e of data.exile || []) note(e.card);
@@ -112,6 +207,7 @@ function _picturesForLink(data, fill) {
 
 /* The board to put in a link. The board given is left as it is. */
 function boardForLink(data) {
+  data = unpackPictures(data);
   const byId = _boardCardsById(data);
   data = JSON.parse(JSON.stringify(data));
   _picturesForLink(data, false);
@@ -134,12 +230,13 @@ function boardForLink(data) {
     for (const o of [...(pl.commanders || []), ...(pl.emblems || [])]) _stripDefaults(o);
     _stripDefaults(pl);
   }
-  return lite;
+  return packPictures(lite);   // (Last: a picture like the one before is an empty object, which _stripDefaults would drop.)
 }
 
 /* The board a link held, its cards fetched again: getCard(name, isToken) gives a promise of the card. A card that can't be fetched is left
    out. Links made before 2026-12-24 name some cards in keys of their own (cardName, libraryTopName, linkedCardNames). */
 async function boardFromLink(lite, getCard) {
+  lite = unpackPictures(lite);
   const found = new Map(), key = (name, token) => (token ? 'T:' : 'C:') + name, wanted = [];
   const want = (name, token) => { if (name && !found.has(key(name, token))) { found.set(key(name, token), null); wanted.push([name, token]); } };
   // The old keys, written the new way.
