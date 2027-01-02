@@ -221,7 +221,6 @@ function renderBattlefield() {
       ${_uri ? `<img src="${_imgSrc}" alt="${escapeAttr(_as.perm.name)}" class="bf-card-img${_liveFlipped(_as.perm) ? ' bf-card-img-turned' : ''}" draggable="false" decoding="sync">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
       ${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
       <div class="bf-card-overlay">${_live}</div>
-      ${p._isEnchantPlayer && p._enchantedPlayerId ? `<div class="bf-card-spell-badge bf-card-enchant-player-badge">Enchanting: ${escapeHtml(Battlefield.getPlayerName(p._enchantedPlayerId))}</div>` : ''}
       ${Battlefield.roomOf(p.id) ? (() => {
         const room = Battlefield.roomOf(p.id), unlockedCount = room.locked.filter(l => !l).length;
         return `<button class="bf-room-btn bf-room-popup-btn"
@@ -231,16 +230,12 @@ function renderBattlefield() {
       })() : ''}
       ${isCreature && !p.isManualEffect && !p.isSpell && (p.traits || []).includes('Attacking') ? renderAttackedPlayerSelect(p) : ''}
       ${isCreature && !p.isManualEffect && !p.isSpell && (p.traits || []).includes('Blocking') ? renderBlockedAttackerSelect(p) : ''}
-      ${p.isToken ? '<div class="bf-card-token-badge">Token</div>' : ''}
-      ${_cardFs?.copySource ? '<div class="bf-card-copy-badge">Copy</div>' : ''}
-      ${(p.isSpell || (p.isManualEffect && !p.isTriggeredAbility && !p.isActivatedAbility)) ? '<div class="bf-card-spell-badge">Spell</div>' : ''}
-      ${p.isTriggeredAbility ? '<div class="bf-card-spell-badge bf-card-trigger-badge">Trigger</div>' : ''}
-      ${p._isCrewEffect ? '<div class="bf-card-spell-badge bf-card-crew-badge">Crewed</div>' : p._isSaddleEffect ? '<div class="bf-card-spell-badge bf-card-saddle-badge">Saddled</div>' : p.isActivatedAbility ? '<div class="bf-card-spell-badge bf-card-activated-badge">Activated</div>' : ''}
-      ${Battlefield.isCommander(p.id) ? '<div class="bf-card-commander-badge">Commander</div>' : ''}
-      ${p.classLevel && p._classLevelThresholds ? `<div class="bf-card-class-badge">Level ${p.classLevel}</div>` : ''}
-      ${p.isFaceDown ? `<div class="bf-card-facedown-badge">${p.faceDownMode === 'cloak' ? 'Cloaked' : p.faceDownMode === 'disguise' ? 'Disguised' : p.faceDownMode === 'manifest' ? 'Manifested' : p.faceDownMode === 'plain' ? 'Face down' : 'Morph'}</div>` : ''}
       ${cardStickersHtml(p, _cardFs)}
-      ${p.phasedOut ? `<div class="bf-card-phased-badge" title="Treated as though it doesn't exist (rule 702.26)${p.phasedOutWith ? '. Phased out with what it is attached to' : ''}">Phased out</div>` : ''}
+      ${marksHtml([...kindMarks(p, _cardFs?.copySource),
+        p._isEnchantPlayer && p._enchantedPlayerId && 'Enchanting: ' + Battlefield.getPlayerName(p._enchantedPlayerId),
+        Battlefield.isCommander(p.id) && 'Commander',
+        p.classLevel && p._classLevelThresholds && 'Level ' + p.classLevel,
+        p.phasedOut && ['Phased out', `title="Treated as though it doesn't exist (rule 702.26)${p.phasedOutWith ? '. Phased out with what it is attached to' : ''}"`]])}
       ${hasSBA ? `<div class="bf-card-sba-badge" title="State-based action required">${uiIcon('alert')}</div>` : ''}
       ${renderBfCounterBadges(p)}
     </div>`;
@@ -318,6 +313,20 @@ function renderBattlefield() {
   }).join('') + (isPhoneLayout() ? _addCardTile() : ''), _gridPlace());
   // Live-text patches get the card's own background (ui-live-bg.js)
   applyLiveBackgrounds();
+}
+
+/* The marks on a card (Token, Copy, Spell, Commander, ...), together in one row at its top. A mark is its words, or [words, attributes]; what is not
+   so is left out. */
+function marksHtml(marks, cls = '') {
+  const row = marks.filter(Boolean).map(m => Array.isArray(m) ? m : [m, '']);
+  return row.length ? `<div class="bf-card-marks${cls}">${row.map(([words, attrs]) => `<span class="bf-card-mark" ${attrs}>${escapeHtml(words)}</span>`).join('')}</div>` : '';
+}
+
+/* What a card on the battlefield is, for its marks. (data-kind: markMissingTargets writes "No target" there.) */
+function kindMarks(p, isCopy) {
+  const kind = p._isCrewEffect ? 'Crewed' : p._isSaddleEffect ? 'Saddled' : p.isTriggeredAbility ? 'Trigger' : p.isActivatedAbility ? 'Activated' : p.isSpell || p.isManualEffect ? 'Spell' : '';
+  return [p.isToken && 'Token', isCopy && 'Copy', kind && [kind, 'data-kind'],
+    p.isFaceDown && ({ cloak: 'Cloaked', disguise: 'Disguised', manifest: 'Manifested', plain: 'Face down' }[p.faceDownMode] || 'Morph')];
 }
 
 // The counters with a token of their own in SVGs/, written by SVGs/_generate_icons.py (which prints this line). Any other is a text badge.

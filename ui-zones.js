@@ -147,7 +147,7 @@ function renderZoneCards(container) {
     if (ref) return _zoneCardHtml(ref);
     const emblem = Battlefield.getPermById(key);
     const text = emblem && !emblem.imageUri ? `<div class="bf-emblem-text">${symbolsHtml(escapeHtml(emblem.oracleText)).replace(/\n/g, '<br>')}</div>` : '';
-    return emblem ? _zoneCardShell(key, emblem, _cardIsSideways(emblem) ? 'bf-card-sideways' : '', key === Battlefield.inspectedId, text + `<div class="bf-card-token-badge">${_emblemWord(emblem)}</div>`) : '';
+    return emblem ? _zoneCardShell(key, emblem, _cardIsSideways(emblem) ? 'bf-card-sideways' : '', key === Battlefield.inspectedId, text + marksHtml([_emblemWord(emblem)])) : '';
   }).join('') + _addCardTile(), _gridPlace());
   applyLiveBackgrounds();
 }
@@ -186,19 +186,20 @@ function _zoneCardHtml(ref) {
   const away = !!ref.commander && Battlefield.commanderOnBattlefield(ref.commander);
   const fs = down || away ? null : zoneCardState(ref).final;
   const live = fs ? renderLivePatches(p, fs) : '';
-  const badge = (cls, text) => `<div class="bf-card-${cls}-badge">${escapeHtml(text)}</div>`;
+  const marks = [];
   let inner = '';
-  if (ref.zone === 'graveyard' && ref.index === Battlefield.getGraveyardCount(ref.ownerId) - 1 && ref.index > 0) inner += badge('token', 'Top');
-  if (down) inner += badge('facedown', 'Face down');
+  if (ref.zone === 'graveyard' && ref.index === Battlefield.getGraveyardCount(ref.ownerId) - 1 && ref.index > 0) marks.push('Top');
+  if (down) marks.push('Face down');
   else inner += cardStickersHtml(p, fs);
   if (ref.entry) {
     const by = ref.entry.exiledWithId && Battlefield.getPermById(ref.entry.exiledWithId);
-    if (by) inner += badge('copy', 'With ' + by.name + (by.label ? ' ' + by.label : ''));
+    if (by) marks.push('With ' + by.name + (by.label ? ' ' + by.label : ''));
     inner += renderBfCounterBadges(ref.entry);
-    if (Battlefield.players.length > 1) inner += badge('owner', Battlefield.getPlayerName(ref.ownerId));
+    if (Battlefield.players.length > 1) marks.push(Battlefield.getPlayerName(ref.ownerId));
   }
-  if (away) inner += badge('token', 'On the battlefield');
-  else if (ref.commander?.castCount) inner += badge('token', 'Cast ' + ref.commander.castCount + (ref.commander.castCount === 1 ? ' time' : ' times'));
+  if (away) marks.push('On the battlefield');
+  else if (ref.commander?.castCount) marks.push('Cast ' + ref.commander.castCount + (ref.commander.castCount === 1 ? ' time' : ' times'));
+  inner += marksHtml(marks, ref.entry ? ' bf-card-marks-low' : '');
   const cls = [_cardIsSideways(p) ? 'bf-card-sideways' : '', down ? 'bf-card-facedown' : '', away ? 'bf-card-away' : ''].join(' ');
   return _zoneCardShell(ref.key, p, cls, !!zoneSelection() && _zoneSel.key === ref.key, inner, live);
 }

@@ -218,30 +218,13 @@ function renderSnapshotBoard(container, snap) {
     }
   }
 
-  function renderSnapBadges(p) {
-    const parts = [];
-    if (p.isToken) parts.push('<div class="bf-card-token-badge">Token</div>');
-    if (p.shown && p.shown.isCopy) parts.push('<div class="bf-card-copy-badge">Copy</div>');
-    if (p.isSpell || (p.isManualEffect && !p.isTriggeredAbility && !p.isActivatedAbility))
-      parts.push('<div class="bf-card-spell-badge">Spell</div>');
-    if (p.isTriggeredAbility) parts.push('<div class="bf-card-spell-badge bf-card-trigger-badge">Trigger</div>');
-    if (p.isActivatedAbility) parts.push('<div class="bf-card-spell-badge bf-card-activated-badge">Activated</div>');
-    if (p._isCrewEffect) parts.push('<div class="bf-card-spell-badge bf-card-crew-badge">Crewed</div>');
-    if (p._isSaddleEffect) parts.push('<div class="bf-card-spell-badge bf-card-saddle-badge">Saddled</div>');
-    if (p.isFaceDown) {
-      const m = p.faceDownMode === 'cloak' ? 'Cloaked' : p.faceDownMode === 'disguise' ? 'Disguised' : p.faceDownMode === 'manifest' ? 'Manifested' : p.faceDownMode === 'plain' ? 'Face down' : 'Morph';
-      parts.push(`<div class="bf-card-facedown-badge">${m}</div>`);
-    }
-    return parts.join('');
-  }
-
   function renderSnapCard(p) {
     const tapped = p.tapped ? ' bf-card-tapped' : '';
     const faceDown = p.isFaceDown ? ' bf-card-facedown' : '';
     const spellish = (p.isManualEffect || p.isSpell) ? ' bf-card-spell' : '';
     const selected = (_snapshotPopupState && _snapshotPopupState.selectedId === p.id) ? ' bf-card-snapshot-selected' : '';
     return _snapCardHtml(p, finalStates.get(p.id), `${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
-      ${renderSnapBadges(p)}
+      ${marksHtml(kindMarks(p, p.shown && p.shown.isCopy))}
       ${renderBfCounterBadges(p)}`, ` bf-card-snapshot${tapped}${faceDown}${spellish}${selected}`,
       ` data-snap-id="${escapeAttr(p.id)}" role="button" tabindex="0" aria-label="${escapeAttr(p.name)}" onclick="selectSnapshotCard('${escapeAttr(p.id)}')"`);
   }

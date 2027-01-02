@@ -174,7 +174,7 @@ function _askNext(permId, asked, cast) {
 /* A spell or ability that waits for its target says so on its card. */
 function markMissingTargets() {
   document.querySelectorAll('#battlefield .bf-card-spell').forEach(card => {
-    const badge = card.querySelector('.bf-card-spell-badge');
+    const badge = card.querySelector('.bf-card-mark[data-kind]');
     const lists = badge ? _choiceLists(card.dataset.id).filter(s => s.classList.contains('ts-target-select')) : [];
     if (lists.length && lists.every(s => !s.value && /^Target/.test(_choiceOf(s).name))) badge.textContent = 'No target';
   });

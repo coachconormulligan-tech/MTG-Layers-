@@ -684,8 +684,7 @@ input:placeholder-shown ~ .search-clear { display: none; }
 /* Which player an attacking creature is attacking */
 .bf-card-attack-select {
   position: absolute;
-  /* A pill in the lower left corner, above the COPY badge and the Rooms
-     button and clear of the power/toughness box on a card of any size */
+  /* A pill in the lower left corner, above the Rooms button and clear of the power/toughness box on a card of any size */
   left: 4px; right: auto; bottom: 22px;
   width: auto; max-width: 72%;
   padding: 2px 4px;
@@ -718,40 +717,18 @@ input:placeholder-shown ~ .search-clear { display: none; }
 .bf-card-facedown .bf-card-img { filter: brightness(0.15) saturate(0); }
 .bf-card-facedown .bf-card-overlay { background: transparent; }
 .bf-card-phased .bf-card-img, .bf-card-phased .bf-card-no-img, .bf-card-phased .bf-card-overlay { opacity: .35; filter: grayscale(.6); }
-.bf-card-phased-badge {
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(20,60,110,.9);
-  color: #dde;
-  font-size: 9px; font-weight: 600;
-  padding: 1px 5px;
-  border-radius: var(--radius-sm);
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.bf-card-facedown-badge {
-  position: absolute;
-  bottom: 4px; left: 4px;
-  background: rgba(80,50,120,.85);
-  color: #ccc;
-  font-size: 9px; font-weight: 600;
-  padding: 1px 5px;
-  border-radius: var(--radius-sm);
-}
-
-.bf-card-copy-badge ~ .bf-card-facedown-badge { bottom: 22px; }
-
-/* The marks on a card (Token, Copy, Spell, Commander, ...): one plain label for all of them */
-.bf-card .bf-card-token-badge, .bf-card .bf-card-copy-badge, .bf-card .bf-card-spell-badge, .bf-card .bf-card-class-badge,
-.bf-card .bf-card-commander-badge, .bf-card .bf-card-owner-badge, .bf-card .bf-card-facedown-badge, .bf-card .bf-card-phased-badge {
-  padding: 1px 6px;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: #f0f0f2;
-  background: rgba(15, 15, 17, .86) !important;
+/* The marks on a card (Token, Copy, Spell, Commander, ...): one plain label for all of them, in a row at its top */
+.bf-card-marks { position: absolute; top: 4px; left: 4px; right: 4px; z-index: 5; display: flex; flex-wrap: wrap; gap: 3px; }
+/* (In exile on the art, clear of the card's name.) */
+.bf-card-marks-low { top: 13%; left: 7%; right: 7%; }
+/* (Only the foot of a card that lies under another shows.) */
+.bf-attached .bf-card-marks { top: auto; bottom: 4px; }
+.bf-card-stack-non-top .bf-card-marks { top: auto; bottom: 22px; }
+.bf-card-mark {
+  max-width: 100%; padding: 1px 6px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 10px; font-weight: 500; line-height: 1.5;
+  color: #f0f0f2; background: rgba(15, 15, 17, .86);
   border-radius: 3px;
 }
 
@@ -770,52 +747,7 @@ input:placeholder-shown ~ .search-clear { display: none; }
 @media (hover: hover) { .insp-flip-btn:hover { opacity: 0.85; } }
 .insp-flip-btn:active { opacity: 0.7; }
 
-.bf-card-copy-badge {
-  position: absolute;
-  bottom: 4px; left: 4px;
-  font-size: 9px;
-  background: var(--accent2);
-  color: #fff;
-  padding: 1px 5px;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  z-index: 5;
-  letter-spacing: 0.3px;
-}
-.bf-card-token-badge {
-  position: absolute;
-  top: 4px; left: 4px;
-  font-size: 9px;
-  background: var(--accent-fill);
-  color: #fff;
-  padding: 1px 5px;
-  border-radius: var(--radius-sm);
-  z-index: 5;
-}
-/* (On the art, clear of the card's name.) */
-.bf-card-owner-badge { position: absolute; top: 13%; left: 7%; z-index: 5; max-width: 86%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bf-card-spell-badge {
-  position: absolute;
-  top: 4px; left: 4px;
-  font-size: 9px;
-  background: var(--orange);
-  color: #fff;
-  padding: 1px 5px;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  z-index: 5;
-}
 .bf-card-spell { border-style: dashed; border-color: var(--border-hl); }
-.bf-card-class-badge {
-  position: absolute;
-  top: 4px; right: 28px;
-  font-size: 9px;
-  background: var(--trigger);
-  color: #fff;
-  padding: 1px 5px;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-}
 .bf-card-sba { outline: 2px solid #e53e3e; outline-offset: -2px; }
 .bf-card-sba .bf-card-overlay { background: transparent; }
 .bf-card-sba-badge {
@@ -930,11 +862,6 @@ input:placeholder-shown ~ .search-clear { display: none; }
 @media (hover: hover) { .ability-popup-activated-fire:hover { background: var(--activated); color: #fff; border-color: var(--activated); } }
 .ability-popup-activated-fire:active { background: #06788f;          color: #fff; border-color: #06788f; }
 .ability-popup-fire-btn.disabled { opacity: .35; cursor: not-allowed; }
-
-.bf-card-trigger-badge  { background: var(--trigger)   !important; }
-.bf-card-activated-badge{ background: var(--activated) !important; }
-.bf-card-crew-badge     { background: var(--crew)      !important; }
-.bf-card-saddle-badge   { background: #6b7280          !important; }
 
 .modal-mode-summary { margin-top: 4px; }
 .modal-mode-btn {
@@ -1589,8 +1516,6 @@ body:not(.no-highlight) .state-new, body:not(.no-highlight) .state-ability-new {
 .copy-editor-textarea:focus { border-color: var(--accent); outline: none; }
 
 /* [KEY: GAME-STATE] */
-.bf-card-commander-badge { position: absolute; top: 2px; left: 2px; background: var(--gold); color: #000; font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 3px; z-index: 2; }
-
 .ts-item-emblem { border-left: 2px solid var(--gold); }
 
 /* "Details" button on cards in non-battlefield zones (exile / graveyard / command zone):
@@ -2051,8 +1976,6 @@ body:not(.no-highlight) .state-new, body:not(.no-highlight) .state-ability-new {
   letter-spacing: .02em;
 }
 @media (hover: hover) { .bf-room-popup-btn:hover { filter: brightness(1.3); color: #fff; } }
-/* (Of a Room that is a copy the mark stands over the button.) */
-.bf-room-popup-btn ~ .bf-card-copy-badge { bottom: 24px; }
 /* [END: DUAL-OPTIONS-POPUP] */
 
 /* [KEY: ALL-CREATURE-TYPES-CHIP] */
@@ -3223,8 +3146,7 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .cards-one-up .bf-counter-count { min-width: 19px; height: 19px; border-radius: 10px; font-size: 13px; line-height: 17px; }
   /* What is pressed on the card itself: the doors of a Room, whom it attacks or blocks */
   .bf-room-btn, .bf-room-popup-btn { min-height: 40px; min-width: 40px; padding: 0 12px; font-size: 13px; }
-  .bf-room-popup-btn ~ .bf-card-copy-badge { bottom: 48px; }
-  .cards-one-up :is(.bf-counter-badge, .bf-card-label, .bf-room-btn, [class*="-badge"]):not(.bf-card-sba-badge) { font-size: 13px !important; }
+  .cards-one-up :is(.bf-counter-badge, .bf-card-label, .bf-card-mark, .bf-room-btn, [class*="-badge"]):not(.bf-card-sba-badge) { font-size: 13px !important; }
   .cards-one-up .bf-card-sideways { max-width: calc(100vw - 24px); }
   .bf-card-attack-select { font-size: 16px; }
 

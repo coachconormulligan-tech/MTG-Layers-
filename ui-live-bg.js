@@ -1366,8 +1366,8 @@ function _meltFit(melt, print) {
   melt.classList.toggle('bf-melt-bare', bare);
   type.style.fontSize = '';
   for (let k = 4.5; k >= 3.5 && type.scrollHeight > type.clientHeight * 1.01 + 1; k -= .15) type.style.fontSize = (k * scale).toFixed(2) + 'cqw';
-  // (The words end over a mark at the foot of the card: Copy, Morph, the button of a Room.)
-  const marks = [...(melt.closest('.bf-card')?.querySelectorAll('.bf-card-copy-badge, .bf-card-facedown-badge, .bf-room-popup-btn') || [])].map(e => e.offsetTop - unit).filter(y => y > .6 * high);
+  // (The words end over what is at the foot of the card: the button of a Room, the marks of a card under another.)
+  const marks = [...(melt.closest('.bf-card')?.querySelectorAll('.bf-card-marks, .bf-room-popup-btn') || [])].map(e => e.offsetTop - unit).filter(y => y > .6 * high);
   const foot = Math.min(.945 * high, ...marks), usual = Math.max(.565, Math.min(1, print || 0)) * high, highest = (side ? .5 : .4) * high, head = type.offsetHeight + (bare ? 0 : 3.4 * unit * scale);
   // (In the card's own units, so that all of it keeps its place while the card's size changes.)
   const cqw = (px) => (px / unit).toFixed(2) + 'cqw', part = (px) => (px / high * 100).toFixed(2) + '%';
