@@ -1,0 +1,561 @@
+{
+ "name": "Frankenstein's Monster — each counter of its list is offered",
+ "notes": "\"Enters with a +2/+0, +1/+1, or +0/+2 counter on it\": only the kind right before the word counter was read, so +2/+0 was missing from the Counters pop-up. \"First strike counter\" (Momentum Rumbler) was read as a kind called strike.",
+ "recipe": {
+  "steps": [
+   {
+    "add": "Frankenstein's Monster",
+    "as": "monster"
+   },
+   {
+    "call": [
+     "addCounter",
+     "@monster",
+     "+2/+0",
+     2
+    ]
+   },
+   {
+    "call": [
+     "addCounter",
+     "@monster",
+     "+0/+2",
+     1
+    ]
+   },
+   {
+    "add": "Momentum Rumbler"
+   }
+  ]
+ },
+ "asserts": [
+  {
+   "counterKinds": "Frankenstein's Monster",
+   "are": [
+    "+2/+0",
+    "+1/+1",
+    "+0/+2"
+   ]
+  },
+  {
+   "counterKinds": "Momentum Rumbler",
+   "are": []
+  },
+  {
+   "perm": "Frankenstein's Monster",
+   "final": {
+    "power": 4,
+    "toughness": 3
+   }
+  }
+ ],
+ "board": {
+  "version": 1,
+  "perms": [
+   {
+    "id": "perm_1",
+    "timestamp": 1,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "owner": "player_0",
+    "controller": "player_0",
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "hasXValue": true,
+    "xValue": null,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "roomLocked": null,
+    "modalModeCounts": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "scryfallData": {
+     "object": "card",
+     "id": "8f99894d-5ece-44f1-acce-474494ae2084",
+     "oracle_id": "100218ce-1572-4bce-bb00-d2df5f68705c",
+     "multiverse_ids": [
+      1734
+     ],
+     "tcgplayer_id": 3519,
+     "cardmarket_id": 7289,
+     "name": "Frankenstein's Monster",
+     "lang": "en",
+     "released_at": "1994-08-01",
+     "uri": "https://api.scryfall.com/cards/8f99894d-5ece-44f1-acce-474494ae2084",
+     "scryfall_uri": "https://scryfall.com/card/drk/45/frankensteins-monster?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T13:05:39Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/8/f/8f99894d-5ece-44f1-acce-474494ae2084.jpg?1783947939",
+      "normal": "https://cards.scryfall.io/normal/front/8/f/8f99894d-5ece-44f1-acce-474494ae2084.jpg?1783947939",
+      "large": "https://cards.scryfall.io/large/front/8/f/8f99894d-5ece-44f1-acce-474494ae2084.jpg?1783947939",
+      "png": "https://cards.scryfall.io/png/front/8/f/8f99894d-5ece-44f1-acce-474494ae2084.png?1783947939",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/8/f/8f99894d-5ece-44f1-acce-474494ae2084.jpg?1783947939",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/8/f/8f99894d-5ece-44f1-acce-474494ae2084.jpg?1783947939",
+      "thumb": "https://cards.scryfall.io/thumb/front/8/f/8f99894d-5ece-44f1-acce-474494ae2084.webp?1783947939",
+      "grid": "https://cards.scryfall.io/grid/front/8/f/8f99894d-5ece-44f1-acce-474494ae2084.webp?1783947939",
+      "display": "https://cards.scryfall.io/display/front/8/f/8f99894d-5ece-44f1-acce-474494ae2084.webp?1783947939",
+      "art": "https://cards.scryfall.io/art/front/8/f/8f99894d-5ece-44f1-acce-474494ae2084.webp?1783947939",
+      "crop": "https://cards.scryfall.io/crop/front/8/f/8f99894d-5ece-44f1-acce-474494ae2084.webp?1783947939",
+      "jpeg": "https://cards.scryfall.io/normal/front/8/f/8f99894d-5ece-44f1-acce-474494ae2084.jpg?1783947939"
+     },
+     "mana_cost": "{X}{B}{B}",
+     "cmc": 2,
+     "type_line": "Creature — Zombie",
+     "oracle_text": "As this creature enters, exile X creature cards from your graveyard. If you can't, put this creature into its owner's graveyard instead of onto the battlefield. For each creature card exiled this way, this creature enters with a +2/+0, +1/+1, or +0/+2 counter on it.",
+     "power": "0",
+     "toughness": "1",
+     "colors": [
+      "B"
+     ],
+     "color_identity": [
+      "B"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "not_legal",
+      "timeless": "not_legal",
+      "gladiator": "not_legal",
+      "pioneer": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "not_legal",
+      "competitivebrawl": "not_legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "legal",
+      "premodern": "not_legal",
+      "predh": "legal",
+      "tlr": "legal"
+     },
+     "games": [
+      "paper"
+     ],
+     "reserved": true,
+     "game_changer": false,
+     "foil": false,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "a21c6836-c435-459a-81e3-22d2da174549",
+     "set": "drk",
+     "set_name": "The Dark",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/a21c6836-c435-459a-81e3-22d2da174549",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Adrk&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/drk?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/8f99894d-5ece-44f1-acce-474494ae2084/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A100218ce-1572-4bce-bb00-d2df5f68705c&unique=prints",
+     "collector_number": "45",
+     "digital": false,
+     "rarity": "rare",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Anson Maddocks",
+     "artist_ids": [
+      "634430a7-b5c3-4e4a-b2ac-164e084e47c9"
+     ],
+     "illustration_id": "43379d1d-975c-4ef3-8b27-20273ad38c44",
+     "border_color": "black",
+     "frame": "1993",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 29447,
+     "prices": {
+      "usd": "7.72",
+      "usd_foil": null,
+      "usd_etched": null,
+      "eur": "8.18",
+      "eur_foil": null,
+      "tix": null
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=1734&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DFrankenstein%2527s%2BMonster",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DFrankenstein%2527s%2BMonster",
+      "edhrec": "https://edhrec.com/route/?cc=Frankenstein%27s+Monster"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F3519%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=7289&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Frankenstein%27s+Monster&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "isToken": false,
+    "isFaceDown": false,
+    "tapped": false,
+    "faceIndex": 0,
+    "classLevel": null,
+    "traits": [],
+    "counters": {
+     "+2/+0": 2,
+     "+0/+2": 1
+    },
+    "counterTimestamps": {
+     "+2/+0": 2,
+     "+0/+2": 3
+    },
+    "chosenExileIndex": null,
+    "graveyardEnchant": null,
+    "firedAtSnapshot": null
+   },
+   {
+    "id": "perm_2",
+    "timestamp": 4,
+    "targetOpponentPlayerId": null,
+    "targetPlayerId": null,
+    "enchantedPlayerId": null,
+    "owner": "player_0",
+    "controller": "player_0",
+    "additionalCostPaid": false,
+    "additionalCostPaid2": false,
+    "additionalCostPaidMore": [],
+    "hasXValue": false,
+    "xValue": null,
+    "cdaUserValue": null,
+    "linkedCards": null,
+    "primaryTarget": null,
+    "multiTarget": null,
+    "slotTargets": {},
+    "modalTargets": {},
+    "modalTargetIds": {},
+    "copySource": null,
+    "copyTargetPermId": null,
+    "refPermId": null,
+    "choices": null,
+    "faceDownMode": null,
+    "faceDownAs": null,
+    "roomLocked": null,
+    "modalModeCounts": null,
+    "enteredUnderControlOf": null,
+    "returnedPermId": null,
+    "chosenCreatureType": null,
+    "chosenColor": null,
+    "chosenCardName": null,
+    "chosenLandType": null,
+    "chosenCardType": null,
+    "chosenAbilities": null,
+    "chosenSide": null,
+    "chosenParity": null,
+    "chosenPlayerId": null,
+    "scryfallData": {
+     "object": "card",
+     "id": "3587f450-c1ba-4074-84bb-47978a2b6116",
+     "oracle_id": "502230fb-3a7a-439c-adfa-f7820deacf87",
+     "multiverse_ids": [
+      479646
+     ],
+     "mtgo_id": 80261,
+     "arena_id": 71193,
+     "tcgplayer_id": 212592,
+     "cardmarket_id": 454788,
+     "name": "Momentum Rumbler",
+     "lang": "en",
+     "released_at": "2020-04-24",
+     "uri": "https://api.scryfall.com/cards/3587f450-c1ba-4074-84bb-47978a2b6116",
+     "scryfall_uri": "https://scryfall.com/card/iko/126/momentum-rumbler?utm_source=api",
+     "layout": "normal",
+     "highres_image": true,
+     "image_status": "highres_scan",
+     "image_updated_at": "2026-07-13T08:24:06Z",
+     "image_uris": {
+      "small": "https://cards.scryfall.io/small/front/3/5/3587f450-c1ba-4074-84bb-47978a2b6116.jpg?1783931046",
+      "normal": "https://cards.scryfall.io/normal/front/3/5/3587f450-c1ba-4074-84bb-47978a2b6116.jpg?1783931046",
+      "large": "https://cards.scryfall.io/large/front/3/5/3587f450-c1ba-4074-84bb-47978a2b6116.jpg?1783931046",
+      "png": "https://cards.scryfall.io/png/front/3/5/3587f450-c1ba-4074-84bb-47978a2b6116.png?1783931046",
+      "art_crop": "https://cards.scryfall.io/art_crop/front/3/5/3587f450-c1ba-4074-84bb-47978a2b6116.jpg?1783931046",
+      "border_crop": "https://cards.scryfall.io/border_crop/front/3/5/3587f450-c1ba-4074-84bb-47978a2b6116.jpg?1783931046",
+      "thumb": "https://cards.scryfall.io/thumb/front/3/5/3587f450-c1ba-4074-84bb-47978a2b6116.webp?1783931046",
+      "grid": "https://cards.scryfall.io/grid/front/3/5/3587f450-c1ba-4074-84bb-47978a2b6116.webp?1783931046",
+      "display": "https://cards.scryfall.io/display/front/3/5/3587f450-c1ba-4074-84bb-47978a2b6116.webp?1783931046",
+      "art": "https://cards.scryfall.io/art/front/3/5/3587f450-c1ba-4074-84bb-47978a2b6116.webp?1783931046",
+      "crop": "https://cards.scryfall.io/crop/front/3/5/3587f450-c1ba-4074-84bb-47978a2b6116.webp?1783931046",
+      "jpeg": "https://cards.scryfall.io/normal/front/3/5/3587f450-c1ba-4074-84bb-47978a2b6116.jpg?1783931046"
+     },
+     "mana_cost": "{3}{R}",
+     "cmc": 4,
+     "type_line": "Creature — Dinosaur",
+     "oracle_text": "Whenever this creature attacks, if it doesn't have first strike, put a first strike counter on it.\nWhenever this creature attacks, if it has first strike, it gains double strike until end of turn.",
+     "power": "3",
+     "toughness": "3",
+     "colors": [
+      "R"
+     ],
+     "color_identity": [
+      "R"
+     ],
+     "keywords": [],
+     "legalities": {
+      "standard": "not_legal",
+      "future": "not_legal",
+      "historic": "legal",
+      "timeless": "legal",
+      "gladiator": "legal",
+      "pioneer": "legal",
+      "modern": "legal",
+      "legacy": "legal",
+      "pauper": "not_legal",
+      "vintage": "legal",
+      "penny": "not_legal",
+      "commander": "legal",
+      "oathbreaker": "legal",
+      "standardbrawl": "not_legal",
+      "brawl": "legal",
+      "competitivebrawl": "legal",
+      "alchemy": "not_legal",
+      "paupercommander": "not_legal",
+      "duel": "legal",
+      "oldschool": "not_legal",
+      "premodern": "not_legal",
+      "predh": "not_legal",
+      "tlr": "not_legal"
+     },
+     "games": [
+      "arena",
+      "paper",
+      "mtgo"
+     ],
+     "reserved": false,
+     "game_changer": false,
+     "foil": true,
+     "nonfoil": true,
+     "finishes": [
+      "nonfoil",
+      "foil"
+     ],
+     "oversized": false,
+     "promo": false,
+     "reprint": false,
+     "variation": false,
+     "set_id": "19feda43-15ab-427e-a0e4-148a4bf2b03a",
+     "set": "iko",
+     "set_name": "Ikoria: Lair of Behemoths",
+     "set_type": "expansion",
+     "set_uri": "https://api.scryfall.com/sets/19feda43-15ab-427e-a0e4-148a4bf2b03a",
+     "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aiko&unique=prints",
+     "scryfall_set_uri": "https://scryfall.com/sets/iko?utm_source=api",
+     "rulings_uri": "https://api.scryfall.com/cards/3587f450-c1ba-4074-84bb-47978a2b6116/rulings",
+     "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A502230fb-3a7a-439c-adfa-f7820deacf87&unique=prints",
+     "collector_number": "126",
+     "digital": false,
+     "rarity": "uncommon",
+     "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+     "artist": "Andrey Kuzinskiy",
+     "artist_ids": [
+      "c04ff0b2-67a1-4238-82f7-6c67de734b56"
+     ],
+     "illustration_id": "597158eb-fc68-4a9c-8de8-c03b79b4d0ea",
+     "border_color": "black",
+     "frame": "2015",
+     "full_art": false,
+     "textless": false,
+     "booster": true,
+     "story_spotlight": false,
+     "edhrec_rank": 22864,
+     "penny_rank": 17716,
+     "prices": {
+      "usd": "0.19",
+      "usd_foil": "0.26",
+      "usd_etched": null,
+      "eur": "0.06",
+      "eur_foil": "0.22",
+      "tix": "0.03"
+     },
+     "related_uris": {
+      "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=479646&printed=false",
+      "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DMomentum%2BRumbler",
+      "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DMomentum%2BRumbler",
+      "edhrec": "https://edhrec.com/route/?cc=Momentum+Rumbler"
+     },
+     "purchase_uris": {
+      "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F212592%3Fpage%3D1",
+      "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=454788&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+      "cardhoarder": "https://www.cardhoarder.com/cards/80261?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+     }
+    },
+    "isSpell": false,
+    "isToken": false,
+    "isFaceDown": false,
+    "tapped": false,
+    "faceIndex": 0,
+    "classLevel": null,
+    "traits": [],
+    "counters": {},
+    "counterTimestamps": {},
+    "chosenExileIndex": null,
+    "graveyardEnchant": null,
+    "firedAtSnapshot": null
+   }
+  ],
+  "firedAbilities": [],
+  "players": [
+   {
+    "id": "player_0",
+    "name": "Player 1",
+    "gameState": {
+     "handSize": 7,
+     "drawsThisTurn": 0,
+     "graveyardCount": 0,
+     "startingLife": 20,
+     "currentLife": 20,
+     "isYourTurn": true,
+     "isMonarch": false,
+     "hasInitiative": false,
+     "hasCityBlessing": false,
+     "hasEnduringStory": false,
+     "hasMaxSpeed": false,
+     "hasCompletedDungeon": 0,
+     "ringTempts": 0,
+     "poisonCounters": 0,
+     "experienceCounters": 0,
+     "customCounters": {}
+    },
+    "commanders": [],
+    "graveyard": [],
+    "libraryTop": null,
+    "emblems": []
+   }
+  ],
+  "exile": [],
+  "mutateStacks": [],
+  "bestowTargets": [],
+  "activePlayerId": "player_0",
+  "nextPlayerId": 1,
+  "explanationMode": "teaching",
+  "inspectedId": null
+ },
+ "expected": {
+  "permanents": [
+   {
+    "perm": "Frankenstein's Monster",
+    "final": {
+     "name": "Frankenstein's Monster",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Zombie"
+     ],
+     "power": 4,
+     "toughness": 3,
+     "colors": [
+      "B"
+     ],
+     "abilities": [
+      "As this creature enters, exile X creature cards from your graveyard. If you can't, put this creature into its owner's graveyard instead of onto the battlefield. For each creature card exiled this way, this creature enters with a +2/+0, +1/+1, or +0/+2 counter on it."
+     ],
+     "counters": {
+      "+0/+2": 1,
+      "+2/+0": 2
+     }
+    },
+    "changedBy": {
+     "7c": [
+      "Frankenstein's Monster",
+      "Frankenstein's Monster"
+     ]
+    }
+   },
+   {
+    "perm": "Momentum Rumbler",
+    "final": {
+     "name": "Momentum Rumbler",
+     "controller": "player_0",
+     "supertypes": [],
+     "types": [
+      "Creature"
+     ],
+     "subtypes": [
+      "Dinosaur"
+     ],
+     "power": 3,
+     "toughness": 3,
+     "colors": [
+      "R"
+     ],
+     "abilities": [
+      "Whenever this creature attacks, if it doesn't have first strike, put a first strike counter on it.",
+      "Whenever this creature attacks, if it has first strike, it gains double strike until end of turn."
+     ]
+    },
+    "changedBy": {}
+   }
+  ],
+  "order": {
+   "7c": [
+    "Frankenstein's Monster",
+    "Frankenstein's Monster"
+   ]
+  },
+  "effects": [
+   {
+    "source": "Frankenstein's Monster",
+    "layer": "7c",
+    "type": "add_counters",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "count": 2,
+     "counterType": "+2/+0",
+     "powerMod": 2,
+     "toughnessMod": 0
+    }
+   },
+   {
+    "source": "Frankenstein's Monster",
+    "layer": "7c",
+    "type": "add_counters",
+    "scope": "targeted",
+    "selfTarget": true,
+    "params": {
+     "count": 1,
+     "counterType": "+0/+2",
+     "powerMod": 0,
+     "toughnessMod": 2
+    }
+   }
+  ]
+ }
+}

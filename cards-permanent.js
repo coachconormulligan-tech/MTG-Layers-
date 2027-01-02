@@ -609,8 +609,8 @@ function _extractOracleCounterTypes(oracleText, subtypes, types) {
   // Auto-add loyalty counters for Planeswalkers
   if (types?.includes('Planeswalker')) found.add('loyalty');
   if (!oracleText) return [...found];
-  // Match P/T counter patterns: +N/+N, -N/-N, +N/+0, etc.
-  const ptRegex = /([+-]\d+\/[+-]\d+)\s+counters?\b/gi;
+  // Match P/T counter patterns: +N/+N, -N/-N, +N/+0, etc., each of a list too ("a +2/+0, +1/+1, or +0/+2 counter")
+  const ptRegex = /([+-]\d+\/[+-]\d+)(?=(?:,?\s+(?:(?:and|or|and\/or)\s+)?(?:an?\s+)?[+-]\d+\/[+-]\d+)*\s+counters?\b)/gi;
   let ptm;
   while ((ptm = ptRegex.exec(oracleText)) !== null) found.add(ptm[1]);
   // Match "[word] counter(s)" patterns
@@ -623,7 +623,8 @@ function _extractOracleCounterTypes(oracleText, subtypes, types) {
       'its', 'more', 'no', 'those', 'these', 'this', 'any', 'such',
       'many', 'fewer', 'other', 'one', 'two', 'three', 'four', 'five',
       'six', 'seven', 'eight', 'nine', 'ten', 'with', 'or', 'and', 'of',
-      'get']);   // "Players can't get counters" (Solemnity)
+      'get',       // "Players can't get counters" (Solemnity)
+      'strike']);  // "first strike counter", already in presets
     if (SKIP.has(word)) continue;
     // Skip +1/+1 and -1/-1 style (already in presets)
     if (/^[+-]?\d+$/.test(word)) continue;

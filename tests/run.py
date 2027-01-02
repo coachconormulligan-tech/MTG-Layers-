@@ -75,6 +75,8 @@ Asserts are the hand-written facts the fixture exists to protect, checked on eve
         (what its row asks with Yes / No, in order, in the words its text has now)
     { "rows": ["Grizzly Bears"] }     (all there is in the timestamp list, by name in any order)
     { "manaValue": "Exsanguinate", "is": 7 }                      (as it is now: X counts on the stack)
+    { "counterKinds": "Frankenstein's Monster", "are": ["+2/+0", "+1/+1", "+0/+2"] }
+        (the kinds of counter its text names, which the Counters pop-up offers first)
     { "analyzed": "Garruk's Uprising", "are": [["triggered"], ["static", "6: Gains trample"], ["triggered"]] }
         (what the Analyze pop-up says, a list for each line of the card: what kind of ability it is, and what it does in which layer)
     { "textBox": "Shivan Dragon", "are": ["Flying | Vigilance | Haste", "{R}: This creature gets +1/+0 until end of turn."] }
@@ -447,7 +449,7 @@ def matches(spec, value):
     return spec == value
 
 
-def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None, ended_durations=None, choice_rows=None, attach_notes=None, state_based=None, analyzed=(), rows=(), against=(), mana_values=(), text_boxes=()):
+def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), zone_cards=(), cda_abilities=(), change_logs=(), player_counter_stops=(), unpaid_costs=None, ended_durations=None, choice_rows=None, attach_notes=None, state_based=None, analyzed=(), rows=(), against=(), mana_values=(), text_boxes=(), counter_kinds=()):
     """List of failure messages for a fixture's hand-written asserts."""
     out = []
     for a in asserts or []:
@@ -514,6 +516,11 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
             got = dict(mana_values or []).get(a['manaValue'])
             if got != a['is']:
                 out.append('assert on the mana value of %s: expected %s, got %s' % (a['manaValue'], a['is'], got))
+            continue
+        if 'counterKinds' in a:
+            got = dict(counter_kinds or []).get(a['counterKinds'])
+            if got != a['are']:
+                out.append('assert on the counters %s names: expected %s, got %s' % (a['counterKinds'], short(a['are']), short(got)))
             continue
         if 'against' in a:
             got = next((c['says'] for c in against or [] if (c['perm'], c['act'], c.get('what')) == (a['against'], a['act'], a.get('what'))), None)
@@ -614,7 +621,7 @@ def check_asserts(asserts, actual, trigger_conditions=(), target_candidates=(), 
 def failures(asserts, r):
     """check_asserts on a fixture's result, and for a "live" recipe on the board as its steps leave it, never saved."""
     def of(r):
-        return check_asserts(asserts, r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'), r.get('stateBased'), r.get('analyzed'), r.get('rows'), r.get('against'), r.get('manaValues'), r.get('textBoxes'))
+        return check_asserts(asserts, r['actual'], r.get('triggerConditions'), r.get('targetCandidates'), r.get('zoneCards'), r.get('cdaAbilities'), r.get('changeLogs'), r.get('playerCounterStops'), r.get('unpaidCosts'), r.get('endedDurations'), r.get('choiceRows'), r.get('attachNotes'), r.get('stateBased'), r.get('analyzed'), r.get('rows'), r.get('against'), r.get('manaValues'), r.get('textBoxes'), r.get('counterKinds'))
     return of(r) + ['live, before any save: ' + p for p in (of(r['live']) if r.get('live') else [])]
 
 
