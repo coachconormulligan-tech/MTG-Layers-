@@ -57,6 +57,7 @@ function _phoneCardSize() {
 }
 
 /* The width cards are drawn at: the slider's, or where it was never used the usual one. */
+let _bfFitAgain = 0;
 function applyBfCardSize() {
   const phone = isPhoneLayout(), most = _maxCardSize(), chosen = _bfCardChosen[phone ? 'phone' : 'wide'];
   _bfCardSize = Math.min(most, Math.max(CARD_SIZE_MIN, chosen || (phone ? _phoneCardSize() : CARD_SIZE_DEFAULT)));
@@ -67,6 +68,9 @@ function applyBfCardSize() {
   // On a phone a tapped card lies in its own place, so that no other card moves: as large as fits there.
   root.style.setProperty('--bf-tap-scale', !phone ? 1 : oneUp ? Math.min(1, room / high).toFixed(3) : (1 / CARD_RATIO).toFixed(3));
   root.classList.toggle('cards-one-up', oneUp);
+  // The words on the cards are fitted again once the size stands still.
+  clearTimeout(_bfFitAgain);
+  _bfFitAgain = setTimeout(applyLiveBackgrounds, 150);
 }
 
 // While the slider moves only the width changes; on release the cards are redrawn (a large card gets the sharper image).
@@ -208,11 +212,13 @@ function renderBattlefield() {
     const hasSBA = sbaReasons.length > 0;
     // Live text is cut from Scryfall's "normal" image, so a card that has any is
     // drawn with that same image: the patch and the card are then the same pixels.
-    const _live = renderLivePatches(p, _cardFs);
-    const _imgSrc = (p.imageUri && _live.includes('data-src=')) ? p.imageUri.replace('/small/', '/normal/') : _bfCardImage(p.imageUri);
+    // (A copy is drawn as the card it copies.)
+    const _as = copyFaceOf(p, _cardFs) || { perm: p, state: _cardFs }, _uri = _as.perm.imageUri;
+    const _live = renderLivePatches(_as.perm, _as.state);
+    const _imgSrc = (_uri && _live.includes('data-src=')) ? _uri.replace('/small/', '/normal/') : _bfCardImage(_uri);
     return `
-    <div class="bf-card ${isSelected ? 'bf-card-selected' : ''} ${hasSBA ? 'bf-card-sba' : ''} ${(p.isManualEffect || p.isSpell) ? 'bf-card-spell' : ''} ${p.tapped ? 'bf-card-tapped' : ''} ${_cardIsSideways(p) ? 'bf-card-sideways' : ''} ${p.isFaceDown ? 'bf-card-facedown' : ''} ${p.phasedOut ? 'bf-card-phased' : ''}" data-id="${p.id}" data-sba="${sbaReasons.join(',')}" onclick="pressCard(event, '${p.id}')" oncontextmenu="cardContextMenu(event, '${p.id}')">
-      ${p.imageUri ? `<img src="${_imgSrc}" alt="${escapeAttr(p.name)}" class="bf-card-img${_liveFlipped(p) ? ' bf-card-img-turned' : ''}" draggable="false" decoding="sync">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
+    <div class="bf-card ${isSelected ? 'bf-card-selected' : ''} ${hasSBA ? 'bf-card-sba' : ''} ${(p.isManualEffect || p.isSpell) ? 'bf-card-spell' : ''} ${p.tapped ? 'bf-card-tapped' : ''} ${_cardIsSideways(_as.perm) ? 'bf-card-sideways' : ''} ${p.isFaceDown ? 'bf-card-facedown' : ''} ${p.phasedOut ? 'bf-card-phased' : ''}" data-id="${p.id}" data-sba="${sbaReasons.join(',')}" onclick="pressCard(event, '${p.id}')" oncontextmenu="cardContextMenu(event, '${p.id}')">
+      ${_uri ? `<img src="${_imgSrc}" alt="${escapeAttr(_as.perm.name)}" class="bf-card-img${_liveFlipped(_as.perm) ? ' bf-card-img-turned' : ''}" draggable="false" decoding="sync">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
       ${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
       <div class="bf-card-overlay">${_live}</div>
       ${p._isEnchantPlayer && p._enchantedPlayerId ? `<div class="bf-card-spell-badge bf-card-enchant-player-badge">Enchanting: ${escapeHtml(Battlefield.getPlayerName(p._enchantedPlayerId))}</div>` : ''}
@@ -266,7 +272,7 @@ function renderBattlefield() {
       data-id="${p.id}"
       title="Controlled by ${escapeAttr(ownerLabel)} — click to inspect"
       onclick="pressCard(event, '${p.id}')" oncontextmenu="cardContextMenu(event, '${p.id}')">
-      ${p.imageUri ? `<img src="${p.imageUri}" alt="${escapeAttr(p.name)}" class="bf-card-img" draggable="false" decoding="sync">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
+      ${p.imageUri ? `<img src="${pictureOf(p, _cardFs)}" alt="${escapeAttr(p.name)}" class="bf-card-img" draggable="false" decoding="sync">` : `<div class="bf-card-no-img"><span>${escapeHtml(p.name)}</span></div>`}
       <div class="bf-card-overlay"></div>
       <div class="bf-card-ghost-badge">${escapeHtml(ownerLabel)}</div>
       ${p.label ? `<div class="bf-card-label" aria-hidden="true">${escapeHtml(p.label)}</div>` : ''}
@@ -411,63 +417,79 @@ function _cardIsSideways(p) {
    scrolled on the card (_liveScroll, ui-live-bg.js). A card on its side is wider by 680 / 488. */
 const LIVE_FONT_LEAST = 2.9;
 let _liveForce = null;      // { p, kind, spot }: one card built as another kind (see renderLivePatches)
+// The layout of the side shown: a card printed on both sides of itself has one for each.
+function _liveLayout(p) {
+  const c = p.scryfallData || {};
+  return (c.layout === 'reversible_card' ? ((c.card_faces || [])[p.activeFaceIndex || 0] || {}).layout : c.layout) || 'normal';
+}
+// A token that is a copy of a card is shown as that card, in its frame.
+function _liveTokenFrame(p) {
+  const c = p.scryfallData || {};
+  return !!p.isToken && (!c.layout || /token|emblem/.test(c.layout) || /\bToken\b/.test(c.type_line || ''));
+}
 function _liveTypeSpot(p) {
   if (_liveForce && _liveForce.p === p) return _liveForce.spot;
-  const c = p.scryfallData || {};
-  if (p.isFaceDown || p.isToken || c.full_art || c.textless || c.border_color === 'borderless') return 'foot';
+  const c = p.scryfallData || {}, lay = _liveLayout(p), isToken = _liveTokenFrame(p);
+  if (p.isFaceDown || isToken || c.full_art || c.textless || c.border_color === 'borderless') return 'foot';
   if ((c.frame_effects || []).includes('showcase') && c.frame !== '1997') return 'foot';
-  if (!['normal', 'transform', 'modal_dfc', 'meld', 'adventure', 'prepare', 'mutate', 'prototype', 'leveler'].includes(c.layout || 'normal')) return 'foot';
+  if (!['normal', 'transform', 'modal_dfc', 'meld', 'adventure', 'prepare', 'mutate', 'prototype', 'leveler'].includes(lay)) return 'foot';
   if ((p.printedSubtypes || []).some(t => t === 'Saga' || t === 'Class' || t === 'Case' || t === 'Room')) return 'foot';
   if ((p.printedTypes || []).includes('Battle')) return 'foot';
   return 'line';
 }
 
 // Which frame the card's image has, for the live patches: 'line' (the usual one); a frame whose type bar
-// ui-live-bg.js finds in the image ('showpw', a planeswalker: tried as 'pw', else drawn boxes; 'token', 'token03' (the 2004-2014 token frame), 'saga', 'class');
-// a frame read from measured places ('room', 'battle', 'token97'); or 'foot' (anything else: drawn boxes only).
+// ui-live-bg.js finds in the image ('showpw', a planeswalker: tried as 'pw', else glass; 'token', 'token03' (the 2004-2014 token frame), 'saga', 'class');
+// a frame read from measured places ('room', 'battle', 'token97'); or 'foot' (anything else: glass alone, _glassHtml).
 function _liveKind(p) {
   if (_liveForce && _liveForce.p === p) return _liveForce.kind;
-  const c = p.scryfallData || {};
+  const c = p.scryfallData || {}, lay = _liveLayout(p), isToken = _liveTokenFrame(p);
   if (p.isFaceDown) return 'foot';
+  // (Magic Online's own printings are drawn a little smaller, every box a few pixels off its place but on the old frame.)
+  if (c.set === 'prm' && !['1993', '1997'].includes(c.frame)) return 'foot';
   const plain = !c.full_art && !c.textless && c.border_color !== 'borderless' && !(c.frame_effects || []).includes('showcase');
+  // (A special printing may have the usual boxes, but a dark type bar or text box with white print: extended art, "inverted".)
+  const dark = (c.frame_effects || []).some(e => e === 'extendedart' || e === 'inverted');
+  // (Not read: the station symbols, which stand half outside the text box; and on these printings the bands of a leveler and the box of a planeswalker.)
+  if (p._spacecraftData || /^Station\b/m.test(p.oracleText || '') || ((!plain || dark) && lay === 'leveler') || ((dark || c.full_art) && (p.printedTypes || []).includes('Planeswalker'))) return 'foot';
   // (A borderless planeswalker prints the usual loyalty shields and boxes, over the art: tried as one.)
-  if (!plain && !['future', '1997'].includes(c.frame) && !c.textless && !p.isToken && (p.printedTypes || []).includes('Planeswalker')
-      && ['normal', 'transform', 'modal_dfc', 'meld'].includes(c.layout || 'normal')) return 'showpw';
+  if (!plain && !['future', '1997'].includes(c.frame) && !c.textless && !isToken && (p.printedTypes || []).includes('Planeswalker')
+      && ['normal', 'transform', 'modal_dfc', 'meld'].includes(lay)) return 'showpw';
   // (On the 1997 frame it prints its abilities as any card does.)
-  if (_liveTypeSpot(p) === 'line') return (p.printedTypes || []).includes('Planeswalker') && c.frame !== '1997' ? 'showpw' : 'line';
+  if (_liveTypeSpot(p) === 'line') return (p.printedTypes || []).includes('Planeswalker') && c.frame !== '1997' ? 'showpw' : dark ? 'show' : 'line';
   // The token frame of 2004 to 2014 (Scryfall calls some of them full-art)
-  if (p.isToken && c.frame === '2003' && c.layout === 'token' && !c.textless && c.border_color !== 'borderless') return 'token03';
+  if (isToken && c.frame === '2003' && lay === 'token' && !c.textless && c.border_color !== 'borderless') return 'token03';
   // The promo tokens of 2001 to 2003: the lower part of the 1997 card frame
-  if (p.isToken && c.frame === '1997' && c.layout === 'token' && ['mpr', 'pr2', 'p03'].includes(c.set)) return 'token97';
+  if (isToken && c.frame === '1997' && lay === 'token' && ['mpr', 'pr2', 'p03'].includes(c.set)) return 'token97';
   // A showcase, borderless or full-art printing may still have its boxes in the usual places: tried as the
-  // usual frame once its image is read ('show'), the drawn boxes kept as fallback. (An Adventure, Omen or
+  // usual frame once its image is read ('show'), the glass kept as fallback. (An Adventure, Omen or
   // prepare card is tried with only its own page of the book: the showcase frames of eld, woe, tdm and hob
   // keep the book in the usual place.)
-  if (!plain && c.frame !== 'future' && !c.textless && !p.isToken
-      && ['normal', 'transform', 'modal_dfc', 'meld', 'mutate', 'prototype', 'leveler', 'adventure', 'prepare'].includes(c.layout || 'normal')
+  if (!plain && c.frame !== 'future' && !c.textless && !isToken
+      && ['normal', 'transform', 'modal_dfc', 'meld', 'mutate', 'prototype', 'leveler', 'adventure', 'prepare'].includes(lay)
       && !(p.printedSubtypes || []).some(t => t === 'Saga' || t === 'Class' || t === 'Case' || t === 'Room')
       && !(p.printedTypes || []).some(t => t === 'Battle' || t === 'Planeswalker')) return 'show';
   // (The same for a Saga: tried as the Saga frame.)
-  if (!plain && c.frame === '2015' && !c.textless && !p.isToken && (c.layout === 'saga' || (c.layout === 'transform' && (p.printedSubtypes || []).includes('Saga')))) return 'showsaga';
+  if (!plain && c.frame === '2015' && !c.textless && !isToken && (lay === 'saga' || (lay === 'transform' && (p.printedSubtypes || []).includes('Saga')))) return 'showsaga';
   // (And for a token: Scryfall calls most vanilla tokens of 2019 to 2021 full-art, and a few textless.)
-  if (!plain && c.frame === '2015' && p.isToken && (c.layout === 'token' || !c.layout)) return 'showtoken';
+  if (!plain && c.frame === '2015' && isToken && (lay === 'token' || !c.layout)) return 'showtoken';
   // (A double-faced token's side is a token frame too, or the dark back of a card that transforms.)
-  if (c.frame === '2015' && p.isToken && c.layout === 'double_faced_token') return 'showtoken';
+  if (c.frame === '2015' && isToken && lay === 'double_faced_token') return 'showtoken';
   // A textless printing has no text box, but most creatures print their P/T on the usual plate and some a
   // type line on a dark bar near the foot: tried with those rewritten in place ('showbare').
-  if (c.textless && c.frame === '2015' && !p.isToken && !(p.printedSupertypes || []).includes('Basic')
-      && ['normal', 'transform', 'modal_dfc', 'meld'].includes(c.layout || 'normal')
+  if (c.textless && c.frame === '2015' && !isToken && !(p.printedSupertypes || []).includes('Basic')
+      && ['normal', 'transform', 'modal_dfc', 'meld'].includes(lay)
       && !(p.printedTypes || []).some(t => t === 'Battle' || t === 'Planeswalker')) return 'showbare';
   // A flip card (Kamigawa): each half has its own small text box, type bar and P/T; a flipped one is shown
   // turned around ('...b'). (Two were reprinted on the 2015 frame, with the halves in other places.)
-  if (c.layout === 'flip' && plain && !p.isToken && p.isTransformable && (c.frame === '2003' || c.frame === '2015')) return (c.frame === '2003' ? 'flip03' : 'flip15') + (_liveFlipped(p) ? 'b' : '');
+  if (lay === 'flip' && plain && !isToken && p.isTransformable && (c.frame === '2003' || c.frame === '2015')) return (c.frame === '2003' ? 'flip03' : 'flip15') + (_liveFlipped(p) ? 'b' : '');
   if (!plain || c.frame !== '2015') return 'foot';
-  if (p.isRoom && p.roomFaces && c.layout === 'split') return 'room';
+  if (p.isRoom && p.roomFaces && lay === 'split') return 'room';
   if ((p.printedTypes || []).includes('Battle')) return 'battle';
-  if (p.isToken && (c.layout === 'token' || !c.layout)) return 'token';
+  if (isToken && (lay === 'token' || !c.layout)) return 'token';
   // (A Saga that transforms is filed as "transform": its front has the Saga frame.)
-  if (c.layout === 'saga' || (c.layout === 'transform' && (p.printedSubtypes || []).includes('Saga'))) return 'saga';
-  if (c.layout === 'class' || c.layout === 'case') return 'class';     // a Case has the Class frame: art left, text right
+  if (lay === 'saga' || (lay === 'transform' && (p.printedSubtypes || []).includes('Saga'))) return 'saga';
+  if (lay === 'class' || lay === 'case') return 'class';     // a Case has the Class frame: art left, text right
   return 'foot';
 }
 
@@ -479,14 +501,16 @@ function _liveFlipped(p) {
 // A card whose text box is an open book: its own rules on one page, the spell it carries on the other.
 // 'r': an Adventure or Omen (own rules on the right page); 'l': a prepare card (left); '' for any other card.
 function _livePage(p) {
-  const lay = (p.scryfallData || {}).layout;
+  const lay = _liveLayout(p);
   return lay === 'adventure' ? 'r' : lay === 'prepare' ? 'l' : lay === 'mutate' ? 'm' : '';   // ('m': one page, in two shades)
 }
 
 // Printings with their words in a place of their own (the pages of _liveBgAnalyzeOwn).
 function _liveOwnPlace(p) {
-  const c = p.scryfallData || {};
-  return c.set === 'eos' || (c.set === 'eoe' && c.border_color === 'borderless' && (p.printedSubtypes || []).includes('Planet')) ? 'low' : { slz: 'zine', trk: 'trek' }[c.set] || (c.layout === 'modal_dfc' ? 'two' : '');
+  const c = p.scryfallData || {}, lay = _liveLayout(p);
+  return c.set === 'eos' || (c.set === 'eoe' && c.border_color === 'borderless' && (p.printedSubtypes || []).includes('Planet')) ? 'low'
+    : (c.frame_effects || []).includes('extendedart') && !c.full_art ? 'ext' : { slz: 'zine', trk: 'trek', acr: 'shards' }[c.set]
+    || (c.full_art || (c.promo_types || []).includes('japanshowcase') ? 'art' : lay === 'modal_dfc' ? 'two' : '');
 }
 
 // The 1993 and 1997 frames print the type line and P/T in white straight on the frame, and their text box is narrower.
@@ -495,14 +519,14 @@ function _liveOldFrame(p) {
   return f === '1993' || f === '1997';
 }
 
-function _liveTypeLineHtml(p, fs) {
+// The type line's words, the new ones marked; changed: it is not the printed one.
+function _liveTypeWords(p, fs) {
   const same = (a, b) => a.length === b.length && a.every(t => b.includes(t));
   const sup = fs.supertypes || [], typ = fs.types || [], sub = fs.subtypes || [];
   const pSup = p.printedSupertypes || [], pTyp = p.printedTypes || [], pSub = p.printedSubtypes || [];
-  if (same(sup, pSup) && same(typ, pTyp) && same(sub, pSub)) return '';
   const tok = (t, printed) => printed.includes(t) ? escapeHtml(t) : `<span class="bf-live-new">${escapeHtml(t)}</span>`;
   const left = [...sup.map(t => tok(t, pSup)), ...typ.map(t => tok(t, pTyp))];
-  if (_liveKind(p) === 'token') left.unshift('Token');          // as the token's own type line prints it
+  if (_liveKind(p) === 'token' || (p.isToken && _liveKind(p) === 'foot' && !p.isFaceDown)) left.unshift('Token');          // as the token's own type line prints it
   // "Every creature type" / "every land type" as one phrase, like the inspector's chip
   let subs = sub, all = [];
   const cat = TypeCatalog;
@@ -516,16 +540,20 @@ function _liveTypeLineHtml(p, fs) {
     all.push('<span class="bf-live-new">All land types</span>');
   }
   const right = [...all, ...subs.map(t => tok(t, pSub))];
-  const text = left.join(' ') + (right.length ? ' — ' + right.join(' ') : '');
-  const spot = _liveTypeSpot(p);
+  return { changed: !(same(sup, pSup) && same(typ, pTyp) && same(sub, pSub)), text: (left.join(' ') + (right.length ? ' — ' + right.join(' ') : '')) || 'No types' };
+}
+
+function _liveTypeLineHtml(p, fs) {
+  const { changed, text } = _liveTypeWords(p, fs), spot = _liveTypeSpot(p);
+  if (!changed) return '';
   // A Room's type bar is dark with white words, across both doors
-  if (_liveKind(p) === 'room') return `<div class="bf-live-type bf-live-type-room bf-live-light bf-live-wait">${text || 'No types'}</div>`;
-  if (_liveKind(p) === 'battle') return `<div class="bf-live-type bf-live-type-battle bf-live-wait">${text || 'No types'}</div>`;
+  if (_liveKind(p) === 'room') return `<div class="bf-live-type bf-live-type-room bf-live-light bf-live-wait">${text}</div>`;
+  if (_liveKind(p) === 'battle') return `<div class="bf-live-type bf-live-type-battle bf-live-wait">${text}</div>`;
   // A promo token of 2001 to 2003 prints it in white on its coloured panel
-  if (_liveKind(p) === 'token97') return `<div class="bf-live-type bf-live-type-t97 bf-live-light bf-live-wait">${text || 'No types'}</div>`;
-  if (_liveKind(p).startsWith('flip')) return `<div class="bf-live-type bf-live-type-flip bf-live-type-${_liveKind(p)} bf-live-wait">${text || 'No types'}</div>`;
+  if (_liveKind(p) === 'token97') return `<div class="bf-live-type bf-live-type-t97 bf-live-light bf-live-wait">${text}</div>`;
+  if (_liveKind(p).startsWith('flip')) return `<div class="bf-live-type bf-live-type-flip bf-live-type-${_liveKind(p)} bf-live-wait">${text}</div>`;
   const look = spot === 'foot' ? ' bf-live-drawn' : _liveOldFrame(p) ? ' bf-live-light' : '';
-  return `<div class="bf-live-type bf-live-type-${spot}${look}">${text || 'No types'}</div>`;
+  return `<div class="bf-live-type bf-live-type-${spot}${look}">${text}</div>`;
 }
 
 // The name, when it is not the printed one (a copy, a name set by an effect): over the title bar on the
@@ -558,14 +586,17 @@ function _livePlateColor(p) {
   return '#ccd4d9';  // artifact and colourless
 }
 
+// (A printed "*" is kept as 0, so a characteristic-defining value always shows.)
+function _livePtChanged(p, fs) {
+  const band = _levelBandOf(p, fs) || { power: p.printedPower, toughness: p.printedToughness };
+  return p.isFaceDown || fs.power !== band.power || fs.toughness !== band.toughness;
+}
+
 // (rewritten: its text box is, and with it a leveler's boxes are empty.)
 function _livePtHtml(p, fs, rewritten) {
   if (!(fs.types || []).includes('Creature')) return '';
-  const pw = fs.power, tg = fs.toughness;
-  if (pw == null || tg == null) return '';
-  // A printed "*" is kept as 0, so a characteristic-defining value always shows.
-  const band = _levelBandOf(p, fs) || { power: p.printedPower, toughness: p.printedToughness };
-  if (!p.isFaceDown && pw === band.power && tg === band.toughness && !(band.at != null && rewritten)) return '';
+  const pw = fs.power, tg = fs.toughness, band = _levelBandOf(p, fs);
+  if (pw == null || tg == null || (!_livePtChanged(p, fs) && !(band && rewritten))) return '';
   // Over a printed box the patch blends into it; where the image prints none a box is drawn.
   const kind = _liveKind(p);
   // (bare: a textless printing tried with its printed plate, see renderLivePatches)
@@ -634,7 +665,8 @@ function _liveSidePlates(p) {
 
 // The rules text box, when the abilities are not the printed ones: rewritten on a frame whose text box is in
 // the usual place (an ability the print lacks is marked), else a strip of the gained abilities on the art.
-function _liveTextBoxHtml(p, fs) {
+// (always: of a card whose boxes are not read, all its words, changed or not: _glassHtml.)
+function _liveTextBoxHtml(p, fs, always) {
   const kind = _liveKind(p);
   const token = kind === 'token' || kind === 'token03';
   // (A promo token of 2001 to 2003 always prints a text box; a textless token prints none.)
@@ -666,7 +698,7 @@ function _liveTextBoxHtml(p, fs) {
   // (A leveler's band gives nothing at another level: Flying from elsewhere is a gain, though a later band prints it.)
   const bands = (p.scryfallData || {}).layout === 'leveler';
   const asPrinted = (a) => own.gives.has(String(a).toLowerCase()) || (printed.includes(a) && !(bands && own.band.has(a)));
-  if (kind !== 'room' && !namesItself && abilities.every(asPrinted) && printed.every(a => own.band.has(a) || abilities.includes(a))) return '';
+  if (!always && kind !== 'room' && !namesItself && abilities.every(asPrinted) && printed.every(a => own.band.has(a) || abilities.includes(a))) return '';
   // Paragraphs in the order a card prints them, what it has gained among its own (cards-textbox.js). A keyword is new unless the print has it.
   const words = new Set(printed.filter(a => _isKeywordLine(a) && !(bands && own.band.has(a))).flatMap(_abilitiesOnLine).map(w => w.toLowerCase()));
   const parasOf = (list, ownLines = fs.allPrintedAbilities) => textBoxParagraphs(list, ownLines, ownLines === fs.allPrintedAbilities ? fs : null).map(para => para.map((x, i) => {
@@ -696,7 +728,7 @@ function _liveTextBoxHtml(p, fs) {
     }).join('');
   }
   // A planeswalker's box is drawn anew, a row an ability, each loyalty cost on its shield (a mode goes in the row of its ability).
-  if (kind === 'pw') {
+  if (kind === 'pw' || (kind === 'foot' && abilities.some(_isLoyaltyLine))) {
     const rows = [];
     for (const pa of parasOf(abilities)) {
       if (/^\u2022/.test(pa[0].text) && rows.length) rows[rows.length - 1].push(pa); else rows.push([pa]);
@@ -707,6 +739,7 @@ function _liveTextBoxHtml(p, fs) {
       const said = { ...first, text: first.text.slice(m[0].length) };
       return `<div class="bf-live-row bf-live-loyal">${loyaltyHtml(m[1], m[2])}<div class="bf-live-words">${bodyOf([[said, ...paras[0].slice(1)], ...paras.slice(1)], true)}</div></div>`;
     };
+    if (kind === 'foot') return rows.map(row).join('');
     return `<div class="bf-live-ground"></div><div class="bf-live-text bf-live-text-pw bf-live-wait" data-max="4.4" style="font-size:3.6cqw">${
       rows.length ? rows.map(row).join('') : '<div class="bf-live-row"><p class="bf-live-none">No abilities</p></div>'}</div>`;
   }
@@ -717,21 +750,16 @@ function _liveTextBoxHtml(p, fs) {
   const levels = bands && kind === 'line' && !namesItself && !fs.copySource && printed.every(a => own.band.has(a) || abilities.includes(a))
     && [...own.gives].every(([k, line]) => (fs.abilities || []).some(a => a === line || a.toLowerCase() === k));
   const framed = levels || ((kind === 'saga' || kind === 'class') && printed.every(a => abilities.includes(a)));
-  // A frame whose boxes are not read from the image (full-art, borderless, showcase, face-down) keeps its
-  // print too and gets the same strip: beside the art on a Saga, Class or Case, else across it.
-  if (kind === 'foot' || framed || (token && !column)) {
+  if (kind === 'foot') return bodyOf(parasOf(abilities), true) || (printed.length ? '<p class="bf-live-none">No abilities</p>' : '');
+  if (framed || (token && !column)) {
     const gained = abilities.filter(a => levels ? !asPrinted(a) : !printed.includes(a));
     if (!gained.length) return '';
     const paras = parasOf(gained, []);
     const chars = paras.reduce((n, pa) => n + pa.reduce((m, x) => m + x.text.length + 2, 0), 0);
-    const lay = (p.scryfallData || {}).layout;
-    // (A Class with drawn boxes is a borderless one: its text is not in the right half, so the strip goes across.)
-    const place = levels ? 'foot' : kind !== 'foot' ? kind : p.isFaceDown ? 'foot' : lay === 'saga' ? 'saga' : 'foot';
-    const narrow = place === 'saga' || place === 'class';
+    const narrow = kind === 'saga' || kind === 'class';
     const fsize = Math.max(LIVE_FONT_LEAST, Math.min(4.2, (narrow ? 15 : 22) / Math.sqrt(chars)));
-    // (Its place is only known once the image is read, where the image is read. A planeswalker with four abilities or more has a taller box and its type line higher.)
-    const walker = place === 'foot' && !p.isFaceDown && (p.printedTypes || []).includes('Planeswalker');
-    return `<div class="bf-live-gain bf-live-gain-${place}${walker ? ' bf-live-gain-pw' + (printed.length > 3 ? ' bf-live-gain-high' : '') : ''}${kind === 'foot' || levels ? '' : ' bf-live-wait'}" data-max="${fsize.toFixed(1)}" style="font-size:${fsize.toFixed(1)}cqw;--plate:${_livePlateColor(p)}">${bodyOf(paras, false)}</div>`;
+    // (Its place is only known once the image is read, where the image is read.)
+    return `<div class="bf-glass bf-live-gain bf-live-gain-${levels ? 'level' : kind}${levels ? '' : ' bf-live-wait'}" data-max="${fsize.toFixed(1)}" style="font-size:${fsize.toFixed(1)}cqw">${bodyOf(paras, false)}</div>`;
   }
   const paras = parasOf(abilities);
   // A battle's box is fitted once its image is read; the corner with the back face's P/T and the shield stays clear.
@@ -766,44 +794,53 @@ function _liveTextBoxHtml(p, fs) {
   return `<div class="bf-live-text${old ? ' bf-live-old' : ''}${tall}${(column || page) ? ' bf-live-wait' : ''}${page ? ' bf-live-page-' + page : ''}${kind === 'token03' ? ' bf-live-text-center' : ''}" style="font-size:${Math.max(LIVE_FONT_LEAST, size).toFixed(1)}cqw">${body}</div>`;
 }
 
+/* A card whose boxes are not in a place that can be read (a poster, a playing card, a paperback, a face-down card): its words are set on glass
+   made of its own picture (ui-live-bg.js). A new power and toughness is a small piece of it. With a new type line or new text the lower part of
+   the picture melts into glass with all the card says now: the print under it goes, so nothing is there twice. A new name does so at the top. */
+function _glassHtml(p, fs) {
+  const type = _liveTypeWords(p, fs), anew = type.changed || !!_liveTextBoxHtml(p, fs);
+  const name = _liveNameChanged(p, fs) ? `<div class="bf-melt bf-melt-top"><i class="bf-melt-soft"></i><i class="bf-melt-deep"></i><div class="bf-melt-name"><span class="bf-live-new">${escapeHtml(fs.name || 'No name')}</span><span class="bf-melt-cost">${symbolsHtml(escapeHtml(fs.manaCost || ''))}</span></div></div>` : '';
+  const shown = fs.power != null && fs.toughness != null && ((fs.types || []).includes('Creature') || (anew && p.printedPower != null)), changed = _livePtChanged(p, fs);
+  const pt = shown ? `<span${changed ? ' class="bf-live-new"' : ''}>${escapeHtml(String(fs.power))}/${escapeHtml(String(fs.toughness))}</span>` : '';
+  // (The melted foot takes the printed loyalty with it: it is written again, in its corner.)
+  const sc = p.scryfallData || {}, loyalty = ((sc.card_faces || [])[p.activeFaceIndex || 0] || sc).loyalty, corner = pt || (loyalty && !p.isFaceDown && (fs.types || []).includes('Planeswalker') ? loyaltyHtml('', escapeHtml(String(loyalty))) : '');
+  if (!anew) return name + (pt && changed ? `<div class="bf-glass bf-glass-pt">${pt}</div>` : '');
+  return name + `<div class="bf-melt"><i class="bf-melt-soft"></i><i class="bf-melt-deep"></i><div class="bf-melt-type">${type.text}</div>`
+    + `<div class="bf-live-text bf-melt-text">${_liveTextBoxHtml(p, fs, true)}</div>${corner ? `<div class="bf-melt-pt">${corner}</div>` : ''}</div>`;
+}
+
 function renderLivePatches(p, fs) {
   if (!_liveTextOn || !fs || p.isManualEffect || p.isSpell || p.isEmblem) return '';
   // (A colour indicator, the dot that starts the type line of a back face or a card with no mana cost: the line starts after it.)
   const sc = p.scryfallData || {};
   const face = (sc.card_faces || [])[p.activeFaceIndex || 0] || sc;
   const ind = (face.color_indicator || sc.color_indicator || []).length ? 1 : 0;
+  const as = (force, build) => {
+    _liveForce = force && { p, ...force };
+    try { return build(); } finally { _liveForce = null; }
+  };
   const build = () => {
     const text = _liveTextBoxHtml(p, fs);
     return _liveNameHtml(p, fs) + _liveTypeLineHtml(p, fs) + text + _livePtHtml(p, fs, text.includes('bf-live-text'));
   };
-  // A showcase or borderless printing is built twice: as the usual frame (shown if ui-live-bg.js finds its
-  // boxes in the usual places) and with drawn boxes (shown if it does not).
-  const tried = _liveKind(p);
-  if (tried === 'show' || tried === 'showsaga' || tried === 'showtoken' || tried === 'showbare' || tried === 'showpw') {
-    let asLine = '', asFoot = '';
-    try {
-      _liveForce = tried === 'show' ? { p, kind: 'line', spot: 'line' } : tried === 'showpw' ? { p, kind: 'pw', spot: 'line' } : tried === 'showbare' ? { p, kind: 'foot', spot: 'foot', bare: true }
-        : { p, kind: tried === 'showtoken' ? 'token' : 'saga', spot: 'foot' };
-      asLine = build();
-      _liveForce = { p, kind: 'foot', spot: 'foot' }; asFoot = build();
-    } finally { _liveForce = null; }
-    if (!asLine && !asFoot) return '';
-    if (!p.imageUri) return asFoot ? `<div class="bf-live">${asFoot}</div>` : '';
-    const pt = p.printedPower != null;
-    return `<div class="bf-live bf-live-try" data-src="${escapeAttr(p.imageUri.replace('/small/', '/normal/'))}" data-frame="${tried}" data-ind="${tried === 'showbare' ? ((p.printedTypes || []).includes('Land') ? 1 : 0) : ind}" data-pt="${pt ? 1 : 0}" data-text="${(p.printedAbilities || []).length && !sc.textless ? 1 : 0}" data-page="${tried === 'show' ? _livePage(p) || _liveOwnPlace(p) : tried === 'showbare' && sc.set === 'trk' ? 'panel' : ''}" data-line="${escapeAttr(face.type_line || sc.type_line || '')}">${asLine}</div>`
-      + `<div class="bf-live bf-live-fallback">${asFoot}</div>`;
-  }
-  const html = build();
-  if (!html) return '';
-  // What ui-live-bg.js needs to read the card's own image: only for a frame whose boxes are in the usual places.
-  const kind = _liveKind(p);
-  const usual = kind !== 'foot' && p.imageUri;
-  const hasPt = p.printedPower != null, band = _levelBandOf(p, fs);
-  const frame = kind !== 'line' ? kind : _liveOldFrame(p) ? 'old' : ((p.scryfallData || {}).frame || '2015');
-  const attrs = usual
-    ? ` data-src="${escapeAttr(p.imageUri.replace('/small/', '/normal/'))}" data-frame="${escapeAttr(frame)}" data-ind="${ind}" data-pt="${hasPt ? 1 : 0}" data-text="${(p.printedAbilities || []).length ? 1 : 0}" data-page="${kind !== 'line' ? '' : band ? 'v' + band.at : _livePage(p)}"${kind === 'line' && _liveNameChanged(p, fs) ? ` data-cost="${_liveCostSymbols(p)}"` : ''}`
-    : '';
-  return `<div class="bf-live"${attrs}>${html}</div>`;
+  const src = p.imageUri ? ` data-src="${escapeAttr(p.imageUri.replace('/small/', '/normal/'))}"` : '', kind = _liveKind(p);
+  const glass = () => {
+    const html = as({ kind: 'foot', spot: 'foot' }, () => _glassHtml(p, fs));
+    return html && `<div class="bf-live bf-live-fallback"${p.isFaceDown ? '' : src} data-frame="glass" data-page="${_cardIsSideways(p) ? 'side' : _liveFlipped(p) ? 'half' : ''}">${html}</div>`;
+  };
+  if (kind === 'foot' || !src) return glass().replace(' bf-live-fallback', '');
+  // Any frame but the usual one may turn out not to be where it is looked for: then the glass shows, which is built beside it. (A textless
+  // printing has only its power and toughness and its type line to find.)
+  const tried = kind !== 'line';
+  const html = kind === 'showbare' ? as({ kind: 'foot', spot: 'foot' }, () => _liveTextBoxHtml(p, fs)) ? '' : as({ kind: 'foot', spot: 'foot', bare: true }, build)
+    : as(kind === 'show' ? { kind: 'line', spot: 'line' } : kind === 'showpw' ? { kind: 'pw', spot: 'line' } : kind === 'showtoken' ? { kind: 'token', spot: 'foot' } : kind === 'showsaga' ? { kind: 'saga', spot: 'foot' } : null, build);
+  if (!html) return glass().replace(' bf-live-fallback', '');
+  // What ui-live-bg.js needs to read the card's own image
+  const band = _levelBandOf(p, fs), frame = tried ? kind : _liveOldFrame(p) ? 'old' : (sc.frame || '2015');
+  const page = kind === 'show' ? _livePage(p) || _liveOwnPlace(p) : kind === 'showbare' ? (sc.set === 'trk' ? 'panel' : '') : kind === 'line' ? (band ? 'v' + band.at : _livePage(p)) : '';
+  const words = (p.printedAbilities || []).length && !(sc.textless && /^show/.test(kind));
+  return `<div class="bf-live${tried ? ' bf-live-try' : ''}"${src} data-frame="${escapeAttr(frame)}" data-ind="${kind === 'showbare' ? +(p.printedTypes || []).includes('Land') : ind}" data-pt="${p.printedPower != null ? 1 : 0}" data-text="${words ? 1 : 0}" data-page="${page}"`
+    + (/^show/.test(kind) ? ` data-line="${escapeAttr(face.type_line || sc.type_line || '')}"` : '') + (kind === 'line' && _liveNameChanged(p, fs) ? ` data-cost="${_liveCostSymbols(p)}"` : '') + `>${html}</div>` + (tried ? glass() : '');
 }
 /* [END: LIVE-PATCHES] */
 

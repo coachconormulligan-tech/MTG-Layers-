@@ -570,12 +570,14 @@ const Battlefield = {
     const shown = this._restoringBoard || this._noTapCosts ? null : this.getAllFinalStates();
     const perms = this.permanents.map(p => {
       const copy = {};
-      for (const f of fields) copy[f] = p[f];
+      const fs = shown && !p.isManualEffect && !p.isSpell && !p.isEmblem ? shown.get(p.id) : null;
+      // (A copy is pictured as the card it copies, and that card is kept with it.)
+      const as = fs && copyFaceOf(p, fs);
+      for (const f of fields) copy[f] = (as ? as.perm : p)[f];
       copy.traits = Array.isArray(p.traits) ? p.traits.slice() : [];
       copy.counters = p.counters ? { ...p.counters } : {};
-      const fs = shown && shown.get(p.id);
-      if (fs && !p.isManualEffect && !p.isSpell && !p.isEmblem) copy.shown = this._textThen(p, fs);
-      return this._withCard(copy, p.scryfallData);
+      if (fs) copy.shown = as ? { ...this._textThen(as.perm, as.state), isCopy: true } : this._textThen(p, fs);
+      return this._withCard(copy, (as ? as.perm : p).scryfallData);
     });
     const mutateStacks = (this.mutateStacks || []).map(s => s.slice());
     const bestowTargets = this.bestowTargets instanceof Map ? Object.fromEntries(this.bestowTargets) : { ...this.bestowTargets };
@@ -586,7 +588,7 @@ const Battlefield = {
      saved board has it already (`card` in a save). */
   _withCard(copy, card) { return Object.defineProperty(copy, '_card', { value: card, enumerable: false }); },
   _picturePermsToSave(perms) {
-    return (perms || []).map(p => p.shown && p._card && !this.getPermById(p.id) ? { ...p, card: p._card } : p);
+    return (perms || []).map(p => p.shown && p._card && (p.shown.isCopy || !this.getPermById(p.id)) ? { ...p, card: p._card } : p);
   },
 
   /* What a card's live text is written from that the picture's states leave out (_restrictionState has only what a rule asks for): the lines it
@@ -4101,7 +4103,8 @@ const Battlefield = {
       form: layer1State.form || undefined,
       ...(layer1State.room ? _roomCard(layer1State.room) : {}),
     };
-    return layer1State.flipFaces ? { ...copied, flipFaces: layer1State.flipFaces } : copied;
+    if (layer1State.flipFaces) copied.flipFaces = layer1State.flipFaces;
+    return layer1State.copySource ? _withPicture(copied, layer1State.copySource) : copied;
   },
 
   /* Set copy source for a COPY effect */

@@ -52,7 +52,7 @@ function openCopyModal(permId) {
     const valid = (!restriction || restriction(state)) && mvValid;
     return `
     <div class="modal-perm-item ${valid ? '' : 'disabled'}" data-id="${p.id}" ${valid ? `role="button" tabindex="0" onclick="selectCopyFromBattlefield('${p.id}')"` : ''}>
-      ${p.imageUri ? `<img src="${p.imageUri}" alt="">` : ''}
+      ${p.imageUri ? `<img src="${pictureOf(p, fs)}" alt="">` : ''}
       <div class="perm-info">
         <div class="perm-name">${escapeHtml(_stateName(fs, p))}</div>
         <div class="perm-type">${escapeHtml([...(fs ? fs.types : p.printedTypes)].join(' '))}${(fs ? fs.subtypes : p.printedSubtypes).length ? '  \u2014  ' + (fs ? fs.subtypes : p.printedSubtypes).join(' ') : ''}</div>

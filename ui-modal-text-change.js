@@ -151,7 +151,7 @@ function openExchangeModal(permId, effect) {
         <div class="modal-perm-list">
           ${targets.map(p => `
             <div class="modal-perm-item" role="button" tabindex="0" onclick="applyDeadpoolTarget('${permId}', '${p.id}')">
-              ${p.imageUri ? `<img src="${p.imageUri}" alt="">` : ''}
+              ${p.imageUri ? `<img src="${pictureOf(p)}" alt="">` : ''}
               <div class="perm-info">
                 <div class="perm-name">${escapeHtml(permDisplayName(p))}</div>
                 <div class="perm-type">${escapeHtml([...p.printedTypes].join(' '))}</div>
@@ -246,7 +246,7 @@ function openExchangeControlModal(permId) {
       body: `
         <div class="modal-section-title">This permanent (fixed):</div>
         <div class="modal-perm-item" style="opacity:0.7;pointer-events:none;margin-bottom:10px;">
-          ${selfPerm?.imageUri ? `<img src="${selfPerm.imageUri}" alt="">` : ''}
+          ${selfPerm?.imageUri ? `<img src="${pictureOf(selfPerm)}" alt="">` : ''}
           <div class="perm-info">
             <div class="perm-name">${escapeHtml(selfPerm ? permDisplayName(selfPerm) : '?')}</div>
           </div>
@@ -502,7 +502,7 @@ function creatureTypeTargetSelected() {
   const typeLineDisplay = typeLineParts + (layer3Subtypes.length ? '  —  ' + clickableSubtypes : '');
   container.innerHTML = `
     ${perm.imageUri || perm.name ? `<div class="copy-editor-banner" style="margin-bottom:8px;">
-      ${perm.imageUri ? `<img src="${perm.imageUri}" alt="" class="copy-editor-thumb">` : ''}
+      ${perm.imageUri ? `<img src="${pictureOf(perm)}" alt="" class="copy-editor-thumb">` : ''}
       <div>
         <div style="font-weight:600;font-size:13px;">${escapeHtml(perm.name)}</div>
         <div class="dim" style="font-size:11px;">${escapeHtml([...fullSupertypes, ...fullTypes].join(' ') + (layer3Subtypes.length ? ' — ' + layer3Subtypes.join(' ') : ''))}</div>
@@ -638,7 +638,7 @@ function textChangeTargetSelected() {
     + (subtypesArr.length ? '  —  ' + subHtml : '');
   container.innerHTML = `
     <div class="copy-editor-banner" style="margin-bottom:8px;">
-      ${perm.imageUri ? `<img src="${perm.imageUri}" alt="" class="copy-editor-thumb">` : ''}
+      ${perm.imageUri ? `<img src="${pictureOf(perm)}" alt="" class="copy-editor-thumb">` : ''}
       <div>
         <div style="font-weight:600;font-size:13px;">${escapeHtml(displayName)}</div>
         <div class="dim" style="font-size:11px;">${plainTypeLine}</div>

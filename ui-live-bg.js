@@ -110,7 +110,7 @@ function _lbErase(d, W, H, x0, y0, x1, y1, r, ry, grow, keep, sidesOnly, light, 
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
   cv.getContext('2d').putImageData(im, 0, 0);
-  return cv.toDataURL('image/png');
+  return _lbPatch(cv, im);
 }
 
 /* The pixels of _lbErase: an ImageData of the rectangle, opaque where ink was.
@@ -770,8 +770,9 @@ function _lbRegion(d, W, H, f) {
    the usual place its type line is printed. The rows of the words' small letters hold print in a
    quarter to three quarters of their pixels (a frame line holds it in nearly all), 9 to 16 rows of 680
    together; on the usual frame their middle is 55% down the measured place. Returns null when no such
-   rows are found: no type line is printed there. */
-function _lbTypeShift(d, W, H, f, light) {
+   rows are found: no type line is printed there. (near: an extended-art printing, whose dark bar is in the usual place or, over a short
+   text box, 4% lower: looked for in the first alone, as rows of the art above it could be taken for words.) */
+function _lbTypeShift(d, W, H, f, light, near) {
   const x0 = Math.round(f[0] * W) + 4, x1 = Math.round((f[0] + (f[2] - f[0]) * 0.6) * W);
   // (As much as 5% of the card higher: the dragon frames of 2025 have a band of ornament above the text box.)
   const yA = Math.round((f[1] - 0.06) * H), yB = Math.round((f[3] + 0.025) * H);
@@ -794,7 +795,7 @@ function _lbTypeShift(d, W, H, f, light) {
       if (words && start < 0) start = i;
       if (!words && start >= 0) {
         const len = i - start, mid = yA + (start + i - 1) / 2;
-        if (len >= 0.013 * H && len <= 0.024 * H && (best === null || Math.abs(mid - usual) < Math.abs(best - usual))) best = mid;
+        if (len >= 0.013 * H && len <= 0.024 * H && (!near || Math.abs(mid - usual) <= 0.012 * H) && (best === null || Math.abs(mid - usual) < Math.abs(best - usual))) best = mid;
         start = -1;
       }
     }
@@ -806,7 +807,7 @@ function _lbTypeShift(d, W, H, f, light) {
   return null;
 }
 
-function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost, line) {
+function _liveBgRead(img, frame, hasPt, hasText, ind, page, cost, line) {
   const show = frame === 'show';
   let fr = LB_FRAME[show ? '2015' : frame];
   // An Adventure, Omen or prepare card: the text box is an open book and the card's own rules are on one
@@ -829,6 +830,7 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost, line) {
   g.drawImage(img, 0, 0);
   if (turned || (measured?.half)) g.setTransform(1, 0, 0, 1, 0, 0);
   const d = g.getImageData(0, 0, W, H).data;       // throws if the image is not readable
+  _lbSeen = { d, W, H, patches: new Map() };
   if (measured) return _liveBgAnalyzeSide(d, W, H, frame, hasPt);
   // A showcase or borderless Saga ('showsaga') is read as a Saga when it has the Saga frame: the type bar
   // at its height and a plain, pale text column.
@@ -931,10 +933,10 @@ function _liveBgAnalyze(img, frame, hasPt, hasText, ind, page, cost, line) {
     const ok = top && (barPlain ? (rt.plain >= 0.55 || (all && rt.plain >= 0.33 && (!hasPt || rp.plain >= 0.6)))
       : (all && ry.plain >= 0.30 && rt.plain >= 0.55));
     const own = () => _liveBgAnalyzeOwn(d, W, H, page === 'l' || page === 'r' ? '' : line, hasPt, hasText, false, page);
-    if (!ok) return own();
+    if (page === 'shards' || !ok) return own();
     // (A see-through box or bar must have a type line too: a poster-like printing can have lines and plain ground.)
-    typeDy = _lbTypeShift(d, W, H, fr.type, ry.light);
-    if ((rt.plain < 0.55 || !barPlain) && typeDy === null) return own();
+    typeDy = _lbTypeShift(d, W, H, fr.type, ry.light, page === 'ext');
+    if ((rt.plain < 0.55 || !barPlain || page === 'ext') && typeDy === null) return own();
     // (A type line far from its place, or no digits on the P/T plate: a frame of its own.)
     if (typeDy !== null && Math.abs(typeDy) > 0.022 * H) return own();
     if (hasPt && rp.thin < 30) return own();
@@ -1134,13 +1136,14 @@ function _lbFill(d, W, H, m, x0, y0, x1, y1, may, solid, reach = 20) {
     img.data[k * 4 + 3] = soft ? 150 : 255;
   }
   g.putImageData(img, 0, 0);
-  return { rect: _lbRect(x0, y0, x1, y1, W, H, cv.toDataURL()), lum: _lbMedian2(lums, .5) };
+  return { rect: _lbRect(x0, y0, x1, y1, W, H, _lbPatch(cv, img)), lum: _lbMedian2(lums, .5) };
 }
 
 /* Such a printing. line: the type line as printed; walker: a planeswalker, whose loyalty shields are drawn anew; page: 'low', the lands of eos and the planets of eoe, whose type line is under
    the name in a panel at the foot; 'saga'; 'two', a land with another side, named under the box; 'trek'; 'zine', the cards of slz, which print words at the foot on paper, or white on black, and the type line by the name:
    a new one is written over the words. */
 function _liveBgAnalyzeOwn(d, W, H, line, hasPt, hasText, walker, page) {
+  if (page === 'art') return null;
   const px = (v, dim) => Math.round(v * dim), m = _lbPrint(d, W, H, px(page === 'saga' ? .1 : .45, H), px(.95, H));
   if (page === 'zine') {
     const res = { aspect: H / W, light: {}, dim: {}, ptBelow: true };
@@ -1167,9 +1170,9 @@ function _liveBgAnalyzeOwn(d, W, H, line, hasPt, hasText, walker, page) {
   const at = _lbFindLine(d, W, H, m, line, page === 'low' || page === 'saga' ? page : '');
   if (!at) return null;
   // (The panels of Star Trek have their place; the words are after the bend on their left.)
-  const trek = page === 'trek' && at.y > .55 * H && at.y < .6 * H;
+  const trek = page === 'trek' && at.x0 > .12 * W && at.y > .55 * H && at.y < .6 * H;
   if (trek) Object.assign(at, { y: px(.567, H), h: px(.031, H), x0: px(.155, W) });
-  const res = { aspect: H / W, barTop: (at.y - 3) / H, light: {}, dim: {} };
+  const res = { aspect: H / W, barTop: (at.y - 3) / H, light: {}, dim: {}, own: true };
   // (On a ground neither dark nor pale the ink is the print's own: white with a black outline on the art, black on a grey box.)
   const inkLight = (lum, y0, y1, x0 = .07) => {
     if (lum < 105 || lum > 175) return lum < 105;
@@ -1209,6 +1212,200 @@ function _liveBgAnalyzeOwn(d, W, H, line, hasPt, hasText, walker, page) {
   return res;
 }
 
+/* What a card's picture says of where its words go, or null. Printings that are only tried ("show…") are read a second time with the patches on them: where
+   some of the old type line still shows, or the words would be hard to tell from their ground, the reading is not clean and the glass is better. */
+let _lbSeen = null;
+function _lbPatch(cv, img) {
+  const url = cv.toDataURL('image/png');
+  if (_lbSeen) _lbSeen.patches.set(url, img);
+  return url;
+}
+function _liveBgAnalyze(img, frame, ...rest) {
+  _lbSeen = null;
+  const res = _liveBgRead(img, frame, ...rest), seen = _lbSeen;
+  _lbSeen = null;
+  return res && seen && /^show/.test(frame) && !_lbClean(seen, res, rest[5] || '') ? null : res;
+}
+function _lbClean({ d, W, H, patches }, res, line) {
+  const on = new Uint8ClampedArray(d), boxes = {};
+  for (const k of ['ground', 'text', 'type']) {
+    const r = res[k], patch = r && patches.get(r.url);
+    if (!patch) continue;
+    const x0 = Math.round(r.x * W), y0 = Math.round(r.y * H), w = patch.width, h = patch.height;
+    boxes[k] = { x0, y0, x1: x0 + w, y1: y0 + h };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const p = (y * w + x) * 4, q = ((y0 + y) * W + x0 + x) * 4, a = patch.data[p + 3] / 255;
+      for (let c = 0; c < 3; c++) on[q + c] = patch.data[p + c] * a + on[q + c] * (1 - a);
+    }
+  }
+  const t = boxes.type, words = boxes.text || boxes.ground;
+  // (A text box that begins well below the type line: the line was taken from the art above its bar.)
+  if (t && words && words.y0 - t.y1 > .028 * H) return false;
+  if (t) {
+    const m = _lbPrint(on, W, H, t.y0, t.y1);
+    const was = _lbPrint(d, W, H, t.y0, t.y1), all = (t.x1 - t.x0 - 4) * (t.y1 - t.y0 - 4);
+    let left = 0, print = 0;
+    for (let y = t.y0 + 2; y < t.y1 - 2; y++) for (let x = t.x0 + 2; x < t.x1 - 2; x++) { if (m[y * W + x]) left++; if (was[y * W + x]) print++; }
+    // (Some of the old line is still there; or there was hardly any print where the line should have been.)
+    if (left > .036 * all || print < (.006 + .002 * line.length) * all) return false;
+  }
+  for (const k of ['text', 'type']) {
+    const b = boxes[k];
+    if (!b || !res.light) continue;
+    let sum = 0, n = 0;
+    for (let y = b.y0 + 4; y < b.y1 - 4; y += 2) for (let x = b.x0 + 6; x < b.x1 - 6; x += 2) { sum += _lbLum(on, (y * W + x) * 4); n++; }
+    if (res.light[k] ? sum / n > 158 : sum / n < (k === 'text' ? 140 : 125)) return false;
+  }
+  return true;
+}
+
+/* ---- Glass: where the words of a card can't be put in their own places, they are set on glass made of its own picture (_glassHtml, ui-battlefield.js).
+   Two pictures of the whole card: `soft`, a little out of focus, in which the sharp picture ends, and `deep`, its colors alone, darkened or
+   paled until words can be read on them anywhere. A piece of glass shows its own part of them, so the colors of the picture run on under it. ---- */
+
+/* A picture of floats, w by h by 3, blurred: three boxes of 2r + 1, one after another, are as good as a lens. */
+function _lbBlur(v, w, h, r) {
+  const pass = (from, n, m, step, next) => {
+    const to = new Float32Array(from.length), k = 2 * r + 1;
+    for (let j = 0; j < m; j++) for (let c = 0; c < 3; c++) {
+      const at = (i) => (j * next + Math.max(0, Math.min(n - 1, i)) * step) * 3 + c;
+      let sum = 0;
+      for (let i = -r; i <= r; i++) sum += from[at(i)];
+      for (let i = 0; i < n; i++) { to[at(i)] = sum / k; sum += from[at(i + r + 1)] - from[at(i - r)]; }
+    }
+    return to;
+  };
+  for (let i = 0; i < 3; i++) v = pass(pass(v, w, h, 1, w), h, w, w, 1);
+  return v;
+}
+
+/* Where the print on the lower part of a card begins, in its height: the uppermost rows with as much fine print in them as a line of words has.
+   (Fine lines in the art count as print: too high a guess hides a little more of the picture, too low a one would leave words half covered.) */
+function _printTop({ w, h, d }) {
+  const from = Math.round(.5 * h), to = Math.round(.93 * h), m = _lbPrint(d, w, h, from, to), rows = [];
+  for (let y = from; y < to; y++) { let n = 0; for (let x = Math.round(.07 * w); x < .93 * w; x++) if (m[y * w + x]) n++; rows.push(n / (.86 * w)); }
+  const at = rows.findIndex((r, i) => i + 7 < rows.length && rows.slice(i, i + 7).reduce((a, b) => a + b, 0) / 7 > .045);
+  // (corner: the top of what is printed in the lower right corner, its power and toughness as a rule: a new one covers it)
+  const inked = (y) => { let n = 0; for (let x = Math.round(.8 * w); x < .955 * w; x++) if (m[y * w + x]) n++; return n > 2; };
+  let y = Math.round(.9 * h), last = y;
+  for (; y > .85 * h && last - y < 5; y--) if (inked(y)) last = y;
+  return { print: at < 0 ? 1 : (from + at) / h - .012, corner: last > .858 * h ? last / h - .012 : 0 };
+}
+
+function _liveGlass(img, page) {
+  const side = page === 'side', H0 = side ? img.naturalWidth : img.naturalHeight, W0 = side ? img.naturalHeight : img.naturalWidth;
+  const read = (w) => {
+    const h = Math.round(w * H0 / W0), cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingQuality = 'high';
+    // (As the battlefield shows it: a card printed on its side upright, a flipped flip card turned around.)
+    if (side) { g.translate(w, 0); g.rotate(Math.PI / 2); g.drawImage(img, 0, 0, h, w); }
+    else { if (page === 'half') { g.translate(w, h); g.rotate(Math.PI); } g.drawImage(img, 0, 0, w, h); }
+    const d = g.getImageData(0, 0, w, h).data, v = new Float32Array(w * h * 3);
+    for (let i = 0, k = 0; i < d.length; i += 4) { v[k++] = d[i]; v[k++] = d[i + 1]; v[k++] = d[i + 2]; }
+    return { w, h, v, d };
+  };
+  const url = (w, h, v) => {
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d'), out = g.createImageData(w, h);
+    for (let i = 0, k = 0; i < out.data.length; i += 4) { for (let c = 0; c < 3; c++) out.data[i + c] = v[k++]; out.data[i + 3] = 255; }
+    g.putImageData(out, 0, 0);
+    return `url(${cv.toDataURL()})`;
+  };
+  const a = read(244), b = read(122), lum = (v, k) => (v[k] * 77 + v[k + 1] * 150 + v[k + 2] * 29) / 256;
+  const near = _lbBlur(b.v, b.w, b.h, 4), far = _lbBlur(near, b.w, b.h, 14);
+  const tint = (pale) => {
+    const out = new Float32Array(near.length);
+    for (let k = 0; k < out.length; k += 3) {
+      const c = [0, 1, 2].map(i => near[k + i] * .5 + far[k + i] * .5), l = c[0] * .3 + c[1] * .59 + c[2] * .11;
+      // (Its brightness is brought into a narrow band, its color kept.)
+      const to = pale ? 212 + l / 255 * 30 : 26 + l / 255 * 44, vivid = pale ? .42 : Math.min(1.1, to / Math.max(l, 24) * 1.9);
+      for (let i = 0; i < 3; i++) out[k + i] = Math.max(0, Math.min(255, to + (c[i] - l) * vivid));
+    }
+    return out;
+  };
+  // How bright the picture is where each piece goes: pale glass with dark words on a bright one.
+  const bright = ([x0, y0, x1, y1]) => {
+    const all = [];
+    for (let y = Math.round(y0 * b.h); y < y1 * b.h; y++) for (let x = Math.round(x0 * b.w); x < x1 * b.w; x++) all.push(lum(far, (y * b.w + x) * 3));
+    return _lbMedian2(all, .5) > 148;
+  };
+  const pale = { melt: bright([.06, .6, .94, .92]), pt: bright([.78, .87, .96, .95]), name: bright([.06, .03, .94, .11]), gain: bright([.1, .4, .9, .56]) };
+  return { ...(side ? {} : _printTop(read(488))), soft: url(a.w, a.h, _lbBlur(a.v, a.w, a.h, 2)), deep: url(b.w, b.h, tint(false)), pale, milk: Object.values(pale).some(Boolean) ? url(b.w, b.h, tint(true)) : '' };
+}
+
+/* The pieces of glass of one card, g: its two pictures, or null while (or where) they can't be had: the style sheet then blurs what is behind. */
+function _glassApply(box, g) {
+  const wide = box.clientWidth;
+  if (!wide) return;
+  box.classList.toggle('bf-glass-read', !!g);
+  if (g) box.style.setProperty('--soft', g.soft);
+  const ink = (el, k) => {
+    if (!el) return;
+    el.classList.toggle('bf-glass-pale', !!(g && g.pale[k]));
+    if (g) el.style.setProperty('--deep', g.pale[k] ? g.milk : g.deep);
+  };
+  const pt = box.querySelector('.bf-glass-pt'), melt = box.querySelector('.bf-melt:not(.bf-melt-top)'), name = box.querySelector('.bf-melt-top'), gain = box.querySelector('.bf-live-gain');
+  ink(melt, 'melt'); ink(name, 'name'); ink(gain, 'gain'); ink(pt, 'pt');
+  if (pt && g && g.corner) pt.style.height = Math.max(pt.offsetHeight, pt.offsetTop + pt.offsetHeight - g.corner * box.clientHeight) + 'px';
+  if (melt) _meltFit(melt, g && g.print);
+  // (The part of the picture under it)
+  box.querySelectorAll('.bf-glass').forEach(el => { el.style.backgroundPosition = `${(-(el.offsetLeft + el.clientLeft) / wide * 100).toFixed(2)}cqw ${(-(el.offsetTop + el.clientTop) / wide * 100).toFixed(2)}cqw`; });
+}
+
+/* The words on the melted foot of a card, as large as they can be: it begins where the usual type line is, or lower if there is less to say, and
+   higher before the words get small. */
+function _meltFit(melt, print) {
+  const high = melt.clientHeight, side = !!melt.closest('.bf-card-sideways'), unit = melt.clientWidth / 100, scale = side ? 488 / 680 : 1;
+  const type = melt.querySelector('.bf-melt-type'), text = melt.querySelector('.bf-melt-text'), pt = melt.querySelector('.bf-melt-pt');
+  _liveUnscroll(text);
+  text.querySelectorAll('.bf-melt-notch').forEach(n => n.remove());
+  const bare = !text.textContent.trim() && !text.querySelector('img');
+  melt.classList.toggle('bf-melt-bare', bare);
+  type.style.fontSize = '';
+  for (let k = 4.5; k >= 3.5 && type.scrollHeight > type.clientHeight * 1.01 + 1; k -= .15) type.style.fontSize = (k * scale).toFixed(2) + 'cqw';
+  // (The words end over a mark at the foot of the card: Copy, Morph, the button of a Room.)
+  const marks = [...(melt.closest('.bf-card')?.querySelectorAll('.bf-card-copy-badge, .bf-card-facedown-badge, .bf-room-popup-btn') || [])].map(e => e.offsetTop - unit).filter(y => y > .6 * high);
+  const foot = Math.min(.945 * high, ...marks), usual = Math.max(.565, Math.min(1, print || 0)) * high, highest = (side ? .5 : .4) * high, head = type.offsetHeight + (bare ? 0 : 3.4 * unit * scale);
+  // (In the card's own units, so that all of it keeps its place while the card's size changes.)
+  const cqw = (px) => (px / unit).toFixed(2) + 'cqw', part = (px) => (px / high * 100).toFixed(2) + '%';
+  const notches = ['a', 'b'].map(() => Object.assign(document.createElement('i'), { className: 'bf-melt-notch' }));
+  let need = 0, top = 0, at = 0;
+  // The words at one size: how high they are (need), where the glass begins and where they do. The corner of the power and toughness stays clear.
+  const lay = (size) => {
+    text.style.fontSize = (size * scale).toFixed(2) + 'cqw';
+    notches.forEach(n => n.remove());
+    need = bare ? 0 : text.offsetHeight;
+    for (let i = 0; i < 5; i++) {
+      top = Math.min(usual, foot - head - need);
+      at = top + head + (foot - head - need - top) * .4;
+      const corner = pt && !bare ? Math.ceil(at + need - pt.offsetTop) : 0;
+      if (corner <= 0) return;
+      if (!i) text.prepend(...notches);
+      notches[1].style.width = cqw(pt.offsetWidth);
+      notches[1].style.height = cqw(corner);
+      notches[0].style.height = cqw(Math.max(0, need - corner));
+      if (text.offsetHeight <= need) return;
+      need = text.offsetHeight;
+    }
+  };
+  text.style.height = 'auto';
+  let size = 4.7;
+  for (lay(size); top < .565 * high - 1 && size > 3.7; lay(size)) size -= .15;
+  for (; top < highest && size > LIVE_FONT_LEAST; lay(size)) size = Math.max(LIVE_FONT_LEAST, size - .15);
+  if (top < highest) {
+    notches.forEach(n => n.remove());
+    top = highest; at = top + head;
+    text.style.height = part((pt ? pt.offsetTop : foot) - at);
+    _liveScroll(text);
+  }
+  melt.style.setProperty('--melt', part(top));
+  type.style.top = part(top);
+  text.style.top = part(at);
+}
+
 function _liveBgPump() {
   if (_liveBgBusy || !_liveBgQueue.length) return;
   _liveBgBusy = true;
@@ -1223,7 +1420,7 @@ function _liveBgPump() {
   img.crossOrigin = 'anonymous';
   img.onload = () => {
     let result = null;
-    try { result = _liveBgAnalyze(img, job.frame, job.hasPt, job.hasText, job.ind, job.page, job.cost, job.line); } catch (e) {}
+    try { result = job.frame === 'glass' ? _liveGlass(img, job.page) : _liveBgAnalyze(img, job.frame, job.hasPt, job.hasText, job.ind, job.page, job.cost, job.line); } catch (e) {}
     finish(result);
   };
   img.onerror = () => finish(null);
@@ -1242,7 +1439,6 @@ function _liveBgPlace(el, r) {
 }
 
 function _liveBgApply(box, res) {
-  box.classList.add('bf-live-ok');
   // (A showcase or borderless printing may print in white on a dark box.)
   if (res.light) {
     for (const k of ['type', 'text', 'pt']) {
@@ -1355,34 +1551,39 @@ function _liveScroll(el) {
 /* Called after the battlefield is drawn: every card's patches get the card's own image with the print
    erased, at once when the image has been read before, else when its reading is done. */
 function applyLiveBackgrounds() {
-  // (Boxes whose image is not read: the drawn ones of a face-down card, or beside a frame that is still tried.)
-  const fitDrawn = (box) => {
-    const width = box.parentElement.clientWidth;
-    if (!width || box._fitted === width || !box.offsetParent) return;
-    box._fitted = width;
-    box.querySelectorAll('.bf-live-text, .bf-live-gain').forEach(_liveFit);
+  // What an image was read as: null where it can't be, undefined while it is still to be read
+  const readAs = (job) => {
+    const hit = _liveBg.get(job.key);
+    if (hit) return hit.done ? hit.result : undefined;
+    _liveBg.set(job.key, { done: false });
+    _liveBgQueue.push(job);
   };
-  document.querySelectorAll('.bf-card:not(.bf-drag-ghost) .bf-live[data-src]').forEach(box => {
-    const src = box.dataset.src, frame = box.dataset.frame, hasPt = box.dataset.pt === '1', hasText = box.dataset.text === '1', ind = box.dataset.ind === '1';
-    const page = box.dataset.page || '';
-    const cost = box.dataset.cost ? +box.dataset.cost : -1, line = box.dataset.line || '';
-    const key = src + '|' + frame + (hasPt ? 1 : 0) + (hasText ? 1 : 0) + (ind ? 1 : 0) + page + '|' + cost;
-    const hit = _liveBg.get(key);
-    if (hit) {
-      if (hit.done && hit.result) {
-        // (Not again where neither the words nor the card's width changed since: drawInto keeps what is there.)
-        const width = box.parentElement.clientWidth;
-        if (width && box._fitted === width) return;
-        _liveBgApply(box, hit.result);
-        box._fitted = width;
-      }
-      else if (hit.done) { box.querySelectorAll('.bf-live-name').forEach(n => n.classList.add('bf-live-drawn')); box.classList.add('bf-live-failed'); box.querySelectorAll('.bf-live-wait').forEach(g => g.classList.remove('bf-live-wait')); fitDrawn(box); }   // unreadable image: the first-guess place
+  const glassOf = (box) => (box.dataset.src ? readAs({ key: box.dataset.src + '|glass' + (box.dataset.frame === 'glass' ? box.dataset.page : ''), src: box.dataset.src, frame: 'glass', page: box.dataset.frame === 'glass' ? box.dataset.page : '' }) : null);
+  document.querySelectorAll('.bf-card:not(.bf-drag-ghost) .bf-live').forEach(box => {
+    const D = box.dataset, width = box.parentElement.clientWidth;
+    if (!width) return;
+    // (Not again where neither the words nor the card's width changed since: drawInto keeps what is there.)
+    const once = (said, fn) => { if (box._fitted !== said) { box._fitted = said; fn(); } };
+    if (D.frame === 'glass') {
+      const beside = box.previousElementSibling;
+      if (beside?.matches('.bf-live-try:not(.bf-live-failed)')) return;
+      const g = glassOf(box);
+      once(width + (g ? 'read' : ''), () => _glassApply(box, g));
       return;
     }
-    _liveBg.set(key, { done: false });
-    _liveBgQueue.push({ key, src, frame, hasPt, hasText, ind, page, cost, line });
+    const hasPt = D.pt === '1', hasText = D.text === '1', ind = D.ind === '1', page = D.page || '', cost = D.cost ? +D.cost : -1;
+    const res = readAs({ key: D.src + '|' + D.frame + (hasPt ? 1 : 0) + (hasText ? 1 : 0) + (ind ? 1 : 0) + page + '|' + cost, src: D.src, frame: D.frame, hasPt, hasText, ind, page, cost, line: D.line || '' });
+    if (res === undefined) return;
+    // A frame that is tried fails when a part with new words is not found: the glass beside it then shows.
+    const missing = (k, sel) => !!box.querySelector(sel) && !(res && (res[k] || (k === 'text' && res.texts)));
+    if (box.matches('.bf-live-try') && (!res || missing('type', '.bf-live-type') || missing('text', '.bf-live-text') || missing('pt', '.bf-live-pt:not(.bf-live-drawn)') || missing('barTop', '.bf-live-gain'))) {
+      box.classList.add('bf-live-failed');
+      return;
+    }
+    box.classList.add('bf-live-ok');
+    const gain = box.querySelector('.bf-live-gain'), g = gain ? glassOf(box) : null;
+    once(width + (g ? 'read' : ''), () => { if (res) _liveBgApply(box, res); else box.querySelectorAll('.bf-live-name').forEach(n => n.classList.add('bf-live-drawn')); if (gain) _glassApply(box, g); });
   });
-  document.querySelectorAll('.bf-card:not(.bf-drag-ghost) .bf-live:not([data-src])').forEach(fitDrawn);
   // (Reading an image holds the page up for a moment: only once the cards themselves are on the screen.)
   if (_liveBgQueue.length) setTimeout(_liveBgPump, 80);
 }

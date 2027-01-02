@@ -221,6 +221,7 @@ function renderSnapshotBoard(container, snap) {
   function renderSnapBadges(p) {
     const parts = [];
     if (p.isToken) parts.push('<div class="bf-card-token-badge">Token</div>');
+    if (p.shown && p.shown.isCopy) parts.push('<div class="bf-card-copy-badge">Copy</div>');
     if (p.isSpell || (p.isManualEffect && !p.isTriggeredAbility && !p.isActivatedAbility))
       parts.push('<div class="bf-card-spell-badge">Spell</div>');
     if (p.isTriggeredAbility) parts.push('<div class="bf-card-spell-badge bf-card-trigger-badge">Trigger</div>');

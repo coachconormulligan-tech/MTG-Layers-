@@ -206,7 +206,7 @@ function _exchangedNumber(effect) {
 /* A permanent that is a copy, as the card a copy of it is made from (CR 707.2). */
 function _cardOfCopy(st) {
   const _subs = (st.subtypes && st.subtypes.length) ? ' — ' + st.subtypes.join(' ') : '';
-  return {
+  return _withPicture({
     name: st.name,
     type_line: [...(st.supertypes || []), ...(st.types || [])].join(' ') + _subs,
     // (With its "enter as a copy of" line, which oracleText leaves out, and without the mana abilities of its land types.)
@@ -221,7 +221,7 @@ function _cardOfCopy(st) {
     form: _formAfter(_chosenFormOf(Battlefield.getPermById(st.permId)), st.form || st.formBefore),
     ...(st.room ? _roomCard(st.room) : {}),
     ...(st.flipFaces ? { flipFaces: st.flipFaces } : {}),
-  };
+  }, st.copySource);
 }
 
 function applyEffect(state, effect, context) {

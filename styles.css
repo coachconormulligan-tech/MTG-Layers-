@@ -733,13 +733,15 @@ input:placeholder-shown ~ .search-clear { display: none; }
 }
 .bf-card-facedown-badge {
   position: absolute;
-  bottom: 22px; left: 4px;
+  bottom: 4px; left: 4px;
   background: rgba(80,50,120,.85);
   color: #ccc;
   font-size: 9px; font-weight: 600;
   padding: 1px 5px;
   border-radius: var(--radius-sm);
 }
+
+.bf-card-copy-badge ~ .bf-card-facedown-badge { bottom: 22px; }
 
 /* The marks on a card (Token, Copy, Spell, Commander, ...): one plain label for all of them */
 .bf-card .bf-card-token-badge, .bf-card .bf-card-copy-badge, .bf-card .bf-card-spell-badge, .bf-card .bf-card-class-badge,
@@ -2049,6 +2051,8 @@ body:not(.no-highlight) .state-new, body:not(.no-highlight) .state-ability-new {
   letter-spacing: .02em;
 }
 @media (hover: hover) { .bf-room-popup-btn:hover { filter: brightness(1.3); color: #fff; } }
+/* (Of a Room that is a copy the mark stands over the button.) */
+.bf-room-popup-btn ~ .bf-card-copy-badge { bottom: 24px; }
 /* [END: DUAL-OPTIONS-POPUP] */
 
 /* [KEY: ALL-CREATURE-TYPES-CHIP] */
@@ -2735,45 +2739,84 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   box-shadow: inset 0 0 0 .3cqw rgba(255,255,255,.5), inset 0 -.5cqw .7cqw rgba(0,0,0,.22), -.35cqw .45cqw .15cqw rgba(0,0,0,.7);
   right: 5.6%; bottom: 5%; min-width: 16%; height: 5.9%;
 }
-/* Abilities gained by a card whose text is laid out by its frame (planeswalker,
-   Saga, Class) or that prints no text box (a vanilla token): a strip in the
-   frame's colour at the foot of the art, ending just above the type bar. */
-.bf-live-gain {
-  --plate: #ccd4d9;
+/* [KEY: GLASS] Words set on glass made of the card's own picture (_liveGlass, ui-live-bg.js), where they can't be put in their own place.
+   A small piece: a new power and toughness, a new name, what a card gained whose text is laid out by its frame (a Saga, a Class) or that prints no
+   text box (a vanilla token). Until the picture is read, and where it can't be, it blurs what is behind it. */
+.bf-glass, .bf-melt { --live-new: #ffd966; color: #fff; text-shadow: 0 0 .7cqw rgba(0,0,0,.55); }
+.bf-glass.bf-glass-pale, .bf-melt.bf-glass-pale { --live-new: #0b2f9e; color: #15151b; text-shadow: none; }
+.bf-glass {
   position: absolute;
-  left: 8%; right: 8%; bottom: 45%;
-  padding: .9cqw 1.6cqw 1cqw;
-  color: #141414;
-  font-family: "MPlantin", "Plantin", "Palatino Linotype", Palatino, Georgia, serif;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--plate) 45%, #fff) 0%, color-mix(in srgb, var(--plate) 70%, #fff) 100%);
-  border: solid #15120f;
-  border-width: .25cqw .4cqw .4cqw .28cqw;
-  border-radius: 1.2cqw;
-  box-shadow: inset 0 0 0 .25cqw rgba(255,255,255,.45), -.3cqw .4cqw .15cqw rgba(0,0,0,.6);
+  border: max(.3cqw, .5px) solid rgba(255,255,255,.34);
+  border-radius: 2.2cqw;
+  background: rgba(22,22,28,.66);
+  -webkit-backdrop-filter: blur(2.6cqw) saturate(1.3);
+  backdrop-filter: blur(2.6cqw) saturate(1.3);
+  box-shadow: 0 .5cqw 1.8cqw rgba(0,0,0,.42);
 }
-/* (Never over the whole art: what is more is scrolled.) */
-.bf-live-gain { display: flex; flex-direction: column; max-height: 33%; overflow: hidden; }
+.bf-glass-pale { border-color: rgba(255,255,255,.85); }
+.bf-glass-read .bf-glass { background-color: transparent; background-image: var(--deep); background-size: 100cqw auto; background-repeat: no-repeat; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bf-glass-pt, .bf-melt-pt { font: 700 6.4cqw/1 "Beleren", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; white-space: nowrap; font-variant-numeric: lining-nums; }
+.bf-glass-pt { right: 4.6%; bottom: 3.6%; min-width: 18cqw; height: 10.8cqw; padding: 0 2cqw; display: flex; align-items: center; justify-content: center; border-radius: 2.6cqw; }
+
+/* The lower part of the card melted into glass, for a new type line or new text: the sharp picture goes out of focus, then into its colors. */
+.bf-melt { --melt: 56.5%; position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.bf-melt > i { position: absolute; inset: 0; }
+.bf-melt-soft { -webkit-mask-image: linear-gradient(transparent calc(var(--melt) - 15%), rgba(0,0,0,.5) calc(var(--melt) - 11%), #000 calc(var(--melt) - 7%)); mask-image: linear-gradient(transparent calc(var(--melt) - 15%), rgba(0,0,0,.5) calc(var(--melt) - 11%), #000 calc(var(--melt) - 7%)); }
+.bf-melt-deep {
+  background: rgba(22,22,28,.72);
+  -webkit-backdrop-filter: blur(4cqw); backdrop-filter: blur(4cqw);
+  -webkit-mask-image: linear-gradient(transparent calc(var(--melt) - 11%), rgba(0,0,0,.14) calc(var(--melt) - 8.5%), rgba(0,0,0,.5) calc(var(--melt) - 5.5%), rgba(0,0,0,.86) calc(var(--melt) - 2.5%), #000 calc(var(--melt) + .5%));
+  mask-image: linear-gradient(transparent calc(var(--melt) - 11%), rgba(0,0,0,.14) calc(var(--melt) - 8.5%), rgba(0,0,0,.5) calc(var(--melt) - 5.5%), rgba(0,0,0,.86) calc(var(--melt) - 2.5%), #000 calc(var(--melt) + .5%));
+}
+.bf-glass-read .bf-melt-soft { background: var(--soft) 0 0 / 100% 100% no-repeat; }
+.bf-glass-read .bf-melt-deep { background: var(--deep) 0 0 / 100% 100% no-repeat; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bf-melt-type { position: absolute; left: 6.6%; right: 6.6%; max-height: calc(2.44em + 1.3cqw); padding-bottom: 1.2cqw; border-bottom: max(.25cqw, .5px) solid color-mix(in srgb, currentColor 26%, transparent); overflow: hidden; font: 700 4.5cqw/1.22 "Beleren", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+.bf-live-text.bf-melt-text { left: 6.6%; right: 6.6%; bottom: auto; padding: 0; color: inherit; background: none; border-radius: 0; line-height: 1.2; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bf-melt-text p:last-child, .bf-melt-text .bf-live-words p { margin-bottom: 0; }
+.bf-melt-pt { position: absolute; right: 6.6%; bottom: 4.6%; padding: 1.4cqw 0 0 2.6cqw; }
+/* (Counters and the warning stand over the picture, clear of the words.) */
+.bf-card:has(.bf-live:not(.bf-live-fallback) > .bf-melt:not(.bf-melt-top), .bf-live-failed + .bf-live-fallback > .bf-melt:not(.bf-melt-top)) { --clear: 61%; }
+.bf-card > .bf-card-sba-badge { bottom: var(--clear, 36px); }
+.bf-card > .bf-card-counters-left, .bf-card > .bf-card-counters-right { bottom: var(--clear, 58px); }
+.bf-card:has(.bf-live:not(.bf-live-fallback) > .bf-melt:not(.bf-melt-top), .bf-live-failed + .bf-live-fallback > .bf-melt:not(.bf-melt-top)):has(> .bf-card-sba-badge) > .bf-card-counters-left { bottom: calc(61% + 22px); }
+/* (A planeswalker's rows, without the bands and the side of its printed box) */
+.bf-melt-text .bf-live-row { display: block; padding: .5cqw 0; }
+.bf-melt-text .bf-live-row.bf-live-loyal { display: flex; padding-left: 11.6cqw; min-height: 6.9cqw; }
+.bf-melt .bf-melt-text .bf-live-row::before, .bf-melt .bf-melt-text .bf-live-loyal::after { content: none; }
+.bf-melt-pt > .loyalty-cost { display: block; width: 12cqw; height: 8.25cqw; }
+.bf-melt-text .bf-live-row > .loyalty-cost { left: 0; width: 9.6cqw; height: 6.6cqw; margin-top: -3.3cqw; filter: none; text-shadow: none; }
+/* (The same at the top, for a new name) */
+.bf-melt-top .bf-melt-soft { -webkit-mask-image: linear-gradient(#000 13%, rgba(0,0,0,.5) 17%, transparent 21%); mask-image: linear-gradient(#000 13%, rgba(0,0,0,.5) 17%, transparent 21%); }
+.bf-melt-top .bf-melt-deep { -webkit-mask-image: linear-gradient(#000 10%, rgba(0,0,0,.86) 12%, rgba(0,0,0,.5) 14.5%, rgba(0,0,0,.14) 17%, transparent 19%); mask-image: linear-gradient(#000 10%, rgba(0,0,0,.86) 12%, rgba(0,0,0,.5) 14.5%, rgba(0,0,0,.14) 17%, transparent 19%); }
+.bf-melt-name { position: absolute; left: 6.6%; right: 6.6%; top: 4%; display: flex; align-items: center; gap: 2cqw; font: 700 5.2cqw/7.6cqw "Beleren", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+.bf-melt-name .bf-live-new { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bf-melt-cost { flex: none; display: flex; gap: .5cqw; font-size: 5.2cqw; }
+.bf-melt-bare .bf-melt-type { border-bottom-color: transparent; }
+.bf-melt-notch { float: right; clear: right; width: 0; }
+
+/* What a card gained, where the rest of it stays as printed: just above the type bar */
+.bf-live-gain {
+  left: 8%; right: 8%; bottom: 45%;
+  display: flex; flex-direction: column; max-height: 33%; overflow: hidden;
+  padding: 1.2cqw 2cqw 1.3cqw;
+  font-family: "MPlantin", "Plantin", "Palatino Linotype", Palatino, Georgia, serif;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
 .bf-live-gain > * { flex: none; }
 .bf-live-gain p { margin: 0 0 .35em; }
 .bf-live-gain p:last-child { margin-bottom: 0; }
 .bf-live-gain .card-symbol { width: .86em; height: .86em; vertical-align: -.08em; }
-/* A showcase or borderless printing: the usual-frame patches show once its
-   boxes are found in the usual places, the drawn ones if they are not. */
+.bf-live-gain-token, .bf-live-gain-token03 { bottom: 21%; }
+.bf-live-gain-saga { left: 51.5%; right: 7.5%; bottom: 16.5%; }     /* under the art, which is the right half */
+.bf-live-gain-class { left: 7.5%; right: 51.5%; bottom: 16.5%; }    /* the art is the left half */
+/* [END: GLASS] */
+/* A frame that is looked for in the image shows once it is found there, the glass if it is not. */
 .bf-live-try { visibility: hidden; }
 .bf-live-try.bf-live-ok { visibility: visible; }
 .bf-live-try.bf-live-failed { display: none; }
 .bf-live-fallback { display: none; }
 .bf-live-try.bf-live-failed + .bf-live-fallback { display: block; }
-/* (A frame that is not read from the image: across the art, above the usual type line.) */
-.bf-live-gain-foot { bottom: 45%; }
-.bf-live-gain-foot.bf-live-gain-pw { left: 19%; }       /* beside its loyalty counter */
-.bf-live-gain-foot.bf-live-gain-high { bottom: 52%; }
-.bf-card-sideways .bf-live-gain-foot { left: 30%; right: 30%; bottom: 52%; }
-.bf-live-gain-token { bottom: 21%; }
-.bf-live-gain-saga { left: 51.5%; right: 7.5%; bottom: 16.5%; }     /* under the art, which is the right half */
-.bf-live-gain-class { left: 7.5%; right: 51.5%; bottom: 16.5%; }    /* the art is the left half */
 /* Words that do not fit at the smallest print of a real card are scrolled on the card; the bar says that there are more (ui-live-bg.js) */
 .bf-live-scrolls { display: flex; flex-direction: column; justify-content: flex-start; }
 .bf-live-scrolls.bf-live-text, .bf-live-scrolls.bf-live-gain { padding-right: 3cqw; }
@@ -2831,7 +2874,6 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
 /* The token frame of 2004 to 2014: smaller type, rules text centred in its box */
 .bf-live[data-frame="token03"] .bf-live-type.bf-live-exact { font-size: 3.7cqw; }
 .bf-live-text.bf-live-text-center { display: flex; flex-direction: column; justify-content: center; text-align: center; }
-.bf-live-gain-token03 { bottom: 21%; }
 /* The promo tokens of 2001 to 2003 (the lower part of the 1997 frame): white
    type line and power/toughness on the coloured panel, a small text box. */
 .bf-live-type.bf-live-type-t97 { left: 14.8%; top: 66.6%; height: 3.3%; max-width: 64%; }
@@ -3176,11 +3218,12 @@ body.bf-picking #battlefield .bf-card * { pointer-events: none; }
   .bf-card:hover { border-color: var(--border); }
   .bf-card-tapped { margin: 0; }
   /* What is written on a card keeps its place and its size on a large one */
-  .cards-one-up .bf-card-counters-left, .cards-one-up .bf-card-counters-right { bottom: 15%; gap: 6px; }
+  .cards-one-up .bf-card-counters-left, .cards-one-up .bf-card-counters-right { bottom: var(--clear, 15%); gap: 6px; }
   .cards-one-up .bf-counter-tok { width: 44px; height: 44px; }
   .cards-one-up .bf-counter-count { min-width: 19px; height: 19px; border-radius: 10px; font-size: 13px; line-height: 17px; }
   /* What is pressed on the card itself: the doors of a Room, whom it attacks or blocks */
   .bf-room-btn, .bf-room-popup-btn { min-height: 40px; min-width: 40px; padding: 0 12px; font-size: 13px; }
+  .bf-room-popup-btn ~ .bf-card-copy-badge { bottom: 48px; }
   .cards-one-up :is(.bf-counter-badge, .bf-card-label, .bf-room-btn, [class*="-badge"]):not(.bf-card-sba-badge) { font-size: 13px !important; }
   .cards-one-up .bf-card-sideways { max-width: calc(100vw - 24px); }
   .bf-card-attack-select { font-size: 16px; }

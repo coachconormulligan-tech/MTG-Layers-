@@ -538,3 +538,60 @@ function _copyExceptions(P, src, types, perm) {
   for (const { when, params } of P.copyIf) if (when.every(holds)) for (const [k, v] of Object.entries(params)) out[k] = Array.isArray(v) ? [...new Set([...(out[k] || []), ...v])] : v;
   return out;
 }
+
+/* ─── What a copy looks like ───
+   A copy is shown as the card it copies (Conor, 2027-01-01), with "Copy" on it. The copied card comes with the copy effect; a copy of a copy
+   has only its values, so `picture` names the card those were printed on. It is no part of a saved board (not enumerable): after that the card
+   is found by its name, on the board or on Scryfall. */
+const _pictured = (card) => !!card && typeof card === 'object' && !!(card.image_uris || (card.card_faces || []).some(f => f.image_uris));
+function _withPicture(copied, from) {
+  return Object.defineProperty(copied, 'picture', { value: from.picture || from, enumerable: false, configurable: true });
+}
+const _namedCards = new Map(), _copyFaces = new WeakMap();
+function _cardNamed(name) {
+  const named = (c) => _pictured(c) && (c.name === name || (c.card_faces || []).some(f => f.name === name));
+  const there = Battlefield.permanents.find(p => named(p.scryfallData));
+  if (there) return there.scryfallData;
+  // (Asked for once a visit, and only where there is a page to show it on.)
+  if (name && !_namedCards.has(name) && typeof renderAll === 'function') {
+    _namedCards.set(name, null);
+    fetchCardByName(name).then(card => { if (named(card)) { _namedCards.set(name, card); renderAll(); } });
+  }
+  return _namedCards.get(name) || null;
+}
+
+/* A copy as it is drawn: { perm, state }, the permanent with the face of the copied card, and its state judged against that card, so that only
+   what is not as that card prints it counts as changed. Null for what is no copy, or a copy of something that has no picture (a face-down card). */
+function copyFaceOf(perm, state) {
+  const from = state && state.copySource;
+  if (!from || typeof from !== 'object' || perm.isFaceDown || from.faceDownPermanent) return null;
+  const card = [from.picture, from].find(_pictured) || _cardNamed(from.name);
+  if (!card) return null;
+  const faces = card.card_faces || [], flip = card.layout === 'flip' && !_isFlipTokenPair(card);
+  const face = flip ? +!!state.isFlipped : card._activeFace !== undefined ? card._activeFace : Math.max(0, faces.findIndex(f => f.name === from.name));
+  if (!_copyFaces.has(card)) _copyFaces.set(card, []);
+  const kept = _copyFaces.get(card);
+  if (!kept[face]) {
+    const ids = _permIdCounter;
+    kept[face] = createPermanent(flip && card._isFaceResolved ? { ...card, _isFaceResolved: false, _activeFace: undefined } : card, 0, { faceIndex: face, suppressPrompt: true });
+    _permIdCounter = ids;
+  }
+  const own = { ...perm };
+  for (const k of Object.keys(own)) if (!COPY_OWN_FIELDS.has(k)) delete own[k];
+  // (A line in which the card calls itself by name, "When Hythonia becomes monstrous", is the line the card prints.)
+  const view = Object.assign(Object.create(kept[face]), own), legendary = _hasShortName(card, view);
+  const key = (line) => [view.name, card.name].reduce((t, n) => _nameAsSelf(_replaceProperNounSelfRef(n, t, false, legendary), n), line).toLowerCase();
+  const printed = new Map((view.printedAbilities || []).map(line => [key(line), line]));
+  const asPrinted = (lines) => lines && lines.map(line => printed.get(key(line)) || line);
+  return { perm: view, state: { ...state, copySource: null, abilities: asPrinted(state.abilities), allPrintedAbilities: asPrinted(state.allPrintedAbilities) } };
+}
+// What stays the permanent's own, whatever card it looks like
+const COPY_OWN_FIELDS = new Set(['id', 'timestamp', 'owner', 'controller', 'counters', 'traits', 'tapped', 'attacking', 'blocking', 'targetId', 'label', 'classLevel', 'roomLocked',
+  'isFaceDown', 'faceDownMode', 'phasedOut', 'stickers', 'chosenSide', 'abilitySourceId', '_isEnchantPlayer', '_enchantedPlayerId', 'isSpell', 'isEmblem']);
+
+/* The picture a permanent is shown with; of a fired ability, its source's. */
+function pictureOf(perm, state) {
+  const source = perm.abilitySourceId && Battlefield.getPermById(perm.abilitySourceId), of = source && source.scryfallData === perm.scryfallData ? source : perm;
+  const as = copyFaceOf(of, state && of === perm ? state : Battlefield.getAllFinalStates().get(of.id));
+  return (as && as.perm.imageUri) || perm.imageUri;
+}

@@ -134,7 +134,7 @@ function _choiceCard(value, states, said) {
   const line = document.createElement('span');
   if (fs) line.innerHTML = _buildTypeLineHtml(fs);
   const pt = fs && fs.types.includes('Creature') && fs.power != null ? `${fs.power}/${fs.toughness} ` : '';
-  return { img: perm.imageUri || '', hint: pt + line.textContent.trim(), wide: true };
+  return { img: pictureOf(perm, fs) || '', hint: pt + line.textContent.trim(), wide: true };
 }
 
 function _choose(permId, list, value, asking) {

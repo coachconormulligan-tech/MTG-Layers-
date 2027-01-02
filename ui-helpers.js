@@ -233,7 +233,7 @@ function _renderPermItem(perm, finalStates, { onClick, selectedId, selectedClass
     typeLineHtml = escapeHtml(subs.length ? sups.join(' ') + ' — ' + subs.join(' ') : sups.join(' '));
   }
   const sel = (idForClick != null ? idForClick : perm.id) === selectedId ? selectedClass : '';
-  const img = perm.imageUri ? `<img src="${escapeAttr(perm.imageUri)}" alt="">` : '';
+  const img = perm.imageUri ? `<img src="${escapeAttr(pictureOf(perm, fs))}" alt="">` : '';
   return `<div class="modal-perm-item ${sel}" role="button" tabindex="0" onclick="${onClick}">${img}<div class="perm-info"><div class="perm-name">${escapeHtml(name)}</div><div class="perm-type">${typeLineHtml}</div></div></div>`;
 }
 

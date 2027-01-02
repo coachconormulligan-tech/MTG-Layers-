@@ -38,7 +38,7 @@ function openAnalyzeAbilities(permId) {
       <p class="aa-intro">Each part of an ability is grouped by the layer it applies in. ${isPhoneLayout() ? 'Tap a part to link it with its layer.' : 'Hover either side to link them.'}</p>
       <div class="aa-split">
         <div class="aa-pane-left">
-          ${perm.imageUri ? `<img src="${escapeAttr(perm.imageUri)}" alt="${escapeAttr(perm.name)}" class="aa-card-img">` : ''}
+          ${perm.imageUri ? `<img src="${escapeAttr(pictureOf(perm))}" alt="${escapeAttr(perm.name)}" class="aa-card-img">` : ''}
           <div class="aa-text" id="aa-text-container"></div>
         </div>
         <div class="aa-pane-right" id="aa-breakdown-container"></div>

@@ -19,7 +19,7 @@ function renderTimestampCards() {
   if (!isPhoneLayout() || _tsHeld) return;
   const items = Battlefield.permanents.filter(p => !p.isDungeon).sort((a, b) => a.timestamp - b.timestamp), players = Battlefield.players.length > 1;
   drawInto(document.getElementById('timestamp-cards'), items.length ? items.map((p, i) => {
-    const source = p.imageUri ? p : Battlefield.getPermById(p.abilitySourceId) || p, picture = source.imageUri;
+    const source = p.imageUri ? p : Battlefield.getPermById(p.abilitySourceId) || p, picture = pictureOf(source);
     const what = p.isEmblem ? _emblemWord(p) : p._isCrewEffect ? 'Crewed' : p._isSaddleEffect ? 'Saddled' : p.isTriggeredAbility || p.isActivatedAbility ? 'Ability' : p.isSpell ? 'Spell' : '';
     const whose = players ? Battlefield.getPlayerName(p.controller || p.owner || 'player_0') : '';
     const name = p.name + (p.label ? ' ' + p.label : '');
